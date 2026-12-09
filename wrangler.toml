@@ -1,0 +1,9 @@
+name = "blogbaza-api"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blogbaza-db"
+database_id = "8d513367-3165-4bdc-b392-3527378e5a7b"
