@@ -4,6 +4,18 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
+const TYPE_MAP = {
+  noticias: "news",
+  news: "news",
+  posts: "post",
+  post: "post",
+  videos: "video",
+  video: "video",
+  repos: "resource",
+  resources: "resource",
+  resource: "resource",
+};
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -37,8 +49,117 @@ async function listContent(db, type, limit = 100) {
      ORDER BY COALESCE(created_at, '') DESC, id DESC
      LIMIT ?`
   ).bind(type, safeLimit).all();
-
   return (result.results || []).map(parseContentRow).filter(Boolean);
+}
+
+function bytesToBase64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+}
+
+function base64UrlToBytes(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+async function hmacKey(secret) {
+  return crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"]
+  );
+}
+
+async function createToken(user, secret) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
+  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
+    sub: user.id,
+    username: user.username,
+    role: user.role,
+    iat: now,
+    exp: now + 60 * 60 * 12,
+  })));
+  const unsigned = header + "." + payload;
+  const signature = await crypto.subtle.sign("HMAC", await hmacKey(secret), new TextEncoder().encode(unsigned));
+  return unsigned + "." + bytesToBase64Url(new Uint8Array(signature));
+}
+
+async function verifyToken(request, secret) {
+  const authorization = request.headers.get("Authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      await hmacKey(secret),
+      base64UrlToBytes(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1])
+    );
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlToBytes(parts[1])));
+    if (!payload.sub || !payload.exp || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
+    key,
+    256
+  );
+  return "pbkdf2$250000$" + bytesToBase64Url(salt) + "$" + bytesToBase64Url(new Uint8Array(bits));
+}
+
+async function verifyPassword(password, stored) {
+  try {
+    const [scheme, iterationsText, saltText, hashText] = stored.split("$");
+    if (scheme !== "pbkdf2") return false;
+    const iterations = Number(iterationsText);
+    if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000) return false;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: base64UrlToBytes(saltText), iterations, hash: "SHA-256" },
+      key,
+      256
+    );
+    const actual = new Uint8Array(bits);
+    const expected = base64UrlToBytes(hashText);
+    if (actual.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+    return diff === 0;
+  } catch {
+    return false;
+  }
+}
+
+async function readBody(request) {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}
+
+async function requireAdmin(request, env) {
+  if (!env.AUTH_SECRET) return null;
+  return verifyToken(request, env.AUTH_SECRET);
+}
+
+async function adminCount(db) {
+  const row = await db.prepare("SELECT COUNT(*) AS total FROM admin_users").first();
+  return Number(row?.total || 0);
 }
 
 export default {
@@ -51,10 +172,7 @@ export default {
     }
 
     if (!env.DB) {
-      return json({
-        success: false,
-        message: "No se encontró el binding D1 DB",
-      }, 500);
+      return json({ success: false, message: "No se encontró el binding D1 DB" }, 500);
     }
 
     try {
@@ -63,7 +181,6 @@ export default {
         const tables = await env.DB.prepare(
           "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
         ).all();
-
         return json({
           success: result?.connected === 1,
           status: "ok",
@@ -74,6 +191,49 @@ export default {
         });
       }
 
+      if (path === "/api/setup" && request.method === "POST") {
+        if (!env.ADMIN_SETUP_KEY || !env.AUTH_SECRET) {
+          return json({ success: false, error: "Faltan secretos de configuración en Cloudflare" }, 503);
+        }
+        if (await adminCount(env.DB) > 0) {
+          return json({ success: false, error: "La configuración inicial ya fue completada" }, 409);
+        }
+        const setupKey = request.headers.get("X-Setup-Key") || "";
+        if (setupKey.length < 32 || setupKey !== env.ADMIN_SETUP_KEY) {
+          return json({ success: false, error: "Clave de configuración incorrecta" }, 401);
+        }
+        const body = await readBody(request);
+        const username = String(body?.username || "").trim();
+        const password = String(body?.password || "");
+        if (username !== "rx_user") {
+          return json({ success: false, error: "El usuario inicial debe ser rx_user" }, 400);
+        }
+        if (password.length < 12 || password.length > 200) {
+          return json({ success: false, error: "La contraseña debe tener entre 12 y 200 caracteres" }, 400);
+        }
+        const id = crypto.randomUUID();
+        const passwordHash = await hashPassword(password);
+        await env.DB.prepare(
+          "INSERT INTO admin_users (id, username, password_hash, role) VALUES (?, ?, ?, 'admin')"
+        ).bind(id, username, passwordHash).run();
+        return json({ success: true, message: "Administrador inicial creado. Retira ADMIN_SETUP_KEY de los secretos del Worker." }, 201);
+      }
+
+      if (path === "/api/login" && request.method === "POST") {
+        if (!env.AUTH_SECRET) return json({ success: false, error: "Autenticación no configurada" }, 503);
+        const body = await readBody(request);
+        const username = String(body?.username || "").trim();
+        const password = String(body?.password || "");
+        if (!username || !password) return json({ success: false, error: "Usuario y contraseña requeridos" }, 400);
+        const user = await env.DB.prepare(
+          "SELECT id, username, password_hash, role FROM admin_users WHERE username = ? LIMIT 1"
+        ).bind(username).first();
+        const valid = user ? await verifyPassword(password, user.password_hash) : false;
+        if (!valid) return json({ success: false, error: "Credenciales incorrectas" }, 401);
+        const token = await createToken(user, env.AUTH_SECRET);
+        return json({ success: true, token, user: { username: user.username, role: user.role } });
+      }
+
       if (request.method === "GET") {
         const typeRoutes = {
           "/api/noticias": "news",
@@ -81,7 +241,6 @@ export default {
           "/api/videos": "video",
           "/api/repos": "resource",
         };
-
         if (typeRoutes[path]) {
           const items = await listContent(env.DB, typeRoutes[path], url.searchParams.get("limit"));
           return json(items);
@@ -89,18 +248,11 @@ export default {
 
         if (path.startsWith("/api/posts/")) {
           const id = decodeURIComponent(path.slice("/api/posts/".length));
-          if (!id || id.includes("/")) {
-            return json({ success: false, error: "ID de publicación no válido" }, 400);
-          }
-
+          if (!id || id.includes("/")) return json({ success: false, error: "ID de publicación no válido" }, 400);
           const row = await env.DB.prepare(
             "SELECT id, payload_json, views FROM content WHERE id = ? AND type = 'post' AND published = 1 LIMIT 1"
           ).bind(id).first();
-
-          if (!row) {
-            return json({ success: false, error: "Publicación no encontrada" }, 404);
-          }
-
+          if (!row) return json({ success: false, error: "Publicación no encontrada" }, 404);
           const post = parseContentRow(row);
           return post ? json({ post }) : json({ success: false, error: "Contenido inválido" }, 500);
         }
@@ -111,7 +263,6 @@ export default {
             listContent(env.DB, "post", 100),
             listContent(env.DB, "video", 6),
           ]);
-
           const heroPost = posts.find((item) => item.destacado === true) || posts[0] || null;
           const postsDestacados = posts.filter((item) => item.destacado === true).slice(0, 3);
           return json({
@@ -123,13 +274,89 @@ export default {
         }
       }
 
+      if (path.startsWith("/api/admin/")) {
+        const admin = await requireAdmin(request, env);
+        if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
+
+        if (path === "/api/admin/create" && request.method === "POST") {
+          const body = await readBody(request);
+          const type = TYPE_MAP[body?.type];
+          const payload = body?.payload;
+          if (!type || !payload || typeof payload !== "object" || Array.isArray(payload)) {
+            return json({ success: false, error: "Tipo o contenido no válido" }, 400);
+          }
+          const id = String(payload.id || crypto.randomUUID());
+          const now = new Date().toISOString();
+          const item = { ...payload, id };
+          if (!item.createdAt && !item.timestamp) {
+            item.createdAt = now;
+            item.timestamp = now;
+          }
+          await env.DB.prepare(
+            "INSERT INTO content (id, type, title, payload_json, created_at, updated_at, published, views) VALUES (?, ?, ?, ?, ?, ?, 1, 0)"
+          ).bind(id, type, String(item.titulo || item.title || "Sin título"), JSON.stringify(item), String(item.createdAt || item.timestamp || now), now).run();
+          return json({ success: true, id, item }, 201);
+        }
+
+        const updateMatch = path.match(/^\\/api\\/admin\\/update\\/([^/]+)\\/([^/]+)$/);
+        if (updateMatch && request.method === "PUT") {
+          const type = TYPE_MAP[updateMatch[1]];
+          const id = decodeURIComponent(updateMatch[2]);
+          if (!type || !id) return json({ success: false, error: "Ruta o ID no válido" }, 400);
+          const existing = await env.DB.prepare(
+            "SELECT id, payload_json, created_at FROM content WHERE id = ? AND type = ? LIMIT 1"
+          ).bind(id, type).first();
+          if (!existing) return json({ success: false, error: "Contenido no encontrado" }, 404);
+          const body = await readBody(request);
+          if (!body?.payload || typeof body.payload !== "object" || Array.isArray(body.payload)) {
+            return json({ success: false, error: "Contenido no válido" }, 400);
+          }
+          const previous = JSON.parse(existing.payload_json);
+          const item = { ...previous, ...body.payload, id };
+          const now = new Date().toISOString();
+          await env.DB.prepare(
+            "UPDATE content SET title = ?, payload_json = ?, updated_at = ? WHERE id = ? AND type = ?"
+          ).bind(String(item.titulo || item.title || "Sin título"), JSON.stringify(item), now, id, type).run();
+          return json({ success: true, id, item });
+        }
+
+        const deleteMatch = path.match(/^\\/api\\/admin\\/delete\\/([^/]+)\\/([^/]+)$/);
+        if (deleteMatch && request.method === "DELETE") {
+          const type = TYPE_MAP[deleteMatch[1]];
+          const id = decodeURIComponent(deleteMatch[2]);
+          if (!type || !id) return json({ success: false, error: "Ruta o ID no válido" }, 400);
+          const result = await env.DB.prepare("DELETE FROM content WHERE id = ? AND type = ?").bind(id, type).run();
+          if (!result.meta?.changes) return json({ success: false, error: "Contenido no encontrado" }, 404);
+          return json({ success: true, id });
+        }
+
+        const featuredMatch = path.match(/^\\/api\\/admin\\/set-featured\\/([^/]+)$/);
+        if (featuredMatch && request.method === "PUT") {
+          const id = decodeURIComponent(featuredMatch[1]);
+          const rows = await env.DB.prepare("SELECT id, payload_json FROM content WHERE type = 'post'").all();
+          let found = false;
+          for (const row of rows.results || []) {
+            const item = JSON.parse(row.payload_json);
+            const featured = row.id === id;
+            if (featured) found = true;
+            if (Boolean(item.destacado) !== featured) {
+              item.destacado = featured;
+              await env.DB.prepare(
+                "UPDATE content SET payload_json = ?, updated_at = ? WHERE id = ? AND type = 'post'"
+              ).bind(JSON.stringify(item), new Date().toISOString(), row.id).run();
+            }
+          }
+          if (!found) return json({ success: false, error: "Post no encontrado" }, 404);
+          return json({ success: true, id, destacado: true });
+        }
+
+        return json({ success: false, error: "Ruta administrativa no encontrada" }, 404);
+      }
+
       return json({ success: false, error: "Ruta no encontrada" }, 404);
     } catch (error) {
       console.error("Blogbaza API error:", error);
-      return json({
-        success: false,
-        error: "Error interno consultando Blogbaza",
-      }, 500);
+      return json({ success: false, error: "Error interno del servidor" }, 500);
     }
   },
 };
