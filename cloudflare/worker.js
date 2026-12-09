@@ -298,7 +298,7 @@ export default {
           return json({ success: true, id, item }, 201);
         }
 
-        const updateMatch = path.match(/^\\/api\\/admin\\/update\\/([^/]+)\\/([^/]+)$/);
+        const updateMatch = path.match(/^\/api\/admin\/update\/([^/]+)\/([^/]+)$/);
         if (updateMatch && request.method === "PUT") {
           const type = TYPE_MAP[updateMatch[1]];
           const id = decodeURIComponent(updateMatch[2]);
@@ -320,7 +320,7 @@ export default {
           return json({ success: true, id, item });
         }
 
-        const deleteMatch = path.match(/^\\/api\\/admin\\/delete\\/([^/]+)\\/([^/]+)$/);
+        const deleteMatch = path.match(/^\/api\/admin\/delete\/([^/]+)\/([^/]+)$/);
         if (deleteMatch && request.method === "DELETE") {
           const type = TYPE_MAP[deleteMatch[1]];
           const id = decodeURIComponent(deleteMatch[2]);
@@ -330,7 +330,7 @@ export default {
           return json({ success: true, id });
         }
 
-        const featuredMatch = path.match(/^\\/api\\/admin\\/set-featured\\/([^/]+)$/);
+        const featuredMatch = path.match(/^\/api\/admin\/set-featured\/([^/]+)$/);
         if (featuredMatch && request.method === "PUT") {
           const id = decodeURIComponent(featuredMatch[1]);
           const rows = await env.DB.prepare("SELECT id, payload_json FROM content WHERE type = 'post'").all();
