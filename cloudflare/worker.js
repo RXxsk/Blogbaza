@@ -192,31 +192,48 @@ export default {
       }
 
       if (path === "/api/setup" && request.method === "POST") {
-        if (!env.ADMIN_SETUP_KEY || !env.AUTH_SECRET) {
-          return json({ success: false, error: "Faltan secretos de configuración en Cloudflare" }, 503);
+        let setupStage = "validate-secrets";
+        try {
+          if (!env.ADMIN_SETUP_KEY || !env.AUTH_SECRET) {
+            return json({ success: false, error: "Faltan secretos de configuración en Cloudflare" }, 503);
+          }
+          setupStage = "check-existing-admin";
+          if (await adminCount(env.DB) > 0) {
+            return json({ success: false, error: "La configuración inicial ya fue completada" }, 409);
+          }
+          setupStage = "validate-setup-key";
+          const setupKey = request.headers.get("X-Setup-Key") || "";
+          if (setupKey.length < 32 || setupKey !== env.ADMIN_SETUP_KEY) {
+            return json({ success: false, error: "Clave de configuración incorrecta" }, 401);
+          }
+          setupStage = "read-request-body";
+          const body = await readBody(request);
+          const username = String(body?.username || "").trim();
+          const password = String(body?.password || "");
+          if (username !== "rx_user") {
+            return json({ success: false, error: "El usuario inicial debe ser rx_user" }, 400);
+          }
+          if (password.length < 12 || password.length > 200) {
+            return json({ success: false, error: "La contraseña debe tener entre 12 y 200 caracteres" }, 400);
+          }
+          setupStage = "generate-admin-id";
+          const id = crypto.randomUUID();
+          setupStage = "hash-password";
+          const passwordHash = await hashPassword(password);
+          setupStage = "insert-admin";
+          await env.DB.prepare(
+            "INSERT INTO admin_users (id, username, password_hash, role) VALUES (?, ?, ?, 'admin')"
+          ).bind(id, username, passwordHash).run();
+          return json({ success: true, message: "Administrador inicial creado. Retira ADMIN_SETUP_KEY de los secretos del Worker." }, 201);
+        } catch (error) {
+          console.error("Blogbaza setup failed:", {
+            stage: setupStage,
+            name: error?.name || "Error",
+            message: error?.message || "Unknown error",
+            stack: error?.stack || null,
+          });
+          return json({ success: false, error: "Error interno durante la configuración inicial", stage: setupStage }, 500);
         }
-        if (await adminCount(env.DB) > 0) {
-          return json({ success: false, error: "La configuración inicial ya fue completada" }, 409);
-        }
-        const setupKey = request.headers.get("X-Setup-Key") || "";
-        if (setupKey.length < 32 || setupKey !== env.ADMIN_SETUP_KEY) {
-          return json({ success: false, error: "Clave de configuración incorrecta" }, 401);
-        }
-        const body = await readBody(request);
-        const username = String(body?.username || "").trim();
-        const password = String(body?.password || "");
-        if (username !== "rx_user") {
-          return json({ success: false, error: "El usuario inicial debe ser rx_user" }, 400);
-        }
-        if (password.length < 12 || password.length > 200) {
-          return json({ success: false, error: "La contraseña debe tener entre 12 y 200 caracteres" }, 400);
-        }
-        const id = crypto.randomUUID();
-        const passwordHash = await hashPassword(password);
-        await env.DB.prepare(
-          "INSERT INTO admin_users (id, username, password_hash, role) VALUES (?, ?, ?, 'admin')"
-        ).bind(id, username, passwordHash).run();
-        return json({ success: true, message: "Administrador inicial creado. Retira ADMIN_SETUP_KEY de los secretos del Worker." }, 201);
       }
 
       if (path === "/api/login" && request.method === "POST") {
