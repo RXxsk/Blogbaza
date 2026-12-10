@@ -1,0 +1,2 @@
+Deployment trigger for Cloudflare Workers Builds.
+This file is safe to keep and does not affect application behavior.
