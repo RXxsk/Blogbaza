@@ -889,58 +889,183 @@ async function ensureNewsSourceTables(db) {
   }
 }
 function parseXProfileTimeline(html) {
-  const marker = 'id="__NEXT_DATA__"';
-  const markerAt = html.indexOf(marker);
-  if (markerAt < 0) throw new Error("X no entregó el timeline público de esta cuenta.");
-  const start = html.indexOf(">", markerAt) + 1;
-  const end = html.indexOf("</script>", start);
-  if (start < 1 || end < 0) throw new Error("X devolvió un timeline incompleto.");
-  const data = JSON.parse(html.slice(start, end));
-  const entries = data?.props?.pageProps?.timeline?.entries;
-  if (!Array.isArray(entries)) throw new Error("El formato del timeline de X ha cambiado.");
-  const tweets = [], seen = new Set();
-  for (const entry of entries) {
-    const tweet = entry?.content?.tweet || entry?.content?.item?.content?.tweet;
-    if (!tweet) continue;
-    const id = String(tweet.id_str || tweet.id || "");
-    if (id.length < 5 || ![...id].every(char => char >= "0" && char <= "9") || seen.has(id)) continue;
-    seen.add(id); tweets.push(tweet);
+  const scripts = [...String(html || "").matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  const documents = [];
+  for (const match of scripts) {
+    const attrs = match[1] || "";
+    const body = (match[2] || "").trim();
+    if (!body || body.length > 5 * 1024 * 1024) continue;
+    if (/__NEXT_DATA__/i.test(attrs) || /application\/(?:ld\+)?json/i.test(attrs) ||
+        /__NEXT_DATA__|initialState|timeline/i.test(body.slice(0, 500))) {
+      try { documents.push(JSON.parse(body.replace(/^<!--|-->$/g, "").trim())); } catch {}
+    }
   }
+  const marker = html.indexOf('id="__NEXT_DATA__"');
+  if (marker >= 0 && !documents.length) {
+    const start = html.indexOf(">", marker) + 1;
+    const end = html.indexOf("</script", start);
+    if (start > 0 && end > start) {
+      try { documents.push(JSON.parse(html.slice(start, end))); } catch {}
+    }
+  }
+
+  const tweets = [], seen = new Set(), visited = new Set();
+  const addTweet = (candidate) => {
+    if (!candidate || typeof candidate !== "object") return;
+    const legacy = candidate.legacy || candidate;
+    const user = candidate.user || candidate.core?.user_results?.result?.legacy ||
+      candidate.core?.user_results?.result || legacy.user || {};
+    const id = String(candidate.rest_id || legacy.id_str || legacy.id || candidate.id_str || candidate.id || "");
+    const text = String(legacy.full_text || legacy.text || candidate.full_text || candidate.text || "").trim();
+    const screenName = String(user.screen_name || user.screenName || "").replace(/^@/, "");
+    if (!/^\d{5,}$/.test(id) || !text || seen.has(id)) return;
+    if (screenName && screenName.toLowerCase() !== "infoxbox_" && !/^[a-z0-9_]{1,15}$/i.test(screenName)) return;
+    seen.add(id);
+    tweets.push({
+      ...legacy, id_str:id, full_text:text,
+      created_at:legacy.created_at || candidate.created_at || candidate.createdAt,
+      user:{ ...user, screen_name:screenName || "InfoXbox_" },
+      mediaDetails:legacy.extended_entities?.media || candidate.mediaDetails || [],
+      photos:candidate.photos || []
+    });
+  };
+  const visit = (value, depth = 0) => {
+    if (!value || typeof value !== "object" || depth > 30 || visited.has(value)) return;
+    visited.add(value);
+    if (Array.isArray(value)) { for (const child of value) visit(child, depth + 1); return; }
+    if (value.rest_id || value.id_str || (value.id && (value.full_text || value.text || value.legacy))) addTweet(value);
+    for (const child of Object.values(value)) visit(child, depth + 1);
+  };
+  for (const document of documents) visit(document);
+  if (!tweets.length) throw new Error("X respondió, pero no se encontraron publicaciones reconocibles en su timeline.");
   return { tweets };
 }
+
+function decodeNewsXml(value) {
+  return String(value || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+}
+
+function parseXProfileRss(xml, handle) {
+  const entries = String(xml || "").match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi) || [];
+  const tweets = [], seen = new Set();
+  for (const entry of entries) {
+    const readTag = (name) => {
+      const match = entry.match(new RegExp("<(?:[\\w.-]+:)?" + name + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + name + "\\s*>", "i"));
+      return match ? decodeNewsXml(match[1]).trim() : "";
+    };
+    const linkMatch = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
+    const link = decodeNewsXml(linkMatch?.[1] || readTag("link") || readTag("guid"));
+    const idMatch = link.match(/\/status(?:es)?\/(\d+)/i) || readTag("guid").match(/(\d{5,})/);
+    const id = idMatch?.[1] || "";
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const description = readTag("description") || readTag("encoded") || readTag("content");
+    const title = readTag("title");
+    const text = (title && title.length > 8 ? title : description)
+      .replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+    const images = [];
+    const imageMatches = [
+      ...entry.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*\/?>/gi),
+      ...description.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)
+    ];
+    for (const match of imageMatches) {
+      try {
+        const image = new URL(decodeNewsXml(match[1]));
+        if (["pbs.twimg.com","video.twimg.com"].includes(image.hostname.toLowerCase()) && !images.some(item => item.url === image.href)) {
+          images.push({ url:image.href, source:"X" });
+        }
+      } catch {}
+    }
+    const date = readTag("pubDate") || readTag("published") || readTag("updated");
+    tweets.push({
+      id_str:id, full_text:text, created_at:date || new Date().toISOString(),
+      user:{ screen_name:handle }, photos:images.map(image => ({ url:image.url })),
+      mediaDetails:[], sourceUrl:link || "https://x.com/" + handle + "/status/" + id
+    });
+  }
+  if (!tweets.length) throw new Error("La fuente RSS alternativa no devolvió publicaciones válidas.");
+  return { tweets };
+}
+
+async function fetchXProfileTimeline(handle) {
+  const headers = {
+    "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml;q=0.9,*/*;q=0.8",
+    "Accept-Language":"es-MX,es;q=0.9,en;q=0.8",
+    "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  };
+  const endpoint = "https://syndication.twitter.com/srv/timeline-profile/screen-name/" + encodeURIComponent(handle);
+  let primaryError = "";
+  try {
+    const response = await fetch(endpoint, { headers, signal:AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error(response.status === 429 ? "X limitó temporalmente las consultas (HTTP 429)." : "X respondió HTTP " + response.status + ".");
+    const html = await response.text();
+    if (html.length > 5 * 1024 * 1024) throw new Error("La respuesta de X superó el tamaño permitido.");
+    return { ...parseXProfileTimeline(html), provider:"x-syndication" };
+  } catch (error) { primaryError = String(error?.message || error); }
+
+  const providers = [
+    "https://rsshub.app/twitter/user/" + encodeURIComponent(handle) + "?format=json",
+    "https://rsshub.cups.moe/twitter/user/" + encodeURIComponent(handle) + "?format=json"
+  ];
+  const fallbackErrors = [];
+  for (const url of providers) {
+    try {
+      const response = await fetch(url, { headers:{...headers, "Accept":"application/feed+json,application/json,application/rss+xml,application/xml,text/xml"}, signal:AbortSignal.timeout(12000) });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const body = await response.text();
+      if (body.length > 5 * 1024 * 1024) throw new Error("La respuesta superó el tamaño permitido.");
+      let tweets;
+      try {
+        const feed = JSON.parse(body);
+        const items = Array.isArray(feed.items) ? feed.items : Array.isArray(feed) ? feed : [];
+        tweets = items.map(item => {
+          const link = String(item.url || item.external_url || item.id || "");
+          const id = link.match(/\/status(?:es)?\/(\d+)/i)?.[1] || String(item.id || "").match(/(\d{5,})/)?.[1] || "";
+          const html = String(item.content_html || item.content_text || item.summary || item.description || "");
+          const text = String(item.title || html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+          const imageUrls = [...html.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)].map(match => match[1]);
+          if (!id || !text) return null;
+          return { id_str:id, full_text:text, created_at:item.date_published || item.date_modified || new Date().toISOString(),
+            user:{screen_name:handle}, photos:imageUrls.map(url => ({url})), mediaDetails:[], sourceUrl:link };
+        }).filter(Boolean);
+      } catch { tweets = parseXProfileRss(body, handle).tweets; }
+      if (!tweets.length) throw new Error("El feed no contiene publicaciones.");
+      return { tweets, provider:url.includes("rsshub.app") ? "rsshub" : "rsshub-mirror" };
+    } catch (error) { fallbackErrors.push(String(error?.message || error)); }
+  }
+  throw new Error("No se pudo obtener el timeline de @" + handle + ". X: " + primaryError + " | RSS: " + fallbackErrors.join(" / "));
+}
+
 async function syncNewsSource(db, source) {
   const handle = String(source.handle || "").replace(/^@/, "").trim();
   if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
-  const endpoint = "https://syndication.twitter.com/srv/timeline-profile/screen-name/" + encodeURIComponent(handle);
-  const response = await fetch(endpoint, {
-    headers: { "Accept":"text/html,application/xhtml+xml", "Accept-Language":"es-MX,es;q=0.9,en;q=0.8",
-      "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
-    signal: AbortSignal.timeout(15000)
-  });
-  if (!response.ok) throw new Error(response.status === 429 ? "X limitó temporalmente las consultas; se reintentará en la próxima sincronización." : "X respondió HTTP " + response.status + ".");
-  const html = await response.text();
-  if (html.length > 5 * 1024 * 1024) throw new Error("La respuesta de X superó el tamaño permitido.");
-  const timeline = parseXProfileTimeline(html);
+  const timeline = await fetchXProfileTimeline(handle);
   const candidates = timeline.tweets
-    .filter(tweet => String(tweet.user?.screen_name || "").toLowerCase() === handle.toLowerCase())
-    .filter(tweet => !tweet.in_reply_to_status_id_str).slice(0, 50);
+    .filter(tweet => !tweet.user?.screen_name || String(tweet.user.screen_name).toLowerCase() === handle.toLowerCase())
+    .filter(tweet => !tweet.in_reply_to_status_id_str && !tweet.in_reply_to_user_id_str).slice(0, 50);
+  if (!candidates.length) throw new Error("La fuente respondió, pero no hay publicaciones originales para importar.");
   let imported = 0, skipped = 0, imageErrors = 0;
   for (let offset = 0; offset < candidates.length; offset += 5) {
     const batch = candidates.slice(offset, offset + 5);
     const prepared = await Promise.all(batch.map(async tweet => {
       const externalId = String(tweet.id_str || tweet.id);
       const text = String(tweet.full_text || tweet.text || "").trim();
-      const url = "https://x.com/" + handle + "/status/" + externalId;
+      const url = tweet.sourceUrl || "https://x.com/" + handle + "/status/" + externalId;
       let images = [];
-      const hasMedia = (Array.isArray(tweet.mediaDetails) && tweet.mediaDetails.length) || (Array.isArray(tweet.photos) && tweet.photos.length);
-      if (hasMedia) {
-        try { images = (await extractXPostImage(externalId)).images || []; }
-        catch {
-          imageErrors++;
-          const media = [...(Array.isArray(tweet.mediaDetails) ? tweet.mediaDetails : []), ...(Array.isArray(tweet.photos) ? tweet.photos : [])];
-          images = media.map(item => item.media_url_https || item.url).filter(value => {
-            try { return new URL(value).hostname.toLowerCase() === "pbs.twimg.com"; } catch { return false; }
-          }).map(value => ({ url:value, source:"X" }));
+      const media = [...(Array.isArray(tweet.mediaDetails) ? tweet.mediaDetails : []), ...(Array.isArray(tweet.photos) ? tweet.photos : [])];
+      if (media.length) {
+        images = media.map(item => item.media_url_https || item.media_url || item.url).filter(value => {
+          try { return ["pbs.twimg.com","video.twimg.com"].includes(new URL(value).hostname.toLowerCase()); } catch { return false; }
+        }).map(value => ({url:value,source:"X"}));
+        if (!images.length && timeline.provider === "x-syndication") {
+          try { images = (await extractXPostImage(externalId)).images || []; }
+          catch { imageErrors++; }
         }
       }
       return { externalId, text, url, images, createdAt:tweet.created_at || new Date().toISOString() };
@@ -951,24 +1076,26 @@ async function syncNewsSource(db, source) {
         .bind(source.id, item.externalId).first();
       if (exists) { skipped++; continue; }
       const id = "x_" + item.externalId;
-      const title = item.text.split("https://")[0].replace(/\\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
+      const title = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
       const image = item.images[0]?.url || "";
-      const publishedAt = new Date(item.createdAt).toISOString(), now = new Date().toISOString();
+      const parsedDate = new Date(item.createdAt);
+      const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
+      const now = new Date().toISOString();
       const payload = { id, titulo:title, title, subtitulo:item.text, contenido:item.text, content:item.text,
         fecha:publishedAt, date:publishedAt, autor:"@"+handle, author:"@"+handle,
         categoria:"Xbox", category:"Xbox", coverUrl:image, imagen:image, image,
         sourcePlatform:"x", sourceHandle:handle, sourceUrl:item.url, externalId:item.externalId, sourceImages:item.images };
-      await db.prepare("INSERT OR IGNORE INTO content (id,type,title,payload_json,created_at,updated_at,published,views) VALUES (?,'news',?,?,?,?,1,0)")
+      const inserted = await db.prepare("INSERT OR IGNORE INTO content (id,type,title,payload_json,created_at,updated_at,published,views) VALUES (?,'news',?,?,?,?,1,0)")
         .bind(id,title,JSON.stringify(payload),publishedAt,now).run();
       await db.prepare("INSERT OR IGNORE INTO news_source_posts (source_id,external_id,content_id,published_at,imported_at) VALUES (?,?,?,?,?)")
         .bind(source.id,item.externalId,id,publishedAt,now).run();
-      imported++;
+      if (inserted.meta?.changes) imported++; else skipped++;
     }
   }
   const now = new Date().toISOString();
   await db.prepare("UPDATE news_sources SET last_synced_at=?,last_error=NULL,imported_count=imported_count+? WHERE id=?")
     .bind(now,imported,source.id).run();
-  return { sourceId:source.id, handle, fetched:candidates.length, imported, skipped, imageErrors, lastSyncedAt:now };
+  return { sourceId:source.id, handle, provider:timeline.provider, fetched:candidates.length, imported, skipped, imageErrors, lastSyncedAt:now };
 }
 async function syncActiveNewsSources(db) {
   await ensureNewsSourceTables(db);
