@@ -560,6 +560,7 @@
     </div>
   </div>
 
+  <script src="data-loader.js"></script>
   <script src="script.js"></script>
   <script>
     // URL del servidor principal en Render
@@ -632,23 +633,10 @@
      */
     async function fetchVideos() {
       const container = document.getElementById('videosGridContainer');
-      let data = [];
 
       try {
-        try {
-          // Intento 1: Servidor principal en Render
-          const response = await fetch(`${API_BASE_URL}/api/videos`);
-          if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-          data = await response.json();
-        } catch (err) {
-          console.warn('Render no disponible para videos, cargando respaldo desde GitHub...');
-          // Intento 2 (Respaldo): Archivo JSON estático alojado en GitHub
-          const fallbackResponse = await fetch(`${FALLBACK_JSON_URL}/videos.json`);
-          if (!fallbackResponse.ok) throw new Error('Error al cargar respaldo de GitHub');
-          data = await fallbackResponse.json();
-        }
-
-        allVideosData = Array.isArray(data) ? data : (data.videos || []);
+        const result = await window.BlogbazaDataLoader.getContent('videos');
+        allVideosData = result.items;
         renderVideosGrid(allVideosData);
 
       } catch (error) {
