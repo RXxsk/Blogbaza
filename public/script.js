@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (currentPath.endsWith('index.html') || currentPath === '/' || currentPath === '') {
     loadHomeData();
-  } else if (currentPath.endsWith('noticias.html')) {
+  } else if (currentPath.endsWith('noticias.html') && !window.BlogbazaNewsPageOwnsNews) {
     loadNoticiasPage();
   } else if (currentPath.endsWith('posts.html')) {
     loadPostsPage();
