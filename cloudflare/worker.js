@@ -1176,7 +1176,7 @@ async function syncNewsSource(db, source, options = {}) {
   const handle = String(source.handle || "").replace(/^@/, "").trim();
   const isRss = String(source.platform || "").toLowerCase() === "rss";
   if (!isRss && !/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
-  const timeline = isRss ? await fetchRssNewsFeed(source.feed_url || (handle === "vandal" ? "https://vandal.elespanol.com/xml.cgi" : "")) : await fetchXProfileTimeline(handle, options);
+  const timeline = options.timeline || (isRss ? await fetchRssNewsFeed(source.feed_url || (handle === "vandal" ? "https://vandal.elespanol.com/xml.cgi" : "")) : await fetchXProfileTimeline(handle, options));
   const candidates = timeline.tweets
     .filter(tweet => isRss || !tweet.user?.screen_name || String(tweet.user.screen_name).toLowerCase() === handle.toLowerCase())
     .filter(tweet => isRss || (!tweet.in_reply_to_status_id_str && !tweet.in_reply_to_user_id_str))
@@ -1615,6 +1615,52 @@ export default {
               .bind(id,handle,String(body?.displayName || handle).slice(0,80),new Date().toISOString()).run();
           } catch { return json({ success:false,error:"Esta fuente ya está registrada." },409); }
           return json({ success:true,id,handle,platform:"x" },201);
+        }
+        const resetVandalMatch = path.match(/^\/api\/admin\/news-sources\/([^/]+)\/reset-vandal$/);
+        if (resetVandalMatch && request.method === "POST") {
+          await ensureNewsSourceTables(env.DB);
+          const sourceId = decodeURIComponent(resetVandalMatch[1]);
+          const source = await env.DB.prepare("SELECT * FROM news_sources WHERE id=? LIMIT 1").bind(sourceId).first();
+          if (!source) return json({success:false,error:"Fuente no encontrada."},404);
+          if (String(source.platform || "").toLowerCase() !== "rss" || String(source.handle || "").toLowerCase() !== "vandal") {
+            return json({success:false,error:"Esta operación solo está permitida para la fuente RSS de Vandal."},400);
+          }
+          const body = await readBody(request);
+          if (body?.confirm !== "BORRAR_PUBLICACIONES_VANDAL") {
+            return json({success:false,error:"Falta la confirmación explícita para limpiar las publicaciones de Vandal."},400);
+          }
+          const outcome = await withNewsSourceSyncLock(env.DB, source, async () => {
+            // Comprobar que el RSS está disponible y trae contenido antes de borrar registros.
+            const timeline = await fetchRssNewsFeed(source.feed_url || "https://vandal.elespanol.com/xml.cgi");
+            if (!Array.isArray(timeline.tweets) || timeline.tweets.length === 0) {
+              throw new Error("El RSS no devolvió noticias; no se eliminó ninguna publicación.");
+            }
+            const linked = await env.DB.prepare(
+              `SELECT c.id, c.payload_json,
+                (SELECT COUNT(*) FROM news_source_posts other WHERE other.content_id=c.id AND other.source_id<>?) AS other_links
+               FROM content c INNER JOIN news_source_posts p ON p.content_id=c.id
+               WHERE p.source_id=? AND c.type='news'`
+            ).bind(sourceId,sourceId).all();
+            const idsToDelete = [];
+            for (const row of linked.results || []) {
+              try {
+                const payload = JSON.parse(row.payload_json || "{}");
+                if (String(payload.sourcePlatform || "").toLowerCase() === "rss" && Number(row.other_links || 0) === 0) {
+                  idsToDelete.push(row.id);
+                }
+              } catch {}
+            }
+            let deleted = 0;
+            for (const id of idsToDelete) {
+              const result = await env.DB.prepare("DELETE FROM content WHERE id=? AND type='news'").bind(id).run();
+              deleted += Number(result.meta?.changes || 0);
+            }
+            await env.DB.prepare("DELETE FROM news_source_posts WHERE source_id=?").bind(sourceId).run();
+            const sync = await syncNewsSource(env.DB, source, {timeline});
+            return {sourceId,handle:source.handle,deleted,imported:sync.imported,skipped:sync.skipped,fetched:sync.fetched};
+          });
+          if (outcome?.locked) return json({success:false,busy:true,error:"Esta fuente ya se está sincronizando. Inténtalo de nuevo en unos minutos."},409);
+          return json({success:true,outcome});
         }
         const backfillMatch = path.match(/^\/api\/admin\/news-sources\/([^/]+)\/backfill$/);
         if (backfillMatch && request.method === "POST") {
