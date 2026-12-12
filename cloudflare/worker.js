@@ -1537,7 +1537,7 @@ export default {
           } catch { return json({ success:false,error:"Esta fuente ya está registrada." },409); }
           return json({ success:true,id,handle },201);
         }
-        const backfillMatch = path.match(/^\\/api\\/admin\\/news-sources\\/([^/]+)\\/backfill$/);
+        const backfillMatch = path.match(/^\/api\/admin\/news-sources\/([^/]+)\/backfill$/);
         if (backfillMatch && request.method === "POST") {
           await ensureNewsSourceTables(env.DB);
           const sourceId = decodeURIComponent(backfillMatch[1]);
