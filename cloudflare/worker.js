@@ -1024,6 +1024,49 @@ function parseXProfileRss(xml, handle) {
   return { tweets };
 }
 
+async function fetchRssNewsFeed(feedUrl) {
+  const parsed = new URL(String(feedUrl || ""));
+  if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== "vandal.elespanol.com" || parsed.pathname !== "/xml.cgi") throw new Error("La dirección del RSS de Vandal no es válida.");
+  const response = await fetch(parsed.toString(), {
+    headers: {"Accept":"application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.8","Accept-Language":"es-MX,es;q=0.9","User-Agent":"Mozilla/5.0 (compatible; BlogbazaNewsRSS/1.0)"},
+    signal:AbortSignal.timeout(15000), cf:{cacheTtl:300,cacheEverything:false}
+  });
+  if (!response.ok) throw new Error("Vandal RSS respondió HTTP " + response.status + ".");
+  const xml = await response.text();
+  if (xml.length > 5 * 1024 * 1024) throw new Error("El RSS de Vandal supera el tamaño permitido.");
+  const entries = xml.match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi) || [];
+  const items = [], seen = new Set();
+  for (const entry of entries.slice(0,100)) {
+    const read = name => {
+      const match = entry.match(new RegExp("<(?:[\\w.-]+:)?" + name + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + name + "\\s*>", "i"));
+      return match ? decodeNewsXml(match[1]).trim() : "";
+    };
+    const linkTag = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
+    const link = decodeNewsXml(linkTag?.[1] || read("link") || read("guid") || "");
+    const externalId = String(read("guid") || read("id") || link).trim();
+    if (!externalId || seen.has(externalId)) continue;
+    seen.add(externalId);
+    const title = htmlToNewsPlainText(read("title"));
+    const rawDescription = read("encoded") || read("content") || read("description") || read("summary");
+    const description = htmlToNewsPlainText(rawDescription, true);
+    const text = [title,description].filter(Boolean).join("\n\n");
+    if (!text) continue;
+    const photos = [], imageSeen = new Set();
+    const addImage = raw => {
+      try {
+        const image = new URL(decodeNewsXml(raw), link || parsed.toString());
+        if (!["http:","https:"].includes(image.protocol) || image.username || image.password || imageSeen.has(image.href)) return;
+        imageSeen.add(image.href); photos.push({type:"image",url:image.href,source:"Vandal RSS"});
+      } catch {}
+    };
+    for (const match of entry.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*\/?\s*>/gi)) addImage(match[1]);
+    for (const match of rawDescription.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)) addImage(match[1]);
+    items.push({id_str:externalId,full_text:text,created_at:read("pubDate")||read("published")||read("updated")||new Date().toISOString(),user:{screen_name:"Vandal"},photos,mediaDetails:[],sourceUrl:link||parsed.toString()});
+  }
+  if (!items.length) throw new Error("El RSS de Vandal no devolvió noticias válidas.");
+  return {tweets:items,provider:"vandal-rss"};
+}
+
 async function fetchXProfileTimeline(handle, options = {}) {
   const headers = {
     "Accept":"application/feed+json,application/json,application/rss+xml,application/atom+xml,application/xml,text/xml,text/html;q=0.9,*/*;q=0.8",
@@ -1129,10 +1172,11 @@ async function fetchXProfileTimeline(handle, options = {}) {
 async function syncNewsSource(db, source, options = {}) {
   const handle = String(source.handle || "").replace(/^@/, "").trim();
   if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
-  const timeline = await fetchXProfileTimeline(handle, options);
+  const isRss = String(source.platform || "").toLowerCase() === "rss";
+  const timeline = isRss ? await fetchRssNewsFeed(source.feed_url || "https://vandal.elespanol.com/xml.cgi") : await fetchXProfileTimeline(handle, options);
   const candidates = timeline.tweets
-    .filter(tweet => !tweet.user?.screen_name || String(tweet.user.screen_name).toLowerCase() === handle.toLowerCase())
-    .filter(tweet => !tweet.in_reply_to_status_id_str && !tweet.in_reply_to_user_id_str)
+    .filter(tweet => isRss || !tweet.user?.screen_name || String(tweet.user.screen_name).toLowerCase() === handle.toLowerCase())
+    .filter(tweet => isRss || (!tweet.in_reply_to_status_id_str && !tweet.in_reply_to_user_id_str))
     .slice(0, options.history ? 100 : 50);
   if (!candidates.length) throw new Error("La fuente respondió, pero no hay publicaciones originales para importar.");
   let imported = 0, skipped = 0, imageErrors = 0;
@@ -1143,7 +1187,7 @@ async function syncNewsSource(db, source, options = {}) {
       let text = String(tweet.full_text || tweet.text || "").trim();
       // Algunos proveedores del timeline devuelven un resumen terminado en "...".
       // En ese caso consultar el endpoint individual de X para recuperar el texto íntegro.
-      if (/(?:\.\.\.|…)$/.test(text)) {
+      if (!isRss && /(?:\.\.\.|…)$/.test(text)) {
         try {
           const fullText = await fetchXPostFullText(externalId);
           if (fullText.length > text.length) text = fullText;
@@ -1154,7 +1198,11 @@ async function syncNewsSource(db, source, options = {}) {
       const url = tweet.sourceUrl || "https://x.com/" + handle + "/status/" + externalId;
       let sourceMedia = [];
       const media = [...(Array.isArray(tweet.mediaDetails)?tweet.mediaDetails:[]),...(Array.isArray(tweet.photos)?tweet.photos:[])];
-      for (const entry of media) {
+      if (isRss) for (const entry of media) {
+        const raw = typeof entry === "string" ? entry : entry?.url || entry?.media_url || "";
+        try { const image = new URL(raw); if (["http:","https:"].includes(image.protocol) && !sourceMedia.some(item => item.url === image.href)) sourceMedia.push({type:"image",url:image.href,source:"Vandal RSS"}); } catch {}
+      }
+      for (const entry of isRss ? [] : media) {
         const raw = typeof entry === "string" ? entry : entry?.media_url_https || entry?.media_url || entry?.url || "";
         const type = String(entry?.type || "").toLowerCase();
         if (type === "video" || type === "animated_gif") {
@@ -1170,7 +1218,7 @@ async function syncNewsSource(db, source, options = {}) {
       }
       sourceMedia=[...new Map(sourceMedia.filter(x=>x.url||x.poster).map(x=>[x.url||x.poster,x])).values()];
       const hasMediaHint=media.length>0||/pic\.twitter\.com|pbs\.twimg\.com|video\.twimg\.com/i.test(text);
-      if (hasMediaHint || media.length) {
+      if (!isRss && (hasMediaHint || media.length)) {
         try { const recovered=await fetchXPostMedia(externalId); if(recovered.media.length) sourceMedia=recovered.media;
           if(recovered.postText.length>text.length&&/(?:\.\.\.|…)$/ .test(text)) text=recovered.postText;
         } catch(error) { if(hasMediaHint||media.length) imageErrors++; console.warn("Blogbaza: no se pudieron recuperar los medios de X",externalId,error?.message||error); }
@@ -1250,8 +1298,8 @@ async function syncNewsSource(db, source, options = {}) {
         skipped++;
         continue;
       }
-      const id = "x_" + item.externalId;
-      const isInfoXbox = String(handle || "").toLowerCase() === "infoxbox_";
+      const id = isRss ? "rss_" + Array.from(new TextEncoder().encode(item.externalId)).map(byte => byte.toString(16).padStart(2,"0")).join("").slice(0,180) : "x_" + item.externalId;
+      const isInfoXbox = !isRss && String(handle || "").toLowerCase() === "infoxbox_";
       const splitText = isInfoXbox ? splitInfoXboxPostText(item.text) : null;
       const title = (splitText?.title || item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim()) || "Publicación de @" + handle;
       const description = isInfoXbox ? splitText.description : item.text;
@@ -1265,7 +1313,7 @@ async function syncNewsSource(db, source, options = {}) {
         ...(isInfoXbox ? { sourceOriginalText:item.text } : {}),
         fecha:publishedAt, date:publishedAt, autor:"@"+handle, author:"@"+handle,
         categoria:"Xbox", category:"Xbox", coverUrl:previewImage, imagen:previewImage, image:previewImage,
-        sourcePlatform:"x", sourceHandle:handle, sourceUrl:item.url, externalId:item.externalId,
+        sourcePlatform:isRss ? "rss" : "x", sourceHandle:isRss ? (source.display_name || "Vandal") : handle, sourceUrl:item.url, externalId:item.externalId,
         sourceImages:item.images, sourceVideos:item.videos, sourceMedia:item.sourceMedia };
       const inserted = await db.prepare("INSERT OR IGNORE INTO content (id,type,title,payload_json,created_at,updated_at,published,views) VALUES (?,'news',?,?,?,?,1,0)")
         .bind(id,title,JSON.stringify(payload),publishedAt,now).run();
@@ -1528,6 +1576,12 @@ export default {
         if (path === "/api/admin/news-sources" && request.method === "POST") {
           await ensureNewsSourceTables(env.DB);
           const body = await readBody(request);
+          if (String(body?.platform || "").toLowerCase() === "rss" && String(body?.source || "").toLowerCase() === "vandal") {
+            const id = "rss_vandal";
+            try { await env.DB.prepare("INSERT INTO news_sources (id,platform,handle,display_name,active,created_at) VALUES (?,'rss','vandal','Vandal',1,?)").bind(id,new Date().toISOString()).run(); }
+            catch { return json({success:false,error:"El RSS de Vandal ya está registrado."},409); }
+            return json({success:true,id,handle:"vandal",platform:"rss"},201);
+          }
           const handle = String(body?.handle || "").replace(/^@/, "").trim();
           if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) return json({ success:false,error:"Usuario de X no válido." },400);
           const id = "x_" + handle.toLowerCase();
@@ -1535,7 +1589,7 @@ export default {
             await env.DB.prepare("INSERT INTO news_sources (id,platform,handle,display_name,active,created_at) VALUES (?,'x',?,?,1,?)")
               .bind(id,handle,String(body?.displayName || handle).slice(0,80),new Date().toISOString()).run();
           } catch { return json({ success:false,error:"Esta fuente ya está registrada." },409); }
-          return json({ success:true,id,handle },201);
+          return json({ success:true,id,handle,platform:"x" },201);
         }
         const backfillMatch = path.match(/^\/api\/admin\/news-sources\/([^/]+)\/backfill$/);
         if (backfillMatch && request.method === "POST") {
