@@ -43,6 +43,25 @@
           else link.removeAttribute('aria-current');
         });
       }
+      if (nav && !nav.dataset.blogbazaMotionBound) {
+        nav.dataset.blogbazaMotionBound = 'true';
+        nav.addEventListener('click', function (event) {
+          const link = event.target.closest('a.mobile-nav-item');
+          if (!link || event.defaultPrevented || event.button !== 0 ||
+              event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+              (link.target && link.target !== '_self')) return;
+          const destination = link.getAttribute('href');
+          if (!destination || destination.charAt(0) === '#') return;
+          const current = window.location.pathname.split('/').pop() || 'index.html';
+          if (destination.split('/').pop() === current) return;
+          event.preventDefault();
+          nav.classList.add('is-transitioning');
+          link.classList.add('is-selected');
+          window.setTimeout(function () {
+            window.location.assign(destination);
+          }, 130);
+        });
+      }
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     } catch (error) {
       console.error('Blogbaza: error al cargar la navegación móvil compartida.', error);
