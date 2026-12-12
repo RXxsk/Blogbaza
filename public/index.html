@@ -453,6 +453,14 @@
       border:1px solid rgba(85,190,120,.28);
       box-shadow:inset 0 0 22px rgba(16,124,16,.12);
     }
+    .home-page .home-repo-action {
+      display:inline-flex;flex:1;min-width:130px;min-height:42px;
+      align-items:center;justify-content:center;gap:7px;padding:10px 12px;
+      border-radius:8px;font-size:.85rem;font-weight:650;text-decoration:none;
+      box-sizing:border-box;
+    }
+    .home-page .home-repo-download {background:var(--primary-green,#107c10);color:#fff;border:1px solid var(--primary-green,#107c10);}
+    .home-page .home-repo-official {background:rgba(16,124,16,.12);color:var(--primary-green,#107c10);border:1px solid rgba(16,124,16,.3);}
     .home-page .source-app-name {
       white-space:normal; overflow-wrap:anywhere; line-height:1.35;
       font-size:.96rem; font-weight:750; letter-spacing:-.01em;
@@ -952,7 +960,7 @@
                 versionLabel.style.cssText = 'font-size:0.7rem;color:var(--text-secondary);';
                 versionLabel.textContent = version;
 
-                const openDetails = () => showRepoModal(name, logo, desc, extDesc, download, version);
+                const openDetails = () => showRepoModal(repo);
                 card.addEventListener('click', openDetails);
                 card.addEventListener('keydown', event => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -1033,26 +1041,89 @@
       openUniversalModal(html);
     }
 
-    function showRepoModal(name, logo, desc, extDesc, downloadUrl, version) {
+    function showRepoModal(item) {
+      if (!item || typeof item !== 'object') return;
+      window.currentActiveRepo = item;
+
+      const title = item.titulo || item.title || 'Sin título';
+      const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
+      const extendedDesc = item.extendedDesc || item.content || desc;
+      const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
+      const logo = item.logoUrl || item.avatar || item.logo || '';
+      const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
+      const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
+      const version = item.version ? 'v' + item.version : '';
+      const safeUrl = value => {
+        try {
+          const url = new URL(String(value || '').trim());
+          return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+        } catch { return ''; }
+      };
+      const safeBanner = safeUrl(banner);
+      const safeLogo = safeUrl(logo);
+      const webUrl = safeUrl(item.webUrl || item.website);
+      const rawDownloads = Array.isArray(item.downloads) ? item.downloads : [];
+      const downloads = rawDownloads.map(entry => ({
+        label: entry?.label || entry?.name || entry?.filename || 'Descargar',
+        url: safeUrl(entry?.url)
+      })).filter(entry => entry.url);
+      const singleDownload = safeUrl(item.downloadUrl);
+      const releaseNotes = safeUrl(item.releaseNotesUrl);
+      const emulatorMeta = item.tipo === 'emulador' ? `
+        <div style="display:grid;gap:8px;margin:0 0 20px;padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface,rgba(255,255,255,.03));">
+          ${item.fecha ? '<p style="margin:0;"><strong>Release date:</strong> ' + escapeHTML(item.fecha) + '</p>' : ''}
+          ${item.firstReleaseDate ? '<p style="margin:0;"><strong>First release:</strong> ' + escapeHTML(item.firstReleaseDate) + '</p>' : ''}
+          ${item.releaseTag ? '<p style="margin:0;"><strong>Release tag:</strong> ' + escapeHTML(item.releaseTag) + '</p>' : ''}
+          ${item.desarrollador ? '<p style="margin:0;"><strong>Developer:</strong> ' + escapeHTML(item.desarrollador) + '</p>' : ''}
+          ${item.by ? '<p style="margin:0;"><strong>UWP Port by:</strong> ' + escapeHTML(item.by) + '</p>' : ''}
+          ${item.compatibilidad ? '<p style="margin:0;"><strong>Compatibility:</strong> ' + escapeHTML(item.compatibilidad) + '</p>' : ''}
+          ${item.maintainers ? '<p style="margin:0;"><strong>Maintainers:</strong> ' + escapeHTML(item.maintainers) + '</p>' : ''}
+          ${item.requisitos ? '<p style="margin:0;"><strong>Requirements:</strong> ' + escapeHTML(item.requisitos) + '</p>' : ''}
+          ${item.features ? '<p style="margin:0;"><strong>Features:</strong> ' + escapeHTML(item.features) + '</p>' : ''}
+        </div>` : '';
+
+      const actionLinks = [
+        ...(downloads.length > 1 ? [`<details style="position:relative;flex:1;min-width:150px;"><summary class="home-repo-action home-repo-download" style="cursor:pointer;list-style:none;">Descargas <i data-lucide="download"></i> <i data-lucide="chevron-down"></i></summary><div style="display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto;padding:7px;background:var(--bg-card,#1e1e2f);border:1px solid var(--border-color);border-radius:10px;">${downloads.map(entry => '<a href="' + escapeHTML(entry.url) + '" target="_blank" rel="noopener noreferrer" style="padding:8px;color:var(--text-main);text-decoration:none;">' + escapeHTML(entry.label) + '</a>').join('')}</div></details>`] : []),
+        ...(downloads.length === 1 || (!downloads.length && singleDownload) ? ['<a href="' + escapeHTML(downloads.length === 1 ? downloads[0].url : singleDownload) + '" class="home-repo-action home-repo-download" target="_blank" rel="noopener noreferrer">Descargar <i data-lucide="download"></i></a>'] : []),
+        ...(releaseNotes ? ['<a href="' + escapeHTML(releaseNotes) + '" class="home-repo-action home-repo-official" target="_blank" rel="noopener noreferrer">Notas de versión <i data-lucide="file-text"></i></a>'] : []),
+        ...(webUrl ? ['<a href="' + escapeHTML(webUrl) + '" class="home-repo-action home-repo-official" target="_blank" rel="noopener noreferrer">Visitar sitio web <i data-lucide="external-link"></i></a>'] : [])
+      ].join('');
+
       const html = `
-        <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
-          <img src="${logo}" style="width:64px; height:64px; border-radius:12px; object-fit:cover; border:1px solid var(--border-color);">
-          <div>
-            <h2 style="margin:0 0 4px 0; color:#fff; font-size:1.2rem;">${name}</h2>
-            <span style="font-size:0.8rem; background: rgba(16,124,16,0.2); color: var(--primary-green); padding:2px 8px; border-radius:4px; font-weight:bold;">${version}</span>
+        ${safeBanner ? '<img src="' + escapeHTML(safeBanner) + '" alt="Banner" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:18px;">' : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            ${safeLogo ? '<img src="' + escapeHTML(safeLogo) + '" alt="Logo" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--border-color);">' : ''}
+            <div style="min-width:0;">
+              <h2 style="margin:0;font-size:1.3rem;color:var(--text-main);overflow-wrap:anywhere;">${escapeHTML(title)} ${version ? '<span style="font-size:.9rem;color:var(--primary-green);">(' + escapeHTML(version) + ')</span>' : ''}</h2>
+              <p style="margin:4px 0 0;font-size:.85rem;color:var(--text-muted);">${authorLabel}: <strong>${escapeHTML(author)}</strong></p>
+            </div>
           </div>
+          <button type="button" onclick="shareHomeRepoModal()" style="flex-shrink:0;color:#107C10;font-size:13px;font-weight:600;padding:8px 12px;border-radius:12px;background:rgba(16,124,16,.12);border:1px solid rgba(16,124,16,.25);cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="share-2"></i> Compartir</button>
         </div>
-        <p style="color: var(--text-secondary); font-size:0.9rem; margin-bottom:15px;">${desc}</p>
-        <div style="background: rgba(15,23,42,0.5); padding:12px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px; font-size:0.88rem; line-height:1.5;">
-          ${extDesc}
-        </div>
-        ${downloadUrl && downloadUrl !== '#' ? `
-          <a href="${downloadUrl}" target="_blank" style="display:block; text-align:center; background: var(--primary-green); color:#fff; padding:10px; border-radius:8px; text-decoration:none; font-weight:bold;">
-            <i data-lucide="download"></i> Descargar / Ver Enlace
-          </a>
-        ` : ''}
+        <p style="margin:0 0 15px;color:var(--text-secondary);font-size:.9rem;line-height:1.5;">${escapeHTML(desc)}</p>
+        <div style="margin-bottom:24px;color:var(--text-main);line-height:1.6;font-size:.95rem;overflow-wrap:anywhere;">${escapeHTML(extendedDesc).replace(/\\n/g, '<br>')}</div>
+        ${emulatorMeta}
+        ${actionLinks ? '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-color,#333);padding-top:18px;">' + actionLinks + '</div>' : ''}
       `;
       openUniversalModal(html);
+    }
+
+    function shareHomeRepoModal() {
+      const item = window.currentActiveRepo || {};
+      const repoId = item._id || item.id || '';
+      const shareTitle = item.titulo || item.title || document.title;
+      const slug = String(shareTitle).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'publicacion';
+      const shareUrl = window.location.origin + '/share/repos/' + encodeURIComponent(slug) + '?id=' + encodeURIComponent(repoId);
+      const category = String(item.categoria || item.category || item.categorySlug || '').trim().toLowerCase();
+      const shareText = ['emuladores', 'emulator', 'emulators'].includes(category)
+        ? 'Mira este emulador: ' + shareTitle : 'Mira esta herramienta: ' + shareTitle;
+      if (navigator.share) {
+        navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(() => {});
+      } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => alert('¡Enlace del repositorio copiado al portapapeles!\\n' + shareUrl)).catch(() => {});
+      }
     }
 
     // Lógica del Carrusel de Videos automático con intervalos de segundos
