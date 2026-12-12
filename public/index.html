@@ -294,6 +294,38 @@
       --home-space-4: 32px;
     }
     .home-page .hero-section { padding: clamp(28px, 6vw, 64px) 16px 28px; }
+    /* Bienvenida panorámica: fondo independiente del encabezado Home */
+    .home-welcome-backdrop {
+      position:relative; isolation:isolate; overflow:hidden;
+      width:100%; min-height:clamp(320px, 42vw, 470px);
+      display:flex; align-items:center; padding:clamp(48px,8vw,88px) 20px 76px;
+      background:
+        linear-gradient(90deg,rgba(7,14,10,.94) 0%,rgba(7,14,10,.78) 48%,rgba(7,14,10,.28) 100%),
+        linear-gradient(0deg,rgba(9,16,12,.98) 0%,rgba(9,16,12,.08) 48%,rgba(9,16,12,.18) 100%),
+        url('blogpre.jpg') center 46% / cover no-repeat;
+      border-top:1px solid rgba(255,255,255,.045);
+      box-shadow:inset 0 18px 36px rgba(0,0,0,.16);
+    }
+    .home-welcome-backdrop:after {
+      content:""; position:absolute; z-index:-1; left:0; right:0; bottom:-1px; height:58px;
+      background:linear-gradient(180deg,rgba(13,20,16,0),var(--bg-primary,#0b100d) 92%);
+      clip-path:polygon(0 38%,18% 58%,38% 44%,60% 70%,80% 48%,100% 62%,100% 100%,0 100%);
+      pointer-events:none;
+    }
+    .home-welcome-inner { width:min(100%,1120px); margin:0 auto; }
+    .home-welcome-copy { max-width:650px; }
+    .home-welcome-copy .tag { display:inline-flex; margin-bottom:12px; }
+    .home-welcome-copy h2 {
+      margin:0 0 12px; color:#fff; font-size:clamp(1.9rem,5vw,3.25rem);
+      line-height:1.08; letter-spacing:-.04em; text-shadow:0 3px 22px rgba(0,0,0,.38);
+    }
+    .home-welcome-copy p {
+      max-width:590px; margin:0; color:rgba(255,255,255,.86);
+      font-size:clamp(.96rem,2vw,1.08rem); line-height:1.7;
+      text-shadow:0 2px 12px rgba(0,0,0,.42);
+    }
+    .home-welcome-copy .home-featured-actions { margin-top:22px; }
+    .home-page main.content-section { position:relative; z-index:1; padding-top:28px; }
     .home-page .hero-container { width: min(100%, 1120px); }
     .home-page .hero-badge { margin-bottom: 14px; }
     .home-page .hero-title { font-size: clamp(2.2rem, 8vw, 4rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 850; }
@@ -484,22 +516,21 @@
         </a>
       </div>
 
-      <!-- Tarjeta Presentación Estática (Fija) -->
-<div class="featured-card">
-  <div class="featured-media">
-    <img src="blogpre.jpg" alt="Presentación del Blog" style="width:100%; height:100%; object-fit:cover;">
-  </div>
-  <div class="featured-info">
-    <span class="tag">Recarga Tus Baterías</span>
-    <h2>Bienvenidos al Baza Blog</h2>
-    <p>Explora nuestros artículos técnicos, guías, preservación, emulación, noticias recientes y videos exclusivos.</p>
-    <div class="home-featured-actions">
-      <a href="posts.html" class="btn-read-more home-primary-cta">Explorar Posts→</a>
-      <span style="font-size: 0.85rem; color: var(--text-secondary);">Portal Oficial</span>
     </div>
-  </div>
-</div>
+  </section>
 
+  <!-- BIENVENIDA PANORÁMICA: SECCIÓN INDEPENDIENTE DEL ENCABEZADO HOME -->
+  <section class="home-welcome-backdrop" aria-label="Bienvenida al Baza Blog">
+    <div class="home-welcome-inner">
+      <div class="home-welcome-copy">
+        <span class="tag">Recarga Tus Baterías</span>
+        <h2>Bienvenidos al Baza Blog</h2>
+        <p>Explora nuestros artículos técnicos, guías, preservación, emulación, noticias recientes y videos exclusivos.</p>
+        <div class="home-featured-actions">
+          <a href="posts.html" class="btn-read-more home-primary-cta">Explorar Posts→</a>
+          <span style="font-size:0.85rem;color:rgba(255,255,255,.78);">Portal Oficial</span>
+        </div>
+      </div>
     </div>
   </section>
 
