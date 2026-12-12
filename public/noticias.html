@@ -421,14 +421,17 @@
         const idx = card.getAttribute('data-index');
         const targetItem = filteredNewsData[idx];
         if (targetItem) {
-          openNewsModal(targetItem);
+          // Reutilizar la URL exacta de la imagen que ya se ve en esta tarjeta.
+          const cardImage = card.querySelector('.diagonal-media-wrapper img');
+          const displayedImageUrl = cardImage ? (cardImage.currentSrc || cardImage.src || cardImage.getAttribute('src') || '') : '';
+          openNewsModal(targetItem, displayedImageUrl);
         }
       });
     });
   }
 
   // PREVISUALIZACIÓN INTERIOR: AQUÍ SÍ SE CARGA TODO EL TEXTO EXTENSO
-  function openNewsModal(item) {
+  function openNewsModal(item, displayedImageUrl = '') {
     if (!item) return;
     window.currentActiveNews = item;
     const title = item.titulo || item.title || 'Noticia';
@@ -436,7 +439,7 @@
     const date = dateValue ? (Number.isNaN(Date.parse(dateValue)) ? String(dateValue) : new Date(dateValue).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})) : 'Reciente';
     const author = item.autor || item.author || 'RXx8';
     const avatar = resolveAuthorAvatar(author,item.avatar || item.authorAvatar || '');
-    const image = getNewsImageUrl(item);
+    const image = displayedImageUrl || getNewsImageUrl(item);
     const category = item.categoria || item.category || 'XBOX Wire Español';
     const newsId = item._id || item.id || '';
     const rawFullContent = item.content || item.contenido || item.description || item.subtitulo || '<p>Sin contenido detallado.</p>';
@@ -463,6 +466,11 @@
       </div>
       ${renderNewsActionButtons(item.buttons).replace('<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">','<footer class="news-preview-actions">').replace('</div>','</footer>')}
     `;
+    // Asignar la URL directamente al elemento para conservarla exactamente
+    // como la tarjeta que abrió el previsualizador, sin reinterpretarla en HTML.
+    const previewCover = content.querySelector('.news-preview-cover');
+    if (previewCover && image) previewCover.src = image;
+
     openNewsPreviewShell();
     const shareBtn = document.getElementById('newsPreviewShare');
     if (shareBtn) shareBtn.addEventListener('click',event => {
