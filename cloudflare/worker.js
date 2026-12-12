@@ -869,6 +869,119 @@ async function handleDiscordAuth(request, env, path) {
   return null;
 }
 
+
+async function ensureNewsSourceTables(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS news_sources (
+    id TEXT PRIMARY KEY, platform TEXT NOT NULL, handle TEXT NOT NULL,
+    display_name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL, last_synced_at TEXT, last_error TEXT,
+    imported_count INTEGER NOT NULL DEFAULT 0, UNIQUE(platform, handle)
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS news_source_posts (
+    source_id TEXT NOT NULL, external_id TEXT NOT NULL, content_id TEXT NOT NULL,
+    published_at TEXT, imported_at TEXT NOT NULL, PRIMARY KEY(source_id, external_id)
+  )`).run();
+  await db.prepare("INSERT OR IGNORE INTO news_sources (id, platform, handle, display_name, active, created_at) VALUES (?, 'x', 'InfoXbox_', 'InfoXbox', 1, ?)")
+    .bind("x_infoxbox_", new Date().toISOString()).run();
+}
+function parseXProfileTimeline(html) {
+  const marker = 'id="__NEXT_DATA__"';
+  const markerAt = html.indexOf(marker);
+  if (markerAt < 0) throw new Error("X no entregó el timeline público de esta cuenta.");
+  const start = html.indexOf(">", markerAt) + 1;
+  const end = html.indexOf("</script>", start);
+  if (start < 1 || end < 0) throw new Error("X devolvió un timeline incompleto.");
+  const data = JSON.parse(html.slice(start, end));
+  const entries = data?.props?.pageProps?.timeline?.entries;
+  if (!Array.isArray(entries)) throw new Error("El formato del timeline de X ha cambiado.");
+  const tweets = [], seen = new Set();
+  for (const entry of entries) {
+    const tweet = entry?.content?.tweet || entry?.content?.item?.content?.tweet;
+    if (!tweet) continue;
+    const id = String(tweet.id_str || tweet.id || "");
+    if (id.length < 5 || ![...id].every(char => char >= "0" && char <= "9") || seen.has(id)) continue;
+    seen.add(id); tweets.push(tweet);
+  }
+  return { tweets };
+}
+async function syncNewsSource(db, source) {
+  const handle = String(source.handle || "").replace(/^@/, "").trim();
+  if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
+  const endpoint = "https://syndication.twitter.com/srv/timeline-profile/screen-name/" + encodeURIComponent(handle);
+  const response = await fetch(endpoint, {
+    headers: { "Accept":"text/html,application/xhtml+xml", "Accept-Language":"es-MX,es;q=0.9,en;q=0.8",
+      "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error(response.status === 429 ? "X limitó temporalmente las consultas; se reintentará en la próxima sincronización." : "X respondió HTTP " + response.status + ".");
+  const html = await response.text();
+  if (html.length > 5 * 1024 * 1024) throw new Error("La respuesta de X superó el tamaño permitido.");
+  const timeline = parseXProfileTimeline(html);
+  const candidates = timeline.tweets
+    .filter(tweet => String(tweet.user?.screen_name || "").toLowerCase() === handle.toLowerCase())
+    .filter(tweet => !tweet.in_reply_to_status_id_str).slice(0, 50);
+  let imported = 0, skipped = 0, imageErrors = 0;
+  for (let offset = 0; offset < candidates.length; offset += 5) {
+    const batch = candidates.slice(offset, offset + 5);
+    const prepared = await Promise.all(batch.map(async tweet => {
+      const externalId = String(tweet.id_str || tweet.id);
+      const text = String(tweet.full_text || tweet.text || "").trim();
+      const url = "https://x.com/" + handle + "/status/" + externalId;
+      let images = [];
+      const hasMedia = (Array.isArray(tweet.mediaDetails) && tweet.mediaDetails.length) || (Array.isArray(tweet.photos) && tweet.photos.length);
+      if (hasMedia) {
+        try { images = (await extractXPostImage(externalId)).images || []; }
+        catch {
+          imageErrors++;
+          const media = [...(Array.isArray(tweet.mediaDetails) ? tweet.mediaDetails : []), ...(Array.isArray(tweet.photos) ? tweet.photos : [])];
+          images = media.map(item => item.media_url_https || item.url).filter(value => {
+            try { return new URL(value).hostname.toLowerCase() === "pbs.twimg.com"; } catch { return false; }
+          }).map(value => ({ url:value, source:"X" }));
+        }
+      }
+      return { externalId, text, url, images, createdAt:tweet.created_at || new Date().toISOString() };
+    }));
+    for (const item of prepared) {
+      if (!item.text) { skipped++; continue; }
+      const exists = await db.prepare("SELECT content_id FROM news_source_posts WHERE source_id = ? AND external_id = ? LIMIT 1")
+        .bind(source.id, item.externalId).first();
+      if (exists) { skipped++; continue; }
+      const id = "x_" + item.externalId;
+      const title = item.text.split("https://")[0].replace(/\\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
+      const image = item.images[0]?.url || "";
+      const publishedAt = new Date(item.createdAt).toISOString(), now = new Date().toISOString();
+      const payload = { id, titulo:title, title, subtitulo:item.text, contenido:item.text, content:item.text,
+        fecha:publishedAt, date:publishedAt, autor:"@"+handle, author:"@"+handle,
+        categoria:"Xbox", category:"Xbox", coverUrl:image, imagen:image, image,
+        sourcePlatform:"x", sourceHandle:handle, sourceUrl:item.url, externalId:item.externalId, sourceImages:item.images };
+      await db.prepare("INSERT OR IGNORE INTO content (id,type,title,payload_json,created_at,updated_at,published,views) VALUES (?,'news',?,?,?,?,1,0)")
+        .bind(id,title,JSON.stringify(payload),publishedAt,now).run();
+      await db.prepare("INSERT OR IGNORE INTO news_source_posts (source_id,external_id,content_id,published_at,imported_at) VALUES (?,?,?,?,?)")
+        .bind(source.id,item.externalId,id,publishedAt,now).run();
+      imported++;
+    }
+  }
+  const now = new Date().toISOString();
+  await db.prepare("UPDATE news_sources SET last_synced_at=?,last_error=NULL,imported_count=imported_count+? WHERE id=?")
+    .bind(now,imported,source.id).run();
+  return { sourceId:source.id, handle, fetched:candidates.length, imported, skipped, imageErrors, lastSyncedAt:now };
+}
+async function syncActiveNewsSources(db) {
+  await ensureNewsSourceTables(db);
+  const result = await db.prepare("SELECT * FROM news_sources WHERE active=1 ORDER BY created_at ASC").all();
+  const outcomes = [];
+  for (const source of result.results || []) {
+    try { outcomes.push({ success:true, ...await syncNewsSource(db,source) }); }
+    catch (error) {
+      const message = String(error?.message || "Error de sincronización").slice(0,500);
+      await db.prepare("UPDATE news_sources SET last_synced_at=?,last_error=? WHERE id=?")
+        .bind(new Date().toISOString(),message,source.id).run();
+      outcomes.push({ success:false, sourceId:source.id, handle:source.handle, error:message });
+    }
+  }
+  return outcomes;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1059,6 +1172,42 @@ export default {
         const admin = await requireAdmin(request, env);
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
 
+
+        if (path === "/api/admin/news-sources" && request.method === "GET") {
+          await ensureNewsSourceTables(env.DB);
+          const result = await env.DB.prepare("SELECT * FROM news_sources ORDER BY created_at ASC").all();
+          return json({ success:true, items:result.results || [] });
+        }
+        if (path === "/api/admin/news-sources" && request.method === "POST") {
+          await ensureNewsSourceTables(env.DB);
+          const body = await readBody(request);
+          const handle = String(body?.handle || "").replace(/^@/, "").trim();
+          if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) return json({ success:false,error:"Usuario de X no válido." },400);
+          const id = "x_" + handle.toLowerCase();
+          try {
+            await env.DB.prepare("INSERT INTO news_sources (id,platform,handle,display_name,active,created_at) VALUES (?,'x',?,?,1,?)")
+              .bind(id,handle,String(body?.displayName || handle).slice(0,80),new Date().toISOString()).run();
+          } catch { return json({ success:false,error:"Esta fuente ya está registrada." },409); }
+          return json({ success:true,id,handle },201);
+        }
+        if (path.startsWith("/api/admin/news-sources/")) {
+          await ensureNewsSourceTables(env.DB);
+          const id = decodeURIComponent(path.slice("/api/admin/news-sources/".length));
+          if (request.method === "PUT") {
+            const body = await readBody(request);
+            if (typeof body?.active !== "boolean") return json({success:false,error:"Estado no válido."},400);
+            const result = await env.DB.prepare("UPDATE news_sources SET active=? WHERE id=?").bind(body.active?1:0,id).run();
+            return result.meta?.changes ? json({success:true,id,active:body.active}) : json({success:false,error:"Fuente no encontrada."},404);
+          }
+          if (request.method === "DELETE") {
+            await env.DB.prepare("DELETE FROM news_source_posts WHERE source_id=?").bind(id).run();
+            const result = await env.DB.prepare("DELETE FROM news_sources WHERE id=?").bind(id).run();
+            return result.meta?.changes ? json({success:true,id}) : json({success:false,error:"Fuente no encontrada."},404);
+          }
+        }
+        if (path === "/api/admin/news-sources/sync" && request.method === "POST") {
+          return json({success:true,outcomes:await syncActiveNewsSources(env.DB)});
+        }
         if (path === "/api/admin/extract-image" && request.method === "POST") {
           const body = await readBody(request);
           if (!body?.url || typeof body.url !== "string" || body.url.length > 2048) {
@@ -1176,5 +1325,8 @@ export default {
       console.error("Blogbaza API error:", error);
       return json({ success: false, error: "Error interno del servidor" }, 500);
     }
+  },
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(syncActiveNewsSources(env.DB));
   },
 };
