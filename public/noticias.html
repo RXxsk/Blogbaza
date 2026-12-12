@@ -512,27 +512,27 @@
     const showBody = Boolean(body) && normalizeNewsPreviewText(body) !== normalizeNewsPreviewText(title);
     const articleUrl = (() => { try { const parsed = new URL(String(item.url || '').trim(), window.location.href); return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : ''; } catch { return ''; } })();
     const content = document.getElementById('newsPreviewContent');
-    content.innerHTML = \`
+    content.innerHTML = `
       <header class="news-preview-heading">
         <div class="news-preview-identity">
-          \${avatar ? \`<img src="\${escapeHTML(avatar)}" class="news-preview-avatar" alt="Avatar de \${escapeHTML(author)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'news-preview-avatar-placeholder'}))">\` : '<span class="news-preview-avatar-placeholder"></span>'}
+          ${avatar ? `<img src="${escapeHTML(avatar)}" class="news-preview-avatar" alt="Avatar de ${escapeHTML(author)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'news-preview-avatar-placeholder'}))">` : '<span class="news-preview-avatar-placeholder"></span>'}
           <div class="news-preview-title-wrap">
-            <h2 class="news-preview-title" id="newsPreviewTitle">\${escapeHTML(title)}</h2>
-            <p class="news-preview-author">Por <strong>\${escapeHTML(author)}</strong></p>
+            <h2 class="news-preview-title" id="newsPreviewTitle">${escapeHTML(title)}</h2>
+            <p class="news-preview-author">Por <strong>${escapeHTML(author)}</strong></p>
           </div>
         </div>
       </header>
       <div class="news-preview-meta">
-        <span class="news-preview-category \${category.toLowerCase().includes('xbox') ? 'is-xbox' : ''}">\${escapeHTML(category)}</span>
-        <span class="news-preview-date"><i data-lucide="calendar" aria-hidden="true"></i>\${escapeHTML(date)}</span>
+        <span class="news-preview-category ${category.toLowerCase().includes('xbox') ? 'is-xbox' : ''}">${escapeHTML(category)}</span>
+        <span class="news-preview-date"><i data-lucide="calendar" aria-hidden="true"></i>${escapeHTML(date)}</span>
       </div>
-      \${showBody ? \`<div id="newsPreviewBody" class="news-preview-body">\${escapeHTML(body).replace(/\\n/g, '<br>')}</div>\` : ''}
-      \${image ? \`<div class="news-preview-image-wrap"><img src="\${escapeHTML(image)}" class="news-preview-cover" alt="Imagen de la noticia: \${escapeHTML(title)}" loading="eager" onerror="this.closest('.news-preview-image-wrap')?.remove()"></div>\` : ''}
+      ${showBody ? `<div id="newsPreviewBody" class="news-preview-body">${escapeHTML(body).replace(/\n/g, '<br>')}</div>` : ''}
+      ${image ? `<div class="news-preview-image-wrap"><img src="${escapeHTML(image)}" class="news-preview-cover" alt="Imagen de la noticia: ${escapeHTML(title)}" loading="eager" onerror="this.closest('.news-preview-image-wrap')?.remove()"></div>` : ''}
       <footer class="news-preview-footer">
         <button type="button" id="newsPreviewShare" class="news-preview-share" aria-label="Compartir noticia"><i data-lucide="share-2" aria-hidden="true"></i><span>Compartir</span></button>
-        \${articleUrl ? \`<a class="news-preview-read-link" href="\${escapeHTML(articleUrl)}" target="_blank" rel="noopener noreferrer">Leer noticia completa <i data-lucide="external-link" aria-hidden="true"></i></a>\` : ''}
+        ${articleUrl ? `<a class="news-preview-read-link" href="${escapeHTML(articleUrl)}" target="_blank" rel="noopener noreferrer">Leer noticia completa <i data-lucide="external-link" aria-hidden="true"></i></a>` : ''}
       </footer>
-    \`;
+    `;
     openNewsPreviewShell();
     const shareBtn = document.getElementById('newsPreviewShare');
     if (shareBtn) shareBtn.addEventListener('click', event => { event.stopPropagation(); shareNewsById(newsId, title, articleUrl); });
