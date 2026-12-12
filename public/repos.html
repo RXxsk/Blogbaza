@@ -1005,22 +1005,18 @@
         const result = await window.BlogbazaDataLoader.getContent('repos');
         allRepos = result.items;
 
-        // Catálogo oficial dinámico: detecta altas, cambios e imágenes nuevas.
-        // Si la fuente no responde, conserva el JSON local como respaldo.
+        // Catálogo oficial dinámico: únicamente desde Cloudflare.
         try {
           let emulatorItems = [];
-          const liveResponse = await fetch('https://blogbaza-api.rxxsk8.workers.dev/api/emuladores', { headers: { Accept: 'application/json' } });
-          if (liveResponse.ok) {
-            const livePayload = await liveResponse.json();
-            if (livePayload.success && Array.isArray(livePayload.items)) emulatorItems = livePayload.items;
+          const liveResponse = await fetch('https://blogbaza-api.rxxsk8.workers.dev/api/emuladores', {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store'
+          });
+          if (!liveResponse.ok) {
+            throw new Error('Solicitud a Cloudflare fallida (' + liveResponse.status + ')');
           }
-          if (!emulatorItems.length) {
-            const fallbackResponse = await fetch('apis/emuladores.json', { headers: { Accept: 'application/json' } });
-            if (fallbackResponse.ok) {
-              const fallbackPayload = await fallbackResponse.json();
-              emulatorItems = Array.isArray(fallbackPayload) ? fallbackPayload : (fallbackPayload.items || []);
-            }
-          }
+          const livePayload = await liveResponse.json();
+          if (livePayload.success && Array.isArray(livePayload.items)) emulatorItems = livePayload.items;
           allRepos = allRepos.concat(emulatorItems.map(item => ({
             ...item,
             categoria: 'emuladores',
@@ -1046,8 +1042,8 @@
         }
 
       } catch (error) {
-        console.error('Error al cargar repositorios desde Cloudflare y el respaldo JSON:', error);
-        container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Error al cargar los repositorios desde el servidor o el respaldo.</p>`;
+        console.error('Error al cargar repositorios desde Cloudflare:', error);
+        container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Error al cargar los repositorios desde Cloudflare.</p>`;
       }
     }
 
