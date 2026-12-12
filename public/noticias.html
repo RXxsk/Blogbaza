@@ -332,6 +332,7 @@
       <div style="color: var(--text-secondary); font-size:0.95rem; line-height:1.6; max-height: 380px; overflow-y: auto;">
         ${rawFullContent}
       </div>
+      ${renderNewsActionButtons(item.buttons)}
     `;
 
     openUniversalModal(html);
@@ -372,6 +373,23 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function renderNewsActionButtons(buttons) {
+    if (!Array.isArray(buttons) || !buttons.length) return '';
+    const safeButtons = buttons.filter(button => {
+      if (!button || !String(button.label || '').trim()) return false;
+      try {
+        const url = new URL(String(button.url || '').trim());
+        return url.protocol === 'https:' || url.protocol === 'http:';
+      } catch { return false; }
+    });
+    if (!safeButtons.length) return '';
+    return '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">' +
+      safeButtons.map(button => {
+        const url = new URL(String(button.url).trim()).href;
+        return '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:9px;background:var(--primary-green,#107c10);color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;">' + escapeHTML(button.label) + '</a>';
+      }).join('') + '</div>';
   }
 </script>
   <script src="js/components.js"></script>
