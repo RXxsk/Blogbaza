@@ -315,6 +315,26 @@
     }
   }
 
+  // Recuperar la misma imagen que la API guardó para la publicación.
+  // X puede entregar la URL en sourceImages aunque coverUrl/image estén vacíos.
+  function getNewsImageUrl(item) {
+    if (!item || typeof item !== 'object') return '';
+    const candidates = [
+      item.coverUrl, item.imagen, item.image,
+      item.sourceImages?.[0]?.url,
+      item.sourceImages?.[0]?.media_url_https,
+      item.sourceImages?.[0]?.media_url,
+      item.sourceImages?.[0],
+      item.media?.[0]?.url,
+      item.media?.[0]?.media_url_https
+    ];
+    for (const candidate of candidates) {
+      const value = typeof candidate === 'string' ? candidate : '';
+      if (/^https?:\\/\\//i.test(value.trim())) return value.trim();
+    }
+    return '';
+  }
+
   // RENDERIZADO EXTERIOR: TARJETAS COMPACTAS CON RESUMEN CORTO
   function renderFilteredNews() {
     const container = document.getElementById('noticiasGridContainer');
@@ -356,7 +376,7 @@
       const title = item.titulo || item.title || 'Noticia sin título';
       const date = item.fecha || item.date || 'Reciente';
       const author = item.autor || item.author || 'RXx8';
-      const image = item.coverUrl || item.imagen || item.image || 'blogpre.jpg';
+      const image = getNewsImageUrl(item) || 'blogpre.jpg';
 
       // SOLO MOSTRAR SUBTÍTULO AFUERA (Resumen Corto)
       let shortSummary = item.subtitulo || 'Haz clic para leer la noticia completa...';
@@ -416,7 +436,7 @@
     const date = dateValue ? (Number.isNaN(Date.parse(dateValue)) ? String(dateValue) : new Date(dateValue).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})) : 'Reciente';
     const author = item.autor || item.author || 'RXx8';
     const avatar = resolveAuthorAvatar(author,item.avatar || item.authorAvatar || '');
-    const image = item.coverUrl || item.imagen || item.image || '';
+    const image = getNewsImageUrl(item);
     const category = item.categoria || item.category || 'XBOX Wire Español';
     const newsId = item._id || item.id || '';
     const rawFullContent = item.content || item.contenido || item.description || item.subtitulo || '<p>Sin contenido detallado.</p>';
