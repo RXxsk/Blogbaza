@@ -692,10 +692,14 @@
       const version = item.version ? `v${item.version}` : '';
       const emulatorMeta = item.tipo === 'emulador' ? `
         <div class="repo-modal-meta" style="display:grid;gap:8px;margin:0 0 20px;padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface,rgba(255,255,255,.03));">
-          <p style="margin:0;"><strong>Desarrollador:</strong> ${item.desarrollador || 'No especificado'}</p>
-          <p style="margin:0;"><strong>Compatibilidad:</strong> ${item.compatibilidad || 'No especificada'}</p>
-          ${item.requisitos ? `<p style="margin:0;"><strong>Requisitos:</strong> ${item.requisitos}</p>` : ''}
-          
+          ${item.version ? `<p style="margin:0;"><strong>Version:</strong> ${item.version}</p>` : ''}
+          ${item.fecha ? `<p style="margin:0;"><strong>Release date:</strong> ${item.fecha}</p>` : ''}
+          ${item.desarrollador ? `<p style="margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;background:#b4232f;color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.04em;">DEVELOPER</span><strong>${item.desarrollador}</strong></p>` : ''}
+          ${item.by ? `<p style="margin:0;"><strong>UWP Port by:</strong> ${item.by}</p>` : ''}
+          ${item.compatibilidad ? `<p style="margin:0;"><strong>Compatibility:</strong> ${item.compatibilidad}</p>` : ''}
+          ${item.maintainers ? `<p style="margin:0;"><strong>Maintainers:</strong> ${item.maintainers}</p>` : ''}
+          ${item.requisitos ? `<p style="margin:0;"><strong>Requirements:</strong> ${item.requisitos}</p>` : ''}
+          ${item.features ? `<p style="margin:0;"><strong>Features:</strong> ${item.features}</p>` : ''}
         </div>` : '';
 
       modalBody.innerHTML = `
