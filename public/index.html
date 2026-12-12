@@ -1666,7 +1666,7 @@
       let userActive = false;
       let hideIndicatorTimer = 0;
       let scrollIdleTimer = 0;
-      const speed = 17; // píxeles por segundo: deliberadamente lento.
+      const speed = 34; // píxeles por segundo: fluido, pero todavía pausado.
 
       const pauseForUser = () => {
         userActive = true;
@@ -1729,8 +1729,12 @@
           return;
         }
         if (previousTime) {
-          const elapsed = Math.min(timestamp - previousTime, 40);
-          const loopWidth = container.scrollWidth / 2;
+          const elapsed = Math.min(timestamp - previousTime, 64);
+          const firstClone = container.querySelector('[data-source-clone="true"]');
+          const firstOriginal = originals[0];
+          const loopWidth = firstClone && firstOriginal
+            ? firstClone.offsetLeft - firstOriginal.offsetLeft
+            : 0;
           if (loopWidth > container.clientWidth) {
             container.scrollLeft += speed * elapsed / 1000;
             if (container.scrollLeft >= loopWidth) {
