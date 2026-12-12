@@ -115,9 +115,30 @@
       if (!header) throw new Error('Configuración de encabezado no encontrada: ' + page);
       mount.outerHTML = header;
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
-      if (typeof window.initThemeToggle === 'function') window.initThemeToggle();
-      if (typeof window.initKebabMenu === 'function') window.initKebabMenu();
-      if (typeof window.initBlogbazaHeaderControls === 'function') window.initBlogbazaHeaderControls();
+      const themeButton = document.getElementById('themeToggleBtn');
+      if (themeButton && !themeButton.dataset.blogbazaBound) {
+        themeButton.dataset.blogbazaBound = 'true';
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        themeButton.addEventListener('click', function () {
+          const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', nextTheme);
+          localStorage.setItem('theme', nextTheme);
+        });
+      }
+      const kebabButton = document.getElementById('kebabBtn');
+      const kebabDropdown = document.getElementById('kebabDropdown');
+      if (kebabButton && kebabDropdown && !kebabButton.dataset.blogbazaBound) {
+        kebabButton.dataset.blogbazaBound = 'true';
+        kebabButton.addEventListener('click', function (event) {
+          event.stopPropagation();
+          kebabDropdown.classList.toggle('hidden');
+        });
+        document.addEventListener('click', function () {
+          kebabDropdown.classList.add('hidden');
+        });
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     } catch (error) {
       console.error('Blogbaza: error al cargar el encabezado compartido.', error);
     }
