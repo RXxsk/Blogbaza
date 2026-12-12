@@ -40,6 +40,71 @@
   
   <link rel="stylesheet" href="styles.css">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Previsualizador de Noticias: adaptación aislada del modal de Repositorios. */
+    #newsPreviewModal { --news-panel:#171b22; --news-border:#343d49; --news-text:#f2f5f9; --news-muted:#b4bfcd; position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(0,0,0,.76); backdrop-filter:blur(7px); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .22s ease,visibility .22s ease; }
+    #newsPreviewModal.is-open { opacity:1; visibility:visible; pointer-events:auto; }
+    #newsPreviewModal .news-preview-panel { position:relative; width:min(480px,calc(100vw - 32px)); max-width:480px; max-height:min(90dvh,900px); overflow-x:hidden; overflow-y:auto; border:1px solid var(--news-border); border-radius:20px; background:var(--news-panel); color:var(--news-text); box-shadow:0 24px 72px rgba(0,0,0,.55); scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; transform:translateY(16px) scale(.985); transition:transform .24s ease; }
+    #newsPreviewModal .news-preview-panel::-webkit-scrollbar { display:none; width:0; height:0; }
+    #newsPreviewModal.is-open .news-preview-panel { transform:translateY(0) scale(1); }
+    #newsPreviewModal .news-preview-panel.is-dragging { transition:none!important; transform:translateY(var(--news-drag-y,0px))!important; }
+    #newsPreviewModal .news-preview-close { position:absolute; z-index:8; top:16px; right:16px; display:grid; place-items:center; width:44px; height:44px; border:1px solid rgba(255,255,255,.28); border-radius:12px; background:rgba(12,16,22,.72); color:#fff; backdrop-filter:blur(12px); box-shadow:0 4px 16px rgba(0,0,0,.28); cursor:pointer; }
+    #newsPreviewModal .news-preview-close:hover { background:rgba(35,43,55,.94); border-color:#78a9ff; }
+    #newsPreviewModal .news-preview-close svg { width:20px; height:20px; }
+    #newsPreviewModal .news-preview-hero { position:relative; height:156px; overflow:hidden; background:#242c37; }
+    #newsPreviewModal .news-preview-cover { display:block; width:100%; height:100%; object-fit:cover; }
+    #newsPreviewModal .news-preview-hero-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(15,19,25,.02) 15%,rgba(23,27,34,.28) 58%,var(--news-panel) 100%); }
+    #newsPreviewModal .news-preview-image-placeholder { display:grid; place-items:center; width:100%; height:100%; background:linear-gradient(135deg,#293340,#1b222c); color:var(--news-muted); font-size:.82rem; }
+    #newsPreviewModal .news-preview-heading { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 24px; margin:-8px 0 14px; }
+    #newsPreviewModal .news-preview-identity { display:flex; align-items:center; gap:12px; min-width:0; }
+    #newsPreviewModal .news-preview-avatar,#newsPreviewModal .news-preview-avatar-placeholder { flex:0 0 56px; width:56px; height:56px; border:2px solid var(--news-panel); border-radius:14px; object-fit:cover; background:#303b49; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+    #newsPreviewModal .news-preview-avatar-placeholder { display:block; }
+    #newsPreviewModal .news-preview-title-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; min-width:0; }
+    #newsPreviewModal .news-preview-title { width:100%; margin:0; color:var(--news-text); font-size:1.35rem; font-weight:760; line-height:1.2; letter-spacing:-.025em; overflow-wrap:anywhere; }
+    #newsPreviewModal .news-preview-author { margin:0; color:var(--news-muted); font-size:.8rem; line-height:1.35; }
+    #newsPreviewModal .news-preview-author strong { color:#e1e7ef; font-weight:600; }
+    #newsPreviewModal .news-preview-category { display:inline-flex; align-items:center; min-height:22px; padding:2px 8px; border:1px solid #43516a; border-radius:6px; background:#273449; color:#d4e3ff; font-size:.7rem; font-weight:700; line-height:1.2; }
+    #newsPreviewModal .news-preview-share { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 12px; border:1px solid #46566c; border-radius:10px; background:#263345; color:#e5efff; font-family:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
+    #newsPreviewModal .news-preview-share svg { width:17px; height:17px; }
+    #newsPreviewModal .news-preview-share:hover { background:#30445e; border-color:#78a9ff; }
+    #newsPreviewModal .news-preview-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0 24px; margin:0 0 14px; color:var(--news-muted); font-size:.78rem; }
+    #newsPreviewModal .news-preview-body { margin:0 24px 18px; color:#d4dce6; font-size:.92rem; line-height:1.65; overflow-wrap:anywhere; word-break:break-word; }
+    #newsPreviewModal .news-preview-body img { max-width:100%; height:auto; border-radius:10px; }
+    #newsPreviewModal .news-preview-body iframe { max-width:100%; }
+    #newsPreviewModal .news-preview-body a { color:#a8c8ff; }
+    #newsPreviewModal .news-preview-body.is-collapsed { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:7; overflow:hidden; }
+    #newsPreviewModal .news-preview-read-more { min-height:36px; margin:-10px 24px 16px; padding:4px 0; border:0; background:transparent; color:#a8c8ff; font-family:inherit; font-size:.82rem; font-weight:650; cursor:pointer; }
+    #newsPreviewModal .news-preview-actions { position:sticky; bottom:0; z-index:5; display:flex; flex-wrap:wrap; gap:8px; margin:0!important; padding:14px 24px max(16px,env(safe-area-inset-bottom)); border-top:1px solid var(--news-border); background:rgba(23,27,34,.97); backdrop-filter:blur(14px); }
+    #newsPreviewModal .news-preview-actions a { display:inline-flex; flex:1 1 150px; align-items:center; justify-content:center; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #4e80c4; border-radius:10px; background:#356ba9; color:#fff!important; text-decoration:none!important; font-size:.84rem; font-weight:700; text-align:center; overflow-wrap:anywhere; }
+    #newsPreviewModal .news-preview-drag-handle { display:none; }
+    body.news-preview-open { overflow:hidden; }
+    @media(max-width:600px) {
+      #newsPreviewModal { align-items:flex-end; padding:0; }
+      #newsPreviewModal .news-preview-panel { width:100%; max-width:none; max-height:min(92dvh,900px); border-radius:20px 20px 0 0; border-bottom:0; transform:translateY(32px); }
+      #newsPreviewModal.is-open .news-preview-panel { transform:translateY(0); }
+      #newsPreviewModal .news-preview-drag-handle { display:flex; align-items:center; justify-content:center; width:100%; height:30px; margin:0; padding:0; border:0; background:transparent; cursor:grab; touch-action:none; -webkit-tap-highlight-color:transparent; }
+      #newsPreviewModal .news-preview-drag-handle span { display:block; width:38px; height:4px; border-radius:4px; background:#697789; }
+      #newsPreviewModal .news-preview-hero { height:clamp(104px,22vw,148px); }
+      #newsPreviewModal .news-preview-heading { padding:0 16px; gap:8px; align-items:flex-start; margin-bottom:12px; }
+      #newsPreviewModal .news-preview-avatar,#newsPreviewModal .news-preview-avatar-placeholder { flex-basis:48px; width:48px; height:48px; border-radius:12px; }
+      #newsPreviewModal .news-preview-title { font-size:1.18rem; }
+      #newsPreviewModal .news-preview-share { width:44px; min-width:44px; padding:0; }
+      #newsPreviewModal .news-preview-share span { display:none; }
+      #newsPreviewModal .news-preview-meta { padding:0 16px; margin-bottom:12px; }
+      #newsPreviewModal .news-preview-body { margin:0 16px 16px; }
+      #newsPreviewModal .news-preview-read-more { margin-left:16px; }
+      #newsPreviewModal .news-preview-actions { padding:12px 16px max(14px,env(safe-area-inset-bottom)); }
+    }
+    @media(max-width:360px) {
+      #newsPreviewModal .news-preview-heading { padding:0 12px; }
+      #newsPreviewModal .news-preview-meta { padding:0 12px; }
+      #newsPreviewModal .news-preview-body { margin-right:12px; margin-left:12px; }
+      #newsPreviewModal .news-preview-read-more { margin-left:12px; }
+      #newsPreviewModal .news-preview-actions { padding-right:12px; padding-left:12px; }
+      #newsPreviewModal .news-preview-title { font-size:1.08rem; }
+    }
+    @media(prefers-reduced-motion:reduce) { #newsPreviewModal,#newsPreviewModal .news-preview-panel { transition:none!important; } }
+  </style>
 </head>
 <body>
 
@@ -79,11 +144,12 @@
 
   </main>
 
-  <!-- CONTENEDOR FLOTANTE PARA PREVISUALIZACIÓN -->
-  <div id="universalPreviewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(6px); z-index: 9999; justify-content: center; align-items: center; padding: 16px; box-sizing: border-box;">
-    <div style="background: var(--bg-card, #161b22); border: 1px solid var(--border-color, #30363d); border-radius: 16px; max-width: 650px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 24px; position: relative; color: var(--text-primary, #ffffff); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-      <button onclick="closeUniversalModal()" style="position: absolute; top: 12px; right: 12px; background: rgba(128, 128, 128, 0.2); border: none; color: var(--text-primary, #ffffff); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;" aria-label="Cerrar modal">✕</button>
-      <div id="universalModalContent"></div>
+  <!-- PREVISUALIZADOR DE NOTICIAS: diseño adaptado del modal de Repositorios -->
+  <div id="newsPreviewModal" class="news-preview-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Previsualización de noticia">
+    <div class="news-preview-panel">
+      <button type="button" class="news-preview-drag-handle" id="newsPreviewDragHandle" aria-label="Mantén presionado y arrastra hacia abajo para cerrar"><span></span></button>
+      <button type="button" class="news-preview-close" id="newsPreviewClose" aria-label="Cerrar previsualización"><i data-lucide="x"></i></button>
+      <div id="newsPreviewContent"></div>
     </div>
   </div>
 
@@ -116,37 +182,81 @@
     return AVATAR_FRONTEND_MAP[key] || AVATAR_FRONTEND_MAP['el tío baza'];
   }
 
-  function openUniversalModal(htmlContent) {
-    const modal = document.getElementById('universalPreviewModal');
-    const content = document.getElementById('universalModalContent');
-    if (modal && content) {
-      content.innerHTML = htmlContent;
-      modal.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-      if (window.lucide) lucide.createIcons();
-    }
+  let newsPreviewReturnFocus = null;
+  let newsPreviewScrollY = 0;
+  function openNewsPreviewShell() {
+    const modal = document.getElementById('newsPreviewModal');
+    if (!modal) return;
+    newsPreviewReturnFocus = document.activeElement;
+    newsPreviewScrollY = window.scrollY || window.pageYOffset || 0;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('news-preview-open');
+    document.body.style.position = 'fixed';
+    document.body.style.top = '-' + newsPreviewScrollY + 'px';
+    document.body.style.width = '100%';
+    document.getElementById('newsPreviewClose')?.focus({preventScroll:true});
+    if (window.lucide) lucide.createIcons();
   }
 
-  function closeUniversalModal() {
-    const modal = document.getElementById('universalPreviewModal');
-    if (modal) {
-      modal.style.display = 'none';
-      document.body.style.overflow = '';
-    }
+  function closeNewsPreview() {
+    const modal = document.getElementById('newsPreviewModal');
+    if (!modal || !modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('news-preview-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, newsPreviewScrollY);
+    if (newsPreviewReturnFocus && typeof newsPreviewReturnFocus.focus === 'function') newsPreviewReturnFocus.focus({preventScroll:true});
+    newsPreviewReturnFocus = null;
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     if (window.lucide) lucide.createIcons();
 
-    const modal = document.getElementById('universalPreviewModal');
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target.id === 'universalPreviewModal') closeUniversalModal();
+    const modal = document.getElementById('newsPreviewModal');
+    const closeBtn = document.getElementById('newsPreviewClose');
+    const dragHandle = document.getElementById('newsPreviewDragHandle');
+    if (closeBtn) closeBtn.addEventListener('click', closeNewsPreview);
+    if (modal) modal.addEventListener('click', event => {
+      if (event.target === modal) closeNewsPreview();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeNewsPreview();
+    });
+
+    // Gesto de cierre limitado al tirador; el desplazamiento de la noticia permanece libre.
+    const panel = modal?.querySelector('.news-preview-panel');
+    let dragPointerId = null, dragStartY = 0, dragLastY = 0, dragLastTime = 0, dragVelocity = 0;
+    if (dragHandle && panel) {
+      dragHandle.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch' || !modal.classList.contains('is-open')) return;
+        dragPointerId = event.pointerId; dragStartY = event.clientY; dragLastY = event.clientY; dragLastTime = performance.now(); dragVelocity = 0;
+        panel.classList.add('is-dragging'); dragHandle.setPointerCapture(event.pointerId); event.preventDefault();
+      });
+      dragHandle.addEventListener('pointermove', event => {
+        if (event.pointerId !== dragPointerId) return;
+        const delta = Math.max(0,event.clientY-dragStartY), now = performance.now();
+        dragVelocity = (event.clientY-dragLastY)/Math.max(1,now-dragLastTime);
+        dragLastY = event.clientY; dragLastTime = now;
+        panel.style.setProperty('--news-drag-y',delta+'px'); event.preventDefault();
+      });
+      const finishDrag = event => {
+        if (event.pointerId !== dragPointerId) return;
+        const delta = Math.max(0,event.clientY-dragStartY);
+        const shouldClose = delta > 110 || (delta > 55 && dragVelocity > .65);
+        dragPointerId = null; panel.classList.remove('is-dragging'); panel.style.removeProperty('--news-drag-y');
+        if (shouldClose) closeNewsPreview();
+      };
+      dragHandle.addEventListener('pointerup',finishDrag);
+      dragHandle.addEventListener('pointercancel',finishDrag);
+      dragHandle.addEventListener('lostpointercapture',event => {
+        if (event.pointerId !== dragPointerId) return;
+        dragPointerId = null; panel.classList.remove('is-dragging'); panel.style.removeProperty('--news-drag-y');
       });
     }
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeUniversalModal();
-    });
 
     const searchInput = document.getElementById('newsSearchInput');
     const clearBtn = document.getElementById('clearNewsSearchBtn');
@@ -300,51 +410,56 @@
 
   // PREVISUALIZACIÓN INTERIOR: AQUÍ SÍ SE CARGA TODO EL TEXTO EXTENSO
   function openNewsModal(item) {
+    if (!item) return;
     window.currentActiveNews = item;
     const title = item.titulo || item.title || 'Noticia';
-    const date = item.fecha || item.date || 'Reciente';
+    const dateValue = item.fecha || item.date || item.createdAt || item.timestamp || '';
+    const date = dateValue ? (Number.isNaN(Date.parse(dateValue)) ? String(dateValue) : new Date(dateValue).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})) : 'Reciente';
     const author = item.autor || item.author || 'RXx8';
+    const avatar = resolveAuthorAvatar(author,item.avatar || item.authorAvatar || '');
     const image = item.coverUrl || item.imagen || item.image || '';
     const category = item.categoria || item.category || 'XBOX Wire Español';
     const newsId = item._id || item.id || '';
-
-    // Cargar todo el contenido completo (Texto Adicional o Código) dentro del modal
     const rawFullContent = item.content || item.contenido || item.description || item.subtitulo || '<p>Sin contenido detallado.</p>';
-
-    const html = `
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-right: 28px;">
-        <span style="background: rgba(16,124,16,0.2); color: #107C10; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">${escapeHTML(category)}</span>
-        <div style="display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--text-secondary);">
-          <span><i data-lucide="calendar" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${escapeHTML(date)}</span>
-          
-          <button id="modalShareActionBtn" style="color: #107C10; padding: 4px 8px; border-radius: 6px; background: rgba(16, 124, 16, 0.15); border: 1px solid rgba(16, 124, 16, 0.3); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: bold;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#107C10" stroke-width="2.5"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-            Compartir
-          </button>
+    const contentText = String(rawFullContent);
+    const hasLongContent = contentText.replace(/<[^>]*>/g,'').length > 520;
+    const content = document.getElementById('newsPreviewContent');
+    content.innerHTML = `
+      <div class="news-preview-hero">
+        ${image ? `<img src="${escapeHTML(image)}" class="news-preview-cover" alt="Portada de ${escapeHTML(title)}" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'news-preview-image-placeholder',textContent:'Imagen no disponible'}))">` : '<div class="news-preview-image-placeholder">Baza NEWS</div>'}
+        <div class="news-preview-hero-shade"></div>
+      </div>
+      <header class="news-preview-heading">
+        <div class="news-preview-identity">
+          ${avatar ? `<img src="${escapeHTML(avatar)}" class="news-preview-avatar" alt="Avatar de ${escapeHTML(author)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'news-preview-avatar-placeholder'}))">` : '<span class="news-preview-avatar-placeholder"></span>'}
+          <div class="news-preview-title-wrap">
+            <h2 class="news-preview-title">${escapeHTML(title)}</h2>
+            <p class="news-preview-author">Por <strong>${escapeHTML(author)}</strong></p>
+            <span class="news-preview-category">${escapeHTML(category)}</span>
+          </div>
         </div>
-      </div>
-
-      <h2 style="margin-top:0; color: var(--text-primary, #fff); font-size:1.4rem; line-height: 1.3;">${escapeHTML(title)}</h2>
-      <p style="margin: 0 0 15px 0; font-size: 0.85rem; color: var(--text-secondary);">Escrito por ${escapeHTML(author)}</p>
-
-      ${image ? `<img src="${image}" style="width:100%; max-height:280px; object-fit:cover; border-radius:10px; margin-bottom:15px;" alt="${escapeHTML(title)}">` : ''}
-      
-      <!-- Texto extenso de la noticia completo aquí adentro -->
-      <div style="color: var(--text-secondary); font-size:0.95rem; line-height:1.6; max-height: 380px; overflow-y: auto;">
-        ${rawFullContent}
-      </div>
-      ${renderNewsActionButtons(item.buttons)}
+        <button type="button" id="newsPreviewShare" class="news-preview-share" aria-label="Compartir noticia"><i data-lucide="share-2"></i><span>Compartir</span></button>
+      </header>
+      <div class="news-preview-meta"><span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> ${escapeHTML(date)}</span></div>
+      <div id="newsPreviewBody" class="news-preview-body ${hasLongContent ? 'is-collapsed' : ''}">${rawFullContent}</div>
+      ${hasLongContent ? '<button type="button" id="newsPreviewReadMore" class="news-preview-read-more" aria-expanded="false">Leer noticia completa</button>' : ''}
+      ${renderNewsActionButtons(item.buttons).replace('<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">','<footer class="news-preview-actions">').replace('</div>','</footer>')}
     `;
-
-    openUniversalModal(html);
-
-    const shareBtn = document.getElementById('modalShareActionBtn');
-    if (shareBtn) {
-      shareBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        shareNewsById(newsId, title);
-      });
-    }
+    openNewsPreviewShell();
+    const shareBtn = document.getElementById('newsPreviewShare');
+    if (shareBtn) shareBtn.addEventListener('click',event => {
+      event.stopPropagation();
+      shareNewsById(newsId,title);
+    });
+    const readMore = document.getElementById('newsPreviewReadMore');
+    if (readMore) readMore.addEventListener('click',() => {
+      const body = document.getElementById('newsPreviewBody');
+      const expanded = readMore.getAttribute('aria-expanded') === 'true';
+      body.classList.toggle('is-collapsed',expanded);
+      readMore.setAttribute('aria-expanded',String(!expanded));
+      readMore.textContent = expanded ? 'Leer noticia completa' : 'Mostrar menos';
+    });
+    if (window.lucide) lucide.createIcons();
   }
 
   function shareNewsById(newsId, title) {
