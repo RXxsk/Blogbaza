@@ -1061,7 +1061,7 @@ async function fetchRssNewsFeed(feedUrl) {
     };
     for (const match of entry.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*\/?\s*>/gi)) addImage(match[1]);
     for (const match of rawDescription.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)) addImage(match[1]);
-    items.push({id_str:externalId,full_text:text,created_at:read("pubDate")||read("published")||read("updated")||new Date().toISOString(),user:{screen_name:"Vandal"},photos,mediaDetails:[],sourceUrl:link||parsed.toString()});
+    items.push({id_str:externalId,full_text:text,newsTitle:title,newsDescription:description,created_at:read("pubDate")||read("published")||read("updated")||new Date().toISOString(),user:{screen_name:"Vandal"},photos,mediaDetails:[],sourceUrl:link||parsed.toString()});
   }
   if (!items.length) throw new Error("El RSS de Vandal no devolvió noticias válidas.");
   return {tweets:items,provider:"vandal-rss"};
@@ -1225,7 +1225,7 @@ async function syncNewsSource(db, source, options = {}) {
       }
       const images=sourceMedia.filter(x=>x.type==="image");
       const videos=sourceMedia.filter(x=>x.type==="video"&&x.url);
-      return { externalId, text, url, images, videos, sourceMedia, createdAt:tweet.created_at||new Date().toISOString() };
+      return { externalId, text, rssTitle:tweet.newsTitle || "", rssDescription:tweet.newsDescription || "", url, images, videos, sourceMedia, createdAt:tweet.created_at||new Date().toISOString() };
     }));
     for (const item of prepared) {
       if (!item.text) { skipped++; continue; }
@@ -1311,8 +1311,8 @@ async function syncNewsSource(db, source, options = {}) {
       const payload = { id, titulo:title, title,
         full_text:description, subtitulo:description, contenido:description, content:description, description,
         ...(isInfoXbox ? { sourceOriginalText:item.text } : {}),
-        fecha:publishedAt, date:publishedAt, autor:"@"+handle, author:"@"+handle,
-        categoria:"Xbox", category:"Xbox", coverUrl:previewImage, imagen:previewImage, image:previewImage,
+        fecha:publishedAt, date:publishedAt, autor:isRss ? "Vandal" : "@"+handle, author:isRss ? "Vandal" : "@"+handle,
+        categoria:isRss ? "Gaming" : "Xbox", category:isRss ? "Gaming" : "Xbox", coverUrl:previewImage, imagen:previewImage, image:previewImage,
         sourcePlatform:isRss ? "rss" : "x", sourceHandle:isRss ? (source.display_name || "Vandal") : handle, sourceUrl:item.url, externalId:item.externalId,
         sourceImages:item.images, sourceVideos:item.videos, sourceMedia:item.sourceMedia };
       const inserted = await db.prepare("INSERT OR IGNORE INTO content (id,type,title,payload_json,created_at,updated_at,published,views) VALUES (?,'news',?,?,?,?,1,0)")
