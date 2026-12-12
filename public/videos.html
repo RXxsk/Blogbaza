@@ -350,7 +350,7 @@
     <div id="videosGridContainer" class="videos-layout-grid">
       <div class="loading-state-card" style="text-align: center; grid-column: 1 / -1; padding: 40px;">
         <div class="loading-spinner-xbox" style="margin: 0 auto 16px;"></div>
-        <p>Sincronizando transmisiones y recuperando metadatos...</p>
+        <p>Cargando Videos esperé un momento...</p>
       </div>
     </div>
 
@@ -494,7 +494,10 @@
           for (const video of payload.items) {
             const published = String(video.fecha || video.date || "").toLowerCase();
             const years = published.match(/(\d+)\s+years? ago|(\d+)\s+años?\s+atrás|hace\s+(\d+)\s+años?/);
-            if (years && Number(years[1] || years[2] || years[3]) > 6) {
+            const minimumVideoYear = 2023;
+            const maximumVideoYear = new Date().getFullYear();
+            const maximumRelativeAge = maximumVideoYear - minimumVideoYear;
+            if (years && Number(years[1] || years[2] || years[3]) > maximumRelativeAge) {
               reachedOlderHistory = true;
               break;
             }
