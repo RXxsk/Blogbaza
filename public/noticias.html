@@ -818,9 +818,7 @@
       console.warn('No se puede compartir esta noticia porque no tiene un ID.');
       return;
     }
-    const sharePage = new URL(window.location.href);
-    sharePage.search = '';
-    sharePage.hash = '';
+    const sharePage = new URL('/share/news', window.location.origin);
     sharePage.searchParams.set('id', String(newsId));
     const shareUrl = sharePage.href;
 
