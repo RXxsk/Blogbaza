@@ -111,7 +111,7 @@ async function loadHomeData() {
 
     // 2. Renderizar Noticias Rápidas en la portada
     const noticiasContainer = document.getElementById('homeNoticiasContainer');
-    if (noticiasContainer && data.noticias && data.noticias.length > 0) {
+    if (!window.BlogbazaHomeOwnsNews && noticiasContainer && data.noticias && data.noticias.length > 0) {
       noticiasContainer.innerHTML = data.noticias.map(noticia => {
         const cat = noticia.categoria || noticia.category || 'AVISO';
         let badgeColorClass = noticia.badgeColor || 'green';
@@ -133,7 +133,7 @@ async function loadHomeData() {
           </article>
         `;
       }).join('');
-    } else if (noticiasContainer) {
+    } else if (!window.BlogbazaHomeOwnsNews && noticiasContainer) {
       noticiasContainer.innerHTML = '<p style="color: var(--text-secondary);">No hay noticias recientes.</p>';
     }
 
