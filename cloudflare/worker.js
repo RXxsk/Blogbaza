@@ -1040,6 +1040,30 @@ function validateRssFeedUrl(value) {
   url.hash = "";
   return url;
 }
+function decodeRssResponseText(bytes, contentType = "") {
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const sample = new TextDecoder("ascii").decode(data.slice(0, 512));
+  const headerCharset = String(contentType).match(/charset\s*=\s*["']?([^;"'\s]+)/i)?.[1];
+  const xmlCharset = sample.match(/<\?xml[^>]*encoding\s*=\s*["']([^"']+)["']/i)?.[1];
+  const declared = String(headerCharset || xmlCharset || "").trim().toLowerCase();
+  const bomUtf8 = data.length >= 3 && data[0] === 0xef && data[1] === 0xbb && data[2] === 0xbf;
+  const bomUtf16Le = data.length >= 2 && data[0] === 0xff && data[1] === 0xfe;
+  const bomUtf16Be = data.length >= 2 && data[0] === 0xfe && data[1] === 0xff;
+  const charset = bomUtf8 ? "utf-8" : bomUtf16Le ? "utf-16le" : bomUtf16Be ? "utf-16be" :
+    declared === "latin1" || declared === "iso-8859-1" ? "windows-1252" :
+    declared || "utf-8";
+  try {
+    const decoded = new TextDecoder(charset, { fatal: true }).decode(data);
+    if (!decoded.includes("\ufffd")) return decoded;
+  } catch {}
+  // Algunos feeds declaran UTF-8 aunque envían bytes Windows-1252/Latin-1.
+  try {
+    const fallback = new TextDecoder("windows-1252").decode(data);
+    if (!fallback.includes("\ufffd")) return fallback;
+  } catch {}
+  return new TextDecoder("utf-8").decode(data);
+}
+
 async function fetchRssNewsFeed(feedUrl) {
   let url=validateRssFeedUrl(feedUrl),response;
   for(let redirects=0;redirects<=4;redirects++){
@@ -1050,8 +1074,9 @@ async function fetchRssNewsFeed(feedUrl) {
     url=validateRssFeedUrl(new URL(location,url).toString());
   }
   if(!response?.ok)throw new Error("El RSS respondió HTTP "+(response?.status||"desconocido")+".");
-  const xml=await response.text();
-  if(xml.length>5*1024*1024)throw new Error("El RSS supera el tamaño permitido.");
+  const rssBytes = new Uint8Array(await response.arrayBuffer());
+  if(rssBytes.byteLength>5*1024*1024)throw new Error("El RSS supera el tamaño permitido.");
+  const xml=decodeRssResponseText(rssBytes,response.headers.get("Content-Type") || "");
   if(!/<(?:rss|feed|rdf:RDF)\b/i.test(xml))throw new Error("La dirección no devolvió un documento RSS o Atom reconocible.");
   const entries=xml.match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi)||[],items=[],seen=new Set();
   const decodeField=value=>decodeNewsXml(value).trim();
