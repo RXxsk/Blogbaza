@@ -135,6 +135,50 @@
       if (!header) throw new Error('Configuración de encabezado no encontrada: ' + page);
       mount.outerHTML = header;
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      const desktopNav = document.querySelector('.nav-sections');
+      if (desktopNav && !desktopNav.dataset.blogbazaDragBound) {
+        desktopNav.dataset.blogbazaDragBound = 'true';
+        let isDragging = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+        let moved = false;
+        desktopNav.addEventListener('pointerdown', function (event) {
+          if (event.pointerType !== 'mouse' || event.button !== 0) return;
+          isDragging = true;
+          moved = false;
+          startX = event.clientX;
+          startScrollLeft = desktopNav.scrollLeft;
+          desktopNav.classList.add('is-dragging');
+        });
+        desktopNav.addEventListener('pointermove', function (event) {
+          if (!isDragging) return;
+          const distance = event.clientX - startX;
+          if (Math.abs(distance) > 4) moved = true;
+          if (moved) {
+            desktopNav.scrollLeft = startScrollLeft - distance;
+            event.preventDefault();
+          }
+        });
+        const stopDragging = function () {
+          if (!isDragging) return;
+          isDragging = false;
+          desktopNav.classList.remove('is-dragging');
+          if (moved) {
+            desktopNav.dataset.suppressClick = 'true';
+            window.setTimeout(function () { delete desktopNav.dataset.suppressClick; }, 0);
+          }
+        };
+        desktopNav.addEventListener('pointerup', stopDragging);
+        desktopNav.addEventListener('pointercancel', stopDragging);
+        desktopNav.addEventListener('pointerleave', stopDragging);
+        desktopNav.addEventListener('click', function (event) {
+          if (desktopNav.dataset.suppressClick === 'true') {
+            event.preventDefault();
+            event.stopPropagation();
+            delete desktopNav.dataset.suppressClick;
+          }
+        }, true);
+      }
       const themeButton = document.getElementById('themeToggleBtn');
       if (themeButton && !themeButton.dataset.blogbazaBound) {
         themeButton.dataset.blogbazaBound = 'true';
