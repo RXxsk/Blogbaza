@@ -796,6 +796,7 @@
               const rawSubtitle = featured.subtitulo || featured.descripcion || featured.excerpt || 'Sin descripción disponible...';
               const cover = featured.coverUrl || featured.banner || 'blogpre.jpg';
               const fullContent = featured.content || featured.contenido || rawSubtitle;
+              window.homeFeaturedButtons = Array.isArray(featured.buttons) ? featured.buttons : [];
 
               // Extraer texto puro para no mostrar etiquetas HTML ni código
               const parser = new DOMParser();
@@ -804,7 +805,7 @@
               cleanSubtitle = cleanSubtitle.replace(/\\n/g, ' ').replace(/\s+/g, ' ').trim();
 
               destContainer.innerHTML = `
-                <div class="featured-diagonal-card" style="cursor: pointer;" onclick='showPostModal(${JSON.stringify(title)}, ${JSON.stringify(fullContent)}, ${JSON.stringify(cover)}, ${JSON.stringify(postId)}, ${JSON.stringify(featured.buttons || [])})'>
+                <div class="featured-diagonal-card" style="cursor: pointer;" onclick='showPostModal(${JSON.stringify(title)}, ${JSON.stringify(fullContent)}, ${JSON.stringify(cover)}, ${JSON.stringify(postId)})'>
                   <div class="diagonal-media-wrapper">
                     <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" loading="lazy" onerror="this.onerror=null;this.closest('.diagonal-media-wrapper').classList.add('media-fallback');this.remove();">
                   </div>
@@ -939,7 +940,8 @@
     }
 
     // Funciones de previsualización para el Modal
-    function showPostModal(title, content, cover, postId, buttons = []) {
+    function showPostModal(title, content, cover, postId) {
+      const buttons = window.homeFeaturedButtons || [];
       const html = `
         ${cover ? `<img src="${cover}" style="width:100%; height:180px; object-fit:cover; border-radius:8px; margin-bottom:15px;">` : ''}
         <h2 style="margin-top:0; color:#fff; font-size:1.3rem;">${title}</h2>
