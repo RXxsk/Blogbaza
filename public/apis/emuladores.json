@@ -21,7 +21,10 @@
       "webUrl": "https://github.com/danprice142/Azahar-UWP/tree/UWP",
       "sourceUrl": "https://github.com/danprice142/Azahar-UWP/tree/UWP",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/azahar.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/azahar.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/azahar.webp"
     },
     {
       "id": "cemu",
@@ -40,7 +43,10 @@
       "webUrl": "https://github.com/danprice142/Cemu-UWP/tree/uwp-d3d12",
       "sourceUrl": "https://github.com/danprice142/Cemu-UWP/tree/uwp-d3d12",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/cemu.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/cemu.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/cemu.webp"
     },
     {
       "id": "dolphin",
@@ -59,7 +65,10 @@
       "webUrl": "https://github.com/danprice142/dolphin-uwp/tree/uwp",
       "sourceUrl": "https://github.com/danprice142/dolphin-uwp/tree/uwp",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/dolphin.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/dolphin.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/dolphin.webp"
     },
     {
       "id": "dosbox-pure",
@@ -78,7 +87,10 @@
       "webUrl": "https://github.com/marcelofrau/dosbox-pure-uwp",
       "sourceUrl": "https://github.com/marcelofrau/dosbox-pure-uwp",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/dosbox-pure.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/dosbox-pure.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/dosbox-pure.webp"
     },
     {
       "id": "flycast",
@@ -97,7 +109,10 @@
       "webUrl": "https://github.com/flyinghead/flycast",
       "sourceUrl": "https://github.com/flyinghead/flycast",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/flycast.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/flycast.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/flycast.webp"
     },
     {
       "id": "gzdoom",
@@ -116,7 +131,10 @@
       "webUrl": "https://github.com/aerisarn/gzdoom-uwp",
       "sourceUrl": "https://github.com/aerisarn/gzdoom-uwp",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/gzdoom.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/gzdoom.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/gzdoom.webp"
     },
     {
       "id": "ikemen-go",
@@ -135,7 +153,10 @@
       "webUrl": "https://github.com/danprice142/Ikemen-GO-dev-uwp/tree/UWP",
       "sourceUrl": "https://github.com/danprice142/Ikemen-GO-dev-uwp/tree/UWP",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ikemen_go.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ikemen_go.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ikemen_go.webp"
     },
     {
       "id": "openbor",
@@ -154,7 +175,10 @@
       "webUrl": "https://github.com/EmulationRevival/emulationrevival-downloads",
       "sourceUrl": "https://github.com/EmulationRevival/emulationrevival-downloads",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/openbor.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/openbor.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/openbor.webp"
     },
     {
       "id": "ppsspp",
@@ -173,7 +197,10 @@
       "webUrl": "https://github.com/hrydgard/ppsspp",
       "sourceUrl": "https://github.com/hrydgard/ppsspp",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ppsspp.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ppsspp.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ppsspp.webp"
     },
     {
       "id": "raze",
@@ -192,7 +219,10 @@
       "webUrl": "https://github.com/aerisarn/Raze-uwp",
       "sourceUrl": "https://github.com/aerisarn/Raze-uwp",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/raze.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/raze.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/raze.webp"
     },
     {
       "id": "retroarch",
@@ -211,7 +241,10 @@
       "webUrl": "https://github.com/XboxEmulationHub/RetroArch",
       "sourceUrl": "https://github.com/XboxEmulationHub/RetroArch",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/retroarch.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/retroarch.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/retroarch.webp"
     },
     {
       "id": "retroarch-3ds",
@@ -230,7 +263,10 @@
       "webUrl": "https://github.com/EmulationRevival/emulationrevival-downloads",
       "sourceUrl": "https://github.com/EmulationRevival/emulationrevival-downloads",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/retroarch3ds.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/retroarch3ds.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/retroarch3ds.webp"
     },
     {
       "id": "ruffle",
@@ -249,7 +285,10 @@
       "webUrl": "https://github.com/ruffle-rs/ruffle",
       "sourceUrl": "https://github.com/ruffle-rs/ruffle",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ruffle.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ruffle.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ruffle.webp"
     },
     {
       "id": "scummvm",
@@ -268,7 +307,10 @@
       "webUrl": "https://github.com/marcelofrau/scummvm-uwp",
       "sourceUrl": "https://github.com/marcelofrau/scummvm-uwp",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/scummvm.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/scummvm.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/scummvm.webp"
     },
     {
       "id": "sega-model-3",
@@ -287,7 +329,10 @@
       "webUrl": "https://github.com/danprice142/Supermodel-uwp-gl/tree/uwp",
       "sourceUrl": "https://github.com/danprice142/Supermodel-uwp-gl/tree/uwp",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/supermodel.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/supermodel.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/supermodel.webp"
     },
     {
       "id": "sega-model-3-g920",
@@ -306,7 +351,10 @@
       "webUrl": "https://github.com/poopbird4k/Supermodel-uwp-gl",
       "sourceUrl": "https://github.com/poopbird4k/Supermodel-uwp-gl",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/supermodel_g920.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/supermodel_g920.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/supermodel_g920.webp"
     },
     {
       "id": "xbsx2",
@@ -325,7 +373,10 @@
       "webUrl": "https://github.com/XboxEmulationHub/XBSX2",
       "sourceUrl": "https://github.com/XboxEmulationHub/XBSX2",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xbsx2-v2.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xbsx2-v2.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xbsx2-v2.webp"
     },
     {
       "id": "xemu",
@@ -344,7 +395,10 @@
       "webUrl": "https://github.com/danprice142/xemu-uwp/tree/uwp-d3d12",
       "sourceUrl": "https://github.com/danprice142/xemu-uwp/tree/uwp-d3d12",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xemu.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xemu.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xemu.webp"
     },
     {
       "id": "xenia-canary",
@@ -363,7 +417,10 @@
       "webUrl": "https://github.com/EmulationRevival/emulationrevival-downloads",
       "sourceUrl": "https://github.com/EmulationRevival/emulationrevival-downloads",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xenia.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xenia.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xenia.webp"
     },
     {
       "id": "xenia-netplay",
@@ -382,7 +439,10 @@
       "webUrl": "https://github.com/danprice142/xenia-canary-uwp/tree/Blades-UWP-Netplay",
       "sourceUrl": "https://github.com/danprice142/xenia-canary-uwp/tree/Blades-UWP-Netplay",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xenia-netplay.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xenia-netplay.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/xenia-netplay.webp"
     },
     {
       "id": "ymir",
@@ -401,7 +461,11 @@
       "webUrl": "https://github.com/marcelofrau/Ymir",
       "sourceUrl": "https://github.com/marcelofrau/Ymir",
       "source": "Emulation Revival",
-      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html"
+      "sourcePage": "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+      "imageUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ymir-uwp.webp",
+      "logoUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ymir-uwp.webp",
+      "bannerUrl": "https://emulationrevival.github.io/xbox-dev-mode/images/emulators/ymir-uwp.webp"
     }
-  ]
+  ],
+  "imageSource": "https://github.com/EmulationRevival/emulationrevival.github.io/tree/main/xbox-dev-mode/images/emulators"
 }
