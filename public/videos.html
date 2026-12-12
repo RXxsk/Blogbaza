@@ -445,7 +445,12 @@
       try {
         const result = await window.BlogbazaDataLoader.getContent('videos');
         const manualVideos = Array.isArray(result.items) ? result.items : [];
-        const importedVideos = await loadAllYoutubeVideos();
+        let importedVideos = [];
+        try {
+          importedVideos = await loadAllYoutubeVideos();
+        } catch (youtubeError) {
+          console.warn('No se pudo recuperar el historial público de YouTube; se conservarán los videos manuales.', youtubeError);
+        }
         const merged = new Map();
         for (const video of [...manualVideos, ...importedVideos]) {
           const id = video.youtubeId || video.id || extractYouTubeId(video.youtubeUrl || video.url || '');
@@ -479,21 +484,26 @@
       let continuation = "", pageCount = 0;
       const maxPages = 100;
       do {
-        const endpoint = window.BlogbazaDataLoader.apiBaseUrl + "/api/youtube/videos" + (continuation ? "?continuation=" + encodeURIComponent(continuation) : "");
-        const response = await fetch(endpoint, { headers:{ Accept:"application/json" } });
-        if (!response.ok) throw new Error("No se pudo leer YouTube (HTTP " + response.status + ")");
-        const payload = await response.json();
-        if (!payload.success || !Array.isArray(payload.items)) throw new Error(payload.error || "Respuesta de YouTube no válida");
-        for (const video of payload.items) {
-          const published = String(video.fecha || video.date || "").toLowerCase();
-          const years = published.match(/(\\d+)\\s+years? ago|(\\d+)\\s+años?\\s+atrás/);
-          if (years && Number(years[1] || years[2]) > 6) continue;
-          const id = video.youtubeId || video.id;
-          if (id && !seen.has(id)) { seen.add(id); collected.push(video); }
+        try {
+          const endpoint = window.BlogbazaDataLoader.apiBaseUrl + "/api/youtube/videos" + (continuation ? "?continuation=" + encodeURIComponent(continuation) : "");
+          const response = await fetch(endpoint, { headers:{ Accept:"application/json" } });
+          if (!response.ok) throw new Error("No se pudo leer YouTube (HTTP " + response.status + ")");
+          const payload = await response.json();
+          if (!payload.success || !Array.isArray(payload.items)) throw new Error(payload.error || "Respuesta de YouTube no válida");
+          for (const video of payload.items) {
+            const published = String(video.fecha || video.date || "").toLowerCase();
+            const years = published.match(/(\d+)\s+years? ago|(\d+)\s+años?\s+atrás|hace\s+(\d+)\s+años?/);
+            if (years && Number(years[1] || years[2] || years[3]) > 6) continue;
+            const id = video.youtubeId || video.id;
+            if (id && !seen.has(id)) { seen.add(id); collected.push(video); }
+          }
+          continuation = payload.continuation || "";
+          pageCount++;
+          if (!payload.items.length && !continuation) break;
+        } catch (pageError) {
+          console.warn('Se detuvo la lectura del historial de YouTube en la página ' + (pageCount + 1), pageError);
+          break;
         }
-        continuation = payload.continuation || "";
-        pageCount++;
-        if (!payload.items.length && !continuation) break;
       } while (continuation && pageCount < maxPages);
       if (continuation) console.warn("El historial de YouTube superó el límite de seguridad de páginas; se muestran los resultados recuperados.");
       return collected;
