@@ -250,6 +250,53 @@
       background: #0e6b0e;
       box-shadow: 0 4px 12px rgba(16, 124, 16, 0.3);
     }
+
+    /* Menú desplegable de enlaces de descarga, aislado al modal de repositorios */
+    .repo-download-menu {
+      position: relative;
+      display: inline-block;
+      flex: 1;
+      min-width: 150px;
+    }
+    .repo-download-menu > summary {
+      cursor: pointer;
+      user-select: none;
+    }
+    .repo-download-menu > summary::-webkit-details-marker {
+      display: none;
+    }
+    .repo-download-options {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 8px);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 100%;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+      border: 1px solid var(--border-color, #333);
+      border-radius: 10px;
+      background: var(--bg-card, #1e1e2f);
+      box-shadow: 0 10px 28px rgba(0,0,0,.35);
+    }
+    .repo-download-option {
+      display: block;
+      padding: 9px 10px;
+      border-radius: 7px;
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      font-size: .85rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      transition: background .2s ease;
+    }
+    .repo-download-option:hover {
+      background: var(--bg-surface, rgba(255,255,255,.08));
+    }
     .btn-official {
       background: rgba(255, 255, 255, 0.05);
       color: var(--text-main, #fff);
@@ -746,7 +793,7 @@
         </div>
         ${emulatorMeta}
         <div class="repo-modal-actions" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--border-color, #333); padding-top: 18px;">
-          ${(() => { const download = Array.isArray(item.downloads) ? item.downloads.find(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined') : null; const downloadUrl = download ? download.url.trim() : rawDownloadUrl; return downloadUrl && downloadUrl !== '#' && downloadUrl !== 'undefined' ? `<a href="${downloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Download <i data-lucide="download" style="width: 16px; height: 16px;"></i></a>` : ''; })()}
+          ${(() => { const downloads = Array.isArray(item.downloads) ? item.downloads.filter(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined') : []; if (downloads.length > 1) return `<details class="repo-download-menu"><summary class="repo-action-btn btn-download" style="flex: 1; padding: 12px; text-align: center; justify-content: center; list-style: none;">Download <i data-lucide="download" style="width: 16px; height: 16px;"></i> <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i></summary><div class="repo-download-options">${downloads.map((entry, index) => { const label = entry.label || entry.name || entry.filename || `Download ${index + 1}`; return `<a href="${entry.url.trim()}" target="_blank" rel="noopener" class="repo-download-option">${label}</a>`; }).join('')}</div></details>`; const downloadUrl = downloads.length === 1 ? downloads[0].url.trim() : rawDownloadUrl; return downloadUrl && downloadUrl !== '#' && downloadUrl !== 'undefined' ? `<a href="${downloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Download <i data-lucide="download" style="width: 16px; height: 16px;"></i></a>` : ''; })()}
           ${item.releaseNotesUrl ? `<a href="${item.releaseNotesUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Notas de versión <i data-lucide="file-text" style="width: 16px; height: 16px;"></i></a>` : ''}
           ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Visitar Sitio web <i data-lucide="external-link" style="width: 16px; height: 16px;"></i></a>` : ''}
         </div>
