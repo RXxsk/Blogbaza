@@ -1016,7 +1016,8 @@ async function fetchXProfileTimeline(handle) {
 
   const rssProviders = [
     { name:"rsshub-main", base:"https://rsshub.app", paths:[
-      "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies/count=20?format=json",
+      "/twitter/user/" + encodeURIComponent(handle) + "/count=20?format=json",
+      "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies?format=json",
       "/twitter/user/" + encodeURIComponent(handle) + "?format=json",
       "/twitter/user/" + encodeURIComponent(handle)
     ]},
