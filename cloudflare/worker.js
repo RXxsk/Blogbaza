@@ -89,14 +89,14 @@ function getHtmlAttribute(tag, name) {
 function getXPostId(value) {
   let parsed;
   try { parsed = new URL(value); } catch { return ""; }
-  const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
   if (!["x.com", "twitter.com", "mobile.twitter.com", "m.twitter.com"].includes(host)) return "";
-  const match = parsed.pathname.match(/\\/(?:[^/]+)\\/status(?:es)?\\/(\\d+)/i);
+  const match = parsed.pathname.match(/\/(?:[^/]+)\/status(?:es)?\/(\d+)/i);
   return match ? match[1] : "";
 }
 
 async function extractXPostImage(tweetId) {
-  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\\.)/g, "");
+  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\.)/g, "");
   const endpoint = "https://cdn.syndication.twimg.com/tweet-result?id=" +
     encodeURIComponent(tweetId) + "&lang=es&token=" + encodeURIComponent(token);
   const response = await fetch(endpoint, {
