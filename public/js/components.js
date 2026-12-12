@@ -30,7 +30,7 @@
       if (!response.ok) throw new Error('No se pudo cargar la navegación (' + response.status + ')');
 
       const currentPage = mount.getAttribute('data-page') ||
-        window.location.pathname.split('/').pop().replace(/\\.html?$/i, '') || 'index';
+        window.location.pathname.split('/').pop().replace(/\.html?$/i, '') || 'index';
       mount.outerHTML = await response.text();
 
       const pageKey = currentPage === 'index' || currentPage === '' ? 'home' : currentPage;
