@@ -873,6 +873,8 @@ async function ensureNewsSourceTables(db) {
     created_at TEXT NOT NULL, last_synced_at TEXT, last_error TEXT,
     imported_count INTEGER NOT NULL DEFAULT 0, UNIQUE(platform, handle)
   )`).run();
+  try { await db.prepare("ALTER TABLE news_sources ADD COLUMN feed_url TEXT").run(); } catch {}
+  await db.prepare("UPDATE news_sources SET feed_url='https://vandal.elespanol.com/xml.cgi' WHERE platform='rss' AND handle='vandal' AND (feed_url IS NULL OR feed_url='')").run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS news_source_posts (
     source_id TEXT NOT NULL, external_id TEXT NOT NULL, content_id TEXT NOT NULL,
     published_at TEXT, imported_at TEXT NOT NULL, PRIMARY KEY(source_id, external_id)
@@ -1024,47 +1026,48 @@ function parseXProfileRss(xml, handle) {
   return { tweets };
 }
 
+function validateRssFeedUrl(value) {
+  let url;
+  try { url = new URL(String(value || "").trim()); } catch { throw new Error("Introduce una URL RSS válida."); }
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== "https:" || url.username || url.password || !host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || /^[\d.]+$/.test(host) || host.includes(":")) throw new Error("El RSS debe usar HTTPS y una dirección pública válida.");
+  url.hash = "";
+  return url;
+}
 async function fetchRssNewsFeed(feedUrl) {
-  const parsed = new URL(String(feedUrl || ""));
-  if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== "vandal.elespanol.com" || parsed.pathname !== "/xml.cgi") throw new Error("La dirección del RSS de Vandal no es válida.");
-  const response = await fetch(parsed.toString(), {
-    headers: {"Accept":"application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.8","Accept-Language":"es-MX,es;q=0.9","User-Agent":"Mozilla/5.0 (compatible; BlogbazaNewsRSS/1.0)"},
-    signal:AbortSignal.timeout(15000), cf:{cacheTtl:300,cacheEverything:false}
-  });
-  if (!response.ok) throw new Error("Vandal RSS respondió HTTP " + response.status + ".");
-  const xml = await response.text();
-  if (xml.length > 5 * 1024 * 1024) throw new Error("El RSS de Vandal supera el tamaño permitido.");
-  const entries = xml.match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi) || [];
-  const items = [], seen = new Set();
-  for (const entry of entries.slice(0,100)) {
-    const read = name => {
-      const match = entry.match(new RegExp("<(?:[\\w.-]+:)?" + name + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + name + "\\s*>", "i"));
-      return match ? decodeNewsXml(match[1]).trim() : "";
-    };
-    const linkTag = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
-    const link = decodeNewsXml(linkTag?.[1] || read("link") || read("guid") || "");
-    const externalId = String(read("guid") || read("id") || link).trim();
-    if (!externalId || seen.has(externalId)) continue;
-    seen.add(externalId);
-    const title = htmlToNewsPlainText(read("title"));
-    const rawDescription = read("encoded") || read("content") || read("description") || read("summary");
-    const description = htmlToNewsPlainText(rawDescription, true);
-    const text = [title,description].filter(Boolean).join("\n\n");
-    if (!text) continue;
-    const photos = [], imageSeen = new Set();
-    const addImage = raw => {
-      try {
-        const image = new URL(decodeNewsXml(raw), link || parsed.toString());
-        if (!["http:","https:"].includes(image.protocol) || image.username || image.password || imageSeen.has(image.href)) return;
-        imageSeen.add(image.href); photos.push({type:"image",url:image.href,source:"Vandal RSS"});
-      } catch {}
-    };
-    for (const match of entry.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*\/?\s*>/gi)) addImage(match[1]);
-    for (const match of rawDescription.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)) addImage(match[1]);
-    items.push({id_str:externalId,full_text:text,newsTitle:title,newsDescription:description,created_at:read("pubDate")||read("published")||read("updated")||new Date().toISOString(),user:{screen_name:"Vandal"},photos,mediaDetails:[],sourceUrl:link||parsed.toString()});
+  let url=validateRssFeedUrl(feedUrl),response;
+  for(let redirects=0;redirects<=4;redirects++){
+    response=await fetch(url.toString(),{redirect:"manual",headers:{"Accept":"application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.8","Accept-Language":"es-MX,es;q=0.9","User-Agent":"Mozilla/5.0 (compatible; BlogbazaNewsRSS/1.0)"},signal:AbortSignal.timeout(15000),cf:{cacheTtl:300,cacheEverything:false}});
+    if(![301,302,303,307,308].includes(response.status))break;
+    const location=response.headers.get("Location");
+    if(!location||redirects===4)throw new Error("El RSS redirige demasiadas veces o no indica el destino.");
+    url=validateRssFeedUrl(new URL(location,url).toString());
   }
-  if (!items.length) throw new Error("El RSS de Vandal no devolvió noticias válidas.");
-  return {tweets:items,provider:"vandal-rss"};
+  if(!response?.ok)throw new Error("El RSS respondió HTTP "+(response?.status||"desconocido")+".");
+  const xml=await response.text();
+  if(xml.length>5*1024*1024)throw new Error("El RSS supera el tamaño permitido.");
+  if(!/<(?:rss|feed|rdf:RDF)\b/i.test(xml))throw new Error("La dirección no devolvió un documento RSS o Atom reconocible.");
+  const entries=xml.match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi)||[],items=[],seen=new Set();
+  const decodeField=value=>decodeNewsXml(value).trim();
+  for(const entry of entries.slice(0,100)){
+    const read=name=>{const re=new RegExp("<(?:[\\w.-]+:)?" + name + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + name + "\\s*>","i");const match=entry.match(re);return match?decodeField(match[1]):"";};
+    const linkTag=entry.match(/<link\b[^>]*(?:href=["']([^"']+)["']|>([^<]+)<\/link\s*>)[^>]*\/?\s*>/i);
+    const link=decodeField(linkTag?.[1]||linkTag?.[2]||read("link")||read("guid")||read("id"));
+    const externalId=String(read("guid")||read("id")||link).trim();
+    if(!externalId||seen.has(externalId))continue;seen.add(externalId);
+    const title=htmlToNewsPlainText(read("title"));
+    const rawDescription=read("encoded")||read("content")||read("description")||read("summary")||read("subtitle");
+    const description=htmlToNewsPlainText(rawDescription,true);
+    if(!title&&!description)continue;
+    const photos=[],imageSeen=new Set();
+    const addImage=raw=>{try{const image=new URL(decodeField(raw),link||url.toString());if(!["http:","https:"].includes(image.protocol)||image.username||image.password||imageSeen.has(image.href))return;imageSeen.add(image.href);photos.push({type:"image",url:image.href,source:"RSS"});}catch{}};
+    for(const match of entry.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*\/?\s*>/gi))addImage(match[1]);
+    for(const match of rawDescription.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi))addImage(match[1]);
+    const date=read("pubDate")||read("published")||read("updated")||read("date")||read("dc:date");
+    items.push({id_str:externalId,full_text:[title,description].filter(Boolean).join("\n\n"),newsTitle:title,newsDescription:description,created_at:date||new Date().toISOString(),user:{screen_name:"RSS"},photos,mediaDetails:[],sourceUrl:link||url.toString()});
+  }
+  if(!items.length)throw new Error("El feed no contiene noticias con título o descripción válidos.");
+  return {tweets:items,provider:"rss",providerUrl:url.toString()};
 }
 
 async function fetchXProfileTimeline(handle, options = {}) {
@@ -1173,7 +1176,7 @@ async function syncNewsSource(db, source, options = {}) {
   const handle = String(source.handle || "").replace(/^@/, "").trim();
   const isRss = String(source.platform || "").toLowerCase() === "rss";
   if (!isRss && !/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
-  const timeline = isRss ? await fetchRssNewsFeed(source.feed_url || "https://vandal.elespanol.com/xml.cgi") : await fetchXProfileTimeline(handle, options);
+  const timeline = isRss ? await fetchRssNewsFeed(source.feed_url || (handle === "vandal" ? "https://vandal.elespanol.com/xml.cgi" : "")) : await fetchXProfileTimeline(handle, options);
   const candidates = timeline.tweets
     .filter(tweet => isRss || !tweet.user?.screen_name || String(tweet.user.screen_name).toLowerCase() === handle.toLowerCase())
     .filter(tweet => isRss || (!tweet.in_reply_to_status_id_str && !tweet.in_reply_to_user_id_str))
@@ -1576,11 +1579,16 @@ export default {
         if (path === "/api/admin/news-sources" && request.method === "POST") {
           await ensureNewsSourceTables(env.DB);
           const body = await readBody(request);
-          if (String(body?.platform || "").toLowerCase() === "rss" && String(body?.source || "").toLowerCase() === "vandal") {
-            const id = "rss_vandal";
-            try { await env.DB.prepare("INSERT INTO news_sources (id,platform,handle,display_name,active,created_at) VALUES (?,'rss','vandal','Vandal',1,?)").bind(id,new Date().toISOString()).run(); }
-            catch { return json({success:false,error:"El RSS de Vandal ya está registrado."},409); }
-            return json({success:true,id,handle:"vandal",platform:"rss"},201);
+          if (String(body?.platform || "").toLowerCase() === "rss") {
+            let feedUrl;
+            try { feedUrl=validateRssFeedUrl(body?.feedUrl); } catch(error) { return json({success:false,error:error.message},400); }
+            const normalizedUrl=feedUrl.toString();
+            const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(normalizedUrl));
+            const key=Array.from(new Uint8Array(digest)).map(byte=>byte.toString(16).padStart(2,"0")).join("").slice(0,32);
+            const id="rss_"+key,displayName=String(body?.displayName||feedUrl.hostname).trim().slice(0,80)||feedUrl.hostname;
+            try { await env.DB.prepare("INSERT INTO news_sources (id,platform,handle,display_name,active,created_at,feed_url) VALUES (?,'rss',?,?,1,?,?)").bind(id,key,displayName,new Date().toISOString(),normalizedUrl).run(); }
+            catch { return json({success:false,error:"Este RSS ya está registrado."},409); }
+            return json({success:true,id,handle:key,platform:"rss",feedUrl:normalizedUrl,displayName},201);
           }
           const handle = String(body?.handle || "").replace(/^@/, "").trim();
           if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) return json({ success:false,error:"Usuario de X no válido." },400);
