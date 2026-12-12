@@ -505,48 +505,7 @@
 <body>
 
   <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
-  <header class="navbar">
-    <div class="nav-container">
-      
-      <a href="index.html" class="nav-logo">
-        <div class="avatar-badge">
-          <i data-lucide="gamepad-2"></i>
-        </div>
-        <span>El Tio Baza <span class="logo-accent">Blog</span></span>
-      </a>
-
-      <nav class="nav-sections desktop-only">
-        <a href="index.html" class="nav-link">Inicio</a>
-        <a href="noticias.html" class="nav-link">Noticias</a>
-        <a href="posts.html" class="nav-link active">Posts</a>
-        <a href="videos.html" class="nav-link">Videos</a>
-        <a href="repos.html" class="nav-link">Repositorios</a>
-        <a href="about.html" class="nav-link">Acerca</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button id="themeToggleBtn" class="theme-btn" aria-label="Cambiar tema">
-          <i data-lucide="lightbulb" class="icon-bulb"></i>
-        </button>
-
-        <div class="dropdown-wrapper">
-          <button id="kebabBtn" class="icon-btn" aria-label="Más opciones">
-            <i data-lucide="more-vertical"></i>
-          </button>
-
-          <div id="kebabDropdown" class="dropdown-menu kebab-menu hidden">
-            <ul>
-              <li><a href="posts.html"><i data-lucide="file-text"></i> Ver Todos los Posts</a></li>
-              <li><a href="noticias.html"><i data-lucide="newspaper"></i> Ver Noticias</a></li>
-              <li class="menu-divider"></li>
-              <li><a href="#"><i data-lucide="folder-down"></i> Descargas & Scripts</a></li>
-            </ul>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </header>
+  <div data-blogbaza-component="header" data-page="posts"></div>
 
   <!-- CABECERA -->
   <section class="page-header">
