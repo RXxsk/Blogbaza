@@ -868,7 +868,7 @@
     function renderCoverImageChoices(images) {
       clearCoverExtractResults();
       const validImages = Array.isArray(images) ? images.filter((item) =>
-        item && typeof item.url === 'string' && /^https?:\\/\\//i.test(item.url)
+        item && typeof item.url === 'string' && /^https?:\/\//i.test(item.url)
       ) : [];
       if (!validImages.length) {
         setCoverExtractStatus('No se encontraron imágenes en esa página.', 'error');
