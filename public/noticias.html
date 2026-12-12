@@ -690,6 +690,32 @@
   function normalizeNewsPreviewText(value) {
     return cleanNewsPreviewText(value).replace(/\s+/g, ' ').trim().toLocaleLowerCase();
   }
+  function getNewsPublishedDate(value) {
+    if (value === null || value === undefined || value === '') return null;
+    if (typeof value === 'number' || (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim()))) {
+      const numeric = Number(value);
+      const timestamp = Math.abs(numeric) < 1e12 ? numeric * 1000 : numeric;
+      const parsed = new Date(timestamp);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+  function formatNewsTimeAgo(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
+    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+    if (elapsedSeconds < 60) return 'Hace unos segundos';
+    if (elapsedSeconds < 3600) {
+      const minutes = Math.floor(elapsedSeconds / 60);
+      return 'Hace ' + minutes + (minutes === 1 ? ' minuto' : ' minutos');
+    }
+    if (elapsedSeconds < 86400) {
+      const hours = Math.floor(elapsedSeconds / 3600);
+      return 'Hace ' + hours + (hours === 1 ? ' hora' : ' horas');
+    }
+    const days = Math.floor(elapsedSeconds / 86400);
+    return 'Hace ' + days + (days === 1 ? ' día' : ' días');
+  }
   function openNewsModal(item, displayedImageUrl = '') {
     if (!item) return;
     window.currentActiveNews = item;
@@ -700,7 +726,9 @@
     if (previewView) previewView.hidden = false;
     const title = cleanNewsPreviewText(item.title || item.titulo || 'Noticia');
     const dateValue = item.date || item.fecha || item.createdAt || item.timestamp || '';
-    const date = dateValue ? (Number.isNaN(Date.parse(dateValue)) ? String(dateValue) : new Date(dateValue).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})) : 'Reciente';
+    const publishedDate = getNewsPublishedDate(dateValue);
+    const date = publishedDate ? publishedDate.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}) : (dateValue ? String(dateValue) : 'Reciente');
+    const timeAgo = formatNewsTimeAgo(publishedDate);
     const author = cleanNewsPreviewText(item.author || item.autor || (item.source && item.source.name) || '@InfoXbox_');
     const source = item.source && typeof item.source === 'object' ? item.source : {};
     const avatar = resolveAuthorAvatar(author, source.avatarUrl || item.avatar || item.authorAvatar || '');
@@ -722,7 +750,7 @@
       </header>
       <div class="news-preview-meta">
         <span class="news-preview-category ${category.toLowerCase().includes('xbox') ? 'is-xbox' : ''}">${escapeHTML(category)}</span>
-        <span class="news-preview-date"><i data-lucide="calendar" aria-hidden="true"></i>${escapeHTML(date)}</span>
+        <span class="news-preview-date"><i data-lucide="calendar" aria-hidden="true"></i>${escapeHTML(date)}${timeAgo ? ' · ' + escapeHTML(timeAgo) : ''}</span>
       </div>
       ${renderNewsMediaGallery(media.length ? media : (image ? [{type:"image",url:image}] : []), "preview")}
       <footer class="news-preview-footer">
@@ -736,7 +764,7 @@
     const expandBtn = document.getElementById('newsPreviewExpand');
     if (expandBtn) expandBtn.addEventListener('click', event => {
       event.stopPropagation();
-      openFullNewsArticle(item, { title, author, avatar, image, media, category, date, articleUrl });
+      openFullNewsArticle(item, { title, author, avatar, image, media, category, date, timeAgo, articleUrl });
     });
     bindNewsMediaGalleries(content);
     if (window.lucide) lucide.createIcons();
@@ -806,7 +834,7 @@
         '<span class="news-full-brand">Baza NEWS</span><span class="news-full-topbar-spacer"></span>' +
       '</div>' +
       '<article class="news-full-article-inner">' +
-        '<div class="news-full-meta"><span class="news-preview-category ' + (meta.category.toLowerCase().includes('xbox') ? 'is-xbox' : '') + '">' + escapeHTML(meta.category) + '</span><span><i data-lucide="calendar" aria-hidden="true"></i>' + escapeHTML(meta.date) + '</span></div>' +
+        '<div class="news-full-meta"><span class="news-preview-category ' + (meta.category.toLowerCase().includes('xbox') ? 'is-xbox' : '') + '">' + escapeHTML(meta.category) + '</span><span><i data-lucide="calendar" aria-hidden="true"></i>' + escapeHTML(meta.date) + (meta.timeAgo ? ' · ' + escapeHTML(meta.timeAgo) : '') + '</span></div>' +
         '<h1 class="news-full-title">' + escapeHTML(fullTitle) + '</h1>' +
         '<div class="news-full-author">' + (meta.avatar ? '<img src="' + escapeHTML(meta.avatar) + '" alt="Avatar de ' + escapeHTML(meta.author) + '" onerror="this.style.display=\'none\'">' : '') + '<span>Por <strong>' + escapeHTML(meta.author) + '</strong></span></div>' +
         ((meta.media && meta.media.length) ? renderNewsMediaGallery(meta.media, "full") : (meta.image ? '<figure class="news-full-hero"><img src="' + escapeHTML(meta.image) + '" alt="Imagen de la noticia: ' + escapeHTML(fullTitle) + '"></figure>' : '')) +
