@@ -562,14 +562,7 @@
 
   <script src="data-loader.js"></script>
   <script src="script.js"></script>
-  <script>
-    // URL del servidor principal en Render
-    const API_BASE_URL = 'https://rxtiobaza-data.onrender.com';
-    
-    // URL de respaldo apuntando directamente a tu carpeta data en GitHub
-    const FALLBACK_JSON_URL = 'https://raw.githubusercontent.com/RXxsk/Blogbaza/main/data';
-
-    let allVideosData = [];
+  <script>    let allVideosData = [];
 
     // MAPA OFICIAL DE AVATARES REGISTRADOS (Fallback local)
     const DEFAULT_AVATAR = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR5QBZS-JdOQ6BiXC_usrCPWQ04zwUEPCHS0oxcqKHcg&s=10';
@@ -640,7 +633,7 @@
         renderVideosGrid(allVideosData);
 
       } catch (error) {
-        console.error('Error al cargar videos (Render y GitHub fallaron):', error);
+        console.error('Error al cargar videos desde Cloudflare y el respaldo JSON:', error);
         if (container) {
           container.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px;">
