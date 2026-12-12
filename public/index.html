@@ -1665,6 +1665,7 @@
       let pausedUntil = 0;
       let userActive = false;
       let hideIndicatorTimer = 0;
+      let scrollIdleTimer = 0;
       const speed = 17; // píxeles por segundo: deliberadamente lento.
 
       const pauseForUser = () => {
@@ -1695,9 +1696,8 @@
       container.addEventListener('scroll', () => {
         if (userActive) {
           clearTimeout(hideIndicatorTimer);
-          hideIndicatorTimer = setTimeout(() => {
-            container.classList.remove('is-user-scrolling');
-          }, 950);
+          clearTimeout(scrollIdleTimer);
+          scrollIdleTimer = setTimeout(resumeAfterUser, 1100);
         }
       }, { passive: true });
       container.addEventListener('pointerleave', () => {
