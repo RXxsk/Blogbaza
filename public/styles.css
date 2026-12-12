@@ -37,6 +37,18 @@ body {
   padding-bottom: 70px;
 }
 
+/* Oculta solo la barra visual del scroll de página; el desplazamiento sigue activo. */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* --------------------------------------------------------------------------
    NAVBAR & BOTÓN DE TEMA BLANCO/NEGRO
    -------------------------------------------------------------------------- */
