@@ -529,6 +529,74 @@
       .home-page *, .home-page *:before, .home-page *:after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
     }
 
+
+    /* Identidad editorial exclusiva de la portada */
+    .home-page { --home-paper:#f0eee5; --home-muted:#aeb8b0; --home-accent:#d8ef54; --home-alert:#ef8a42; --home-line:rgba(240,238,229,.17); padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
+    .home-page .home-editorial-hero { position:relative; isolation:isolate; overflow:hidden; background:#111713; border-bottom:1px solid var(--home-line); }
+    .home-page .home-editorial-hero:before { content:""; position:absolute; z-index:-1; inset:0; opacity:.16; pointer-events:none; background-image:radial-gradient(rgba(240,238,229,.4) .65px,transparent .65px); background-size:5px 5px; mask-image:linear-gradient(90deg,#000,transparent 75%); }
+    .home-page .home-editorial-inner { width:min(1120px,calc(100% - 40px)); min-height:390px; margin:auto; padding:clamp(38px,6vw,76px) 0; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr); align-items:center; gap:clamp(24px,5vw,64px); }
+    .home-page .home-kicker,.home-page .home-spotlight-label { display:flex; align-items:center; gap:10px; margin:0 0 22px; color:var(--home-muted); font:700 .69rem/1.2 Arial,sans-serif; letter-spacing:.15em; }
+    .home-page .home-kicker span:first-child,.home-page .home-spotlight-label { color:var(--home-accent); }
+    .home-page .home-kicker-rule { width:34px; height:1px; background:var(--home-accent); }
+    .home-page .home-editorial-copy h1 { max-width:700px; margin:0; color:var(--home-paper); font-family:Impact,'Arial Narrow',sans-serif; font-size:clamp(2.7rem,6.4vw,5.7rem); font-weight:900; line-height:.94; letter-spacing:-.035em; text-transform:uppercase; }
+    .home-page .home-editorial-copy h1 em { color:var(--home-accent); font-style:normal; }
+    .home-page .home-editorial-lead { max-width:560px; margin:22px 0 24px; color:#c3cbc4; font-size:clamp(.98rem,1.5vw,1.1rem); line-height:1.7; }
+    .home-page .home-editorial-link { min-height:48px; display:inline-flex; align-items:center; gap:18px; padding:0 16px; color:#111713; background:var(--home-accent); border:1px solid var(--home-accent); box-shadow:4px 4px 0 #64732c; text-decoration:none; font-size:.88rem; font-weight:850; }
+    .home-page .home-editorial-link span { font-size:1.15rem; }
+    .home-page .home-spotlight { display:grid; min-width:0; background:#1b241e; border:1px solid rgba(240,238,229,.24); box-shadow:8px 8px 0 rgba(0,0,0,.28); transform:rotate(1deg); }
+    .home-page .home-spotlight-media { aspect-ratio:16/9; overflow:hidden; background:#27352c; }
+    .home-page .home-spotlight-media img { display:block; width:100%; height:100%; object-fit:cover; }
+    .home-page .home-spotlight-media.is-fallback { background:repeating-linear-gradient(135deg,#26342b 0 8px,#1c2821 8px 16px); }
+    .home-page .home-spotlight-copy { padding:17px 19px 20px; }
+    .home-page .home-spotlight-label { justify-content:space-between; margin:0 0 11px; font-size:.63rem; }
+    .home-page .home-spotlight-label span:last-child { color:#aab4aa; }
+    .home-page .home-spotlight-copy h2 { margin:0 0 7px; color:#fff; font-size:clamp(1.12rem,2vw,1.45rem); line-height:1.2; }
+    .home-page .home-spotlight-copy p:last-child { margin:0; color:#b8c2ba; font-size:.82rem; line-height:1.5; }
+    .home-page .home-spotlight-link { display:block; color:inherit; text-decoration:none; }
+    .home-page .home-hero-index { position:absolute; right:20px; bottom:12px; color:rgba(240,238,229,.38); font:700 .62rem/1 monospace; letter-spacing:.16em; }
+    .home-page .home-notice { width:min(1120px,calc(100% - 40px)); margin:24px auto 42px; padding:14px 18px; display:grid; grid-template-columns:42px 1fr auto; align-items:center; gap:14px; background:#2a211b; border:1px solid rgba(239,138,66,.55); border-left:5px solid var(--home-alert); }
+    .home-page .home-notice-mark { display:grid; place-items:center; width:34px; height:34px; background:var(--home-alert); color:#20150e; font-size:1.25rem; font-weight:950; }
+    .home-page .home-notice strong { display:block; color:#ffc18f; font-size:.7rem; letter-spacing:.12em; }
+    .home-page .home-notice p { margin:4px 0 0; color:#e4d4c8; font-size:.83rem; line-height:1.45; }
+    .home-page .home-notice a { min-height:44px; display:inline-flex; align-items:center; padding:0 10px; color:#ffc18f; font-size:.72rem; font-weight:850; letter-spacing:.06em; text-decoration:none; }
+    .home-page .home-routes { margin-top:0; margin-bottom:48px; }
+    .home-page .home-section-heading { margin-bottom:18px; }
+    .home-page .home-section-heading>span { color:var(--home-accent); font:800 .68rem/1.2 monospace; letter-spacing:.15em; }
+    .home-page .home-section-heading h2 { margin:8px 0 5px; color:var(--home-paper); font-size:clamp(1.6rem,3.4vw,2.25rem); font-weight:900; letter-spacing:-.035em; }
+    .home-page .home-section-heading p { margin:0; color:var(--home-muted); font-size:.9rem; }
+    .home-page .home-route-grid { display:grid; grid-template-columns:1.18fr .82fr; gap:13px; }
+    .home-page .home-route { position:relative; isolation:isolate; min-height:190px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:18px 20px; color:#f4f1e8; text-decoration:none; border:1px solid var(--home-line); background:#1b241e; box-shadow:4px 4px 0 rgba(0,0,0,.24); transition:transform .2s ease,border-color .2s ease; }
+    .home-page .home-route:hover { transform:translate(-2px,-2px); border-color:var(--home-accent); }
+    .home-page .home-route-wide { grid-row:span 2; min-height:393px; background:linear-gradient(145deg,#26392d,#18211b 70%); }
+    .home-page .home-route-guide { background:#222a35; } .home-page .home-route-archive { background:#29251f; } .home-page .home-route-board { background:#30231d; }
+    .home-page .home-route-number { position:relative; z-index:1; color:#aeb8b0; font:700 .68rem/1 monospace; letter-spacing:.12em; }
+    .home-page .home-route-art { position:absolute; z-index:-1; right:18px; top:24px; color:rgba(216,239,84,.2); font:900 8rem/.8 Georgia,serif; transform:rotate(-10deg); }
+    .home-page .home-route-guide .home-route-art { color:rgba(151,187,220,.22); } .home-page .home-route-archive .home-route-art { color:rgba(232,183,111,.2); } .home-page .home-route-board .home-route-art { color:rgba(239,138,66,.25); }
+    .home-page .home-route-copy { display:grid; gap:8px; max-width:440px; }
+    .home-page .home-route-copy strong { font-size:clamp(1.15rem,2.2vw,1.65rem); line-height:1.1; letter-spacing:-.025em; }
+    .home-page .home-route-copy small { max-width:390px; color:#c0c9c1; font-size:.84rem; line-height:1.55; }
+    .home-page .home-route-count { align-self:flex-start; margin-top:15px; padding-top:10px; border-top:1px solid rgba(255,255,255,.24); color:var(--home-accent); font:800 .65rem/1 monospace; letter-spacing:.08em; }
+    .home-page .home-route-guide .home-route-count { color:#b6d3ef; } .home-page .home-route-archive .home-route-count { color:#e8b76f; } .home-page .home-route-board .home-route-count { color:#ffad75; }
+    .home-page .content-section>.section-header { border-bottom:1px solid var(--home-line); padding-bottom:12px; }
+    .home-page .section-title { color:var(--home-paper); } .home-page .section-title i { color:var(--home-accent); } .home-page .view-all { color:var(--home-accent); }
+    .home-page .news-3d-card { border-radius:2px; background:#1b241e; border:1px solid var(--home-line); box-shadow:4px 4px 0 rgba(0,0,0,.22); }
+    .home-page .news-3d-card:hover { border-color:var(--home-accent); } .home-page .news-3d-content { background:#1b241e; } .home-page .news-3d-media { background:#28352c; }
+    .home-page .home-discord-section { margin-bottom:24px; }
+    .home-page a:focus-visible,.home-page button:focus-visible { outline:3px solid var(--home-accent); outline-offset:3px; }
+    @media(max-width:760px) {
+      .home-page .home-editorial-inner { width:calc(100% - 32px); min-height:0; padding:38px 0 46px; grid-template-columns:1fr; gap:28px; }
+      .home-page .home-editorial-copy h1 { font-size:clamp(2.55rem,11vw,4rem); } .home-page .home-spotlight { transform:none; }
+      .home-page .home-notice { width:calc(100% - 32px); margin:18px auto 32px; grid-template-columns:34px 1fr; gap:10px; padding:12px; }
+      .home-page .home-notice-mark { width:30px; height:30px; } .home-page .home-notice a { grid-column:2; justify-self:start; min-height:38px; padding:0; }
+      .home-page .home-route-grid { grid-template-columns:1fr 1fr; gap:10px; } .home-page .home-route,.home-page .home-route-wide { grid-row:auto; min-height:205px; padding:14px; }
+      .home-page .home-route-copy strong { font-size:1.08rem; } .home-page .home-route-copy small { font-size:.77rem; } .home-page .home-route-art { right:10px; top:20px; font-size:5.5rem; }
+    }
+    @media(max-width:390px) {
+      .home-page .home-editorial-inner { width:calc(100% - 28px); } .home-page .home-editorial-copy h1 { font-size:clamp(2.35rem,10.8vw,3rem); }
+      .home-page .home-notice { width:calc(100% - 28px); } .home-page .home-route-grid { grid-template-columns:1fr; } .home-page .home-route,.home-page .home-route-wide { min-height:165px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .home-page .home-route,.home-page .home-editorial-link,.home-page .home-spotlight { transition:none; transform:none; } }
+
   </style>
 </head>
 <body class="home-page">
@@ -536,56 +604,41 @@
   <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
   <div data-blogbaza-component="header" data-page="index"></div>
 
-  <!-- BIENVENIDA PANORÁMICA: SECCIÓN INDEPENDIENTE DEL ENCABEZADO HOME -->
-  <section class="home-welcome-backdrop" aria-label="Bienvenida al Baza Blog">
-    <div class="home-welcome-inner">
-      <div class="home-welcome-copy">
-        <span class="tag">Recarga Tus Baterías</span>
-        <h2>Bienvenidos al Baza Blog</h2>
-        <p>Explora nuestros artículos técnicos, guías, preservación, emulación, noticias recientes y videos exclusivos.</p>
-        <div class="home-featured-actions">
-          <a href="posts.html" class="btn-read-more home-primary-cta">Explorar Posts→</a>
-          <span style="font-size:0.85rem;color:rgba(255,255,255,.78);">Portal Oficial</span>
-        </div>
+  <!-- PORTADA EDITORIAL: IDENTIDAD DE LA COMUNIDAD -->
+  <section class="home-editorial-hero" aria-labelledby="homeEditorialTitle">
+    <div class="home-editorial-inner">
+      <div class="home-editorial-copy">
+        <p class="home-kicker"><span>EL TÍO BAZA</span><span class="home-kicker-rule"></span><span>COMUNIDAD EN MOVIMIENTO</span></p>
+        <h1 id="homeEditorialTitle">Aquí se <em>juega,</em><br>se modifica y se preserva.</h1>
+        <p class="home-editorial-lead">Un punto de encuentro para quienes abren consolas, recuperan clásicos, prueban herramientas y comparten lo que descubren.</p>
+        <a href="posts.html" class="home-editorial-link">Entrar a la conversación <span aria-hidden="true">↗</span></a>
       </div>
+      <article class="home-spotlight" id="homeSpotlight" aria-live="polite">
+        <div class="home-spotlight-media"><img src="blogpre.jpg" alt="Portada de El Tío Baza Blog" loading="eager"></div>
+        <div class="home-spotlight-copy"><p class="home-spotlight-label"><span>EN EL RADAR</span><span>01 / RECIENTE</span></p><h2>Lo último de la comunidad</h2><p>Las novedades más recientes, en un solo lugar.</p></div>
+      </article>
+    </div>
+    <div class="home-hero-index" aria-hidden="true">BAZA / 001</div>
+  </section>
+  <section class="home-notice" aria-label="Aviso importante">
+    <span class="home-notice-mark">!</span><div><strong>AVISO DE LA COMUNIDAD</strong><p>Consulta las novedades y actualizaciones importantes antes de continuar.</p></div><a href="noticias.html">VER AVISOS ↗</a>
+  </section>
+  <section class="home-routes content-section" aria-labelledby="homeRoutesTitle">
+    <div class="home-section-heading"><span>01 — ÍNDICE</span><h2 id="homeRoutesTitle">Por dónde empezamos</h2><p>Cuatro puertas a lo que nos mueve.</p></div>
+    <div class="home-route-grid">
+      <a class="home-route home-route-wide" href="repos.html?cat=emuladores"><span class="home-route-number">A / 01</span><span class="home-route-art" aria-hidden="true">⌁</span><span class="home-route-copy"><strong>La mesa de pruebas</strong><small>Emulación, herramientas y modificaciones para llevar el hardware más lejos.</small></span><span class="home-route-count">EXPLORAR ↗</span></a>
+      <a class="home-route home-route-guide" href="videos.html?cat=tutoriales"><span class="home-route-number">B / 02</span><span class="home-route-art" aria-hidden="true">Ⅱ</span><span class="home-route-copy"><strong>Manos a la consola</strong><small>Pasos claros, pruebas y soluciones compartidas.</small></span><span class="home-route-count">APRENDER ↗</span></a>
+      <a class="home-route home-route-archive" href="posts.html?cat=preservacion"><span class="home-route-number">C / 03</span><span class="home-route-art" aria-hidden="true">▤</span><span class="home-route-copy"><strong>El archivo vivo</strong><small>Memoria digital, proyectos y conocimiento que merece quedarse.</small></span><span class="home-route-count">CONSULTAR ↗</span></a>
+      <a class="home-route home-route-board" href="noticias.html"><span class="home-route-number">D / 04</span><span class="home-route-art" aria-hidden="true">✳</span><span class="home-route-copy"><strong>El tablón</strong><small>Anuncios, cambios y temas que están dando de qué hablar.</small></span><span class="home-route-count">ENTERARSE ↗</span></a>
     </div>
   </section>
-
-  <!-- PRESENTACIÓN Y ACCESOS RÁPIDOS DE HOME -->
-  <section class="hero-section home-intro-section">
-    <div class="hero-container">
-      <div class="hero-badge">
-        <span class="live-dot"></span> PORTAL PRINCIPAL XBOX
-      </div>
-      <h1 class="hero-title">Home</h1>
-      <p class="hero-description">
-        Comunidad dedicada a la preservación, modificaciones, tutoriales de consolas y debate técnico.
-      </p>
-      <div class="home-category-filters" aria-label="Explorar categorías">
-        <a href="repos.html?cat=modding" class="home-category-chip">
-          <i data-lucide="cpu"></i><span>Emus</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
-        </a>
-        <a href="videos.html?cat=tutoriales" class="home-category-chip">
-          <i data-lucide="book-open"></i><span>Tutoriales</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
-        </a>
-        <a href="posts.html?cat=preservacion" class="home-category-chip">
-          <i data-lucide="database"></i><span>Preservación</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
-        </a>
-        <a href="noticias.html" class="home-category-chip">
-          <i data-lucide="megaphone"></i><span>Anuncios</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
-        </a>
-      </div>
-    </div>
-  </section>
-
-
 
   <!-- RESUMEN LO MÁS RECIENTE DE CADA SECCIÓN -->
   <main class="content-section">
     
     <!-- Avance de Noticias (Vista 3D Transparente) -->
     <div class="section-header">
-      <h2 class="section-title"><i data-lucide="newspaper"></i> Últimas Noticias</h2>
+      <h2 class="section-title"><i data-lucide="newspaper"></i> Lo que está pasando</h2>
       <a href="noticias.html" class="view-all">Ir a Noticias →</a>
     </div>
     
@@ -647,7 +700,7 @@
   </div>
 
   <!-- FOOTER -->
-  <div data-blogbaza-component="footer" data-footer-copy="© 2026 El Tio Baza Blog. Portal Official." data-footer-variant="home"></div>
+  <div data-blogbaza-component="footer" data-footer-copy="© 2026 El Tío Baza Blog. Consolas, comunidad y preservación." data-footer-variant="home"></div>
 
   <!-- NAVEGACIÓN MÓVIL INFERIOR -->
   <div class="mobile-only" data-blogbaza-component="mobile-bottom-nav" data-page="home"></div>
@@ -744,7 +797,7 @@
     // Cargar dinámicamente Noticias, Destacados, Fuentes (Repositorios) y Carrusel de Videos
     async function loadHomeDynamicSections() {
       try {
-        // 1. Cargar Noticias para la sección "Últimas Noticias" (Efecto 3D Transparente)
+        // 1. Cargar Noticias para la sección "Lo que está pasando" (Efecto 3D Transparente)
         try {
           const resNoticias = await window.BlogbazaDataLoader.getContent('noticias');
           if (resNoticias && Array.isArray(resNoticias.items)) {
@@ -756,6 +809,19 @@
             const latestNoticias = noticiasList.slice(0, 3);
 
             if (latestNoticias.length > 0 && noticiasContainer) {
+              const spotlight = document.getElementById('homeSpotlight');
+              if (spotlight) {
+                const latest = latestNoticias[0];
+                const latestTitle = latest.titulo || latest.title || 'Novedad de la comunidad';
+                const latestCover = latest.coverUrl || latest.image || latest.imagen || 'blogpre.jpg';
+                const latestCategory = latest.categoria || latest.category || 'Actualidad';
+                const latestDate = latest.fecha || latest.date || (latest.createdAt ? new Date(latest.createdAt).toLocaleDateString('es-MX') : 'Reciente');
+                const latestSummary = String(latest.subtitulo || latest.descripcion || latest.summary || 'Una actualización reciente de nuestra comunidad.').replace(/<[^>]*>?/gm, '').slice(0,150);
+                spotlight.innerHTML = `<a class="home-spotlight-link" href="noticias.html" aria-label="Ver noticia: ${escapeHTML(latestTitle)}">
+                  <div class="home-spotlight-media"><img src="${escapeHTML(latestCover)}" alt="${escapeHTML(latestTitle)}" loading="lazy" onerror="this.onerror=null;this.closest('.home-spotlight-media').classList.add('is-fallback');this.remove();"></div>
+                  <div class="home-spotlight-copy"><p class="home-spotlight-label"><span>EN EL RADAR · ${escapeHTML(String(latestCategory).toUpperCase())}</span><span>${escapeHTML(latestDate)}</span></p><h2>${escapeHTML(latestTitle)}</h2><p>${escapeHTML(latestSummary)}</p></div></a>`;
+              }
+
               noticiasContainer.innerHTML = latestNoticias.map((item, idx) => {
                 const title = item.titulo || item.title || 'Sin título';
                 const subtitle = item.subtitulo || item.descripcion || item.summary || 'Sin descripción disponible...';
