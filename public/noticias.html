@@ -672,8 +672,12 @@
     container.innerHTML = filteredNewsData.map((item, index) => {
       const category = item.categoria || item.category || 'XBOX Wire Español';
       const title = item.titulo || item.title || 'Noticia sin título';
-      const date = item.fecha || item.date || 'Reciente';
+      const publishedDate = getNewsPublishedDate(item.fecha || item.date || item.createdAt || item.timestamp || '');
+      const date = publishedDate ? formatNewsTimeAgo(publishedDate) : 'Reciente';
       const author = item.autor || item.author || 'RXx8';
+      const authorAvatar = isVandalRssNews(item)
+        ? '<img src="' + escapeHTML(VANDAL_RSS_AVATAR) + '" alt="Avatar de Vandal" loading="lazy" style="width:18px;height:18px;display:inline-block;vertical-align:middle;object-fit:cover;border-radius:50%;margin-left:5px;">'
+        : '';
       const image = getNewsImageUrl(item) || 'blogpre.jpg';
 
       // SOLO MOSTRAR SUBTÍTULO AFUERA (Resumen Corto)
@@ -704,7 +708,7 @@
             </p>
             
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--border-color, #30363d); padding-top: 10px;">
-              <span><i data-lucide="user" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${escapeHTML(author)}</span>
+              <span><i data-lucide="user" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${escapeHTML(author)}${authorAvatar}</span>
               <span><i data-lucide="calendar" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${escapeHTML(date)}</span>
             </div>
           </div>
