@@ -454,7 +454,7 @@
         const merged = new Map();
         for (const video of [...importedVideos, ...manualVideos]) {
           const id = video.youtubeId || video.id || extractYouTubeId(video.youtubeUrl || video.url || '');
-          if (id && !merged.has(id)) merged.set(id, { ...video, id, youtubeId:id });
+          if (id) merged.set(id, { ...video, id, youtubeId:id });
         }
         allVideosData = Array.from(merged.values()).sort((a, b) => {
           const dateA = Date.parse(a.fecha || a.date || '') || 0;
