@@ -737,6 +737,44 @@ async function ensureDiscordUsersTable(db) {
     created_at TEXT NOT NULL, updated_at TEXT NOT NULL
   )`).run();
 }
+
+// REPO_INTERACTIONS_V1
+async function ensureRepoInteractionTables(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS repo_hearts (
+    repo_id TEXT NOT NULL, discord_id TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    PRIMARY KEY (repo_id, discord_id)
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS repo_votes (
+    repo_id TEXT NOT NULL, discord_id TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY (repo_id, discord_id)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_hearts_active ON repo_hearts(repo_id, active)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_votes_repo ON repo_votes(repo_id)").run();
+}
+function validInteractionRepoId(value) {
+  const id = String(value || "").trim();
+  return id.length > 0 && id.length <= 180 && /^[a-zA-Z0-9._:-]+$/.test(id) ? id : "";
+}
+async function getRepoInteractionSummary(db, ids, discordId) {
+  if (!ids.length) return {};
+  const placeholders = ids.map(() => "?").join(",");
+  const [hearts, votes, mineHearts, mineVotes] = await Promise.all([
+    db.prepare(`SELECT repo_id, COUNT(*) AS total FROM repo_hearts WHERE active = 1 AND repo_id IN (${placeholders}) GROUP BY repo_id`).bind(...ids).all(),
+    db.prepare(`SELECT repo_id, COUNT(*) AS total FROM repo_votes WHERE repo_id IN (${placeholders}) GROUP BY repo_id`).bind(...ids).all(),
+    discordId ? db.prepare(`SELECT repo_id FROM repo_hearts WHERE active = 1 AND discord_id = ? AND repo_id IN (${placeholders})`).bind(discordId, ...ids).all() : Promise.resolve({ results: [] }),
+    discordId ? db.prepare(`SELECT repo_id FROM repo_votes WHERE discord_id = ? AND repo_id IN (${placeholders})`).bind(discordId, ...ids).all() : Promise.resolve({ results: [] })
+  ]);
+  const heartCounts = new Map((hearts.results || []).map(row => [row.repo_id, Number(row.total) || 0]));
+  const voteCounts = new Map((votes.results || []).map(row => [row.repo_id, Number(row.total) || 0]));
+  const liked = new Set((mineHearts.results || []).map(row => row.repo_id));
+  const voted = new Set((mineVotes.results || []).map(row => row.repo_id));
+  return Object.fromEntries(ids.map(id => [id, {
+    hearts: heartCounts.get(id) || 0, votes: voteCounts.get(id) || 0,
+    hearted: liked.has(id), voted: voted.has(id)
+  }]));
+}
+
 async function handleDiscordAuth(request, env, path) {
   const clearState = authCookie(DISCORD_STATE_COOKIE, "", { path: "/api/auth/discord", maxAge: 0 });
   const clearSession = authCookie(DISCORD_SESSION_COOKIE, "", { maxAge: 0 });
@@ -983,6 +1021,38 @@ export default {
             videosDestacados: videos,
           });
         }
+      }
+
+      if (path === "/api/repos/interactions" && request.method === "GET") {
+        await ensureRepoInteractionTables(env.DB);
+        const ids = [...new Set((url.searchParams.get("ids") || "").split(",").map(validInteractionRepoId).filter(Boolean))].slice(0, 100);
+        const viewer = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
+        const summary = await getRepoInteractionSummary(env.DB, ids, viewer?.sub || "");
+        return json({ success: true, interactions: summary });
+      }
+
+      if ((path === "/api/repos/interactions/heart" || path === "/api/repos/interactions/vote") && request.method === "POST") {
+        const origin = request.headers.get("Origin");
+        if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+        const viewer = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
+        if (!viewer?.sub) return json({ success: false, error: "Inicia sesión con Discord para participar.", code: "AUTH_REQUIRED" }, 401);
+        const body = await readBody(request);
+        const repoId = validInteractionRepoId(body?.repoId);
+        if (!repoId) return json({ success: false, error: "Repositorio no válido." }, 400);
+        await ensureRepoInteractionTables(env.DB);
+        const now = new Date().toISOString();
+        if (path.endsWith("/heart")) {
+          const result = await env.DB.prepare(`INSERT INTO repo_hearts (repo_id, discord_id, active, created_at, updated_at)
+            VALUES (?, ?, 1, ?, ?)
+            ON CONFLICT(repo_id, discord_id) DO UPDATE SET active = 1 - repo_hearts.active, updated_at = excluded.updated_at
+            RETURNING active`).bind(repoId, viewer.sub, now, now).first();
+          const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM repo_hearts WHERE repo_id = ? AND active = 1").bind(repoId).first();
+          return json({ success: true, action: "heart", hearted: Number(result?.active) === 1, hearts: Number(count?.total) || 0 });
+        }
+        const inserted = await env.DB.prepare("INSERT OR IGNORE INTO repo_votes (repo_id, discord_id, created_at) VALUES (?, ?, ?)").bind(repoId, viewer.sub, now).run();
+        if (!inserted.meta?.changes) return json({ success: false, error: "Ya has votado por este repositorio.", code: "ALREADY_VOTED" }, 409);
+        const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM repo_votes WHERE repo_id = ?").bind(repoId).first();
+        return json({ success: true, action: "vote", voted: true, votes: Number(count?.total) || 0 });
       }
 
       if (path.startsWith("/api/admin/")) {
