@@ -111,7 +111,7 @@ const YOUTUBE_CHANNEL_ID = "UCdja-Nsn6r0PAznV1yfNLbA";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@tiobaza/videos";
 
 function findJsonValue(source, key) {
-  const match = source.match(new RegExp('"' + key + '"\\s*:\\s*"([^"]+)"'));
+  const match = source.match(new RegExp('"' + key + '"\s*:\s*"([^"]+)"'));
   return match ? match[1] : "";
 }
 
@@ -124,7 +124,7 @@ function extractAssignedJson(source, variableName) {
   let depth = 0, quoted = false, escaped = false;
   for (let i = start; i < source.length; i++) {
     const char = source[i];
-    if (quoted) { if (escaped) escaped = false; else if (char === "\\\\") escaped = true; else if (char === '"' ) quoted = false; continue; }
+    if (quoted) { if (escaped) escaped = false; else if (char === "\\") escaped = true; else if (char === '"' ) quoted = false; continue; }
     if (char === '"' ) quoted = true;
     else if (char === "{") depth++;
     else if (char === "}" && --depth === 0) { try { return JSON.parse(source.slice(start, i + 1)); } catch { return null; } }
@@ -171,9 +171,9 @@ function normalizeYoutubeVideos(data) {
       const title = youtubeText(metadata.title) || youtubeText(lockup.title) || "";
       const details = JSON.stringify(metadata.metadata || {});
       const thumbnail = lockup.contentImage?.thumbnailViewModel?.image?.sources?.slice(-1)[0]?.url || "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
-      const durationMatch = JSON.stringify(lockup.contentImage || {}).match(/"text":"(\\d{1,2}:\\d{2}(?::\\d{2})?)"/);
+      const durationMatch = JSON.stringify(lockup.contentImage || {}).match(/"text":"(\d{1,2}:\d{2}(?::\d{2})?)"/);
       const duration = durationMatch ? durationMatch[1] : "";
-      const publishedMatch = details.match(/\\d+\\s+(?:second|minute|hour|day|week|month|year)s? ago/i);
+      const publishedMatch = details.match(/\d+\s+(?:second|minute|hour|day|week|month|year)s? ago/i);
       const published = publishedMatch ? publishedMatch[0] : "";
       if (title) found.set(id, { id, youtubeId:id, titulo:title, title, autor:"Baza Gamer Blood", author:"Baza Gamer Blood", fecha:published, date:published, duracion:duration, duration, thumbnail, youtubeUrl:"https://www.youtube.com/watch?v=" + id, url:"https://www.youtube.com/watch?v=" + id });
     }
