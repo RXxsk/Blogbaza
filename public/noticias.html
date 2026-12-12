@@ -330,7 +330,7 @@
     ];
     for (const candidate of candidates) {
       const value = typeof candidate === 'string' ? candidate : '';
-      if (/^https?:\\/\\//i.test(value.trim())) return value.trim();
+      if (/^https?:\/\//i.test(value.trim())) return value.trim();
     }
     return '';
   }
