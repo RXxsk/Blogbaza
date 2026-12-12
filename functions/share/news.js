@@ -29,7 +29,7 @@ function usableImage(value) {
   }
 }
 
-function findNewsImage(item) {
+function findNewsImage(item, origin) {
   const direct = [
     item?.coverUrl, item?.cover_image, item?.coverImage,
     item?.imageUrl, item?.image_url, item?.imagen, item?.image,
@@ -64,7 +64,7 @@ function findNewsImage(item) {
       if (value && typeof value === "object") queue.push(value);
     }
   }
-  return new URL("/banner/IMGnews.jpg", "https://v2betabaza.pages.dev").href;
+  return new URL("/banner/IMGnews.jpg", origin).href;
 }
 
 async function getNews(id) {
@@ -105,7 +105,7 @@ export async function onRequest(context) {
     item.subtitulo || item.description || item.summary || item.resumen ||
     item.content || item.contenido || item.body || "Lee esta noticia en Baza NEWS."
   ).slice(0, 300);
-  const image = findNewsImage(item);
+  const image = findNewsImage(item, requestUrl.origin);
   const canonicalUrl = requestUrl.href;
   const destination = new URL("/noticias.html", requestUrl.origin);
   destination.searchParams.set("id", id);
