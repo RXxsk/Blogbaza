@@ -293,7 +293,34 @@
       --home-space-3: 24px;
       --home-space-4: 32px;
     }
-    .home-page .hero-section { padding: clamp(28px, 6vw, 64px) 16px 28px; }
+    .home-page .hero-section { padding: clamp(30px, 4vw, 48px) 16px clamp(28px, 4vw, 42px); }
+    .home-page .home-intro-section { background:linear-gradient(180deg,rgba(16,124,16,.045),transparent 78%); border-bottom:1px solid rgba(255,255,255,.045); }
+    .home-page .home-intro-section .hero-container { max-width:1120px; margin-inline:auto; }
+    .home-page .home-category-filters {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
+      margin:26px 0 0; max-width:920px;
+    }
+    .home-page .home-category-chip {
+      min-width:0; min-height:62px; display:flex; align-items:center; gap:12px;
+      padding:14px 16px; border-radius:15px; text-decoration:none;
+      color:var(--text-primary); background:linear-gradient(145deg,rgba(30,45,36,.88),rgba(18,27,22,.94));
+      border:1px solid rgba(255,255,255,.09); font-size:.92rem; font-weight:750;
+      box-shadow:0 8px 22px rgba(0,0,0,.13);
+      transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease;
+    }
+    .home-page .home-category-chip > svg:first-child {
+      width:21px; height:21px; flex:none; color:#55d47b;
+    }
+    .home-page .home-category-chip .home-chip-arrow {
+      width:15px; height:15px; margin-left:auto; color:rgba(255,255,255,.42);
+      transition:transform .22s ease,color .22s ease;
+    }
+    .home-page .home-category-chip:hover {
+      transform:translateY(-3px); border-color:rgba(69,198,106,.58);
+      background:linear-gradient(145deg,rgba(24,75,43,.72),rgba(18,34,25,.98));
+      box-shadow:0 13px 28px rgba(0,0,0,.22),0 0 0 1px rgba(69,198,106,.08);
+    }
+    .home-page .home-category-chip:hover .home-chip-arrow { transform:translate(2px,-2px); color:#72e394; }
     /* Bienvenida panorámica: fondo independiente del encabezado Home */
     .home-welcome-backdrop {
       position:relative; isolation:isolate; overflow:hidden;
@@ -450,7 +477,11 @@
     .home-discord-section iframe { display:block; width:100%; max-width:300px; border-radius:12px; }
     .home-page footer { margin-top:36px; }
     @media (max-width:760px) {
-      .home-page .hero-section { padding:26px 16px 20px; }
+      .home-page .hero-section { padding:28px 16px 30px; }
+      .home-page .home-category-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:22px; }
+      .home-page .home-category-chip { min-height:58px; padding:12px; gap:9px; font-size:.86rem; border-radius:13px; }
+      .home-page .home-category-chip > svg:first-child { width:19px; height:19px; }
+      .home-page .home-category-chip .home-chip-arrow { width:13px; height:13px; }
       .home-page .hero-title { font-size:clamp(2.15rem,11vw,3rem); }
       .home-category-filters { gap:8px; margin:18px 0 22px; }
       .home-category-chip { padding:8px 12px; font-size:.82rem; }
@@ -478,6 +509,10 @@
       .home-page .news-3d-media { aspect-ratio:16/9; }
       .home-page .section-header { flex-wrap:wrap; }
     }
+    @media (max-width:380px) {
+      .home-page .home-category-filters { gap:8px; }
+      .home-page .home-category-chip { min-height:54px; padding:10px 9px; font-size:.8rem; }
+    }
     @media (prefers-reduced-motion:reduce) {
       .home-page *, .home-page *:before, .home-page *:after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
     }
@@ -489,8 +524,24 @@
   <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
   <div data-blogbaza-component="header" data-page="index"></div>
 
-  <!-- HERO PRINCIPAL CON IMAGEN ESTÁTICA DE PRESENTACIÓN -->
-  <section class="hero-section">
+  <!-- BIENVENIDA PANORÁMICA: AHORA COMO PRIMER BLOQUE VISUAL DE HOME -->
+  <!-- BIENVENIDA PANORÁMICA: SECCIÓN INDEPENDIENTE DEL ENCABEZADO HOME -->
+  <section class="home-welcome-backdrop" aria-label="Bienvenida al Baza Blog">
+    <div class="home-welcome-inner">
+      <div class="home-welcome-copy">
+        <span class="tag">Recarga Tus Baterías</span>
+        <h2>Bienvenidos al Baza Blog</h2>
+        <p>Explora nuestros artículos técnicos, guías, preservación, emulación, noticias recientes y videos exclusivos.</p>
+        <div class="home-featured-actions">
+          <a href="posts.html" class="btn-read-more home-primary-cta">Explorar Posts→</a>
+          <span style="font-size:0.85rem;color:rgba(255,255,255,.78);">Portal Oficial</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRESENTACIÓN Y ACCESOS RÁPIDOS DE HOME -->
+  <section class="hero-section home-intro-section">
     <div class="hero-container">
       <div class="hero-badge">
         <span class="live-dot"></span> PORTAL PRINCIPAL XBOX
@@ -499,27 +550,23 @@
       <p class="hero-description">
         Comunidad dedicada a la preservación, modificaciones, tutoriales de consolas y debate técnico.
       </p>
-
-      <!-- 2. PÍLDORAS DE CATEGORÍAS RÁPIDAS -->
-      <div class="quick-tags-bar home-category-filters">
+      <div class="home-category-filters" aria-label="Explorar categorías">
         <a href="repos.html?cat=modding" class="home-category-chip">
-          <i data-lucide="cpu" style="width: 14px; height: 14px; color: var(--primary-green);"></i> Emus
+          <i data-lucide="cpu"></i><span>Emus</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
         </a>
         <a href="videos.html?cat=tutoriales" class="home-category-chip">
-          <i data-lucide="book-open" style="width: 14px; height: 14px; color: var(--primary-green);"></i> Tutoriales
+          <i data-lucide="book-open"></i><span>Tutoriales</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
         </a>
         <a href="posts.html?cat=preservacion" class="home-category-chip">
-          <i data-lucide="database" style="width: 14px; height: 14px; color: var(--primary-green);"></i> Preservación
+          <i data-lucide="database"></i><span>Preservación</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
         </a>
         <a href="noticias.html" class="home-category-chip">
-          <i data-lucide="film" style="width: 14px; height: 14px; color: var(--primary-green);"></i> Anuncios
+          <i data-lucide="megaphone"></i><span>Anuncios</span><i data-lucide="arrow-up-right" class="home-chip-arrow"></i>
         </a>
       </div>
-
     </div>
   </section>
 
-  <!-- BIENVENIDA PANORÁMICA: SECCIÓN INDEPENDIENTE DEL ENCABEZADO HOME -->
   <section class="home-welcome-backdrop" aria-label="Bienvenida al Baza Blog">
     <div class="home-welcome-inner">
       <div class="home-welcome-copy">
