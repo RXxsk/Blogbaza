@@ -940,10 +940,29 @@
     /* Fuentes: tarjetas editoriales compactas con desplazamiento fluido. */
     .home-page .sources-scroll-container.home-sources-grid {
       display:flex; align-items:stretch; gap:14px; overflow-x:auto; overflow-y:hidden;
-      padding:8px 4px 20px; scroll-snap-type:x mandatory; scroll-behavior:smooth;
-      overscroll-behavior-x:contain; scrollbar-width:thin;
-      scrollbar-color:rgba(85,190,120,.55) transparent;
+      padding:8px 4px 20px; scroll-snap-type:none; scroll-behavior:auto;
+      overscroll-behavior-x:contain; scrollbar-width:none; scrollbar-color:transparent transparent;
       -webkit-overflow-scrolling:touch;
+      cursor:grab;
+    }
+    .home-page .sources-scroll-container.home-sources-grid::-webkit-scrollbar {
+      height:0; background:transparent;
+    }
+    .home-page .sources-scroll-container.home-sources-grid.is-user-scrolling {
+      scrollbar-width:thin;
+      scrollbar-color:rgba(85,190,120,.72) transparent;
+    }
+    .home-page .sources-scroll-container.home-sources-grid.is-user-scrolling::-webkit-scrollbar {
+      height:5px;
+    }
+    .home-page .sources-scroll-container.home-sources-grid.is-user-scrolling::-webkit-scrollbar-track {
+      background:transparent;
+    }
+    .home-page .sources-scroll-container.home-sources-grid.is-user-scrolling::-webkit-scrollbar-thumb {
+      background:rgba(85,190,120,.72); border-radius:99px;
+    }
+    .home-page .sources-scroll-container.home-sources-grid.is-user-scrolling:active {
+      cursor:grabbing;
     }
     .home-page .source-app-card {
       position:relative; isolation:isolate; flex:0 0 306px; width:306px;
@@ -1554,9 +1573,13 @@
                   }
                 });
 
+                card.dataset.sourceIndex = String(index);
                 card.append(image, info);
                 reposContainer.appendChild(card);
               });
+
+              // Carrusel automático continuo, pausado durante la interacción humana.
+              initHomeSourcesAutoScroll(reposContainer, repos);
             } else {
               reposContainer.innerHTML = '<p style="color: var(--text-secondary); padding: 10px;">No hay fuentes registradas.</p>';
             }
@@ -1610,6 +1633,116 @@
       } catch (err) {
         console.error('Error general cargando elementos dinámicos en el Index:', err);
       }
+    }
+
+    // Desplazamiento lento y continuo exclusivo de Fuentes Recomendadas.
+    function initHomeSourcesAutoScroll(container, repos) {
+      if (!container || container.dataset.autoScrollReady === 'true') return;
+      container.dataset.autoScrollReady = 'true';
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (reduceMotion.matches) return;
+
+      const originals = Array.from(container.querySelectorAll('.source-app-card'));
+      if (originals.length < 2) return;
+
+      // Duplicar la fila permite volver al inicio sin un salto visible.
+      originals.forEach(card => {
+        const clone = card.cloneNode(true);
+        const index = Number(card.dataset.sourceIndex);
+        clone.dataset.sourceClone = 'true';
+        clone.setAttribute('aria-hidden', 'true');
+        clone.tabIndex = -1;
+        clone.querySelectorAll('[tabindex]').forEach(node => node.tabIndex = -1);
+        clone.addEventListener('click', () => {
+          if (repos[index]) showRepoModal(repos[index]);
+        });
+        container.appendChild(clone);
+      });
+
+      let frame = 0;
+      let previousTime = 0;
+      let pausedUntil = 0;
+      let userActive = false;
+      let hideIndicatorTimer = 0;
+      const speed = 17; // píxeles por segundo: deliberadamente lento.
+
+      const pauseForUser = () => {
+        userActive = true;
+        pausedUntil = performance.now() + 1700;
+        container.classList.add('is-user-scrolling');
+        clearTimeout(hideIndicatorTimer);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previousTime = 0;
+      };
+      const resumeAfterUser = () => {
+        userActive = false;
+        pausedUntil = performance.now() + 1200;
+        clearTimeout(hideIndicatorTimer);
+        hideIndicatorTimer = setTimeout(() => {
+          if (!userActive) container.classList.remove('is-user-scrolling');
+        }, 950);
+        if (!frame) frame = requestAnimationFrame(animate);
+      };
+
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => {
+        container.addEventListener(type, pauseForUser, { passive: type !== 'keydown' });
+      });
+      ['touchend', 'pointerup', 'pointercancel', 'keyup'].forEach(type => {
+        container.addEventListener(type, resumeAfterUser, { passive: true });
+      });
+      container.addEventListener('scroll', () => {
+        if (userActive) {
+          clearTimeout(hideIndicatorTimer);
+          hideIndicatorTimer = setTimeout(() => {
+            container.classList.remove('is-user-scrolling');
+          }, 950);
+        }
+      }, { passive: true });
+      container.addEventListener('pointerleave', () => {
+        if (userActive) resumeAfterUser();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          previousTime = 0;
+        } else if (!userActive && !frame) {
+          frame = requestAnimationFrame(animate);
+        }
+      });
+      reduceMotion.addEventListener?.('change', event => {
+        if (event.matches) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        } else if (!userActive && !frame) {
+          frame = requestAnimationFrame(animate);
+        }
+      });
+
+      function animate(timestamp) {
+        frame = 0;
+        if (document.hidden || userActive || reduceMotion.matches) return;
+        if (timestamp < pausedUntil) {
+          frame = requestAnimationFrame(animate);
+          return;
+        }
+        if (previousTime) {
+          const elapsed = Math.min(timestamp - previousTime, 40);
+          const loopWidth = container.scrollWidth / 2;
+          if (loopWidth > container.clientWidth) {
+            container.scrollLeft += speed * elapsed / 1000;
+            if (container.scrollLeft >= loopWidth) {
+              container.scrollLeft -= loopWidth;
+            }
+          }
+        }
+        previousTime = timestamp;
+        frame = requestAnimationFrame(animate);
+      }
+
+      frame = requestAnimationFrame(animate);
     }
 
     // Funciones de previsualización para el Modal
