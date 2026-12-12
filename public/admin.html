@@ -1167,13 +1167,14 @@
         newsSourcesList.innerHTML = items.map(source => {
           const isRss = String(source.platform || '').toLowerCase() === 'rss';
           const handle = escapeHtml(isRss ? 'RSS Feed' : '@' + source.handle);
+          const feedUrlLabel = isRss ? escapeHtml(source.feed_url || '') : '';
           const name = escapeHtml(source.display_name || source.handle);
           const active = Number(source.active) === 1;
           const last = source.last_synced_at ? new Date(source.last_synced_at).toLocaleString('es-MX') : 'Pendiente';
           const error = source.last_error ? `<p style="margin:8px 0 0;color:#fca5a5;font-size:.82rem;">${escapeHtml(source.last_error)}</p>` : '';
           return `<article style="padding:16px;border:1px solid rgba(148,163,184,.18);border-radius:14px;background:rgba(15,23,42,.55);">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-              <div><strong style="display:block;color:#f8fafc;">${name}</strong><span style="color:#94a3b8;font-size:.85rem;">${handle} · ${isRss ? "RSS Feed" : "X / Twitter"}</span></div>
+              <div><strong style="display:block;color:#f8fafc;">${name}</strong><span style="color:#94a3b8;font-size:.85rem;">${handle} · ${isRss ? "RSS Feed" : "X / Twitter"}</span>${isRss ? `<span style="display:block;margin-top:4px;color:#64748b;font-size:.78rem;overflow-wrap:anywhere;">${feedUrlLabel}</span>` : ''}</div>
               <span style="font-size:.78rem;color:${active?'#4ade80':'#94a3b8'};">${active?'● Activa':'● Pausada'}</span>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#94a3b8;font-size:.82rem;">
