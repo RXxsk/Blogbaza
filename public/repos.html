@@ -719,6 +719,7 @@
           console.warn('No se pudieron cargar las interacciones de repositorios:', error);
         }
       }
+      updateCounters();
       renderRepos();
     }
 
@@ -758,6 +759,7 @@
             } else {
               repoInteractions[repoId] = { ...(repoInteractions[repoId] || {}), votes: payload.votes, voted: true };
             }
+            updateCounters();
             renderRepos();
             if (modal.classList.contains('active') && window.currentActiveRepo &&
                 getRepoInteractionId(window.currentActiveRepo) === repoId) openModal(window.currentActiveRepo);
@@ -838,10 +840,17 @@
         const matchesCategory = (currentFilter === 'all' || currentFilter === 'popular' || category === currentFilter);
         const matchesQuery = (title.includes(query) || excerpt.includes(query));
         return matchesCategory && matchesQuery;
-      }).filter(item => currentFilter !== 'popular' || (repoInteractions[getRepoInteractionId(item)]?.votes || 0) > 0)
-        .sort((a, b) => currentFilter === 'popular'
-          ? (repoInteractions[getRepoInteractionId(b)]?.votes || 0) - (repoInteractions[getRepoInteractionId(a)]?.votes || 0)
-          : 0);
+      }).filter(item => currentFilter !== 'popular' || (
+        (repoInteractions[getRepoInteractionId(item)]?.hearts || 0) +
+        (2 * (repoInteractions[getRepoInteractionId(item)]?.votes || 0))
+      ) > 0).sort((a, b) => {
+        if (currentFilter !== 'popular') return 0;
+        const aState = repoInteractions[getRepoInteractionId(a)] || {};
+        const bState = repoInteractions[getRepoInteractionId(b)] || {};
+        const aScore = (aState.hearts || 0) + (2 * (aState.votes || 0));
+        const bScore = (bState.hearts || 0) + (2 * (bState.votes || 0));
+        return bScore - aScore || (bState.votes || 0) - (aState.votes || 0) || (bState.hearts || 0) - (aState.hearts || 0);
+      });
 
       if (filtered.length === 0) {
         container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px 0;">No se encontraron repositorios disponibles.</p>`;
@@ -1028,7 +1037,10 @@
     // 4. ACTUALIZAR CONTADORES DE LOS BOTONES DE FILTRO
     function updateCounters() {
       document.getElementById('countAll').textContent = allRepos.length;
-      const popularCount = allRepos.filter(item => (repoInteractions[getRepoInteractionId(item)]?.votes || 0) > 0).length;
+      const popularCount = allRepos.filter(item => {
+        const state = repoInteractions[getRepoInteractionId(item)] || {};
+        return (state.hearts || 0) + (2 * (state.votes || 0)) > 0;
+      }).length;
       document.getElementById('countPopular').textContent = popularCount;
       document.getElementById('countXbox').textContent = allRepos.filter(i => (i.categoria || i.category) === 'xbox').length;
       document.getElementById('countScripts').textContent = allRepos.filter(i => (i.categoria || i.category) === 'scripts').length;
