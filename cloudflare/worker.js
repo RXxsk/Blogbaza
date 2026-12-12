@@ -76,7 +76,7 @@ function decodeHtmlEntities(value) {
 }
 
 function getHtmlAttribute(tag, name) {
-  const attributes = tag.matchAll(/([^\\s=/>]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/g);
+  const attributes = tag.matchAll(/([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g);
   for (const match of attributes) {
     if (match[1].toLowerCase() === name.toLowerCase()) {
       return decodeHtmlEntities(match[2] ?? match[3] ?? match[4] ?? "");
@@ -160,19 +160,69 @@ async function extractXPostImage(tweetId) {
 
 function addExtractedImage(list, seen, rawUrl, baseUrl, alt, source) {
   if (!rawUrl || typeof rawUrl !== "string") return;
-  const value = decodeHtmlEntities(rawUrl.trim()).replace(/^["']|["']$/g, "");
-  if (!value || /^(data:|blob:|javascript:|about:)/i.test(value)) return;
+  let value = decodeHtmlEntities(rawUrl.trim())
+    .replace(/\\u002f/gi, "/").replace(/\\\//g, "/")
+    .replace(/\\u003a/gi, ":").replace(/\\u0026/gi, "&")
+    .replace(/^["']|["']$/g, "");
+  if (!value || /^(data:|blob:|javascript:|about:|mailto:)/i.test(value)) return;
+  if (value.startsWith("//")) value = new URL(baseUrl).protocol + value;
   let parsed;
   try { parsed = new URL(value, baseUrl); } catch { return; }
   if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) return;
+  parsed.hash = "";
   const normalized = parsed.toString();
   if (seen.has(normalized)) return;
   seen.add(normalized);
-  list.push({ url: normalized, alt: String(alt || "").slice(0, 180), source });
+  list.push({ url: normalized, alt: String(alt || "").replace(/\s+/g, " ").slice(0, 180), source });
 }
 
 function parseSrcset(value) {
-  return String(value || "").split(",").map((part) => part.trim().split(/\s+/)[0]).filter(Boolean);
+  const input = String(value || "").trim();
+  if (!input) return [];
+  const results = [];
+  // The URL token is read first, followed by its optional density/width descriptor.
+  const pattern = /(?:^|,)\s*(https?:\/\/[^\s,]+|\/\/[^\s,]+|[^\s,]+)(?:\s+\d+(?:\.\d+)?[wx])?\s*(?=,|$)/gi;
+  let match;
+  while ((match = pattern.exec(input)) !== null) {
+    const candidate = match[1].trim();
+    if (candidate && !/^data:/i.test(candidate)) results.push(candidate);
+  }
+  return results;
+}
+
+function collectJsonImageCandidates(value, images, seen, baseUrl, parentKey = "") {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    for (const item of value) collectJsonImageCandidates(item, images, seen, baseUrl, parentKey);
+    return;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    const normalizedKey = key.toLowerCase();
+    const imageContext = /image|thumbnail|poster|photo|picture|media|cover|ogimage|featured|background/.test(normalizedKey);
+    if (typeof child === "string" && imageContext) {
+      addExtractedImage(images, seen, child, baseUrl, "", "Datos estructurados");
+    } else if (child && typeof child === "object") {
+      collectJsonImageCandidates(child, images, seen, baseUrl, key);
+    }
+  }
+}
+
+function extractJsonImageStrings(source, baseUrl, images, seen) {
+  const scripts = source.match(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi) || [];
+  for (const script of scripts) {
+    const type = (getHtmlAttribute(script.slice(0, script.indexOf(">") + 1), "type") || "").toLowerCase();
+    const body = script.replace(/^<script\b[^>]*>/i, "").replace(/<\/script\s*>$/i, "").trim();
+    if (!body || body.length > 1500000) continue;
+    if (type.includes("ld+json") || type.includes("json") || /__NEXT_DATA__|__NUXT__|initialState|initial-state/i.test(script.slice(0, 500))) {
+      try {
+        const parsed = JSON.parse(body.replace(/^<!--|-->$/g, "").trim());
+        collectJsonImageCandidates(parsed, images, seen, baseUrl);
+      } catch {
+        const pairs = body.matchAll(/["']([^"'\n]{1,40}(?:image|thumbnail|poster|photo|picture|cover|media)[^"'\n]{0,30})["']\s*:\s*["']((?:https?:)?\\?\/\\?\/[^"']+)["']/gi);
+        for (const match of pairs) addExtractedImage(images, seen, match[2], baseUrl, "", "Datos estructurados");
+      }
+    }
+  }
 }
 
 async function extractPageImages(sourceUrl) {
@@ -191,10 +241,11 @@ async function extractPageImages(sourceUrl) {
     response = await fetch(current.toString(), {
       redirect: "manual",
       headers: {
-        "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
-        "User-Agent": "Mozilla/5.0 (compatible; BlogbazaImageFinder/1.0)"
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "es-MX,es;q=0.9,en;q=0.8",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
       },
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(15000)
     });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const location = response.headers.get("Location");
@@ -213,61 +264,104 @@ async function extractPageImages(sourceUrl) {
     throw new Error("El enlace no contiene una página web compatible.");
   }
   const declaredLength = Number(response.headers.get("Content-Length") || 0);
-  if (declaredLength > 3 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
+  if (declaredLength > 4 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
   const html = await response.text();
-  if (html.length > 3 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
+  if (html.length > 4 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
 
   const images = [];
   const seen = new Set();
-  const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
-  for (const tag of metaTags) {
-    const key = (getHtmlAttribute(tag, "property") || getHtmlAttribute(tag, "name")).toLowerCase();
-    if (["og:image", "og:image:url", "twitter:image", "twitter:image:src"].includes(key)) {
-      addExtractedImage(images, seen, getHtmlAttribute(tag, "content"), current, "Imagen de portada", "Metadatos");
-    }
+  const tagPattern = /<([a-z][\w:-]*)\b[^>]*>/gi;
+  const tags = [];
+  let tagMatch;
+  while ((tagMatch = tagPattern.exec(html)) !== null) tags.push({ name: tagMatch[1].toLowerCase(), raw: tagMatch[0] });
+
+  // Resolve relative paths against a page-declared base URL when present.
+  let baseUrl = current.toString();
+  const baseTag = tags.find((tag) => tag.name === "base" && getHtmlAttribute(tag.raw, "href"));
+  if (baseTag) {
+    try { baseUrl = new URL(getHtmlAttribute(baseTag.raw, "href"), current).toString(); } catch {}
   }
 
-  const imgTags = html.match(/<img\b[^>]*>/gi) || [];
-  for (const tag of imgTags) {
-    const alt = getHtmlAttribute(tag, "alt") || getHtmlAttribute(tag, "title");
-    for (const attr of ["src", "data-src", "data-original", "data-lazy-src", "data-url", "data-image", "data-fallback-src"]) {
-      addExtractedImage(images, seen, getHtmlAttribute(tag, attr), current, alt, attr === "src" ? "IMG" : "Carga diferida");
-    }
-    for (const attr of ["srcset", "data-srcset", "data-lazy-srcset"]) {
-      for (const candidate of parseSrcset(getHtmlAttribute(tag, attr))) {
-        addExtractedImage(images, seen, candidate, current, alt, "SRCSET");
+  for (const { name, raw } of tags) {
+    if (name === "meta") {
+      const key = (getHtmlAttribute(raw, "property") || getHtmlAttribute(raw, "name") ||
+        getHtmlAttribute(raw, "itemprop") || getHtmlAttribute(raw, "http-equiv")).toLowerCase();
+      const content = getHtmlAttribute(raw, "content");
+      if (/^(og:image(?::url|:secure_url)?|twitter:image(?::src)?|image|thumbnailurl|contenturl|msapplication-tileimage)$/.test(key) ||
+          /(?:^|:)image(?::url|:secure_url)?$/.test(key)) {
+        addExtractedImage(images, seen, content, baseUrl, getHtmlAttribute(raw, "alt"), "Metadatos");
       }
     }
-  }
 
-  const sourceTags = html.match(/<source\b[^>]*>/gi) || [];
-  for (const tag of sourceTags) {
-    for (const attr of ["src", "srcset", "data-srcset"]) {
-      const value = getHtmlAttribute(tag, attr);
-      for (const candidate of attr.includes("srcset") ? parseSrcset(value) : [value]) {
-        addExtractedImage(images, seen, candidate, current, getHtmlAttribute(tag, "alt"), "PICTURE");
+    if (name === "img" || name === "amp-img" || name === "input") {
+      const alt = getHtmlAttribute(raw, "alt") || getHtmlAttribute(raw, "title") || getHtmlAttribute(raw, "aria-label");
+      const attrs = [...raw.matchAll(/([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)];
+      for (const attr of attrs) {
+        const key = attr[1].toLowerCase();
+        const value = attr[2] ?? attr[3] ?? attr[4] ?? "";
+        if (["src", "data-src", "data-original", "data-lazy-src", "data-url", "data-image", "data-fallback-src",
+          "data-original-src", "data-echo", "data-lazy", "data-actualsrc", "data-ks-lazyload", "data-thumb",
+          "data-thumbnail", "data-img", "data-large-image", "data-zoom-image", "data-hi-res-src"].includes(key) ||
+          (key.startsWith("data-") && /(?:src|image|thumb|poster|original|lazy|zoom)/.test(key))) {
+          addExtractedImage(images, seen, value, baseUrl, alt, key === "src" ? "IMG" : "Carga diferida");
+        }
+        if (["srcset", "data-srcset", "data-lazy-srcset", "data-original-srcset"].includes(key)) {
+          for (const candidate of parseSrcset(value)) addExtractedImage(images, seen, candidate, baseUrl, alt, "SRCSET");
+        }
+        if (key === "style") {
+          const cssUrls = value.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi);
+          for (const css of cssUrls) addExtractedImage(images, seen, css[2], baseUrl, alt, "CSS");
+        }
       }
     }
-  }
 
-  const backgroundPattern = /(?:background(?:-image)?\s*:\s*|background-image\s*:\s*)url\(\s*(['"]?)(.*?)\1\s*\)/gi;
-  let backgroundMatch;
-  while ((backgroundMatch = backgroundPattern.exec(html)) !== null) {
-    addExtractedImage(images, seen, backgroundMatch[2], current, "Imagen de fondo", "CSS");
-    if (images.length >= 100) break;
-  }
+    if (name === "source") {
+      const alt = getHtmlAttribute(raw, "alt") || "";
+      for (const attr of ["src", "srcset", "data-srcset", "data-src"]) {
+        const value = getHtmlAttribute(raw, attr);
+        for (const candidate of attr.includes("srcset") ? parseSrcset(value) : [value]) {
+          addExtractedImage(images, seen, candidate, baseUrl, alt, "PICTURE");
+        }
+      }
+    }
 
-  const links = html.match(/<link\b[^>]*>/gi) || [];
-  for (const tag of links) {
-    if (/(?:^|\s)image_src(?:\s|$)/i.test(getHtmlAttribute(tag, "rel"))) {
-      addExtractedImage(images, seen, getHtmlAttribute(tag, "href"), current, "Imagen de enlace", "LINK");
+    if (name === "video") {
+      addExtractedImage(images, seen, getHtmlAttribute(raw, "poster"), baseUrl, "Miniatura de video", "VIDEO");
+    }
+
+    if (name === "link") {
+      const rel = getHtmlAttribute(raw, "rel").toLowerCase().split(/\s+/);
+      const href = getHtmlAttribute(raw, "href");
+      if (rel.includes("image_src") || /preload/i.test(rel.join(" ")) && /image/i.test(getHtmlAttribute(raw, "as"))) {
+        addExtractedImage(images, seen, href, baseUrl, "", "LINK");
+      }
+    }
+
+    if (name === "svg") {
+      // SVG itself is not an image URL; nested <image> elements are handled by the general scan below.
+      continue;
     }
   }
 
-  if (!images.length) throw new Error("No encontramos imágenes accesibles en esa página. Puede requerir JavaScript o bloquear la extracción.");
-  return { sourceUrl: current.toString(), images: images.slice(0, 100) };
+  const imageTags = html.match(/<image\b[^>]*>/gi) || [];
+  for (const tag of imageTags) {
+    addExtractedImage(images, seen, getHtmlAttribute(tag, "href") || getHtmlAttribute(tag, "xlink:href"), baseUrl, "", "SVG");
+  }
+
+  const cssPattern = /(?:background(?:-image)?\s*:\s*|background-image\s*:\s*)url\(\s*(['"]?)(.*?)\1\s*\)/gi;
+  let cssMatch;
+  while ((cssMatch = cssPattern.exec(html)) !== null) {
+    addExtractedImage(images, seen, cssMatch[2], baseUrl, "Imagen de fondo", "CSS");
+    if (images.length >= 150) break;
+  }
+
+  extractJsonImageStrings(html, baseUrl, images, seen);
+
+  if (!images.length) {
+    throw new Error("No encontramos imágenes accesibles. El sitio puede cargar sus imágenes con JavaScript, exigir cookies o bloquear consultas automáticas.");
+  }
+  return { sourceUrl: current.toString(), images: images.slice(0, 150) };
 }
-
 async function getEmulatorCatalog() {
   const sourceUrl = "https://emulationrevival.github.io/api/catalog.json";
   const upstream = await fetch(sourceUrl, {
