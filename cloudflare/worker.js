@@ -1301,8 +1301,8 @@ async function syncNewsSource(db, source, options = {}) {
       const id = isRss ? "rss_" + Array.from(new TextEncoder().encode(item.externalId)).map(byte => byte.toString(16).padStart(2,"0")).join("").slice(0,180) : "x_" + item.externalId;
       const isInfoXbox = !isRss && String(handle || "").toLowerCase() === "infoxbox_";
       const splitText = isInfoXbox ? splitInfoXboxPostText(item.text) : null;
-      const title = (splitText?.title || item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim()) || "Publicación de @" + handle;
-      const description = isInfoXbox ? splitText.description : item.text;
+      const title = (isRss ? item.rssTitle : splitText?.title) || item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim() || "Publicación de @" + handle;
+      const description = isRss ? item.rssDescription : isInfoXbox ? splitText.description : item.text;
       const image = item.images[0]?.url || "";
       const parsedDate = new Date(item.createdAt);
       const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
