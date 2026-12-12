@@ -1131,23 +1131,35 @@ async function syncNewsSource(db, source) {
       const exists = await db.prepare("SELECT content_id FROM news_source_posts WHERE source_id = ? AND external_id = ? LIMIT 1")
         .bind(source.id, item.externalId).first();
       if (exists) {
-        // Completar imágenes faltantes de noticias ya importadas sin alterar
-        // su título, descripción, fecha ni otros campos editados.
-        if (item.images.length && exists.content_id) {
-          const existingRow = await db.prepare("SELECT payload_json FROM content WHERE id = ? AND type = 'news' LIMIT 1")
+        // Reparar títulos truncados por el límite anterior de 110 caracteres
+        // y completar imágenes faltantes sin sobrescribir títulos editados.
+        if (exists.content_id) {
+          const existingRow = await db.prepare("SELECT title, payload_json FROM content WHERE id = ? AND type = 'news' LIMIT 1")
             .bind(exists.content_id).first();
           if (existingRow) {
             try {
               const existingPayload = JSON.parse(existingRow.payload_json);
+              const sourceTitle = item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim() || "Publicación de @" + handle;
+              const legacyTitle = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
+              const currentTitle = String(existingPayload.titulo || existingPayload.title || existingRow.title || "").trim();
+              let changed = false;
+              if (existingPayload.sourcePlatform === "x" && currentTitle === legacyTitle && sourceTitle.length > currentTitle.length) {
+                existingPayload.titulo = sourceTitle;
+                existingPayload.title = sourceTitle;
+                changed = true;
+              }
               const currentImage = existingPayload.coverUrl || existingPayload.imagen || existingPayload.image || "";
-              if (!currentImage) {
+              if (!currentImage && item.images.length) {
                 const recoveredImage = item.images[0].url;
                 existingPayload.coverUrl = recoveredImage;
                 existingPayload.imagen = recoveredImage;
                 existingPayload.image = recoveredImage;
                 existingPayload.sourceImages = item.images;
-                await db.prepare("UPDATE content SET payload_json = ?, updated_at = ? WHERE id = ? AND type = 'news'")
-                  .bind(JSON.stringify(existingPayload), new Date().toISOString(), exists.content_id).run();
+                changed = true;
+              }
+              if (changed) {
+                await db.prepare("UPDATE content SET title = ?, payload_json = ?, updated_at = ? WHERE id = ? AND type = 'news'")
+                  .bind(String(existingPayload.titulo || existingPayload.title || existingRow.title || ""), JSON.stringify(existingPayload), new Date().toISOString(), exists.content_id).run();
               }
             } catch {}
           }
@@ -1156,7 +1168,7 @@ async function syncNewsSource(db, source) {
         continue;
       }
       const id = "x_" + item.externalId;
-      const title = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
+      const title = item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim() || "Publicación de @" + handle;
       const image = item.images[0]?.url || "";
       const parsedDate = new Date(item.createdAt);
       const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
