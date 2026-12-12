@@ -925,8 +925,10 @@ function parseXProfileTimeline(html) {
       ...legacy, id_str:id, full_text:text,
       created_at:legacy.created_at || candidate.created_at || candidate.createdAt,
       user:{ ...user, screen_name:screenName || "InfoXbox_" },
-      mediaDetails:legacy.extended_entities?.media || candidate.mediaDetails || [],
-      photos:candidate.photos || []
+      mediaDetails:legacy.extended_entities?.media || candidate.extended_entities?.media ||
+        legacy.entities?.media || candidate.entities?.media ||
+        candidate.mediaDetails || candidate.media?.items || [],
+      photos:candidate.photos || legacy.photos || []
     });
   };
   const visit = (value, depth = 0) => {
@@ -1099,15 +1101,28 @@ async function syncNewsSource(db, source) {
       const text = String(tweet.full_text || tweet.text || "").trim();
       const url = tweet.sourceUrl || "https://x.com/" + handle + "/status/" + externalId;
       let images = [];
-      const media = [...(Array.isArray(tweet.mediaDetails) ? tweet.mediaDetails : []), ...(Array.isArray(tweet.photos) ? tweet.photos : [])];
-      if (media.length) {
-        images = media.map(item => item.media_url_https || item.media_url || item.url).filter(value => {
-          try { return ["pbs.twimg.com","video.twimg.com"].includes(new URL(value).hostname.toLowerCase()); } catch { return false; }
-        }).map(value => ({url:value,source:"X"}));
-        if (!images.length && timeline.provider === "x-syndication") {
-          try { images = (await extractXPostImage(externalId)).images || []; }
-          catch { imageErrors++; }
-        }
+      const media = [
+        ...(Array.isArray(tweet.mediaDetails) ? tweet.mediaDetails : []),
+        ...(Array.isArray(tweet.photos) ? tweet.photos : [])
+      ];
+      images = media.map(item => {
+        if (typeof item === "string") return item;
+        return item?.media_url_https || item?.media_url || item?.url || item?.expanded_url || "";
+      }).filter(value => {
+        try {
+          const parsed = new URL(value);
+          return ["http:","https:"].includes(parsed.protocol) &&
+            ["pbs.twimg.com","video.twimg.com"].includes(parsed.hostname.toLowerCase());
+        } catch { return false; }
+      }).map(value => ({url:value,source:"X"}));
+
+      // Algunas respuestas de X incluyen la publicación pero omiten sus medios
+      // en el timeline. Si hay indicios de contenido multimedia, consultar el
+      // endpoint individual aunque el arreglo de medios venga vacío.
+      const hasMediaHint = media.length > 0 || /pic\.twitter\.com|pbs\.twimg\.com/i.test(text);
+      if (!images.length && hasMediaHint) {
+        try { images = (await extractXPostImage(externalId)).images || []; }
+        catch { imageErrors++; }
       }
       return { externalId, text, url, images, createdAt:tweet.created_at || new Date().toISOString() };
     }));
@@ -1115,7 +1130,31 @@ async function syncNewsSource(db, source) {
       if (!item.text) { skipped++; continue; }
       const exists = await db.prepare("SELECT content_id FROM news_source_posts WHERE source_id = ? AND external_id = ? LIMIT 1")
         .bind(source.id, item.externalId).first();
-      if (exists) { skipped++; continue; }
+      if (exists) {
+        // Completar imágenes faltantes de noticias ya importadas sin alterar
+        // su título, descripción, fecha ni otros campos editados.
+        if (item.images.length && exists.content_id) {
+          const existingRow = await db.prepare("SELECT payload_json FROM content WHERE id = ? AND type = 'news' LIMIT 1")
+            .bind(exists.content_id).first();
+          if (existingRow) {
+            try {
+              const existingPayload = JSON.parse(existingRow.payload_json);
+              const currentImage = existingPayload.coverUrl || existingPayload.imagen || existingPayload.image || "";
+              if (!currentImage) {
+                const recoveredImage = item.images[0].url;
+                existingPayload.coverUrl = recoveredImage;
+                existingPayload.imagen = recoveredImage;
+                existingPayload.image = recoveredImage;
+                existingPayload.sourceImages = item.images;
+                await db.prepare("UPDATE content SET payload_json = ?, updated_at = ? WHERE id = ? AND type = 'news'")
+                  .bind(JSON.stringify(existingPayload), new Date().toISOString(), exists.content_id).run();
+              }
+            } catch {}
+          }
+        }
+        skipped++;
+        continue;
+      }
       const id = "x_" + item.externalId;
       const title = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
       const image = item.images[0]?.url || "";
