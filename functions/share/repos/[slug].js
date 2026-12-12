@@ -78,8 +78,12 @@ export async function onRequest(context) {
   }
 
   const title = String(item.titulo || item.title || "Publicación").trim();
-  const description = String(item.descripcion || item.excerpt || item.extendedDesc || "Descubre esta publicación en El Tio Baza Blog.")
-    .replace(/\s+/g, " ").trim().slice(0, 300);
+  const category = String(item.categoria || item.category || item.categorySlug || "").trim().toLowerCase();
+  const isEmulator = ["emuladores", "emulator", "emulators"].includes(category);
+  const description = isEmulator
+    ? "Mira este emulador: " + title + "."
+    : String(item.descripcion || item.excerpt || item.extendedDesc || "Descubre esta publicación en El Tio Baza Blog.")
+        .replace(/\\s+/g, " ").trim().slice(0, 300);
   const image = [
     item.imageUrl,
     item.bannerUrl,
