@@ -336,6 +336,12 @@
     .home-page .home-welcome-copy {
       position:relative; z-index:2; max-width:610px; padding:clamp(20px,3vw,34px) 0;
     }
+    @keyframes homeWelcomeRise {
+      from { opacity:0; transform:translateY(12px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .home-page .home-welcome-copy { animation:homeWelcomeRise .55s ease-out both; }
+    .home-page .home-welcome-art { animation:homeWelcomeRise .65s .08s ease-out both; }
     .home-page .home-welcome-copy .tag {
       display:inline-flex; align-items:center; min-height:28px; margin:0 0 18px;
       padding:0 10px; color:#8bd99b; background:rgba(69,198,106,.09);
@@ -424,6 +430,7 @@
     }
     @media(prefers-reduced-motion:reduce) {
       .home-page .home-primary-cta,.home-page .home-secondary-cta { transition:none; }
+      .home-page .home-welcome-copy,.home-page .home-welcome-art { animation:none; }
       .home-page .home-primary-cta:hover { transform:none; }
     }
     .home-page main.content-section { position:relative; z-index:1; padding-top:28px; }
