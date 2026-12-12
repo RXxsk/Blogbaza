@@ -676,6 +676,7 @@
               <option value="noticias">Noticias</option>
               <option value="videos">Videos</option>
               <option value="repos">Repositorios</option>
+              <option value="emuladores">Emuladores (API)</option>
             </select>
           </div>
 
@@ -977,9 +978,49 @@
       container.innerHTML = '<p style="color: var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i> Cargando elementos...</p>';
 
       try {
+        if (type === 'emuladores') {
+          const res = await fetch(`${API_URL}/api/admin/emulators`, {
+            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${authToken}` }
+          });
+          if (res.status === 401) {
+            alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
+            handleLogout();
+            return;
+          }
+          if (!res.ok) throw new Error('No se pudo consultar el catálogo de emuladores');
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          loadedItemsMap = {};
+          if (!items.length) {
+            container.innerHTML = '<p style="color: var(--text-muted)">La API no devolvió emuladores.</p>';
+            return;
+          }
+          container.innerHTML = items.map(item => {
+            loadedItemsMap[item.id] = item;
+            const title = escapeHtml(item.titulo || item.title || 'Sin título');
+            const idArg = encodeURIComponent(String(item.id));
+            const visible = item.visible !== false;
+            return `
+              <div class="item-list-row">
+                <div class="item-info">
+                  <h4>${title}</h4>
+                  <span>Origen: <strong>Emulation Revival</strong> | ID: <code>${escapeHtml(item.id)}</code> | Versión: <strong>${escapeHtml(item.version || 'N/D')}</strong></span>
+                  <span style="color:${visible ? '#10ff75' : '#f87171'}; margin-top:5px;">Estado: <strong>${visible ? 'Visible en Repositorios' : 'Oculto en Repositorios'}</strong></span>
+                </div>
+                <div class="item-actions">
+                  <button class="btn-action ${visible ? 'delete' : 'edit'}" onclick="setEmulatorVisibility(decodeURIComponent('${idArg}'), ${!visible})" title="${visible ? 'Ocultar emulador' : 'Mostrar emulador'}">
+                    <i class="fa-solid ${visible ? 'fa-eye-slash' : 'fa-eye'}"></i> ${visible ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          return;
+        }
+
         const res = await fetch(`${API_URL}/api/${type}`);
         if (!res.ok) throw new Error('Error al consultar servidor');
-        
+
         const items = await res.json();
         loadedItemsMap = {};
 
@@ -990,7 +1031,7 @@
 
         container.innerHTML = items.map(item => {
           loadedItemsMap[item.id] = item;
-          
+
           const title = escapeHtml(item.titulo || item.title || 'Sin Título');
           const author = escapeHtml(item.autor || item.author || 'N/A');
           const category = escapeHtml(item.categoria || item.category || 'N/A');
@@ -1021,6 +1062,29 @@
 
       } catch (err) {
         container.innerHTML = '<p style="color: #ef4444"><i class="fa-solid fa-triangle-exclamation"></i> Error al cargar datos del servidor.</p>';
+      }
+    }
+
+    async function setEmulatorVisibility(id, visible) {
+      try {
+        const res = await fetch(`${API_URL}/api/admin/emulators/${encodeURIComponent(id)}/visibility`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ visible })
+        });
+        if (res.status === 401) {
+          alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
+          handleLogout();
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'No se pudo actualizar la visibilidad');
+        await loadManageItems('emuladores');
+      } catch (err) {
+        alert(err.message || 'Error al guardar la visibilidad del emulador.');
       }
     }
 
