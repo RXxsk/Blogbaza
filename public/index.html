@@ -681,6 +681,23 @@
         .replace(/"/g, '&quot;');
     }
 
+    function renderHomeActionButtons(buttons) {
+      if (!Array.isArray(buttons) || !buttons.length) return '';
+      const safeButtons = buttons.filter(button => {
+        if (!button || !String(button.label || '').trim()) return false;
+        try {
+          const url = new URL(String(button.url || '').trim());
+          return url.protocol === 'https:' || url.protocol === 'http:';
+        } catch { return false; }
+      });
+      if (!safeButtons.length) return '';
+      return '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">' +
+        safeButtons.map(button => {
+          const url = new URL(String(button.url).trim()).href;
+          return '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:9px;background:var(--primary-green,#107c10);color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;">' + escapeHTML(button.label) + '</a>';
+        }).join('') + '</div>';
+    }
+
     // Función segura para mostrar detalle de noticia usando el índice del arreglo global
     function openNewsByIndex(index) {
       const item = globalNoticiasList[index];
@@ -707,6 +724,7 @@
         <div style="color: var(--text-secondary); font-size:0.95rem; line-height:1.6; max-height: 350px; overflow-y: auto;">
           ${fullContent}
         </div>
+        ${renderHomeActionButtons(item.buttons)}
       `;
       openUniversalModal(html);
     }
@@ -786,7 +804,7 @@
               cleanSubtitle = cleanSubtitle.replace(/\\n/g, ' ').replace(/\s+/g, ' ').trim();
 
               destContainer.innerHTML = `
-                <div class="featured-diagonal-card" style="cursor: pointer;" onclick='showPostModal(${JSON.stringify(title)}, ${JSON.stringify(fullContent)}, ${JSON.stringify(cover)}, ${JSON.stringify(postId)})'>
+                <div class="featured-diagonal-card" style="cursor: pointer;" onclick='showPostModal(${JSON.stringify(title)}, ${JSON.stringify(fullContent)}, ${JSON.stringify(cover)}, ${JSON.stringify(postId)}, ${JSON.stringify(featured.buttons || [])})'>
                   <div class="diagonal-media-wrapper">
                     <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" loading="lazy" onerror="this.onerror=null;this.closest('.diagonal-media-wrapper').classList.add('media-fallback');this.remove();">
                   </div>
@@ -921,13 +939,14 @@
     }
 
     // Funciones de previsualización para el Modal
-    function showPostModal(title, content, cover, postId) {
+    function showPostModal(title, content, cover, postId, buttons = []) {
       const html = `
         ${cover ? `<img src="${cover}" style="width:100%; height:180px; object-fit:cover; border-radius:8px; margin-bottom:15px;">` : ''}
         <h2 style="margin-top:0; color:#fff; font-size:1.3rem;">${title}</h2>
         <div style="color: var(--text-secondary); font-size:0.95rem; line-height:1.6; max-height: 350px; overflow-y: auto;">
           ${content}
         </div>
+        ${renderHomeActionButtons(buttons)}
       `;
       openUniversalModal(html);
     }
