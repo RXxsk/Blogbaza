@@ -1235,7 +1235,7 @@
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo sincronizar.');
         const summary = (result.outcomes || []).map(item => item.success
-          ? '@'+item.handle+': '+item.imported+' nuevas, '+item.skipped+' ya existentes'
+          ? '@'+item.handle+': '+item.imported+' nuevas de '+item.fetched+' detectadas ('+(item.provider || 'fuente externa')+'), '+item.skipped+' ya existentes'
           : '@'+item.handle+': '+item.error).join(' · ');
         newsSourcesStatus.textContent = summary || 'No hay fuentes activas.';
         await loadNewsSources();
