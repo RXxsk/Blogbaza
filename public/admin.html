@@ -1215,7 +1215,7 @@
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.error || 'No se pudieron importar las publicaciones anteriores.');
             const item = result.outcome || {};
-            newsSourcesStatus.textContent = '@'+(item.handle || 'fuente')+': '+(item.imported||0)+' noticias anteriores nuevas de '+(item.fetched||0)+' detectadas; '+(item.skipped||0)+' ya existentes. Total actualmente registradas: '+(item.importedCount ?? 'no disponible')+'.'
+            newsSourcesStatus.textContent = '@'+(item.handle || 'fuente')+': '+(item.imported||0)+' noticias anteriores nuevas de '+(item.fetched||0)+' detectadas; '+(item.skipped||0)+' ya existentes. Vínculos antiguos liberados: '+(item.orphanMappingsRemoved||0)+'. Total actualmente registradas: '+(item.importedCount ?? 'no disponible')+'.'
             await loadNewsSources();
           } catch(error) {
             newsSourcesStatus.textContent = error.message || 'Error al recuperar publicaciones anteriores.';
