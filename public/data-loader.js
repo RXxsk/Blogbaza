@@ -9,7 +9,7 @@
 (function (window) {
   'use strict';
 
-  const API_BASE_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
+  const API_BASE_URL = 'https://blogbaza-api.rxxsk.workers.dev';
   const FALLBACK_JSON_URL = 'https://raw.githubusercontent.com/RXxsk/Blogbaza/main/data';
 
   const CONTENT_TYPES = {
