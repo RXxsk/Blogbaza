@@ -128,7 +128,7 @@ async function fetchXPostFullText(tweetId) {
 }
 
 async function fetchXPostMedia(tweetId) {
-  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\\.)/g, "");
+  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\.)/g, "");
   const endpoint = "https://cdn.syndication.twimg.com/tweet-result?id=" + encodeURIComponent(tweetId) + "&lang=es&token=" + encodeURIComponent(token);
   const response = await fetch(endpoint, { headers:{ "Accept":"application/json", "User-Agent":"Mozilla/5.0 (compatible; BlogbazaMediaFinder/1.0)" }, signal:AbortSignal.timeout(10000), cf:{cacheTtl:0,cacheEverything:false} });
   if (!response.ok) throw new Error("X no permitió consultar esa publicación (HTTP " + response.status + ").");
@@ -1123,10 +1123,10 @@ async function syncNewsSource(db, source) {
         }
       }
       sourceMedia=[...new Map(sourceMedia.filter(x=>x.url||x.poster).map(x=>[x.url||x.poster,x])).values()];
-      const hasMediaHint=media.length>0||/pic\\.twitter\\.com|pbs\\.twimg\\.com|video\\.twimg\\.com/i.test(text);
+      const hasMediaHint=media.length>0||/pic\.twitter\.com|pbs\.twimg\.com|video\.twimg\.com/i.test(text);
       if (hasMediaHint || media.length) {
         try { const recovered=await fetchXPostMedia(externalId); if(recovered.media.length) sourceMedia=recovered.media;
-          if(recovered.postText.length>text.length&&/(?:\\.\\.\\.|…)$/ .test(text)) text=recovered.postText;
+          if(recovered.postText.length>text.length&&/(?:\.\.\.|…)$/ .test(text)) text=recovered.postText;
         } catch(error) { if(hasMediaHint||media.length) imageErrors++; console.warn("Blogbaza: no se pudieron recuperar los medios de X",externalId,error?.message||error); }
       }
       const images=sourceMedia.filter(x=>x.type==="image");
