@@ -1006,7 +1006,7 @@
         allRepos = result.items;
 
         // Catálogo oficial dinámico: detecta altas, cambios e imágenes nuevas.
-        // Si la fuente no responde, conserva el JSON local como respaldo.
+        // El catálogo adicional se consulta únicamente en Cloudflare.
         try {
           let emulatorItems = [];
           const liveResponse = await fetch('https://blogbaza-api.rxxsk.workers.dev/api/emuladores', { headers: { Accept: 'application/json' } });
