@@ -1586,6 +1586,8 @@ export default {
             const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(normalizedUrl));
             const key=Array.from(new Uint8Array(digest)).map(byte=>byte.toString(16).padStart(2,"0")).join("").slice(0,32);
             const id="rss_"+key,displayName=String(body?.displayName||feedUrl.hostname).trim().slice(0,80)||feedUrl.hostname;
+            const existingFeed=await env.DB.prepare("SELECT id FROM news_sources WHERE platform='rss' AND feed_url=? LIMIT 1").bind(normalizedUrl).first();
+            if (existingFeed) return json({success:false,error:"Este RSS ya está registrado."},409);
             try { await env.DB.prepare("INSERT INTO news_sources (id,platform,handle,display_name,active,created_at,feed_url) VALUES (?,'rss',?,?,1,?,?)").bind(id,key,displayName,new Date().toISOString(),normalizedUrl).run(); }
             catch { return json({success:false,error:"Este RSS ya está registrado."},409); }
             return json({success:true,id,handle:key,platform:"rss",feedUrl:normalizedUrl,displayName},201);
