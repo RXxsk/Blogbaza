@@ -355,6 +355,38 @@ async function extractPageImages(sourceUrl) {
     if (images.length >= 150) break;
   }
 
+  // Inspect a small number of same-origin stylesheets for CSS background images.
+  const styleSheetUrls = tags
+    .filter(({ name, raw }) => name === "link" &&
+      getHtmlAttribute(raw, "rel").toLowerCase().split(/\s+/).includes("stylesheet"))
+    .map(({ raw }) => getHtmlAttribute(raw, "href"))
+    .filter(Boolean)
+    .slice(0, 4);
+  const pageHost = new URL(current).hostname.toLowerCase();
+  await Promise.allSettled(styleSheetUrls.map(async (href) => {
+    if (images.length >= 150) return;
+    let styleUrl;
+    try {
+      styleUrl = validatePublicPageUrl(new URL(href, baseUrl).toString());
+      if (styleUrl.hostname.toLowerCase() !== pageHost) return;
+      const styleResponse = await fetch(styleUrl.toString(), {
+        redirect: "error",
+        headers: { "Accept": "text/css,*/*;q=0.1", "User-Agent": "Mozilla/5.0 (compatible; BlogbazaImageFinder/1.0)" },
+        signal: AbortSignal.timeout(6000)
+      });
+      if (!styleResponse.ok) return;
+      const styleLength = Number(styleResponse.headers.get("Content-Length") || 0);
+      if (styleLength > 700 * 1024) return;
+      const cssText = await styleResponse.text();
+      if (cssText.length > 700 * 1024) return;
+      const urls = cssText.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi);
+      for (const match of urls) {
+        addExtractedImage(images, seen, match[2], styleUrl, "Imagen de hoja de estilos", "CSS externo");
+        if (images.length >= 150) break;
+      }
+    } catch {}
+  }));
+
   extractJsonImageStrings(html, baseUrl, images, seen);
 
   if (!images.length) {
