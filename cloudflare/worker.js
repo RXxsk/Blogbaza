@@ -173,9 +173,10 @@ function normalizeYoutubeVideos(data) {
       const thumbnail = lockup.contentImage?.thumbnailViewModel?.image?.sources?.slice(-1)[0]?.url || "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
       const durationMatch = JSON.stringify(lockup.contentImage || {}).match(/"text":"(\d{1,2}:\d{2}(?::\d{2})?)"/);
       const duration = durationMatch ? durationMatch[1] : "";
-      const publishedMatch = details.match(/\d+\s+(?:second|minute|hour|day|week|month|year)s? ago/i);
+      const publishedMatch = details.match(/(?:\d+\s+(?:second|minute|hour|day|week|month|year)s? ago|hace\s+\d+\s+(?:segundos?|minutos?|horas?|días?|semanas?|meses?|años?))/i);
       const published = publishedMatch ? publishedMatch[0] : "";
-      if (title) found.set(id, { id, youtubeId:id, titulo:title, title, autor:"Baza Gamer Blood", author:"Baza Gamer Blood", fecha:published, date:published, duracion:duration, duration, thumbnail, youtubeUrl:"https://www.youtube.com/watch?v=" + id, url:"https://www.youtube.com/watch?v=" + id });
+      const isLive = /\bLIVE\b|EN VIVO|STREAMED|TRANSMISIÓN EN DIRECTO/i.test(details);
+      if (title && !isLive) found.set(id, { id, youtubeId:id, titulo:title, title, autor:"Baza Gamer Blood", author:"Baza Gamer Blood", fecha:published, date:published, duracion:duration, duration, thumbnail, youtubeUrl:"https://www.youtube.com/watch?v=" + id, url:"https://www.youtube.com/watch?v=" + id });
     }
   });
   return Array.from(found.values());
