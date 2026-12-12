@@ -1250,10 +1250,14 @@ async function syncNewsSource(db, source, options = {}) {
               const legacyTitle = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
               const currentTitle = String(existingPayload.titulo || existingPayload.title || existingRow.title || "").trim();
               let changed = false;
+              const normalizedCurrentTitle = currentTitle.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+              const normalizedRssDescription = String(item.rssDescription || "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
               const isLegacyRssTitle = isRss && item.rssTitle && (
                 !currentTitle || currentTitle === item.text.trim() ||
                 currentTitle === item.text.replace(/\s+/g, " ").trim() ||
-                currentTitle === legacyTitle
+                currentTitle === legacyTitle ||
+                (normalizedCurrentTitle !== item.rssTitle.replace(/\s+/g, " ").trim().toLocaleLowerCase() &&
+                  normalizedRssDescription.length >= 60 && normalizedCurrentTitle.includes(normalizedRssDescription.slice(0, 100)))
               );
               if (isLegacyRssTitle) {
                 existingPayload.titulo = item.rssTitle;
@@ -1322,7 +1326,7 @@ async function syncNewsSource(db, source, options = {}) {
       const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
       const now = new Date().toISOString();
       const previewImage = image || item.videos[0]?.poster || "";
-      const payload = { id, titulo:title, title,
+      const payload = { id, titulo:title, title, ...(isRss ? { rssTitle:item.rssTitle, newsTitle:item.rssTitle, newsDescription:description } : {}),
         full_text:description, subtitulo:description, contenido:description, content:description, description,
         ...(isInfoXbox ? { sourceOriginalText:item.text } : {}),
         fecha:publishedAt, date:publishedAt, autor:isRss ? "Vandal" : "@"+handle, author:isRss ? "Vandal" : "@"+handle,
