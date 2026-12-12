@@ -786,9 +786,19 @@
     const fullTitleCandidates = isRssPost
       ? [item.rssTitle, item.newsTitle, item.titulo, item.title, meta.title]
       : [meta.title];
-    const fullTitle = fullTitleCandidates
+    let fullTitle = fullTitleCandidates
       .map(value => cleanNewsPreviewText(value))
       .find(value => value && (!isRssPost || normalizeNewsPreviewText(value) !== normalizeNewsPreviewText(description))) || cleanNewsPreviewText(meta.title) || 'Noticia';
+    // Algunas noticias RSS antiguas guardaron título y descripción unidos en el campo title.
+    // Si la descripción está dentro de ese valor, conservar únicamente el texto anterior a ella.
+    if (isRssPost && description) {
+      const descriptionAnchor = description.slice(0, Math.min(100, description.length)).trim();
+      const anchorIndex = descriptionAnchor ? fullTitle.toLocaleLowerCase().indexOf(descriptionAnchor.toLocaleLowerCase()) : -1;
+      if (anchorIndex > 0) {
+        const recoveredTitle = fullTitle.slice(0, anchorIndex).replace(/[\\s|:;,.—–-]+$/, '').trim();
+        if (recoveredTitle) fullTitle = recoveredTitle;
+      }
+    }
     const paragraphs = description ? description.split(/\n{2,}/).map(part => '<p>' + escapeHTML(part.trim()).replace(/\n/g, '<br>') + '</p>').join('') : '<p class="news-full-empty">Esta publicación no incluye una descripción adicional en los datos recibidos.</p>';
     full.innerHTML =
       '<div class="news-full-topbar">' +
