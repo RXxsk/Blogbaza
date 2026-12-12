@@ -1,7 +1,6 @@
 /**
  * Blogbaza — Cargador centralizado de contenido
- * Prioridad: Cloudflare Worker + D1.
- * Respaldo: archivos JSON públicos de GitHub.
+ * Fuente única: Cloudflare Worker + D1.
  *
  * Este archivo solo expone utilidades. No modifica el DOM ni inicia
  * cargas automáticamente; cada página decidirá cuándo y cómo renderizar.
