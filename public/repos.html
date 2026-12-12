@@ -679,7 +679,8 @@
       const extendedDesc = item.extendedDesc || item.content || desc;
       const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
       const logo = item.logoUrl || item.avatar || '';
-      const author = item.autor || item.author || 'El Tio Baza';
+      const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
+      const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
       
       const rawWebUrl = item.webUrl || item.website || '';
       const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
@@ -704,7 +705,7 @@
             ${logo ? `<img src="${logo}" alt="Logo" class="repo-modal-logo">` : ''}
             <div>
               <h2 class="repo-modal-title" style="margin: 0; font-size: 1.3rem; color: var(--text-main);">${title} ${version ? `<span style="font-size: 0.9rem; color: var(--primary-green); font-weight: 600;">(${version})</span>` : ''}</h2>
-              <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">Creador / Autor: <strong>${author}</strong></p>
+              <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">${authorLabel}: <strong>${author}</strong></p>
             </div>
           </div>
 
