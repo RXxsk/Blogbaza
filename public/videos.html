@@ -441,7 +441,7 @@
         await fetchNextYoutubePage();
         renderVideosGrid();
       } catch (error) {
-        console.error('Error al cargar videos desde Cloudflare y el respaldo JSON:', error);
+        console.error('Error al cargar videos desde Cloudflare:', error);
         if (container) {
           container.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px;">
