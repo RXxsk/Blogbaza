@@ -115,6 +115,8 @@
       if (!header) throw new Error('Configuración de encabezado no encontrada: ' + page);
       mount.outerHTML = header;
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      if (typeof window.initThemeToggle === 'function') window.initThemeToggle();
+      if (typeof window.initKebabMenu === 'function') window.initKebabMenu();
       if (typeof window.initBlogbazaHeaderControls === 'function') window.initBlogbazaHeaderControls();
     } catch (error) {
       console.error('Blogbaza: error al cargar el encabezado compartido.', error);
