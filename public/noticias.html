@@ -815,7 +815,7 @@
 
   function createNewsShareSlug(title) {
     return String(title || 'noticia')
-      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '').slice(0, 64).replace(/-+$/g, '') || 'noticia';
   }
@@ -840,7 +840,7 @@
       }).catch(() => {});
     } else if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(shareUrl).then(() => {
-        alert(`¡Enlace copiado al portapapeles!\\n${shareUrl}`);
+        alert(`¡Enlace copiado al portapapeles!\n${shareUrl}`);
       }).catch(() => copyNewsPreviewFallback(shareUrl));
     } else {
       copyNewsPreviewFallback(shareUrl);
