@@ -708,9 +708,6 @@
     const image = displayedImageUrl || getNewsImageUrl(item);
     const category = cleanNewsPreviewText(item.category || item.categoria || 'Xbox');
     const newsId = item._id || item.id || '';
-    const rawBody = item.body ?? item.content ?? item.contenido ?? item.description ?? item.subtitulo ?? '';
-    const body = cleanNewsPreviewText(rawBody);
-    const showBody = Boolean(body) && normalizeNewsPreviewText(body) !== normalizeNewsPreviewText(title);
     const articleUrl = (() => { try { const parsed = new URL(String(item.url || '').trim(), window.location.href); return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : ''; } catch { return ''; } })();
     const content = document.getElementById('newsPreviewContent');
     content.innerHTML = `
@@ -727,7 +724,6 @@
         <span class="news-preview-category ${category.toLowerCase().includes('xbox') ? 'is-xbox' : ''}">${escapeHTML(category)}</span>
         <span class="news-preview-date"><i data-lucide="calendar" aria-hidden="true"></i>${escapeHTML(date)}</span>
       </div>
-      ${showBody ? `<div id="newsPreviewBody" class="news-preview-body">${escapeHTML(body).replace(/\n/g, '<br>')}</div>` : ''}
       ${renderNewsMediaGallery(media.length ? media : (image ? [{type:"image",url:image}] : []), "preview")}
       <footer class="news-preview-footer">
         <button type="button" id="newsPreviewShare" class="news-preview-share" aria-label="Compartir noticia"><i data-lucide="share-2" aria-hidden="true"></i><span>Compartir</span></button>
@@ -753,7 +749,14 @@
     // ser exactamente el mismo texto; no debe descartarse por duplicado.
     const isXPost = String(item.sourcePlatform || item.platform || '').toLowerCase() === 'x' ||
       Boolean(item.sourceHandle || item.externalId || item.sourceUrl);
-    const candidates = [
+    const isRssPost = String(item.sourcePlatform || item.platform || '').toLowerCase() === 'rss';
+    const candidates = isRssPost ? [
+      item.newsDescription, item.description, item.subtitulo, item.contenido,
+      item.content, item.content_html, item.contentHtml, item.body,
+      item.articleBody, item.article_body, item.article?.content, item.article?.body,
+      item.summary, item.resumen, item.subtitle,
+      item.full_text, item.fullText, item.text
+    ] : [
       item.full_text, item.fullText, item.content_text, item.contentText,
       item.postText, item.tweetText, item.text,
       item.contenido, item.content, item.content_html, item.contentHtml,
