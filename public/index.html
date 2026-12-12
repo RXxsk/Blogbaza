@@ -321,37 +321,111 @@
       box-shadow:0 13px 28px rgba(0,0,0,.22),0 0 0 1px rgba(69,198,106,.08);
     }
     .home-page .home-category-chip:hover .home-chip-arrow { transform:translate(2px,-2px); color:#72e394; }
-    /* Bienvenida panorámica: fondo independiente del encabezado Home */
-    .home-welcome-backdrop {
-      position:relative; isolation:isolate; overflow:hidden;
-      width:100%; min-height:clamp(320px, 42vw, 470px);
-      display:flex; align-items:center; padding:clamp(48px,8vw,88px) 20px 76px;
-      background:
-        linear-gradient(90deg,rgba(7,14,10,.94) 0%,rgba(7,14,10,.78) 48%,rgba(7,14,10,.28) 100%),
-        linear-gradient(0deg,rgba(9,16,12,.98) 0%,rgba(9,16,12,.08) 48%,rgba(9,16,12,.18) 100%),
-        url('blogpre.jpg') center 46% / cover no-repeat;
-      border-top:1px solid rgba(255,255,255,.045);
-      box-shadow:inset 0 18px 36px rgba(0,0,0,.16);
+    /* Hero de bienvenida — dirección editorial, aislada a Home */
+    .home-page .home-welcome-backdrop {
+      position:relative; isolation:isolate; overflow:hidden; width:100%;
+      min-height:clamp(390px,42vw,520px); padding:clamp(34px,5vw,64px) 24px;
+      display:flex; align-items:center; background:#0b110e;
+      border-top:1px solid rgba(255,255,255,.06);
     }
-    .home-welcome-backdrop:after {
-      content:""; position:absolute; z-index:-1; left:0; right:0; bottom:-1px; height:58px;
-      background:linear-gradient(180deg,rgba(13,20,16,0),var(--bg-primary,#0b100d) 92%);
-      clip-path:polygon(0 38%,18% 58%,38% 44%,60% 70%,80% 48%,100% 62%,100% 100%,0 100%);
-      pointer-events:none;
+    .home-page .home-welcome-inner {
+      width:min(100%,1120px); margin:0 auto; display:grid;
+      grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);
+      align-items:center; gap:clamp(24px,4vw,56px);
     }
-    .home-welcome-inner { width:min(100%,1120px); margin:0 auto; }
-    .home-welcome-copy { max-width:650px; }
-    .home-welcome-copy .tag { display:inline-flex; margin-bottom:12px; }
-    .home-welcome-copy h2 {
-      margin:0 0 12px; color:#fff; font-size:clamp(1.9rem,5vw,3.25rem);
-      line-height:1.08; letter-spacing:-.04em; text-shadow:0 3px 22px rgba(0,0,0,.38);
+    .home-page .home-welcome-copy {
+      position:relative; z-index:2; max-width:610px; padding:clamp(20px,3vw,34px) 0;
     }
-    .home-welcome-copy p {
-      max-width:590px; margin:0; color:rgba(255,255,255,.86);
-      font-size:clamp(.96rem,2vw,1.08rem); line-height:1.7;
-      text-shadow:0 2px 12px rgba(0,0,0,.42);
+    .home-page .home-welcome-copy .tag {
+      display:inline-flex; align-items:center; min-height:28px; margin:0 0 18px;
+      padding:0 10px; color:#8bd99b; background:rgba(69,198,106,.09);
+      border-left:3px solid #45c66a; border-radius:0;
+      font-size:.72rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase;
     }
-    .home-welcome-copy .home-featured-actions { margin-top:22px; }
+    .home-page .home-welcome-copy h2 {
+      max-width:600px; margin:0 0 16px; color:#f4f7f4;
+      font-size:clamp(2.35rem,5.3vw,4.6rem); font-weight:900;
+      line-height:.99; letter-spacing:-.055em; text-wrap:balance;
+    }
+    .home-page .home-welcome-copy h2 span { color:#65cf80; }
+    .home-page .home-welcome-copy p {
+      max-width:510px; margin:0; color:#c4cec7;
+      font-size:clamp(.98rem,1.5vw,1.08rem); line-height:1.65;
+    }
+    .home-page .home-featured-actions {
+      display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:26px;
+    }
+    .home-page .home-primary-cta {
+      min-height:48px; padding:12px 20px !important; display:inline-flex;
+      align-items:center; justify-content:center; border:1px solid #45c66a;
+      border-radius:8px !important; background:#16833d; color:#fff !important;
+      box-shadow:none; font-size:.9rem; font-weight:800; text-decoration:none;
+      transition:background .18s ease,transform .18s ease;
+    }
+    .home-page .home-primary-cta:hover { background:#1b9849; transform:translateY(-2px); }
+    .home-page .home-secondary-cta {
+      min-height:48px; padding:10px 14px; display:inline-flex; align-items:center;
+      justify-content:center; border:1px solid rgba(225,238,228,.28);
+      border-radius:8px; color:#e0e9e2; background:rgba(255,255,255,.035);
+      font-size:.88rem; font-weight:700; text-decoration:none;
+      transition:border-color .18s ease,background .18s ease;
+    }
+    .home-page .home-secondary-cta:hover { border-color:#65cf80; background:rgba(69,198,106,.08); }
+    .home-page .home-welcome-art {
+      position:relative; min-width:0; height:clamp(270px,31vw,390px);
+      overflow:hidden; background:#17251c;
+      clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);
+      border-left:3px solid #45c66a;
+    }
+    .home-page .home-welcome-art:after {
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(90deg,rgba(11,17,14,.16),transparent 38%),linear-gradient(0deg,rgba(11,17,14,.28),transparent 48%);
+    }
+    .home-page .home-welcome-art img {
+      display:block; width:100%; height:100%; object-fit:cover;
+      object-position:78% 48%;
+    }
+    .home-page .home-welcome-index {
+      position:absolute; right:14px; bottom:12px; z-index:1; padding:6px 9px;
+      color:#dce9df; background:rgba(8,15,11,.78); border:1px solid rgba(255,255,255,.16);
+      font:700 .65rem/1.2 monospace; letter-spacing:.12em;
+    }
+    .home-page .home-welcome-rail {
+      width:min(100%,1120px); margin:22px auto 0; padding-top:13px;
+      display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center;
+      border-top:1px solid rgba(255,255,255,.12);
+      color:#9eada3; font:700 .66rem/1.4 monospace; letter-spacing:.1em;
+    }
+    .home-page .home-welcome-rail span { white-space:nowrap; }
+    .home-page .home-welcome-backdrop a:focus-visible {
+      outline:3px solid #a4eab3; outline-offset:4px;
+    }
+    @media(max-width:760px) {
+      .home-page .home-welcome-backdrop { min-height:0; padding:28px 18px 22px; }
+      .home-page .home-welcome-inner { grid-template-columns:1fr; gap:22px; }
+      .home-page .home-welcome-copy { padding:8px 0 0; }
+      .home-page .home-welcome-copy .tag { margin-bottom:15px; }
+      .home-page .home-welcome-copy h2 { max-width:560px; font-size:clamp(2.35rem,10.2vw,3.55rem); }
+      .home-page .home-welcome-copy p { max-width:560px; font-size:.98rem; }
+      .home-page .home-featured-actions { margin-top:21px; gap:10px; }
+      .home-page .home-welcome-art {
+        height:clamp(185px,54vw,245px); clip-path:polygon(7% 0,100% 0,100% 100%,0 100%);
+        border-left-width:3px;
+      }
+      .home-page .home-welcome-art img { object-position:78% 43%; }
+      .home-page .home-welcome-rail { margin-top:17px; gap:8px 15px; }
+    }
+    @media(max-width:390px) {
+      .home-page .home-welcome-backdrop { padding-inline:14px; }
+      .home-page .home-welcome-copy h2 { font-size:clamp(2.15rem,9.8vw,2.65rem); }
+      .home-page .home-featured-actions { align-items:stretch; flex-direction:column; }
+      .home-page .home-primary-cta,.home-page .home-secondary-cta { width:100%; }
+      .home-page .home-welcome-art { height:190px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .home-page .home-primary-cta,.home-page .home-secondary-cta { transition:none; }
+      .home-page .home-primary-cta:hover { transform:none; }
+    }
     .home-page main.content-section { position:relative; z-index:1; padding-top:28px; }
     .home-page .hero-container { width: min(100%, 1120px); }
     .home-page .hero-badge { margin-bottom: 14px; }
@@ -536,18 +610,25 @@
   <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
   <div data-blogbaza-component="header" data-page="index"></div>
 
-  <!-- BIENVENIDA PANORÁMICA: SECCIÓN INDEPENDIENTE DEL ENCABEZADO HOME -->
-  <section class="home-welcome-backdrop" aria-label="Bienvenida al Baza Blog">
+  <!-- BIENVENIDA PANORÁMICA: PORTADA EDITORIAL DE LA COMUNIDAD -->
+  <section class="home-welcome-backdrop" aria-labelledby="homeWelcomeTitle">
     <div class="home-welcome-inner">
       <div class="home-welcome-copy">
-        <span class="tag">Recarga Tus Baterías</span>
-        <h2>Bienvenidos al Baza Blog</h2>
-        <p>Explora nuestros artículos técnicos, guías, preservación, emulación, noticias recientes y videos exclusivos.</p>
+        <span class="tag">Comunidad · Emulación y guías</span>
+        <h2 id="homeWelcomeTitle">Jugamos. <span>Modificamos.</span> Compartimos.</h2>
+        <p>Guías, emulación, noticias y proyectos para quienes disfrutan explorar sus consolas y mantener viva la cultura gamer.</p>
         <div class="home-featured-actions">
-          <a href="posts.html" class="btn-read-more home-primary-cta">Explorar Posts→</a>
-          <span style="font-size:0.85rem;color:rgba(255,255,255,.78);">Portal Oficial</span>
+          <a href="posts.html" class="home-primary-cta">Explorar publicaciones <span aria-hidden="true">→</span></a>
+          <a href="noticias.html" class="home-secondary-cta">Ver noticias</a>
         </div>
       </div>
+      <div class="home-welcome-art">
+        <img src="blogpre.jpg" alt="Persona sosteniendo un control de Xbox, imagen de la comunidad gamer." width="1200" height="630" loading="eager" fetchpriority="high" decoding="async">
+        <span class="home-welcome-index" aria-hidden="true">BAZA / COMUNIDAD</span>
+      </div>
+    </div>
+    <div class="home-welcome-rail" aria-label="Temas del blog">
+      <span>01 / GUÍAS</span><span>02 / EMULACIÓN</span><span>03 / NOTICIAS</span><span>04 / PRESERVACIÓN</span>
     </div>
   </section>
 
