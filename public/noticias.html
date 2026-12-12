@@ -236,6 +236,20 @@
       #newsPreviewModal .news-media-gallery .news-media-slide img,
       #newsPreviewModal .news-media-gallery .news-media-slide video { max-height:68dvh; }
     }
+
+    /* Ajuste de altura SOLO para la galería del previsualizador normal.
+       Evita que la imagen ocupe casi toda la pantalla y empuje los botones fuera de vista. */
+    #newsPreviewModal .news-media-gallery:not(.news-full-media) { margin-bottom:12px; }
+    #newsPreviewModal .news-media-gallery:not(.news-full-media) .news-media-slide img,
+    #newsPreviewModal .news-media-gallery:not(.news-full-media) .news-media-slide video {
+      max-height:clamp(150px,30dvh,300px);
+    }
+    @media(max-width:600px) {
+      #newsPreviewModal .news-media-gallery:not(.news-full-media) .news-media-slide img,
+      #newsPreviewModal .news-media-gallery:not(.news-full-media) .news-media-slide video {
+        max-height:clamp(130px,25dvh,220px);
+      }
+    }
   </style>
 </head>
 <body>
