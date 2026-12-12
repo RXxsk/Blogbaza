@@ -449,8 +449,6 @@
     const category = item.categoria || item.category || 'XBOX Wire Español';
     const newsId = item._id || item.id || '';
     const rawFullContent = item.content || item.contenido || item.description || item.subtitulo || '<p>Sin contenido detallado.</p>';
-    const contentText = String(rawFullContent);
-    const hasLongContent = contentText.replace(/<[^>]*>/g,'').length > 520;
     const content = document.getElementById('newsPreviewContent');
     content.innerHTML = `
       <header class="news-preview-heading">
@@ -467,8 +465,7 @@
         <button type="button" id="newsPreviewShare" class="news-preview-share" aria-label="Compartir noticia"><i data-lucide="share-2"></i><span>Compartir</span></button>
       </div>
       <div class="news-preview-meta"><span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> ${escapeHTML(date)}</span></div>
-      <div id="newsPreviewBody" class="news-preview-body ${hasLongContent ? 'is-collapsed' : ''}">${rawFullContent}</div>
-      ${hasLongContent ? '<button type="button" id="newsPreviewReadMore" class="news-preview-read-more" aria-expanded="false">Leer noticia completa</button>' : ''}
+      <div id="newsPreviewBody" class="news-preview-body">${rawFullContent}</div>
       <div class="news-preview-image-wrap">
         ${image ? `<img src="${escapeHTML(image)}" class="news-preview-cover" alt="Imagen de ${escapeHTML(title)}" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'news-preview-image-placeholder',textContent:'Imagen no disponible'}))">` : '<div class="news-preview-image-placeholder">Baza NEWS</div>'}
       </div>
