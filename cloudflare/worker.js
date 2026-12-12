@@ -76,9 +76,13 @@ function decodeHtmlEntities(value) {
 }
 
 function getHtmlAttribute(tag, name) {
-  const escaped = name.replace(/[.*+?^{}()|[\]\\]/g, "\\async function getEmulatorCatalog() {");
-  const match = tag.match(new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"));
-  return decodeHtmlEntities(match ? (match[1] ?? match[2] ?? match[3] ?? "") : "");
+  const attributes = tag.matchAll(/([^\\s=/>]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/g);
+  for (const match of attributes) {
+    if (match[1].toLowerCase() === name.toLowerCase()) {
+      return decodeHtmlEntities(match[2] ?? match[3] ?? match[4] ?? "");
+    }
+  }
+  return "";
 }
 
 async function extractPageImage(sourceUrl) {
