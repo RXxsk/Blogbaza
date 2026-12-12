@@ -1695,11 +1695,17 @@ export default {
           try {
             const outcome = await withNewsSourceSyncLock(env.DB, source, async () => {
               // Quitar solo vínculos huérfanos de esta fuente antes de intentar la importación histórica.
-              await env.DB.prepare(`DELETE FROM news_source_posts
+              const cleanup = await env.DB.prepare(`DELETE FROM news_source_posts
                 WHERE source_id=? AND NOT EXISTS (
                   SELECT 1 FROM content c WHERE c.id=news_source_posts.content_id AND c.type='news'
                 )`).bind(sourceId).run();
-              return syncNewsSource(env.DB, source, {history:true});
+              const orphanMappingsRemoved = Number(cleanup.meta?.changes || 0);
+              if (orphanMappingsRemoved) {
+                await env.DB.prepare("INSERT INTO news_source_events (id,source_id,event_type,affected_count,created_at,details) VALUES (?,?,?,?,?,?)")
+                  .bind(crypto.randomUUID(),sourceId,"orphan_mapping_cleanup",orphanMappingsRemoved,new Date().toISOString(),"Vínculos de importación sin publicación asociada; se liberaron para reimportar.").run();
+              }
+              const sync = await syncNewsSource(env.DB, source, {history:true});
+              return {...sync,orphanMappingsRemoved};
             });
             if (outcome?.locked) return json({success:false,busy:true,error:"Esta fuente ya se está sincronizando. Inténtalo de nuevo en unos minutos."},409);
             return json({success:true,outcome});
