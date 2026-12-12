@@ -8,7 +8,7 @@
 (function (window) {
   'use strict';
 
-  const API_BASE_URL = 'https://blogbaza-api.rxxsk.workers.dev';
+  const API_BASE_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
   const CONTENT_TYPES = {
     noticias: { endpoint: '/api/noticias' },
     posts: { endpoint: '/api/posts' },
