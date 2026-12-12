@@ -285,9 +285,153 @@
     .preview-modal-close:hover {
       background: #ef4444;
     }
+  
+    /* Home refresh — estilos aislados para no afectar otras páginas */
+    .home-page {
+      --home-space-1: 8px;
+      --home-space-2: 16px;
+      --home-space-3: 24px;
+      --home-space-4: 32px;
+    }
+    .home-page .navbar {
+      background: rgba(10, 15, 12, .92);
+      border-bottom: 1px solid rgba(255,255,255,.09);
+      box-shadow: 0 8px 28px rgba(0,0,0,.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .home-page .nav-container { min-height: 72px; gap: 16px; }
+    .home-page .nav-logo { gap: 12px; font-size: 1.08rem; font-weight: 800; letter-spacing: -.025em; }
+    .home-page .nav-brand-image { width: 38px !important; height: 38px !important; border-radius: 10px !important; }
+    .home-page .avatar-badge { width: 44px; height: 44px; border-radius: 12px; }
+    .home-page .nav-link { min-height: 44px; }
+    .home-page .icon-btn { min-width: 44px; min-height: 44px; }
+    .home-page .hero-section { padding: clamp(28px, 6vw, 64px) 16px 28px; }
+    .home-page .hero-container { width: min(100%, 1120px); }
+    .home-page .hero-badge { margin-bottom: 14px; }
+    .home-page .hero-title { font-size: clamp(2.2rem, 8vw, 4rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 850; }
+    .home-page .hero-description { max-width: 680px; font-size: clamp(.98rem, 2.2vw, 1.12rem); line-height: 1.7; }
+    .home-category-filters { display:flex; flex-wrap:wrap; gap:10px; margin: 22px 0 28px; }
+    .home-category-chip {
+      min-height:44px; display:inline-flex; align-items:center; gap:9px;
+      padding: 9px 15px; border-radius: 999px; text-decoration:none;
+      color:var(--text-primary); background:rgba(255,255,255,.045);
+      border:1px solid var(--border-color); font-size:.88rem; font-weight:700;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .home-category-chip svg { width:17px; height:17px; color:#45c66a; }
+    .home-category-chip:hover { background:rgba(16,124,16,.16); border-color:var(--primary-green); transform:translateY(-2px); }
+    .home-page a:focus-visible, .home-page button:focus-visible, .home-page .news-3d-card:focus-visible {
+      outline:3px solid #65d982; outline-offset:3px;
+    }
+    .home-page .featured-card {
+      display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+      overflow:hidden; border-radius:22px; border:1px solid var(--border-color);
+      background:linear-gradient(135deg,rgba(20,34,25,.98),rgba(17,24,39,.96));
+      box-shadow:0 18px 48px rgba(0,0,0,.28);
+    }
+    .home-page .featured-media { min-height:260px; }
+    .home-page .featured-media img { display:block; }
+    .home-page .featured-info { padding:clamp(20px,4vw,38px); display:flex; flex-direction:column; justify-content:center; gap:10px; }
+    .home-page .featured-info h2 { font-size:clamp(1.45rem,3vw,2.15rem); line-height:1.15; letter-spacing:-.03em; }
+    .home-page .featured-info p { line-height:1.65; }
+    .home-featured-actions { margin-top:15px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+    .home-primary-cta { min-height:48px; display:inline-flex; align-items:center; justify-content:center; padding:12px 20px !important; border-radius:10px !important; box-shadow:0 8px 22px rgba(16,124,16,.28); }
+    .home-page .content-section { width:min(100% - 32px,1120px); margin-inline:auto; }
+    .home-page .section-header { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+    .home-page .section-title { font-size:clamp(1.2rem,3vw,1.55rem); font-weight:800; letter-spacing:-.025em; }
+    .home-page .view-all { min-height:44px; display:inline-flex; align-items:center; white-space:nowrap; font-weight:700; }
+    .home-page .news-3d-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; perspective:none; align-items:stretch; }
+    .home-page .news-3d-card { min-width:0; height:100%; border-radius:18px; transform:none; cursor:pointer; }
+    .home-page .news-3d-card:hover { transform:translateY(-4px); }
+    .home-page .news-3d-media { height:auto; aspect-ratio:16/9; background:linear-gradient(135deg,#10251a,#1b3327); }
+    .home-page .news-3d-media img { display:block; }
+    .home-page .news-3d-media.media-fallback, .home-page .diagonal-media-wrapper.media-fallback {
+      display:grid; place-items:center; background:radial-gradient(circle at 50% 40%,rgba(35,150,75,.28),transparent 55%),#111b16;
+    }
+    .home-page .news-3d-media.media-fallback:after, .home-page .diagonal-media-wrapper.media-fallback:after {
+      content:""; width:48px; height:48px; border:1px solid rgba(92,210,130,.35); border-radius:15px;
+      background:rgba(16,124,16,.18); box-shadow:inset 0 0 24px rgba(16,124,16,.12);
+    }
+    .home-page .news-3d-content { flex:1; min-height:180px; padding:18px; gap:12px; }
+    .home-page .news-3d-content h3 { min-height:2.6em; }
+    .home-page .news-3d-meta { margin-top:auto; flex-wrap:wrap; gap:8px; }
+    .home-page .featured-diagonal-card { border-radius:20px; }
+    .home-page .diagonal-media-wrapper { height:auto; aspect-ratio:16/7; background:#111b16; }
+    .home-page .diagonal-media-wrapper img { display:block; mask-image:none; -webkit-mask-image:none; }
+    .home-page .diagonal-content { padding:clamp(18px,3vw,28px); }
+    .home-page .sources-scroll-container.home-sources-grid {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px;
+      overflow:visible; padding:0; scroll-snap-type:none;
+    }
+    .home-page .source-app-card {
+      width:100%; min-width:0; max-width:none; min-height:170px; padding:20px 14px;
+      border-radius:18px; justify-content:center;
+    }
+    .home-page .source-app-logo { width:64px; height:64px; flex:none; }
+    .home-page .source-app-logo.is-broken {
+      visibility:hidden; position:relative;
+    }
+    .home-page .source-app-card:has(.source-app-logo.is-broken) { position:relative; }
+    .home-page .source-app-card:has(.source-app-logo.is-broken):before {
+      content:""; position:absolute; top:20px; width:64px; height:64px; border-radius:16px;
+      background:linear-gradient(145deg,rgba(16,124,16,.3),rgba(255,255,255,.04));
+      border:1px solid rgba(85,190,120,.25);
+    }
+    .home-page .source-app-name { white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
+    .home-page .video-carousel-wrapper { border-radius:18px; min-height:210px; }
+    .home-page .video-carousel-slide { flex:1; min-height:210px; }
+    .home-page .video-carousel-thumb { aspect-ratio:16/9; height:auto; object-fit:cover; }
+    .home-page .video-carousel-thumb.is-broken {
+      background:linear-gradient(135deg,#10251a,#1b3327); min-height:150px;
+    }
+    .home-discord-section {
+      margin:36px auto 12px; padding:22px; width:min(100%,380px);
+      display:flex; justify-content:center; background:rgba(255,255,255,.025);
+      border:1px solid var(--border-color); border-radius:20px;
+    }
+    .home-discord-section iframe { display:block; width:100%; max-width:300px; border-radius:12px; }
+    .home-page footer { margin-top:36px; }
+    @media (max-width:760px) {
+      .home-page .nav-container { min-height:64px; }
+      .home-page .nav-logo { font-size:.98rem; }
+      .home-page .nav-brand-image { width:34px !important; height:34px !important; }
+      .home-page .avatar-badge { width:40px; height:40px; }
+      .home-page .hero-section { padding:26px 16px 20px; }
+      .home-page .hero-title { font-size:clamp(2.15rem,11vw,3rem); }
+      .home-category-filters { gap:8px; margin:18px 0 22px; }
+      .home-category-chip { padding:8px 12px; font-size:.82rem; }
+      .home-page .featured-card { grid-template-columns:1fr; border-radius:18px; }
+      .home-page .featured-media { min-height:0; height:auto; aspect-ratio:16/9; }
+      .home-page .featured-info { padding:20px; }
+      .home-page .content-section { width:calc(100% - 28px); }
+      .home-page .news-3d-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      .home-page .news-3d-content { padding:13px; min-height:190px; gap:9px; }
+      .home-page .news-3d-content h3 { font-size:.95rem !important; }
+      .home-page .news-3d-content p { font-size:.8rem !important; }
+      .home-page .news-3d-meta { font-size:.68rem; }
+      .home-page .sources-scroll-container.home-sources-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      .home-page .source-app-card { min-height:150px; padding:16px 10px; }
+      .home-page .video-carousel-slide { padding:14px; gap:14px; }
+      .home-page .video-carousel-thumb { width:100%; height:auto; aspect-ratio:16/9; }
+      .home-page .section-header { align-items:flex-start; }
+      .home-page .section-title { font-size:1.15rem; }
+      .home-page .view-all { font-size:.8rem; }
+      .home-discord-section { padding:14px; }
+    }
+    @media (max-width:380px) {
+      .home-page .news-3d-grid, .home-page .sources-scroll-container.home-sources-grid { grid-template-columns:1fr; }
+      .home-page .news-3d-content { min-height:0; }
+      .home-page .news-3d-media { aspect-ratio:16/9; }
+      .home-page .section-header { flex-wrap:wrap; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .home-page *, .home-page *:before, .home-page *:after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+
   </style>
 </head>
-<body>
+<body class="home-page">
 
   <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
   <div data-blogbaza-component="header" data-page="index"></div>
@@ -304,8 +448,8 @@
       </p>
 
       <!-- 2. PÍLDORAS DE CATEGORÍAS RÁPIDAS -->
-      <div class="quick-tags-bar" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px;">
-        <a href="repos.html?cat=modding" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 14px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+      <div class="quick-tags-bar home-category-filters">
+        <a href="repos.html?cat=modding" class="home-category-chip">
           <i data-lucide="cpu" style="width: 14px; height: 14px; color: var(--primary-green);"></i> Emus
         </a>
         <a href="videos.html?cat=tutoriales" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 14px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
@@ -328,8 +472,8 @@
     <span class="tag">Recarga Tus Baterías</span>
     <h2>Bienvenidos al Baza Blog</h2>
     <p>Explora nuestros artículos técnicos, guías, preservación, emulación, noticias recientes y videos exclusivos.</p>
-    <div style="margin-top: 15px; display: flex; gap: 15px; align-items: center;">
-      <a href="posts.html" class="btn-read-more" style="padding: 8px 16px; background: var(--primary-green, #107c10); color: #fff; border-radius: 6px; text-decoration: none; font-weight: bold;">Explorar Posts→</a>
+    <div class="home-featured-actions">
+      <a href="posts.html" class="btn-read-more" class="btn-read-more home-primary-cta">Explorar Posts→</a>
       <span style="font-size: 0.85rem; color: var(--text-secondary);">Portal Oficial</span>
     </div>
   </div>
@@ -368,7 +512,7 @@
         <h2 class="section-title"><i data-lucide="database"></i> Fuentes Recomendadas</h2>
         <a href="repos.html" class="view-all">Ver repositorio →</a>
       </div>
-      <div id="homeReposContainer" class="sources-scroll-container">
+      <div id="homeReposContainer" class="sources-scroll-container home-sources-grid">
         <p style="color: var(--text-secondary); padding: 10px;">Cargando fuentes recomendadas...</p>
       </div>
     </section>
@@ -388,9 +532,7 @@
     
 <!-- discord -->
 
-    <div style="margin-top: 30px; display: flex; justify-content: center;">
-      <iframe src="https://discord.com/widget?id=891052967376080936&theme=dark" width="300" height="300" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
-    </div>
+    <section class="home-discord-section" aria-label="Comunidad de Discord"><iframe title="Widget de la comunidad de Discord" src="https://discord.com/widget?id=891052967376080936&theme=dark" width="300" height="300" loading="lazy" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe></section>
 
   </main>
 
@@ -509,7 +651,7 @@
                 return `
                   <div class="news-3d-card" onclick="openNewsByIndex(${idx})">
                     <div class="news-3d-media">
-                      <img src="${cover}" alt="${escapeHTML(title)}">
+                      <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" loading="lazy" onerror="this.onerror=null;this.closest('.news-3d-media').classList.add('media-fallback');this.remove();">
                       <div style="position: absolute; top: 10px; left: 10px;">
                         <span style="background: rgba(16,124,16,0.85); backdrop-filter: blur(4px); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">${category}</span>
                       </div>
@@ -560,7 +702,7 @@
               destContainer.innerHTML = `
                 <div class="featured-diagonal-card" style="cursor: pointer;" onclick='showPostModal(${JSON.stringify(title)}, ${JSON.stringify(fullContent)}, ${JSON.stringify(cover)}, ${JSON.stringify(postId)})'>
                   <div class="diagonal-media-wrapper">
-                    <img src="${cover}" alt="${title}">
+                    <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" loading="lazy" onerror="this.onerror=null;this.closest('.diagonal-media-wrapper').classList.add('media-fallback');this.remove();">
                   </div>
                   <div class="diagonal-content">
                     <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -633,7 +775,7 @@
 
                 return `
                   <div class="source-app-card" onclick='showRepoModal(${JSON.stringify(name)}, ${JSON.stringify(logo)}, ${JSON.stringify(desc)}, ${JSON.stringify(extDesc)}, ${JSON.stringify(download)}, ${JSON.stringify(version)})'>
-                    <img src="${logo}" alt="${name}" class="source-app-logo">
+                    <img src="${escapeHTML(logo)}" alt="${escapeHTML(name)}" class="source-app-logo" loading="lazy" onerror="this.onerror=null;this.classList.add('is-broken');this.removeAttribute('src');">
                     <span class="source-app-name">${name}</span>
                     <span style="font-size: 0.7rem; color: var(--text-secondary);">${version}</span>
                   </div>
@@ -664,7 +806,7 @@
 
                 return `
                   <div class="video-carousel-slide ${idx === 0 ? 'active' : ''}" data-index="${idx}">
-                    <img src="${thumbUrl}" alt="${title}" class="video-carousel-thumb">
+                    <img src="${escapeHTML(thumbUrl)}" alt="${escapeHTML(title)}" class="video-carousel-thumb" loading="lazy" onerror="this.onerror=null;this.classList.add('is-broken');this.removeAttribute('src');">
                     <div style="flex: 1;">
                       <span style="font-size: 0.75rem; color: var(--primary-green); font-weight: 700;"><i data-lucide="youtube"></i> YouTube Video</span>
                       <h3 style="margin: 6px 0; font-size: 1.1rem; color: #fff;">${title}</h3>
