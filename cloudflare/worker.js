@@ -881,8 +881,12 @@ async function ensureNewsSourceTables(db) {
     source_id TEXT NOT NULL, external_id TEXT NOT NULL, content_id TEXT NOT NULL,
     published_at TEXT, imported_at TEXT NOT NULL, PRIMARY KEY(source_id, external_id)
   )`).run();
-  await db.prepare("INSERT OR IGNORE INTO news_sources (id, platform, handle, display_name, active, created_at) VALUES (?, 'x', 'InfoXbox_', 'InfoXbox', 1, ?)")
-    .bind("x_infoxbox_", new Date().toISOString()).run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS news_source_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)").run();
+  const seeded = await db.prepare("INSERT OR IGNORE INTO news_source_meta (key, value) VALUES ('default_seeded', '1')").run();
+  if (seeded.meta?.changes) {
+    await db.prepare("INSERT OR IGNORE INTO news_sources (id, platform, handle, display_name, active, created_at) VALUES (?, 'x', 'InfoXbox_', 'InfoXbox', 1, ?)")
+      .bind("x_infoxbox_", new Date().toISOString()).run();
+  }
 }
 function parseXProfileTimeline(html) {
   const marker = 'id="__NEXT_DATA__"';
