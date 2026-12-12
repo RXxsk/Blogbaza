@@ -632,15 +632,9 @@
   <div class="mobile-only" data-blogbaza-component="mobile-bottom-nav" data-page="posts"></div>
 
 <!-- Scripts -->
+<script src="data-loader.js"></script>
 <script src="script.js"></script>
-<script>
-  // Constante oficial de la API de Render
-  const API_BASE_URL = 'https://rxtiobaza-data.onrender.com';
-  
-  // URL de respaldo apuntando directamente a tu carpeta data en GitHub
-  const FALLBACK_JSON_URL = 'https://raw.githubusercontent.com/RXxsk/Blogbaza/main/data';
-
-  let allPostsData = [];
+<script>  let allPostsData = [];
   let activePostCategory = 'all';
   let activeViewStyle = 'detailed';
 
@@ -701,18 +695,8 @@
     const container = document.getElementById('postsListContainer');
 
     try {
-      let response;
-      try {
-        response = await fetch(`${API_BASE_URL}/api/posts`);
-        if (!response.ok) throw new Error();
-      } catch (e) {
-        response = await fetch(`${FALLBACK_JSON_URL}/posts.json`);
-      }
-
-      if (!response.ok) throw new Error('No se pudo obtener el archivo de publicaciones');
-
-      const data = await response.json();
-      allPostsData = Array.isArray(data) ? data : (data.posts || data.data || []);
+      const result = await window.BlogbazaDataLoader.getContent('posts');
+      allPostsData = result.items;
 
       updatePostCategoryCounts(allPostsData);
       applyPostFilters();
@@ -922,10 +906,8 @@
         </div>
       `;
       try {
-        const fallbackRes = await fetch(`${FALLBACK_JSON_URL}/posts.json`);
-        const fallbackData = await fallbackRes.json();
-        const list = Array.isArray(fallbackData) ? fallbackData : (fallbackData.posts || fallbackData.data || []);
-        postData = list.find(p => String(p._id || p.id) === String(postId));
+        const result = await window.BlogbazaDataLoader.getContent('posts');
+        postData = result.items.find(p => String(p._id || p.id) === String(postId));
       } catch (e) {
         console.error('Error al abrir modal del post:', e);
       }
