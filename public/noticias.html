@@ -54,7 +54,7 @@
     #newsPreviewModal .news-preview-image-wrap { display:flex; align-items:center; justify-content:center; width:min(calc(100% - 48px),360px); aspect-ratio:1 / 1; margin:4px auto 20px; overflow:hidden; border:1px solid var(--news-border); border-radius:14px; background:#11161e; }
     #newsPreviewModal .news-preview-cover { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
     #newsPreviewModal .news-preview-image-placeholder { display:grid; place-items:center; width:100%; height:100%; background:linear-gradient(135deg,#293340,#1b222c); color:var(--news-muted); font-size:.82rem; }
-    #newsPreviewModal .news-preview-heading { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 24px; margin:-8px 0 14px; }
+    #newsPreviewModal .news-preview-heading { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 24px; margin:68px 0 14px; }
     #newsPreviewModal .news-preview-identity { display:flex; align-items:center; gap:12px; min-width:0; }
     #newsPreviewModal .news-preview-avatar,#newsPreviewModal .news-preview-avatar-placeholder { flex:0 0 56px; width:56px; height:56px; border:2px solid var(--news-panel); border-radius:14px; object-fit:cover; background:#303b49; box-shadow:0 2px 12px rgba(0,0,0,.25); }
     #newsPreviewModal .news-preview-avatar-placeholder { display:block; }
@@ -63,6 +63,7 @@
     #newsPreviewModal .news-preview-author { margin:0; color:var(--news-muted); font-size:.8rem; line-height:1.35; }
     #newsPreviewModal .news-preview-author strong { color:#e1e7ef; font-weight:600; }
     #newsPreviewModal .news-preview-category { display:inline-flex; align-items:center; min-height:22px; padding:2px 8px; border:1px solid #43516a; border-radius:6px; background:#273449; color:#d4e3ff; font-size:.7rem; font-weight:700; line-height:1.2; }
+    #newsPreviewModal .news-preview-category.is-xbox { border-color:#107c10; background:rgba(16,124,16,.18); color:#4ade80; }
     #newsPreviewModal .news-preview-share { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 12px; border:1px solid #46566c; border-radius:10px; background:#263345; color:#e5efff; font-family:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
     #newsPreviewModal .news-preview-share svg { width:17px; height:17px; }
     #newsPreviewModal .news-preview-share:hover { background:#30445e; border-color:#78a9ff; }
@@ -84,7 +85,7 @@
       #newsPreviewModal .news-preview-drag-handle { display:flex; align-items:center; justify-content:center; width:100%; height:30px; margin:0; padding:0; border:0; background:transparent; cursor:grab; touch-action:none; -webkit-tap-highlight-color:transparent; }
       #newsPreviewModal .news-preview-drag-handle span { display:block; width:38px; height:4px; border-radius:4px; background:#697789; }
       #newsPreviewModal .news-preview-image-wrap { width:min(calc(100% - 32px),360px); margin-bottom:18px; }
-      #newsPreviewModal .news-preview-heading { padding:0 16px; gap:8px; align-items:flex-start; margin-bottom:12px; }
+      #newsPreviewModal .news-preview-heading { padding:0 16px; gap:8px; align-items:flex-start; margin-top:38px; margin-bottom:12px; }
       #newsPreviewModal .news-preview-avatar,#newsPreviewModal .news-preview-avatar-placeholder { flex-basis:48px; width:48px; height:48px; border-radius:12px; }
       #newsPreviewModal .news-preview-title { font-size:1.18rem; }
       #newsPreviewModal .news-preview-share { width:44px; min-width:44px; padding:0; }
@@ -453,7 +454,7 @@
           <div class="news-preview-title-wrap">
             <h2 class="news-preview-title">${escapeHTML(title)}</h2>
             <p class="news-preview-author">Por <strong>${escapeHTML(author)}</strong></p>
-            <span class="news-preview-category">${escapeHTML(category)}</span>
+            <span class="news-preview-category ${String(category).toLowerCase().includes('xbox') ? 'is-xbox' : ''}">${escapeHTML(category)}</span>
           </div>
         </div>
         <button type="button" id="newsPreviewShare" class="news-preview-share" aria-label="Compartir noticia"><i data-lucide="share-2"></i><span>Compartir</span></button>
