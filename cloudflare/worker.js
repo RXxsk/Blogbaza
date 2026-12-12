@@ -684,10 +684,167 @@ async function adminCount(db) {
   return Number(row?.total || 0);
 }
 
+ // DISCORD_AUTH_ROUTES_V1
+const DISCORD_REDIRECT_URI = "https://v2betabaza.pages.dev/api/auth/discord/callback";
+const BLOGBAZA_ORIGIN = "https://v2betabaza.pages.dev";
+const DISCORD_SESSION_COOKIE = "bb_discord_session";
+const DISCORD_STATE_COOKIE = "bb_discord_oauth_state";
+
+function readCookie(request, name) {
+  const header = request.headers.get("Cookie") || "";
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index >= 0 && part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
+  }
+  return "";
+}
+function authCookie(name, value, options = {}) {
+  const parts = [`${name}=${value}`, "Path=" + (options.path || "/"), "HttpOnly", "Secure", "SameSite=Lax"];
+  if (options.maxAge !== undefined) parts.push("Max-Age=" + options.maxAge);
+  return parts.join("; ");
+}
+function authRedirect(path, cookies = []) {
+  const headers = new Headers({ Location: BLOGBAZA_ORIGIN + path, "Cache-Control": "no-store" });
+  for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+  return new Response(null, { status: 302, headers });
+}
+async function createDiscordSession(user, secret) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
+  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
+    sub: user.id, username: user.username, global_name: user.global_name || null,
+    avatar: user.avatar || null, provider: "discord", iat: now, exp: now + 60 * 60 * 24 * 30
+  })));
+  const unsigned = header + "." + payload;
+  const signature = await crypto.subtle.sign("HMAC", await hmacKey(secret), new TextEncoder().encode(unsigned));
+  return unsigned + "." + bytesToBase64Url(new Uint8Array(signature));
+}
+async function verifyDiscordSession(token, secret) {
+  if (!token || !secret) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const valid = await crypto.subtle.verify("HMAC", await hmacKey(secret), base64UrlToBytes(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlToBytes(parts[1])));
+    if (payload.provider !== "discord" || !payload.sub || !payload.exp || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch { return null; }
+}
+async function ensureDiscordUsersTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS discord_users (
+    discord_id TEXT PRIMARY KEY, username TEXT NOT NULL, global_name TEXT, avatar TEXT,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+  )`).run();
+}
+async function handleDiscordAuth(request, env, path) {
+  const clearState = authCookie(DISCORD_STATE_COOKIE, "", { path: "/api/auth/discord", maxAge: 0 });
+  const clearSession = authCookie(DISCORD_SESSION_COOKIE, "", { maxAge: 0 });
+
+  if (path === "/api/auth/discord/start" && request.method === "GET") {
+    if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !env.AUTH_SECRET) {
+      return json({ success: false, error: "La autenticación de Discord no está configurada completamente." }, 503);
+    }
+    const state = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+    const authorize = new URL("https://discord.com/oauth2/authorize");
+    authorize.searchParams.set("client_id", env.DISCORD_CLIENT_ID);
+    authorize.searchParams.set("response_type", "code");
+    authorize.searchParams.set("redirect_uri", DISCORD_REDIRECT_URI);
+    authorize.searchParams.set("scope", "identify");
+    authorize.searchParams.set("state", state);
+    const headers = new Headers({ Location: authorize.toString(), "Cache-Control": "no-store" });
+    headers.append("Set-Cookie", authCookie(DISCORD_STATE_COOKIE, state, { path: "/api/auth/discord", maxAge: 600 }));
+    return new Response(null, { status: 302, headers });
+  }
+
+  if (path === "/api/auth/discord/callback" && request.method === "GET") {
+    const url = new URL(request.url);
+    const code = url.searchParams.get("code") || "";
+    const state = url.searchParams.get("state") || "";
+    const savedState = readCookie(request, DISCORD_STATE_COOKIE);
+    if (url.searchParams.get("error")) return authRedirect("/repos.html?discord=cancelled", [clearState]);
+    if (!code || !state || !savedState || state !== savedState) return authRedirect("/repos.html?discord=state_error", [clearState]);
+    if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !env.AUTH_SECRET) return authRedirect("/repos.html?discord=config_error", [clearState]);
+
+    const tokenResponse = await fetch("https://discord.com/api/oauth2/token", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: env.DISCORD_CLIENT_ID, client_secret: env.DISCORD_CLIENT_SECRET,
+        grant_type: "authorization_code", code, redirect_uri: DISCORD_REDIRECT_URI
+      })
+    });
+    if (!tokenResponse.ok) {
+      console.error("Discord OAuth token exchange failed:", tokenResponse.status);
+      return authRedirect("/repos.html?discord=token_error", [clearState]);
+    }
+    const tokenData = await tokenResponse.json();
+    if (!tokenData.access_token || tokenData.token_type?.toLowerCase() !== "bearer") return authRedirect("/repos.html?discord=token_error", [clearState]);
+
+    const identityResponse = await fetch("https://discord.com/api/users/@me", {
+      headers: { Authorization: "Bearer " + tokenData.access_token }
+    });
+    if (!identityResponse.ok) {
+      console.error("Discord identity lookup failed:", identityResponse.status);
+      return authRedirect("/repos.html?discord=identity_error", [clearState]);
+    }
+    const discordUser = await identityResponse.json();
+    if (!/^\d{17,20}$/.test(String(discordUser.id || "")) || !discordUser.username) return authRedirect("/repos.html?discord=identity_error", [clearState]);
+
+    await ensureDiscordUsersTable(env.DB);
+    const now = new Date().toISOString();
+    await env.DB.prepare(`INSERT INTO discord_users (discord_id, username, global_name, avatar, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username, global_name=excluded.global_name,
+      avatar=excluded.avatar, updated_at=excluded.updated_at`).bind(
+      String(discordUser.id), String(discordUser.username).slice(0, 100),
+      discordUser.global_name ? String(discordUser.global_name).slice(0, 100) : null,
+      discordUser.avatar ? String(discordUser.avatar).slice(0, 255) : null, now, now
+    ).run();
+
+    const session = await createDiscordSession({
+      id: String(discordUser.id), username: String(discordUser.username),
+      global_name: discordUser.global_name || null, avatar: discordUser.avatar || null
+    }, env.AUTH_SECRET);
+    return authRedirect("/repos.html?discord=connected", [
+      clearState, authCookie(DISCORD_SESSION_COOKIE, session, { maxAge: 60 * 60 * 24 * 30 })
+    ]);
+  }
+
+  if (path === "/api/auth/discord/me" && request.method === "GET") {
+    const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
+    if (!session) return json({ success: false, authenticated: false }, 401);
+    return json({ success: true, authenticated: true, user: {
+      id: session.sub, username: session.username, globalName: session.global_name,
+      avatar: session.avatar, provider: "discord"
+    }});
+  }
+  if (path === "/api/auth/discord/logout" && request.method === "POST") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200, headers: {
+        "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+        "Set-Cookie": clearSession
+      }
+    });
+  }
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    if (path.startsWith("/api/auth/discord")) {
+      try {
+        const authResponse = await handleDiscordAuth(request, env, path);
+        if (authResponse) return authResponse;
+      } catch (error) {
+        console.error("Discord authentication error:", error?.message || error);
+        return json({ success: false, error: "No se pudo completar el inicio de sesión con Discord." }, 500);
+      }
+    }
+
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
