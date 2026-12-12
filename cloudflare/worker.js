@@ -1350,6 +1350,17 @@ export default {
           return json(items);
         }
 
+        if (path.startsWith("/api/noticias/")) {
+          const id = decodeURIComponent(path.slice("/api/noticias/".length));
+          if (!id || id.includes("/") || id.length > 200) return json({ success: false, error: "ID de noticia no válido" }, 400);
+          const row = await env.DB.prepare(
+            "SELECT id, payload_json, views FROM content WHERE id = ? AND type = 'news' AND published = 1 LIMIT 1"
+          ).bind(id).first();
+          if (!row) return json({ success: false, error: "Noticia no encontrada" }, 404);
+          const news = parseContentRow(row);
+          return news ? json({ news }) : json({ success: false, error: "Contenido inválido" }, 500);
+        }
+
         if (path.startsWith("/api/posts/")) {
           const id = decodeURIComponent(path.slice("/api/posts/".length));
           if (!id || id.includes("/")) return json({ success: false, error: "ID de publicación no válido" }, 400);
