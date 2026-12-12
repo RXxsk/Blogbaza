@@ -53,6 +53,23 @@
     #newsPreviewModal .news-preview-close svg { width:20px; height:20px; }
     #newsPreviewModal .news-preview-image-wrap { display:flex; align-items:center; justify-content:center; width:min(calc(100% - 48px),360px); aspect-ratio:1 / 1; margin:4px auto 20px; overflow:hidden; border:1px solid var(--news-border); border-radius:14px; background:#11161e; }
     #newsPreviewModal .news-preview-cover { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
+    #newsPreviewModal .news-media-gallery { position:relative; width:min(calc(100% - 48px),680px); margin:4px auto 20px; }
+    #newsPreviewModal .news-media-stage { position:relative; display:grid; place-items:center; width:100%; min-height:180px; aspect-ratio:16 / 10; overflow:hidden; border:1px solid var(--news-border); border-radius:14px; background:#090d13; }
+    #newsPreviewModal .news-media-slide { display:none; width:100%; height:100%; min-height:inherit; align-items:center; justify-content:center; animation:newsMediaEnter .28s ease both; }
+    #newsPreviewModal .news-media-slide.is-active { display:flex; }
+    #newsPreviewModal .news-media-slide img { display:block; width:100%; height:100%; max-height:540px; object-fit:contain; }
+    #newsPreviewModal .news-media-slide video { display:block; width:100%; max-height:540px; aspect-ratio:16 / 10; object-fit:contain; background:#000; }
+    #newsPreviewModal .news-media-nav { position:absolute; z-index:2; top:50%; display:grid; place-items:center; width:38px; height:38px; border:1px solid rgba(255,255,255,.24); border-radius:50%; background:rgba(8,13,20,.78); color:#fff; cursor:pointer; transform:translateY(-50%); }
+    #newsPreviewModal .news-media-prev { left:10px; } #newsPreviewModal .news-media-next { right:10px; }
+    #newsPreviewModal .news-media-counter { position:absolute; z-index:2; right:12px; bottom:12px; padding:5px 9px; border-radius:20px; background:rgba(8,13,20,.78); color:#fff; font-size:12px; }
+    #newsPreviewModal .news-media-dots { display:flex; justify-content:center; gap:7px; margin-top:10px; }
+    #newsPreviewModal .news-media-dot { width:7px; height:7px; padding:0; border:0; border-radius:50%; background:#687487; cursor:pointer; }
+    #newsPreviewModal .news-media-dot.is-active { width:19px; border-radius:8px; background:#dce8f8; }
+    #newsPreviewModal .news-full-media { width:100%; max-width:900px; margin:0 auto 30px; }
+    #newsPreviewModal .news-full-media .news-media-stage { aspect-ratio:16 / 9; }
+    @keyframes newsMediaEnter { from { opacity:.35; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
+    @media(prefers-reduced-motion:reduce) { #newsPreviewModal .news-media-slide { animation:none!important; } }
+    @media(max-width:600px) { #newsPreviewModal .news-media-gallery { width:calc(100% - 32px); } #newsPreviewModal .news-media-stage { aspect-ratio:4 / 3; } }
     #newsPreviewModal .news-preview-image-placeholder { display:grid; place-items:center; width:100%; height:100%; background:linear-gradient(135deg,#293340,#1b222c); color:var(--news-muted); font-size:.82rem; }
     #newsPreviewModal .news-preview-heading { position:relative; z-index:1; display:flex; align-items:center; padding:0 24px; margin:0 0 10px; }
     #newsPreviewModal .news-preview-identity { display:flex; align-items:center; gap:12px; min-width:0; width:100%; }
@@ -420,6 +437,43 @@
     }
   }
 
+  function getNewsMedia(item) {
+    if (!item || typeof item !== "object") return [];
+    const supplied = Array.isArray(item.sourceMedia) ? item.sourceMedia : [];
+    const normalized = supplied.map(entry => {
+      if (!entry || typeof entry !== "object") return null;
+      const type = String(entry.type || "").toLowerCase(), url = String(entry.url || "").trim(), poster = String(entry.poster || "").trim();
+      try {
+        if (type === "video" && url) { const u = new URL(url); if (u.protocol.startsWith("http") && u.hostname.toLowerCase() === "video.twimg.com") return {type:"video",url,poster}; }
+        if (type === "image" && url) { const u = new URL(url); if (u.protocol.startsWith("http") && u.hostname.toLowerCase() === "pbs.twimg.com") return {type:"image",url}; }
+      } catch {}
+      return null;
+    }).filter(Boolean);
+    if (normalized.length) return normalized;
+    const images = Array.isArray(item.sourceImages) ? item.sourceImages : [];
+    return images.map(entry => { const url = typeof entry === "string" ? entry : entry?.url || entry?.media_url_https || ""; try { const u = new URL(url); return u.protocol.startsWith("http") && u.hostname.toLowerCase() === "pbs.twimg.com" ? {type:"image",url} : null; } catch { return null; } }).filter(Boolean);
+  }
+  function renderNewsMediaGallery(media, mode) {
+    if (!Array.isArray(media) || !media.length) return "";
+    const slides = media.map((entry,index) => {
+      const active = index === 0 ? " is-active" : "";
+      if (entry.type === "video" && entry.url) return '<div class="news-media-slide'+active+'" data-media-slide="'+index+'"><video controls playsinline preload="metadata"'+(entry.poster?' poster="'+escapeHTML(entry.poster)+'"':"")+'><source src="'+escapeHTML(entry.url)+'" type="video/mp4">Tu navegador no puede reproducir este video.</video></div>';
+      const src = entry.type === "video" ? entry.poster : entry.url;
+      return src ? '<div class="news-media-slide'+active+'" data-media-slide="'+index+'"><img src="'+escapeHTML(src)+'" alt="Contenido multimedia de la publicación" loading="lazy"></div>' : "";
+    }).join("");
+    const controls = media.length > 1 ? '<button type="button" class="news-media-nav news-media-prev" data-media-prev aria-label="Anterior"><i data-lucide="chevron-left"></i></button><button type="button" class="news-media-nav news-media-next" data-media-next aria-label="Siguiente"><i data-lucide="chevron-right"></i></button><span class="news-media-counter" data-media-counter>1 / '+media.length+'</span>' : "";
+    const dots = media.length > 1 ? '<div class="news-media-dots">'+media.map((_,i)=>'<button type="button" class="news-media-dot'+(i===0?" is-active":"")+'" data-media-index="'+i+'" aria-label="Mostrar elemento '+(i+1)+'"></button>').join("")+'</div>' : "";
+    return '<div class="news-media-gallery '+(mode==="full"?"news-full-media":"")+'" data-news-gallery><div class="news-media-stage">'+slides+controls+'</div>'+dots+'</div>';
+  }
+  function bindNewsMediaGalleries(root) {
+    root.querySelectorAll("[data-news-gallery]").forEach(gallery => {
+      const slides=[...gallery.querySelectorAll("[data-media-slide]")], dots=[...gallery.querySelectorAll("[data-media-index]")], counter=gallery.querySelector("[data-media-counter]");
+      if(slides.length<2)return; let active=0;
+      const show=next=>{const target=(next+slides.length)%slides.length; slides[active]?.querySelector("video")?.pause(); slides[active]?.classList.remove("is-active"); dots[active]?.classList.remove("is-active"); active=target; slides[active]?.classList.add("is-active"); dots[active]?.classList.add("is-active"); if(counter)counter.textContent=(active+1)+" / "+slides.length;};
+      gallery.querySelector("[data-media-prev]")?.addEventListener("click",()=>show(active-1)); gallery.querySelector("[data-media-next]")?.addEventListener("click",()=>show(active+1));
+      dots.forEach(dot=>dot.addEventListener("click",()=>show(Number(dot.dataset.mediaIndex)||0)));
+    });
+  }
   // Recuperar la misma imagen que la API guardó para la publicación.
   // X puede entregar la URL en sourceImages aunque coverUrl/image estén vacíos.
   function getNewsImageUrl(item) {
