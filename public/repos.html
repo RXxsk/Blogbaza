@@ -350,6 +350,9 @@
         <button class="filter-btn" data-filter="xbox">
           <i data-lucide="cpu"></i> Emu / Consolas <span class="filter-count" id="countXbox">0</span>
         </button>
+        <button class="filter-btn" data-filter="emuladores">
+          <i data-lucide="gamepad-2"></i> Emuladores <span class="filter-count" id="countEmulators">0</span>
+        </button>
         <button class="filter-btn" data-filter="scripts">
           <i data-lucide="terminal"></i> BIOS & DEP <span class="filter-count" id="countScripts">0</span>
         </button>
@@ -413,7 +416,27 @@
       try {
         const result = await window.BlogbazaDataLoader.getContent('repos');
         allRepos = result.items;
-        
+
+        // Catálogo estático independiente: emuladores de Xbox Dev Mode.
+        // Si el JSON no está disponible, los repositorios habituales siguen funcionando.
+        try {
+          const emulatorResponse = await fetch('apis/emuladores.json', { headers: { Accept: 'application/json' } });
+          if (emulatorResponse.ok) {
+            const emulatorPayload = await emulatorResponse.json();
+            const emulatorItems = Array.isArray(emulatorPayload) ? emulatorPayload : emulatorPayload.items;
+            if (Array.isArray(emulatorItems)) {
+              allRepos = allRepos.concat(emulatorItems.map(item => ({
+                ...item,
+                categoria: 'emuladores',
+                category: 'emuladores',
+                tipo: 'emulador'
+              })));
+            }
+          }
+        } catch (emulatorError) {
+          console.warn('No se pudo cargar el catálogo estático de emuladores:', emulatorError);
+        }
+
         renderRepos();
         updateCounters();
 
@@ -551,6 +574,13 @@
       const hasDownload = rawDownloadUrl !== '' && rawDownloadUrl !== '#' && rawDownloadUrl !== 'undefined';
 
       const version = item.version ? `v${item.version}` : '';
+      const emulatorMeta = item.tipo === 'emulador' ? `
+        <div style="display:grid;gap:8px;margin:0 0 20px;padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface,rgba(255,255,255,.03));">
+          <p style="margin:0;"><strong>Desarrollador:</strong> ${item.desarrollador || 'No especificado'}</p>
+          <p style="margin:0;"><strong>Compatibilidad:</strong> ${item.compatibilidad || 'No especificada'}</p>
+          ${item.requisitos ? `<p style="margin:0;"><strong>Requisitos:</strong> ${item.requisitos}</p>` : ''}
+          <p style="margin:0;"><strong>Fuente:</strong> Emulation Revival</p>
+        </div>` : '';
 
       modalBody.innerHTML = `
         ${banner ? `<img src="${banner}" alt="Banner" class="repo-modal-banner">` : ''}
@@ -592,6 +622,7 @@
         <div style="margin-bottom: 24px; color: var(--text-main); line-height: 1.6; font-size: 0.95rem;">
           <p>${extendedDesc.replace(/\n/g, '<br>')}</p>
         </div>
+        ${emulatorMeta}
         <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--border-color, #333); padding-top: 18px;">
           ${hasDownload ? `<a href="${rawDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Descargar Archivo <i data-lucide="download" style="width: 16px; height: 16px;"></i></a>` : ''}
           ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Visitar Sitio Oficial <i data-lucide="external-link" style="width: 16px; height: 16px;"></i></a>` : ''}
@@ -617,6 +648,7 @@
       document.getElementById('countXbox').textContent = allRepos.filter(i => (i.categoria || i.category) === 'xbox').length;
       document.getElementById('countScripts').textContent = allRepos.filter(i => (i.categoria || i.category) === 'scripts').length;
       document.getElementById('countUtils').textContent = allRepos.filter(i => (i.categoria || i.category) === 'utilidades').length;
+      document.getElementById('countEmulators').textContent = allRepos.filter(i => (i.categoria || i.category) === 'emuladores').length;
     }
 
     // EVENTOS DE BÚSQUEDA Y FILTROS
