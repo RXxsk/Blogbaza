@@ -53,52 +53,58 @@ async function listContent(db, type, limit = 100) {
 }
 
 async function getEmulatorCatalog() {
-          const sourceUrl = "https://emulationrevival.github.io/api/catalog.json";
-          const upstream = await fetch(sourceUrl, {
-            headers: { Accept: "application/json" },
-            cf: { cacheTtl: 300, cacheEverything: true },
-          });
-          if (!upstream.ok) {
-            return json({ success: false, error: "No se pudo consultar el catálogo de Emulation Revival" }, 502);
-          }
-          const catalog = await upstream.json();
-          const items = (Array.isArray(catalog.items) ? catalog.items : [])
-            .filter((item) => String(item.categorySlug || item.category || "").toLowerCase() === "emulators")
-            .map((item) => ({
-              id: String(item.id || item.appId || ""),
-              titulo: item.title || "Sin título",
-              title: item.title || "Sin título",
-              categoria: "emuladores",
-              category: "emuladores",
-              tipo: "emulador",
-              descripcion: item.description || "",
-              version: item.version || "",
-              fecha: item.releaseDate || "",
-              firstReleaseDate: item.firstReleaseDate || "",
-              releaseTag: item.releaseTag || "",
-              desarrollador: (item.contributors?.developers || []).map((person) => person.name).filter(Boolean).join(", "),
-              by: (item.contributors?.porters || []).map((person) => person.name).filter(Boolean).join(", "),
-              maintainers: (item.contributors?.maintainers || []).map((person) => person.name).filter(Boolean).join(", "),
-              compatibilidad: item.compatibility || "",
-              requisitos: Array.isArray(item.requirements) ? item.requirements.join(" · ") : (item.requirements || ""),
-              features: Array.isArray(item.features) ? item.features.join(" · ") : (item.features || ""),
-              downloads: Array.isArray(item.downloads) ? item.downloads.filter((download) => download?.url).map((download) => ({ label: download.label || "Download", url: download.url })) : [],
-              downloadUrl: item.downloadUrl || item.downloads?.find((download) => download.url)?.url || "",
-              setupGuideUrl: item.setupGuideUrl || "",
-              tutorialUrl: item.tutorialUrl || "",
-              releaseNotesUrl: item.releaseNotesUrl || "",
-              previewUrl: item.previewUrl || "",
-              webUrl: item.sourceCodeUrl || item.pageUrl || "",
-              sourceUrl: item.sourceCodeUrl || item.pageUrl || "",
-              imageUrl: item.imageUrl || "",
-              logoUrl: item.imageUrl || "",
-              bannerUrl: item.imageUrl || "",
-              source: "Emulation Revival",
-              sourcePage: item.pageUrl || "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
-            }))
-            .filter((item) => item.id && item.title);
-          return json({ success: true, source: sourceUrl, updatedAt: catalog.generatedAt || new Date().toISOString(), total: items.length, items });
-  return { source: sourceUrl, updatedAt: catalog.generatedAt || new Date().toISOString(), items };
+  const sourceUrl = "https://emulationrevival.github.io/api/catalog.json";
+  const upstream = await fetch(sourceUrl, {
+    headers: { Accept: "application/json" },
+    cf: { cacheTtl: 300, cacheEverything: true },
+  });
+
+  if (!upstream.ok) {
+    throw new Error("No se pudo consultar el catálogo de Emulation Revival (HTTP " + upstream.status + ")");
+  }
+
+  const catalog = await upstream.json();
+  const items = (Array.isArray(catalog.items) ? catalog.items : [])
+    .filter((item) => String(item.categorySlug || item.category || "").toLowerCase() === "emulators")
+    .map((item) => ({
+      id: String(item.id || item.appId || ""),
+      titulo: item.title || "Sin título",
+      title: item.title || "Sin título",
+      categoria: "emuladores",
+      category: "emuladores",
+      tipo: "emulador",
+      descripcion: item.description || "",
+      version: item.version || "",
+      fecha: item.releaseDate || "",
+      firstReleaseDate: item.firstReleaseDate || "",
+      releaseTag: item.releaseTag || "",
+      desarrollador: (item.contributors?.developers || []).map((person) => person.name).filter(Boolean).join(", "),
+      by: (item.contributors?.porters || []).map((person) => person.name).filter(Boolean).join(", "),
+      maintainers: (item.contributors?.maintainers || []).map((person) => person.name).filter(Boolean).join(", "),
+      compatibilidad: item.compatibility || "",
+      requisitos: Array.isArray(item.requirements) ? item.requirements.join(" · ") : (item.requirements || ""),
+      features: Array.isArray(item.features) ? item.features.join(" · ") : (item.features || ""),
+      downloads: Array.isArray(item.downloads) ? item.downloads.filter((download) => download?.url).map((download) => ({ label: download.label || "Download", url: download.url })) : [],
+      downloadUrl: item.downloadUrl || item.downloads?.find((download) => download.url)?.url || "",
+      setupGuideUrl: item.setupGuideUrl || "",
+      tutorialUrl: item.tutorialUrl || "",
+      releaseNotesUrl: item.releaseNotesUrl || "",
+      previewUrl: item.previewUrl || "",
+      webUrl: item.sourceCodeUrl || item.pageUrl || "",
+      sourceUrl: item.sourceCodeUrl || item.pageUrl || "",
+      imageUrl: item.imageUrl || "",
+      logoUrl: item.imageUrl || "",
+      bannerUrl: item.imageUrl || "",
+      source: "Emulation Revival",
+      sourcePage: item.pageUrl || "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+    }))
+    .filter((item) => item.id && item.title);
+
+  return {
+    source: sourceUrl,
+    updatedAt: catalog.generatedAt || new Date().toISOString(),
+    items,
+  };
 }
 
 async function ensureEmulatorVisibilityTable(db) {
