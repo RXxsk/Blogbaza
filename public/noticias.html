@@ -479,39 +479,68 @@
     if (!item || typeof item !== "object") return [];
     const media = [];
     const seen = new Set();
-    const addImage = value => {
-      const raw = typeof value === "string" ? value : value?.url || value?.media_url_https || value?.media_url || "";
+    const imageKeys = ["url","media_url_https","media_url","mediaUrl","image_url","imageUrl","src","secure_url","original","large","full","thumbnail_url","thumbnailUrl","image","photo","thumbnail","preview_image","previewImage"];
+    const normalizeMediaUrl = value => {
+      let raw = String(value ?? "").trim().replace(/&amp;/gi, "&").replace(/\\\//g, "/");
+      if (raw.startsWith("//")) raw = "https:" + raw;
       try {
-        const parsed = new URL(String(raw).trim());
-        if (!["http:", "https:"].includes(parsed.protocol) || seen.has(parsed.href)) return;
-        seen.add(parsed.href);
-        media.push({ type:"image", url:parsed.href });
-      } catch {}
+        const parsed = new URL(raw);
+        if (!["http:", "https:"].includes(parsed.protocol)) return "";
+        return parsed.href;
+      } catch { return ""; }
+    };
+    const addImage = (value, depth = 0) => {
+      if (depth > 3 || value == null) return;
+      if (Array.isArray(value)) { value.forEach(entry => addImage(entry, depth + 1)); return; }
+      if (typeof value === "string") {
+        const url = normalizeMediaUrl(value);
+        if (url && !seen.has(url)) { seen.add(url); media.push({ type:"image", url }); }
+        return;
+      }
+      if (typeof value !== "object") return;
+      for (const key of imageKeys) if (value[key] != null) addImage(value[key], depth + 1);
     };
     const addVideo = entry => {
-      const url = String(entry?.url || "").trim();
-      const poster = String(entry?.poster || "").trim();
-      try {
-        const parsed = new URL(url);
-        if (!["http:", "https:"].includes(parsed.protocol) || !/^(video\.twimg\.com|pbs\.twimg\.com)$/i.test(parsed.hostname)) return;
-        if (seen.has(parsed.href)) return;
-        seen.add(parsed.href);
-        media.push({ type:"video", url:parsed.href, poster });
-      } catch {}
+      const url = normalizeMediaUrl(entry?.url || entry?.video_url || entry?.videoUrl || "");
+      const poster = normalizeMediaUrl(entry?.poster || entry?.media_url_https || entry?.media_url || entry?.thumbnail_url || "");
+      if (url && /^(video\.twimg\.com|pbs\.twimg\.com)$/i.test(new URL(url).hostname)) {
+        if (!seen.has(url)) { seen.add(url); media.push({ type:"video", url, poster }); }
+      } else if (poster && !seen.has(poster)) {
+        seen.add(poster);
+        media.push({ type:"image", url:poster });
+      }
     };
-
-    if (Array.isArray(item.sourceMedia)) {
-      item.sourceMedia.forEach(entry => {
-        if (String(entry?.type || "").toLowerCase() === "video") addVideo(entry);
-        else if (String(entry?.type || "").toLowerCase() === "image") addImage(entry);
+    const collect = entries => {
+      if (!entries) return;
+      (Array.isArray(entries) ? entries : [entries]).forEach(entry => {
+        const type = String(entry?.type || entry?.media_type || "").toLowerCase();
+        if (["video","animated_gif","gif"].includes(type)) addVideo(entry);
+        else addImage(entry);
       });
-    }
-    if (Array.isArray(item.sourceImages)) item.sourceImages.forEach(addImage);
-    if (Array.isArray(item.media)) item.media.forEach(addImage);
+    };
+    collect(item.sourceMedia);
+    collect(item.sourceImages);
+    collect(item.media);
+    collect(item.images);
+    collect(item.photos);
+    collect(item.mediaDetails);
+    collect(item.entities?.media);
+    collect(item.extended_entities?.media);
+    collect(item.tweet?.mediaDetails);
+    collect(item.tweet?.photos);
+    collect(item.legacy?.extended_entities?.media);
+    collect(item.data?.media);
+    collect(item.attachments?.media);
     if (!media.some(entry => entry.type === "image")) {
       addImage(item.coverUrl);
+      addImage(item.cover_image);
+      addImage(item.coverImage);
       addImage(item.imagen);
       addImage(item.image);
+      addImage(item.imageUrl);
+      addImage(item.image_url);
+      addImage(item.thumbnail);
+      addImage(item.thumbnail_url);
     }
     return media;
   }
@@ -540,18 +569,17 @@
   // X puede entregar la URL en sourceImages aunque coverUrl/image estén vacíos.
   function getNewsImageUrl(item) {
     if (!item || typeof item !== 'object') return '';
-    const candidates = [
-      item.coverUrl, item.imagen, item.image,
-      item.sourceImages?.[0]?.url,
-      item.sourceImages?.[0]?.media_url_https,
-      item.sourceImages?.[0]?.media_url,
-      item.sourceImages?.[0],
-      item.media?.[0]?.url,
-      item.media?.[0]?.media_url_https
-    ];
+    const mediaImage = getNewsMedia(item).find(entry => entry.type === 'image' && entry.url);
+    if (mediaImage) return mediaImage.url;
+    const candidates = [item.coverUrl, item.cover_image, item.coverImage, item.imagen, item.image, item.imageUrl, item.image_url, item.thumbnail, item.thumbnail_url];
     for (const candidate of candidates) {
-      const value = typeof candidate === 'string' ? candidate : '';
-      if (/^https?:\/\//i.test(value.trim())) return value.trim();
+      const value = typeof candidate === 'string' ? candidate.trim().replace(/&amp;/gi, '&') : '';
+      if (!value) continue;
+      const normalized = value.startsWith('//') ? 'https:' + value : value;
+      try {
+        const parsed = new URL(normalized);
+        if (['http:', 'https:'].includes(parsed.protocol)) return parsed.href;
+      } catch {}
     }
     return '';
   }
@@ -675,7 +703,7 @@
     const source = item.source && typeof item.source === 'object' ? item.source : {};
     const avatar = resolveAuthorAvatar(author, source.avatarUrl || item.avatar || item.authorAvatar || '');
     const media = getNewsMedia(item);
-    const image = displayedImageUrl || item.image || getNewsImageUrl(item);
+    const image = displayedImageUrl || getNewsImageUrl(item);
     const category = cleanNewsPreviewText(item.category || item.categoria || 'Xbox');
     const newsId = item._id || item.id || '';
     const rawBody = item.body ?? item.content ?? item.contenido ?? item.description ?? item.subtitulo ?? '';
