@@ -770,11 +770,14 @@
               <i data-lucide="refresh-cw"></i> Sincronizar ahora
             </button>
           </div>
-          <p class="admin-helper">Administra perfiles públicos que alimentan la sección Noticias. Las publicaciones se guardan en Blogbaza y se sincronizan automáticamente cada 30 minutos.</p>
-          <form id="addNewsSourceForm" style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;">
-            <input id="newsSourceHandle" class="form-input" type="text" maxlength="16" placeholder="@usuario de X" autocomplete="off" required style="flex:1;min-width:190px;">
-            <button type="submit" class="btn-admin" style="width:auto;margin:0;padding:10px 16px;"><i data-lucide="plus"></i> Agregar fuente</button>
-          </form>
+          <p class="admin-helper">Administra perfiles públicos y feeds RSS que alimentan Noticias. Las publicaciones se sincronizan automáticamente cada 30 minutos.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;">
+            <form id="addNewsSourceForm" style="display:flex;gap:10px;flex:1;min-width:240px;flex-wrap:wrap;">
+              <input id="newsSourceHandle" class="form-input" type="text" maxlength="16" placeholder="@usuario de X" autocomplete="off" required style="flex:1;min-width:190px;">
+              <button type="submit" class="btn-admin" style="width:auto;margin:0;padding:10px 16px;"><i data-lucide="plus"></i> Agregar X</button>
+            </form>
+            <button type="button" id="addVandalRssBtn" class="btn-action"><i data-lucide="rss"></i> Agregar RSS de Vandal</button>
+          </div>
           <div id="newsSourcesStatus" role="status" aria-live="polite" class="admin-helper">Cargando fuentes…</div>
           <div id="newsSourcesList" style="display:grid;gap:12px;margin-top:14px;"></div>
         </div>
@@ -1156,14 +1159,15 @@
         const items = Array.isArray(data.items) ? data.items : [];
         newsSourcesStatus.textContent = items.length + ' fuente(s) registradas.';
         newsSourcesList.innerHTML = items.map(source => {
-          const handle = escapeHtml('@' + source.handle);
+          const isRss = String(source.platform || '').toLowerCase() === 'rss';
+          const handle = escapeHtml(isRss ? 'RSS Feed' : '@' + source.handle);
           const name = escapeHtml(source.display_name || source.handle);
           const active = Number(source.active) === 1;
           const last = source.last_synced_at ? new Date(source.last_synced_at).toLocaleString('es-MX') : 'Pendiente';
           const error = source.last_error ? `<p style="margin:8px 0 0;color:#fca5a5;font-size:.82rem;">${escapeHtml(source.last_error)}</p>` : '';
           return `<article style="padding:16px;border:1px solid rgba(148,163,184,.18);border-radius:14px;background:rgba(15,23,42,.55);">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-              <div><strong style="display:block;color:#f8fafc;">${name}</strong><span style="color:#94a3b8;font-size:.85rem;">${handle} · X / Twitter</span></div>
+              <div><strong style="display:block;color:#f8fafc;">${name}</strong><span style="color:#94a3b8;font-size:.85rem;">${handle} · ${isRss ? "RSS Feed" : "X / Twitter"}</span></div>
               <span style="font-size:.78rem;color:${active?'#4ade80':'#94a3b8'};">${active?'● Activa':'● Pausada'}</span>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#94a3b8;font-size:.82rem;">
@@ -1228,6 +1232,22 @@
         refreshAdminIcons();
       } catch(error) { newsSourcesStatus.textContent = error.message || 'Error al consultar fuentes.'; }
     }
+
+    document.getElementById('addVandalRssBtn')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      newsSourcesStatus.textContent = 'Registrando RSS de Vandal…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/news-sources`, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+          body:JSON.stringify({platform:'rss',source:'vandal'})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo agregar el RSS de Vandal.');
+        await loadNewsSources();
+      } catch(error) { newsSourcesStatus.textContent = error.message || 'Error al agregar Vandal.'; }
+      finally { button.disabled = false; }
+    });
 
     addNewsSourceForm?.addEventListener('submit', async event => {
       event.preventDefault();
