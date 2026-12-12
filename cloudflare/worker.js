@@ -948,6 +948,35 @@ function decodeNewsXml(value) {
     .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
 }
 
+function htmlToNewsPlainText(value, preserveParagraphs = false) {
+  let text = decodeNewsXml(value)
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/(?:p|div|section|article|li|blockquote|h[1-6])\s*>/gi, "\n\n")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ");
+  if (preserveParagraphs) {
+    return text.split(/\r?\n/).map(line => line.replace(/[\t ]+/g, " ").trim())
+      .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function splitInfoXboxPostText(value) {
+  const text = String(value || "").replace(/\r\n?/g, "\n").trim();
+  if (!text) return { title:"", description:"" };
+  const separator = text.search(/\n[\t ]*\n/);
+  if (separator >= 0) {
+    return {
+      title: text.slice(0, separator).trim(),
+      description: text.slice(separator).replace(/^\n[\t ]*\n+/, "").trim()
+    };
+  }
+  const firstLineEnd = text.indexOf("\n");
+  return firstLineEnd >= 0
+    ? { title:text.slice(0, firstLineEnd).trim(), description:text.slice(firstLineEnd + 1).trim() }
+    : { title:text, description:"" };
+}
+
 function parseXProfileRss(xml, handle) {
   const entries = String(xml || "").match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi) || [];
   const tweets = [], seen = new Set();
@@ -964,9 +993,10 @@ function parseXProfileRss(xml, handle) {
     seen.add(id);
     const description = readTag("description") || readTag("encoded") || readTag("content");
     const title = readTag("title");
-    const text = (title && title.length > 8 ? title : description)
-      .replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ")
-      .replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+    const isInfoXbox = String(handle || "").toLowerCase() === "infoxbox_";
+    const text = isInfoXbox
+      ? htmlToNewsPlainText(description || title, true)
+      : htmlToNewsPlainText(title && title.length > 8 ? title : description);
     const images = [];
     const imageMatches = [
       ...entry.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*\/?>/gi),
@@ -1050,9 +1080,12 @@ async function fetchXProfileTimeline(handle) {
               const id = link.match(/\/status(?:es)?\/(\d+)/i)?.[1] ||
                 String(item.id || item.guid || "").match(/(\d{5,})/)?.[1] || "";
               const html = String(item.content_html || item.contentHtml || item.summary || item.description || "");
-              const text = String(item.content_text || item.contentText ||
-                (item.title && item.title.length > 8 ? item.title : html.replace(/<[^>]*>/g, " ")))
-                .replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+              const isInfoXbox = String(handle || "").toLowerCase() === "infoxbox_";
+              const rawText = item.content_text || item.contentText ||
+                (item.title && item.title.length > 8 ? item.title : html);
+              const text = isInfoXbox
+                ? htmlToNewsPlainText(rawText, true)
+                : htmlToNewsPlainText(rawText);
               const imageUrls = [
                 ...[...html.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)].map(match => match[1]),
                 ...(Array.isArray(item.attachments) ? item.attachments.map(media => media.url || media.image || "") : []),
@@ -1146,17 +1179,34 @@ async function syncNewsSource(db, source) {
           if (existingRow) {
             try {
               const existingPayload = JSON.parse(existingRow.payload_json);
-              const sourceTitle = item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim() || "Publicación de @" + handle;
+              const isInfoXbox = String(handle || "").toLowerCase() === "infoxbox_";
+              const splitText = isInfoXbox ? splitInfoXboxPostText(item.text) : null;
+              const sourceTitle = (splitText?.title || item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim()) || "Publicación de @" + handle;
               const legacyTitle = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
               const currentTitle = String(existingPayload.titulo || existingPayload.title || existingRow.title || "").trim();
               let changed = false;
-              if (existingPayload.sourcePlatform === "x" && currentTitle === legacyTitle && sourceTitle.length > currentTitle.length) {
+              const isLegacyInfoXboxTitle = isInfoXbox && (currentTitle === legacyTitle || currentTitle === item.text.trim());
+              if (existingPayload.sourcePlatform === "x" && (
+                isLegacyInfoXboxTitle ||
+                (!isInfoXbox && currentTitle === legacyTitle && sourceTitle.length > currentTitle.length)
+              )) {
                 existingPayload.titulo = sourceTitle;
                 existingPayload.title = sourceTitle;
                 changed = true;
               }
               const storedText = String(existingPayload.full_text || existingPayload.contenido || existingPayload.content || existingPayload.subtitulo || "");
-              if (existingPayload.sourcePlatform === "x" && item.text.length > storedText.length &&
+              if (existingPayload.sourcePlatform === "x" && isLegacyInfoXboxTitle) {
+                const completeDescription = splitText.description;
+                if (storedText !== completeDescription) {
+                  existingPayload.full_text = completeDescription;
+                  existingPayload.subtitulo = completeDescription;
+                  existingPayload.contenido = completeDescription;
+                  existingPayload.content = completeDescription;
+                  existingPayload.description = completeDescription;
+                  existingPayload.sourceOriginalText = item.text;
+                  changed = true;
+                }
+              } else if (existingPayload.sourcePlatform === "x" && item.text.length > storedText.length &&
                   (/(?:\.\.\.|…)\s*$/.test(storedText) || item.text.length > storedText.length + 3)) {
                 existingPayload.full_text = item.text;
                 existingPayload.subtitulo = item.text;
@@ -1185,13 +1235,18 @@ async function syncNewsSource(db, source) {
         continue;
       }
       const id = "x_" + item.externalId;
-      const title = item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim() || "Publicación de @" + handle;
+      const isInfoXbox = String(handle || "").toLowerCase() === "infoxbox_";
+      const splitText = isInfoXbox ? splitInfoXboxPostText(item.text) : null;
+      const title = (splitText?.title || item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim()) || "Publicación de @" + handle;
+      const description = isInfoXbox ? splitText.description : item.text;
       const image = item.images[0]?.url || "";
       const parsedDate = new Date(item.createdAt);
       const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
       const now = new Date().toISOString();
       const previewImage = image || item.videos[0]?.poster || "";
-      const payload = { id, titulo:title, title, full_text:item.text, subtitulo:item.text, contenido:item.text, content:item.text,
+      const payload = { id, titulo:title, title,
+        full_text:description, subtitulo:description, contenido:description, content:description, description,
+        ...(isInfoXbox ? { sourceOriginalText:item.text } : {}),
         fecha:publishedAt, date:publishedAt, autor:"@"+handle, author:"@"+handle,
         categoria:"Xbox", category:"Xbox", coverUrl:previewImage, imagen:previewImage, image:previewImage,
         sourcePlatform:"x", sourceHandle:handle, sourceUrl:item.url, externalId:item.externalId,
