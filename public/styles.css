@@ -729,13 +729,16 @@ body {
     box-shadow: 0 0 9px rgba(0, 255, 102, 0.32);
     animation: mobileNavIndicator 320ms cubic-bezier(.2,.8,.2,1) 80ms both;
   }
+  /* La opción que se está abriendo recibe feedback neutro;
+     el verde queda reservado exclusivamente a .active (página actual). */
   .mobile-bottom-nav.is-transitioning .mobile-nav-item.is-selected {
-    color: var(--accent-green-bright);
-    background: rgba(16, 124, 16, 0.2);
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.045);
+    animation: mobileNavTap 260ms cubic-bezier(.2,.8,.2,1) both;
   }
   .mobile-bottom-nav.is-transitioning .mobile-nav-item.is-selected i,
   .mobile-bottom-nav.is-transitioning .mobile-nav-item.is-selected svg {
-    transform: translateY(-2px) scale(1.1);
+    animation: mobileNavTapIcon 260ms cubic-bezier(.2,.8,.2,1) both;
   }
 
   @keyframes mobileNavEnter {
@@ -750,6 +753,16 @@ body {
   @keyframes mobileNavIndicator {
     from { opacity: 0; transform: translateX(-50%) scaleX(.25); }
     to { opacity: 1; transform: translateX(-50%) scaleX(1); }
+  }
+  @keyframes mobileNavTap {
+    0% { transform: scale(1); }
+    45% { transform: scale(.94); }
+    100% { transform: scale(1); }
+  }
+  @keyframes mobileNavTapIcon {
+    0% { transform: translateY(0) scale(1); }
+    55% { transform: translateY(-3px) scale(1.12); }
+    100% { transform: translateY(0) scale(1); }
   }
   @media (prefers-reduced-motion: reduce) {
     .mobile-bottom-nav,
