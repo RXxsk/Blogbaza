@@ -645,17 +645,69 @@ body {
     font-size: 1rem;
   }
 
-  /* Navegación Inferior Móvil */
+  /* Navegación inferior móvil: barra flotante */
   .mobile-bottom-nav {
-    position: fixed; bottom: 0; left: 0; width: 100%;
-    background: var(--bg-surface); border-top: 1px solid var(--border-color);
-    justify-content: space-around; padding: 0.6rem 0; z-index: 1000;
+    position: fixed;
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 520px;
+    min-height: 82px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 10px 8px 9px;
+    background: rgba(34, 35, 38, 0.96);
+    border: 1px solid rgba(150, 150, 158, 0.42);
+    border-radius: 30px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    z-index: 1000;
   }
   .mobile-nav-item {
-    display: flex; flex-direction: column; align-items: center;
-    color: var(--text-secondary); text-decoration: none; font-size: 0.7rem;
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 4px 1px 8px;
+    color: #a7a8ae;
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
   }
-  .mobile-nav-item.active { color: var(--primary-green); }
+  .mobile-nav-item i,
+  .mobile-nav-item svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2.2;
+  }
+  .mobile-nav-item.active {
+    color: #f5f5f6;
+    font-weight: 650;
+  }
+  .mobile-nav-item.active::after {
+    content: "";
+    position: absolute;
+    width: 30px;
+    height: 4px;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    border-radius: 99px;
+    background: #f5f5f6;
+  }
 
   /* Ajuste del Modal en Pantallas Pequeñas */
   .modal-content {
