@@ -51,9 +51,8 @@
     #newsPreviewModal .news-preview-close { position:absolute; z-index:8; top:16px; right:16px; display:grid; place-items:center; width:44px; height:44px; border:1px solid rgba(255,255,255,.28); border-radius:12px; background:rgba(12,16,22,.72); color:#fff; backdrop-filter:blur(12px); box-shadow:0 4px 16px rgba(0,0,0,.28); cursor:pointer; }
     #newsPreviewModal .news-preview-close:hover { background:rgba(35,43,55,.94); border-color:#78a9ff; }
     #newsPreviewModal .news-preview-close svg { width:20px; height:20px; }
-    #newsPreviewModal .news-preview-hero { position:relative; display:flex; align-items:center; justify-content:center; width:100%; min-height:0; max-height:42vh; overflow:hidden; background:#11161e; }
-    #newsPreviewModal .news-preview-cover { display:block; width:100%; height:auto; max-height:42vh; object-fit:contain; object-position:center; }
-    #newsPreviewModal .news-preview-hero-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(15,19,25,.02),transparent 24%,transparent 82%,rgba(23,27,34,.16)); }
+    #newsPreviewModal .news-preview-image-wrap { display:flex; align-items:center; justify-content:center; width:min(calc(100% - 48px),360px); aspect-ratio:1 / 1; margin:4px auto 20px; overflow:hidden; border:1px solid var(--news-border); border-radius:14px; background:#11161e; }
+    #newsPreviewModal .news-preview-cover { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
     #newsPreviewModal .news-preview-image-placeholder { display:grid; place-items:center; width:100%; height:100%; background:linear-gradient(135deg,#293340,#1b222c); color:var(--news-muted); font-size:.82rem; }
     #newsPreviewModal .news-preview-heading { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 24px; margin:-8px 0 14px; }
     #newsPreviewModal .news-preview-identity { display:flex; align-items:center; gap:12px; min-width:0; }
@@ -84,8 +83,7 @@
       #newsPreviewModal.is-open .news-preview-panel { transform:translateY(0); }
       #newsPreviewModal .news-preview-drag-handle { display:flex; align-items:center; justify-content:center; width:100%; height:30px; margin:0; padding:0; border:0; background:transparent; cursor:grab; touch-action:none; -webkit-tap-highlight-color:transparent; }
       #newsPreviewModal .news-preview-drag-handle span { display:block; width:38px; height:4px; border-radius:4px; background:#697789; }
-      #newsPreviewModal .news-preview-hero { max-height:36vh; }
-      #newsPreviewModal .news-preview-cover { max-height:36vh; }
+      #newsPreviewModal .news-preview-image-wrap { width:min(calc(100% - 32px),360px); margin-bottom:18px; }
       #newsPreviewModal .news-preview-heading { padding:0 16px; gap:8px; align-items:flex-start; margin-bottom:12px; }
       #newsPreviewModal .news-preview-avatar,#newsPreviewModal .news-preview-avatar-placeholder { flex-basis:48px; width:48px; height:48px; border-radius:12px; }
       #newsPreviewModal .news-preview-title { font-size:1.18rem; }
@@ -426,10 +424,6 @@
     const hasLongContent = contentText.replace(/<[^>]*>/g,'').length > 520;
     const content = document.getElementById('newsPreviewContent');
     content.innerHTML = `
-      <div class="news-preview-hero">
-        ${image ? `<img src="${escapeHTML(image)}" class="news-preview-cover" alt="Portada de ${escapeHTML(title)}" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'news-preview-image-placeholder',textContent:'Imagen no disponible'}))">` : '<div class="news-preview-image-placeholder">Baza NEWS</div>'}
-        <div class="news-preview-hero-shade"></div>
-      </div>
       <header class="news-preview-heading">
         <div class="news-preview-identity">
           ${avatar ? `<img src="${escapeHTML(avatar)}" class="news-preview-avatar" alt="Avatar de ${escapeHTML(author)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'news-preview-avatar-placeholder'}))">` : '<span class="news-preview-avatar-placeholder"></span>'}
@@ -444,6 +438,9 @@
       <div class="news-preview-meta"><span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> ${escapeHTML(date)}</span></div>
       <div id="newsPreviewBody" class="news-preview-body ${hasLongContent ? 'is-collapsed' : ''}">${rawFullContent}</div>
       ${hasLongContent ? '<button type="button" id="newsPreviewReadMore" class="news-preview-read-more" aria-expanded="false">Leer noticia completa</button>' : ''}
+      <div class="news-preview-image-wrap">
+        ${image ? `<img src="${escapeHTML(image)}" class="news-preview-cover" alt="Imagen de ${escapeHTML(title)}" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'news-preview-image-placeholder',textContent:'Imagen no disponible'}))">` : '<div class="news-preview-image-placeholder">Baza NEWS</div>'}
+      </div>
       ${renderNewsActionButtons(item.buttons).replace('<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">','<footer class="news-preview-actions">').replace('</div>','</footer>')}
     `;
     openNewsPreviewShell();
