@@ -694,6 +694,8 @@
         <div class="repo-modal-meta" style="display:grid;gap:8px;margin:0 0 20px;padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface,rgba(255,255,255,.03));">
           ${item.version ? `<p style="margin:0;"><strong>Version:</strong> ${item.version}</p>` : ''}
           ${item.fecha ? `<p style="margin:0;"><strong>Release date:</strong> ${item.fecha}</p>` : ''}
+          ${item.firstReleaseDate ? `<p style="margin:0;"><strong>First release:</strong> ${item.firstReleaseDate}</p>` : ''}
+          ${item.releaseTag ? `<p style="margin:0;"><strong>Release tag:</strong> ${item.releaseTag}</p>` : ''}
           ${item.desarrollador ? `<p style="margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;background:#b4232f;color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.04em;">DEVELOPER</span><strong>${item.desarrollador}</strong></p>` : ''}
           ${item.by ? `<p style="margin:0;"><strong>UWP Port by:</strong> ${item.by}</p>` : ''}
           ${item.compatibilidad ? `<p style="margin:0;"><strong>Compatibility:</strong> ${item.compatibilidad}</p>` : ''}
@@ -744,7 +746,10 @@
         </div>
         ${emulatorMeta}
         <div class="repo-modal-actions" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--border-color, #333); padding-top: 18px;">
-          ${hasDownload ? `<a href="${rawDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Descargar Archivo <i data-lucide="download" style="width: 16px; height: 16px;"></i></a>` : ''}
+          ${Array.isArray(item.downloads) && item.downloads.length ? item.downloads.map((download, index) => `<a href="${download.url}" class="repo-action-btn btn-download" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">${download.label || (index === 0 ? 'Descargar Archivo' : 'Descarga ' + (index + 1))} <i data-lucide="download" style="width: 16px; height: 16px;"></i></a>`).join('') : (hasDownload ? `<a href="${rawDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Descargar Archivo <i data-lucide="download" style="width: 16px; height: 16px;"></i></a>` : '')}
+          ${item.setupGuideUrl ? `<a href="${item.setupGuideUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Guía de instalación <i data-lucide="book-open" style="width: 16px; height: 16px;"></i></a>` : ''}
+          ${item.tutorialUrl ? `<a href="${item.tutorialUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Tutorial <i data-lucide="graduation-cap" style="width: 16px; height: 16px;"></i></a>` : ''}
+          ${item.releaseNotesUrl ? `<a href="${item.releaseNotesUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Notas de versión <i data-lucide="file-text" style="width: 16px; height: 16px;"></i></a>` : ''}
           ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Visitar Sitio Oficial <i data-lucide="external-link" style="width: 16px; height: 16px;"></i></a>` : ''}
         </div>
       `;
