@@ -999,7 +999,7 @@
     }
 
 
-    // 1. CARGAR DATOS DESDE LA API DE RENDER O RESPALDO DE GITHUB
+    // 1. CARGAR DATOS DESDE CLOUDFLARE WORKER
     async function fetchRepos() {
       try {
         const result = await window.BlogbazaDataLoader.getContent('repos');
@@ -1009,18 +1009,12 @@
         // Si la fuente no responde, conserva el JSON local como respaldo.
         try {
           let emulatorItems = [];
-          const liveResponse = await fetch('https://blogbaza-api.rxxsk8.workers.dev/api/emuladores', { headers: { Accept: 'application/json' } });
+          const liveResponse = await fetch('https://blogbaza-api.rxxsk.workers.dev/api/emuladores', { headers: { Accept: 'application/json' } });
           if (liveResponse.ok) {
             const livePayload = await liveResponse.json();
             if (livePayload.success && Array.isArray(livePayload.items)) emulatorItems = livePayload.items;
           }
-          if (!emulatorItems.length) {
-            const fallbackResponse = await fetch('apis/emuladores.json', { headers: { Accept: 'application/json' } });
-            if (fallbackResponse.ok) {
-              const fallbackPayload = await fallbackResponse.json();
-              emulatorItems = Array.isArray(fallbackPayload) ? fallbackPayload : (fallbackPayload.items || []);
-            }
-          }
+
           allRepos = allRepos.concat(emulatorItems.map(item => ({
             ...item,
             categoria: 'emuladores',
@@ -1046,8 +1040,8 @@
         }
 
       } catch (error) {
-        console.error('Error al cargar repositorios desde Cloudflare y el respaldo JSON:', error);
-        container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Error al cargar los repositorios desde el servidor o el respaldo.</p>`;
+        console.error('Error al cargar repositorios desde Cloudflare:', error);
+        container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No se pudieron cargar los repositorios desde Cloudflare.</p>`;
       }
     }
 
