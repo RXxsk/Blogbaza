@@ -153,7 +153,7 @@
     }
 
     /* Lectura expandida exclusiva de Noticias */
-    #newsPreviewModal .news-preview-panel { transition:width .42s cubic-bezier(.2,.8,.2,1),max-width .42s ease,max-height .42s ease,border-radius .42s ease,transform .42s cubic-bezier(.2,.8,.2,1); }
+    #newsPreviewModal .news-preview-panel { transition:width .42s cubic-bezier(.2,.8,.2,1),height .42s ease,max-width .42s ease,max-height .42s ease,border-radius .42s ease,transform .42s cubic-bezier(.2,.8,.2,1); }
     #newsPreviewModal.is-expanded { align-items:stretch; justify-content:stretch; padding:0; }
     #newsPreviewModal.is-expanded .news-preview-panel { width:100vw; max-width:none; height:100vh; height:100dvh; max-height:none; border:0; border-radius:0; transform:translateY(0) scale(1); overflow-y:auto; padding:0 0 env(safe-area-inset-bottom,0px); }
     #newsPreviewModal.is-expanded .news-preview-drag-handle { display:none; }
@@ -161,7 +161,7 @@
     #newsPreviewModal .news-full-article[hidden] { display:none!important; }
     #newsPreviewModal .news-full-article { min-height:100%; background:var(--news-panel,#101722); color:var(--news-text,#f2f5f9); animation:newsFullFadeIn .3s ease both; }
     #newsPreviewModal .news-full-topbar { position:sticky; top:0; z-index:7; display:flex; align-items:center; justify-content:space-between; min-height:64px; padding:8px 20px; padding-right:76px; border-bottom:1px solid var(--news-border,#303b49); background:rgba(13,19,28,.94); backdrop-filter:blur(16px); }
-    #newsPreviewModal .news-full-back { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:8px 12px; border:1px solid var(--news-border,#394657); border-radius:10px; background:#202c3b; color:#eef4fb; font:600 14px inherit; cursor:pointer; }
+    #newsPreviewModal .news-full-back { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:8px 12px; border:1px solid var(--news-border,#394657); border-radius:10px; background:#202c3b; color:#eef4fb; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; }
     #newsPreviewModal .news-full-brand { font-size:13px; font-weight:800; letter-spacing:.12em; color:#a9c9f8; }
     #newsPreviewModal .news-full-topbar-spacer { width:40px; }
     #newsPreviewModal .news-full-article-inner { width:min(900px,calc(100% - 40px)); margin:0 auto; padding:38px 0 calc(48px + env(safe-area-inset-bottom,0px)); }
@@ -543,6 +543,11 @@
   function openNewsModal(item, displayedImageUrl = '') {
     if (!item) return;
     window.currentActiveNews = item;
+    const fullView = document.getElementById('newsFullArticle');
+    const previewView = document.getElementById('newsPreviewContent');
+    document.getElementById('newsPreviewModal')?.classList.remove('is-expanded');
+    if (fullView) { fullView.hidden = true; fullView.setAttribute('aria-hidden', 'true'); }
+    if (previewView) previewView.hidden = false;
     const title = cleanNewsPreviewText(item.title || item.titulo || 'Noticia');
     const dateValue = item.date || item.fecha || item.createdAt || item.timestamp || '';
     const date = dateValue ? (Number.isNaN(Date.parse(dateValue)) ? String(dateValue) : new Date(dateValue).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})) : 'Reciente';
