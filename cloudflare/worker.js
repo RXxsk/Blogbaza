@@ -1124,7 +1124,7 @@ async function syncNewsSource(db, source) {
       }
       sourceMedia=[...new Map(sourceMedia.filter(x=>x.url||x.poster).map(x=>[x.url||x.poster,x])).values()];
       const hasMediaHint=media.length>0||/pic\\.twitter\\.com|pbs\\.twimg\\.com|video\\.twimg\\.com/i.test(text);
-      if (!sourceMedia.length || hasMediaHint) {
+      if (hasMediaHint || media.length) {
         try { const recovered=await fetchXPostMedia(externalId); if(recovered.media.length) sourceMedia=recovered.media;
           if(recovered.postText.length>text.length&&/(?:\\.\\.\\.|…)$/ .test(text)) text=recovered.postText;
         } catch(error) { if(hasMediaHint||media.length) imageErrors++; console.warn("Blogbaza: no se pudieron recuperar los medios de X",externalId,error?.message||error); }
