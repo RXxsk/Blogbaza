@@ -52,6 +52,62 @@ async function listContent(db, type, limit = 100) {
   return (result.results || []).map(parseContentRow).filter(Boolean);
 }
 
+async function getEmulatorCatalog() {
+          const sourceUrl = "https://emulationrevival.github.io/api/catalog.json";
+          const upstream = await fetch(sourceUrl, {
+            headers: { Accept: "application/json" },
+            cf: { cacheTtl: 300, cacheEverything: true },
+          });
+          if (!upstream.ok) {
+            return json({ success: false, error: "No se pudo consultar el catálogo de Emulation Revival" }, 502);
+          }
+          const catalog = await upstream.json();
+          const items = (Array.isArray(catalog.items) ? catalog.items : [])
+            .filter((item) => String(item.categorySlug || item.category || "").toLowerCase() === "emulators")
+            .map((item) => ({
+              id: String(item.id || item.appId || ""),
+              titulo: item.title || "Sin título",
+              title: item.title || "Sin título",
+              categoria: "emuladores",
+              category: "emuladores",
+              tipo: "emulador",
+              descripcion: item.description || "",
+              version: item.version || "",
+              fecha: item.releaseDate || "",
+              firstReleaseDate: item.firstReleaseDate || "",
+              releaseTag: item.releaseTag || "",
+              desarrollador: (item.contributors?.developers || []).map((person) => person.name).filter(Boolean).join(", "),
+              by: (item.contributors?.porters || []).map((person) => person.name).filter(Boolean).join(", "),
+              maintainers: (item.contributors?.maintainers || []).map((person) => person.name).filter(Boolean).join(", "),
+              compatibilidad: item.compatibility || "",
+              requisitos: Array.isArray(item.requirements) ? item.requirements.join(" · ") : (item.requirements || ""),
+              features: Array.isArray(item.features) ? item.features.join(" · ") : (item.features || ""),
+              downloads: Array.isArray(item.downloads) ? item.downloads.filter((download) => download?.url).map((download) => ({ label: download.label || "Download", url: download.url })) : [],
+              downloadUrl: item.downloadUrl || item.downloads?.find((download) => download.url)?.url || "",
+              setupGuideUrl: item.setupGuideUrl || "",
+              tutorialUrl: item.tutorialUrl || "",
+              releaseNotesUrl: item.releaseNotesUrl || "",
+              previewUrl: item.previewUrl || "",
+              webUrl: item.sourceCodeUrl || item.pageUrl || "",
+              sourceUrl: item.sourceCodeUrl || item.pageUrl || "",
+              imageUrl: item.imageUrl || "",
+              logoUrl: item.imageUrl || "",
+              bannerUrl: item.imageUrl || "",
+              source: "Emulation Revival",
+              sourcePage: item.pageUrl || "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
+            }))
+            .filter((item) => item.id && item.title);
+  return { source: sourceUrl, updatedAt: catalog.generatedAt || new Date().toISOString(), items };
+}
+
+async function ensureEmulatorVisibilityTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS emulator_visibility (
+    id TEXT PRIMARY KEY,
+    visible INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL
+  )`).run();
+}
+
 function bytesToBase64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -193,61 +249,14 @@ export default {
 
       if (path === "/api/setup" && request.method === "POST") {
         let setupStage = "validate-secrets";
-        try {
-          if (!env.ADMIN_SETUP_KEY || !env.AUTH_SECRET) {
-            return json({ success: false, error: "Faltan secretos de configuración en Cloudflare" }, 503);
-          }
-          setupStage = "check-existing-admin";
-          if (await adminCount(env.DB) > 0) {
-            return json({ success: false, error: "La configuración inicial ya fue completada" }, 409);
-          }
-          setupStage = "validate-setup-key";
-          const setupKey = request.headers.get("X-Setup-Key") || "";
-          if (setupKey.length < 32 || setupKey !== env.ADMIN_SETUP_KEY) {
-            return json({ success: false, error: "Clave de configuración incorrecta" }, 401);
-          }
-          setupStage = "read-request-body";
-          const body = await readBody(request);
-          const username = String(body?.username || "").trim();
-          const password = String(body?.password || "");
-          if (username !== "rx_user") {
-            return json({ success: false, error: "El usuario inicial debe ser rx_user" }, 400);
-          }
-          if (password.length < 12 || password.length > 200) {
-            return json({ success: false, error: "La contraseña debe tener entre 12 y 200 caracteres" }, 400);
-          }
-          setupStage = "generate-admin-id";
-          const id = crypto.randomUUID();
-          setupStage = "hash-password";
-          const passwordHash = await hashPassword(password);
-          setupStage = "insert-admin";
-          await env.DB.prepare(
-            "INSERT INTO admin_users (id, username, password_hash, role) VALUES (?, ?, ?, 'admin')"
-          ).bind(id, username, passwordHash).run();
-          return json({ success: true, message: "Administrador inicial creado. Retira ADMIN_SETUP_KEY de los secretos del Worker." }, 201);
-        } catch (error) {
-          console.error("Blogbaza setup failed:", {
-            stage: setupStage,
-            name: error?.name || "Error",
-            message: error?.message || "Unknown error",
-            stack: error?.stack || null,
-          });
-          return json({ success: false, error: "Error interno durante la configuración inicial", stage: setupStage }, 500);
-        }
-      }
-
-      if (path === "/api/login" && request.method === "POST") {
-        if (!env.AUTH_SECRET) return json({ success: false, error: "Autenticación no configurada" }, 503);
-        const body = await readBody(request);
-        const username = String(body?.username || "").trim();
-        const password = String(body?.password || "");
-        if (!username || !password) return json({ success: false, error: "Usuario y contraseña requeridos" }, 400);
-        const user = await env.DB.prepare(
-          "SELECT id, username, password_hash, role FROM admin_users WHERE username = ? LIMIT 1"
-        ).bind(username).first();
-        const valid = user ? await verifyPassword(password, user.password_hash) : false;
-        if (!valid) return json({ success: false, error: "Credenciales incorrectas" }, 401);
-        const token = await createToken(user, env.AUTH_SECRET);
+             if (path === "/api/emuladores") {
+          const catalog = await getEmulatorCatalog();
+          await ensureEmulatorVisibilityTable(env.DB);
+          const visibilityResult = await env.DB.prepare("SELECT id, visible FROM emulator_visibility").all();
+          const visibility = new Map((visibilityResult.results || []).map((row) => [row.id, Number(row.visible) === 1]));
+          const items = catalog.items.filter((item) => visibility.get(item.id) !== false);
+          return json({ success: true, source: catalog.source, updatedAt: catalog.updatedAt, total: items.length, items });
+        }user, env.AUTH_SECRET);
         return json({ success: true, token, user: { username: user.username, role: user.role } });
       }
 
@@ -342,6 +351,30 @@ export default {
       if (path.startsWith("/api/admin/")) {
         const admin = await requireAdmin(request, env);
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
+
+        if (path === "/api/admin/emulators" && request.method === "GET") {
+          const catalog = await getEmulatorCatalog();
+          await ensureEmulatorVisibilityTable(env.DB);
+          const visibilityResult = await env.DB.prepare("SELECT id, visible FROM emulator_visibility").all();
+          const visibility = new Map((visibilityResult.results || []).map((row) => [row.id, Number(row.visible) === 1]));
+          const items = catalog.items.map((item) => ({ ...item, visible: visibility.get(item.id) !== false }));
+          return json({ success: true, source: catalog.source, updatedAt: catalog.updatedAt, total: items.length, items });
+        }
+
+        const emulatorVisibilityMatch = path.match(/^\/api\/admin\/emulators\/([^/]+)\/visibility$/);
+        if (emulatorVisibilityMatch && request.method === "PUT") {
+          const id = decodeURIComponent(emulatorVisibilityMatch[1]);
+          const body = await readBody(request);
+          if (!id || typeof body?.visible !== "boolean") {
+            return json({ success: false, error: "ID o estado de visibilidad no válido" }, 400);
+          }
+          await ensureEmulatorVisibilityTable(env.DB);
+          const now = new Date().toISOString();
+          await env.DB.prepare(
+            "INSERT INTO emulator_visibility (id, visible, updated_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET visible = excluded.visible, updated_at = excluded.updated_at"
+          ).bind(id, body.visible ? 1 : 0, now).run();
+          return json({ success: true, id, visible: body.visible });
+        }
 
         if (path === "/api/admin/create" && request.method === "POST") {
           const body = await readBody(request);
