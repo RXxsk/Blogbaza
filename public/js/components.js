@@ -142,39 +142,55 @@
         let startX = 0;
         let startScrollLeft = 0;
         let moved = false;
+        let activePointerId = null;
+
         desktopNav.addEventListener('pointerdown', function (event) {
           if (event.pointerType !== 'mouse' || event.button !== 0) return;
           isDragging = true;
           moved = false;
+          activePointerId = event.pointerId;
           startX = event.clientX;
           startScrollLeft = desktopNav.scrollLeft;
           desktopNav.classList.add('is-dragging');
+          if (desktopNav.setPointerCapture) desktopNav.setPointerCapture(event.pointerId);
         });
+
         desktopNav.addEventListener('pointermove', function (event) {
-          if (!isDragging) return;
+          if (!isDragging || event.pointerId !== activePointerId) return;
           const distance = event.clientX - startX;
-          if (Math.abs(distance) > 4) moved = true;
+          if (Math.abs(distance) > 5) moved = true;
           if (moved) {
             desktopNav.scrollLeft = startScrollLeft - distance;
             event.preventDefault();
           }
         });
-        const stopDragging = function () {
-          if (!isDragging) return;
+
+        const stopDragging = function (event) {
+          if (!isDragging || (event && event.pointerId !== activePointerId)) return;
+          const pointerId = activePointerId;
           isDragging = false;
+          activePointerId = null;
           desktopNav.classList.remove('is-dragging');
           if (moved) {
             desktopNav.dataset.suppressClick = 'true';
-            window.setTimeout(function () { delete desktopNav.dataset.suppressClick; }, 0);
+            window.setTimeout(function () {
+              delete desktopNav.dataset.suppressClick;
+            }, 120);
+          }
+          if (pointerId !== null && desktopNav.hasPointerCapture &&
+              desktopNav.hasPointerCapture(pointerId)) {
+            desktopNav.releasePointerCapture(pointerId);
           }
         };
+
         desktopNav.addEventListener('pointerup', stopDragging);
         desktopNav.addEventListener('pointercancel', stopDragging);
-        desktopNav.addEventListener('pointerleave', stopDragging);
+        desktopNav.addEventListener('lostpointercapture', stopDragging);
         desktopNav.addEventListener('click', function (event) {
           if (desktopNav.dataset.suppressClick === 'true') {
             event.preventDefault();
             event.stopPropagation();
+            event.stopImmediatePropagation();
             delete desktopNav.dataset.suppressClick;
           }
         }, true);
