@@ -484,7 +484,7 @@
         let reachedOlderHistory = false;
         for (const video of payload.items) {
           const published = String(video.fecha || video.date || "").toLowerCase();
-          const years = published.match(/(\\d+)\\s+years? ago|(\\d+)\\s+años?\\s+atrás|hace\\s+(\\d+)\\s+años?/);
+          const years = published.match(/(\d+)\s+years? ago|(\d+)\s+años?\s+atrás|hace\s+(\d+)\s+años?/);
           const minimumVideoYear = 2023;
           const maximumVideoYear = new Date().getFullYear();
           const maximumRelativeAge = maximumVideoYear - minimumVideoYear;
