@@ -85,7 +85,63 @@ function getHtmlAttribute(tag, name) {
   return "";
 }
 
+
+function getXPostId(value) {
+  let parsed;
+  try { parsed = new URL(value); } catch { return ""; }
+  const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+  if (!["x.com", "twitter.com", "mobile.twitter.com", "m.twitter.com"].includes(host)) return "";
+  const match = parsed.pathname.match(/\\/(?:[^/]+)\\/status(?:es)?\\/(\\d+)/i);
+  return match ? match[1] : "";
+}
+
+async function extractXPostImage(tweetId) {
+  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\\.)/g, "");
+  const endpoint = "https://cdn.syndication.twimg.com/tweet-result?id=" +
+    encodeURIComponent(tweetId) + "&lang=es&token=" + encodeURIComponent(token);
+  const response = await fetch(endpoint, {
+    headers: {
+      "Accept": "application/json",
+      "User-Agent": "Mozilla/5.0 (compatible; BlogbazaImageFinder/1.0)"
+    },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error("X no permitió consultar esa publicación (HTTP " + response.status + ").");
+  const contentType = (response.headers.get("Content-Type") || "").toLowerCase();
+  if (!contentType.includes("json")) throw new Error("X no devolvió los datos de la publicación.");
+  const data = await response.json();
+  if (!data || data.__typename === "TweetTombstone" || data.__typename === "TweetUnavailable") {
+    throw new Error("La publicación no está disponible públicamente.");
+  }
+
+  const media = [
+    ...(Array.isArray(data.mediaDetails) ? data.mediaDetails : []),
+    ...(Array.isArray(data.quoted_tweet?.mediaDetails) ? data.quoted_tweet.mediaDetails : [])
+  ];
+  const photo = media.find((item) => item?.type === "photo" && (item.media_url_https || item.media_url));
+  const video = media.find((item) => item?.type === "video" && (item.media_url_https || item.media_url));
+  const photoFromPhotos = Array.isArray(data.photos) ? data.photos.find((item) => item?.url) : null;
+  const imageUrl = photo?.media_url_https || photo?.media_url || photoFromPhotos?.url ||
+    video?.media_url_https || video?.media_url || "";
+  if (!imageUrl) {
+    throw new Error("La publicación de X no contiene una imagen adjunta. Si es un video, puede que X no proporcione una miniatura.");
+  }
+  const parsedImage = new URL(imageUrl);
+  if (!["http:", "https:"].includes(parsedImage.protocol) ||
+      !["pbs.twimg.com", "video.twimg.com"].includes(parsedImage.hostname.toLowerCase())) {
+    throw new Error("X devolvió una dirección de imagen no válida.");
+  }
+  return {
+    imageUrl: parsedImage.toString(),
+    sourceUrl: "https://x.com/i/status/" + tweetId,
+    source: "x",
+    postText: String(data.text || "").slice(0, 280)
+  };
+}
+
 async function extractPageImage(sourceUrl) {
+  const tweetId = getXPostId(sourceUrl);
+  if (tweetId) return await extractXPostImage(tweetId);
   let current = validatePublicPageUrl(sourceUrl);
   let response;
   for (let attempt = 0; attempt < 4; attempt++) {
