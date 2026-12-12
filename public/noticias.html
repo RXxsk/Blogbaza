@@ -192,7 +192,7 @@
   </main>
 
   <!-- PREVISUALIZADOR DE NOTICIAS: diseño adaptado del modal de Repositorios -->
-  <div id="newsPreviewModal" class="news-preview-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Previsualización de noticia">
+  <div id="newsPreviewModal" class="news-preview-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="newsPreviewTitle">
     <div class="news-preview-panel">
       <button type="button" class="news-preview-drag-handle" id="newsPreviewDragHandle" aria-label="Mantén presionado y arrastra hacia abajo para cerrar"><span></span></button>
       <button type="button" class="news-preview-close" id="newsPreviewClose" aria-label="Cerrar previsualización"><i data-lucide="x"></i></button>
@@ -271,7 +271,15 @@
       if (event.target === modal) closeNewsPreview();
     });
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') closeNewsPreview();
+      if (!modal?.classList.contains('is-open')) return;
+      if (event.key === 'Escape') { closeNewsPreview(); return; }
+      if (event.key === 'Tab') {
+        const focusable = Array.from(modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node => node.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
     });
 
     // Gesto de cierre limitado al tirador; el desplazamiento de la noticia permanece libre.
@@ -493,7 +501,7 @@
     const title = cleanNewsPreviewText(item.title || item.titulo || 'Noticia');
     const dateValue = item.date || item.fecha || item.createdAt || item.timestamp || '';
     const date = dateValue ? (Number.isNaN(Date.parse(dateValue)) ? String(dateValue) : new Date(dateValue).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})) : 'Reciente';
-    const author = cleanNewsPreviewText(item.author || item.autor || '@InfoXbox_');
+    const author = cleanNewsPreviewText(item.author || item.autor || (item.source && item.source.name) || '@InfoXbox_');
     const source = item.source && typeof item.source === 'object' ? item.source : {};
     const avatar = resolveAuthorAvatar(author, source.avatarUrl || item.avatar || item.authorAvatar || '');
     const image = displayedImageUrl || item.image || getNewsImageUrl(item);
