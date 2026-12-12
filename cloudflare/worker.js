@@ -139,9 +139,30 @@ async function extractXPostImage(tweetId) {
   };
 }
 
-async function extractPageImage(sourceUrl) {
+function addExtractedImage(list, seen, rawUrl, baseUrl, alt, source) {
+  if (!rawUrl || typeof rawUrl !== "string") return;
+  const value = decodeHtmlEntities(rawUrl.trim()).replace(/^["']|["']$/g, "");
+  if (!value || /^(data:|blob:|javascript:|about:)/i.test(value)) return;
+  let parsed;
+  try { parsed = new URL(value, baseUrl); } catch { return; }
+  if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) return;
+  const normalized = parsed.toString();
+  if (seen.has(normalized)) return;
+  seen.add(normalized);
+  list.push({ url: normalized, alt: String(alt || "").slice(0, 180), source });
+}
+
+function parseSrcset(value) {
+  return String(value || "").split(",").map((part) => part.trim().split(/\s+/)[0]).filter(Boolean);
+}
+
+async function extractPageImages(sourceUrl) {
   const tweetId = getXPostId(sourceUrl);
-  if (tweetId) return await extractXPostImage(tweetId);
+  if (tweetId) {
+    const result = await extractXPostImage(tweetId);
+    return { sourceUrl: result.sourceUrl, images: [{ url: result.imageUrl, alt: result.postText || "Imagen de publicación de X", source: "X" }] };
+  }
+
   let current = validatePublicPageUrl(sourceUrl);
   let response;
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -150,7 +171,8 @@ async function extractPageImage(sourceUrl) {
       headers: {
         "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
         "User-Agent": "Mozilla/5.0 (compatible; BlogbazaImageFinder/1.0)"
-      }
+      },
+      signal: AbortSignal.timeout(12000)
     });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const location = response.headers.get("Location");
@@ -162,40 +184,66 @@ async function extractPageImage(sourceUrl) {
   }
   if (!response?.ok) throw new Error("No se pudo leer la página (HTTP " + (response?.status || "desconocido") + ").");
   const contentType = (response.headers.get("Content-Type") || "").toLowerCase();
-  if (contentType.startsWith("image/")) return { imageUrl: current.toString(), sourceUrl: current.toString() };
+  if (contentType.startsWith("image/")) {
+    return { sourceUrl: current.toString(), images: [{ url: current.toString(), alt: "Imagen directa", source: "URL" }] };
+  }
   if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
     throw new Error("El enlace no contiene una página web compatible.");
   }
   const declaredLength = Number(response.headers.get("Content-Length") || 0);
-  if (declaredLength > 2 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
+  if (declaredLength > 3 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
   const html = await response.text();
-  if (html.length > 2 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
+  if (html.length > 3 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
 
-  let image = "";
+  const images = [];
+  const seen = new Set();
   const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
-  const priorities = ["og:image", "og:image:url", "twitter:image", "twitter:image:src"];
-  for (const property of priorities) {
-    for (const tag of metaTags) {
-      const key = getHtmlAttribute(tag, "property") || getHtmlAttribute(tag, "name");
-      if (key.toLowerCase() === property) {
-        image = getHtmlAttribute(tag, "content");
-        if (image) break;
+  for (const tag of metaTags) {
+    const key = (getHtmlAttribute(tag, "property") || getHtmlAttribute(tag, "name")).toLowerCase();
+    if (["og:image", "og:image:url", "twitter:image", "twitter:image:src"].includes(key)) {
+      addExtractedImage(images, seen, getHtmlAttribute(tag, "content"), current, "Imagen de portada", "Metadatos");
+    }
+  }
+
+  const imgTags = html.match(/<img\b[^>]*>/gi) || [];
+  for (const tag of imgTags) {
+    const alt = getHtmlAttribute(tag, "alt") || getHtmlAttribute(tag, "title");
+    for (const attr of ["src", "data-src", "data-original", "data-lazy-src", "data-url", "data-image", "data-fallback-src"]) {
+      addExtractedImage(images, seen, getHtmlAttribute(tag, attr), current, alt, attr === "src" ? "IMG" : "Carga diferida");
+    }
+    for (const attr of ["srcset", "data-srcset", "data-lazy-srcset"]) {
+      for (const candidate of parseSrcset(getHtmlAttribute(tag, attr))) {
+        addExtractedImage(images, seen, candidate, current, alt, "SRCSET");
       }
     }
-    if (image) break;
   }
-  if (!image) {
-    const links = html.match(/<link\b[^>]*>/gi) || [];
-    const imageLink = links.find((tag) => /(?:^|\s)image_src(?:\s|$)/i.test(getHtmlAttribute(tag, "rel")));
-    if (imageLink) image = getHtmlAttribute(imageLink, "href");
+
+  const sourceTags = html.match(/<source\b[^>]*>/gi) || [];
+  for (const tag of sourceTags) {
+    for (const attr of ["src", "srcset", "data-srcset"]) {
+      const value = getHtmlAttribute(tag, attr);
+      for (const candidate of attr.includes("srcset") ? parseSrcset(value) : [value]) {
+        addExtractedImage(images, seen, candidate, current, getHtmlAttribute(tag, "alt"), "PICTURE");
+      }
+    }
   }
-  if (!image) throw new Error("No encontramos una imagen Open Graph o Twitter en esa página.");
-  let imageUrl;
-  try { imageUrl = new URL(image, current).toString(); } catch { throw new Error("La página devolvió una URL de imagen no válida."); }
-  if (!["http:", "https:"].includes(new URL(imageUrl).protocol) || new URL(imageUrl).username || new URL(imageUrl).password) {
-    throw new Error("La página devolvió una URL de imagen no segura.");
+
+  const backgroundPattern = /(?:background(?:-image)?\s*:\s*|background-image\s*:\s*)url\(\s*(['"]?)(.*?)\1\s*\)/gi;
+  let backgroundMatch;
+  while ((backgroundMatch = backgroundPattern.exec(html)) !== null) {
+    addExtractedImage(images, seen, backgroundMatch[2], current, "Imagen de fondo", "CSS");
+    if (images.length >= 100) break;
   }
-  return { imageUrl, sourceUrl: current.toString() };
+
+  const links = html.match(/<link\b[^>]*>/gi) || [];
+  for (const tag of links) {
+    if (/(?:^|\s)image_src(?:\s|$)/i.test(getHtmlAttribute(tag, "rel"))) {
+      addExtractedImage(images, seen, getHtmlAttribute(tag, "href"), current, "Imagen de enlace", "LINK");
+    }
+  }
+
+  if (!images.length) throw new Error("No encontramos imágenes accesibles en esa página. Puede requerir JavaScript o bloquear la extracción.");
+  return { sourceUrl: current.toString(), images: images.slice(0, 100) };
 }
 
 async function getEmulatorCatalog() {
@@ -632,7 +680,7 @@ export default {
             return json({ success: false, error: "Proporciona un enlace válido de hasta 2048 caracteres." }, 400);
           }
           try {
-            const result = await extractPageImage(body.url);
+            const result = await extractPageImages(body.url);
             return json({ success: true, ...result });
           } catch (error) {
             return json({ success: false, error: error.message || "No se pudo extraer la imagen." }, 422);
