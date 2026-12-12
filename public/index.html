@@ -317,6 +317,110 @@
       }
     }
 
+    /* Encabezado de Fuentes Recomendadas: misma línea visual de las secciones anteriores. */
+    #homeSourcesSectionHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 0 20px;
+      padding: 0 0 16px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+    #homeSourcesSectionHeader .home-sources-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      margin: 0;
+      color: var(--text-primary, #fff);
+      font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+      line-height: 1.15;
+      letter-spacing: -.035em;
+      font-weight: 800;
+    }
+    #homeSourcesSectionHeader .home-sources-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      color: #72df91;
+      background: linear-gradient(145deg, rgba(35,145,75,.22), rgba(35,145,75,.07));
+      border: 1px solid rgba(91,211,128,.24);
+      border-radius: 12px;
+    }
+    #homeSourcesSectionHeader .home-sources-icon svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 2;
+    }
+    #homeSourcesSectionHeader .home-sources-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 0 15px;
+      color: #a8e8b9;
+      background: rgba(42,145,76,.09);
+      border: 1px solid rgba(91,211,128,.25);
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    #homeSourcesSectionHeader .home-sources-link:hover {
+      color: #d8ffe2;
+      background: rgba(42,145,76,.18);
+      border-color: rgba(91,211,128,.52);
+      transform: translateY(-1px);
+    }
+    #homeSourcesSectionHeader .home-sources-link svg {
+      width: 16px;
+      height: 16px;
+      transition: transform .2s ease;
+    }
+    #homeSourcesSectionHeader .home-sources-link:hover svg {
+      transform: translateX(3px);
+    }
+    @media (max-width: 480px) {
+      #homeSourcesSectionHeader {
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 13px;
+      }
+      #homeSourcesSectionHeader .home-sources-heading {
+        gap: 9px;
+        font-size: 1.25rem;
+      }
+      #homeSourcesSectionHeader .home-sources-icon {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+      #homeSourcesSectionHeader .home-sources-icon svg {
+        width: 19px;
+        height: 19px;
+      }
+      #homeSourcesSectionHeader .home-sources-link {
+        min-height: 38px;
+        gap: 6px;
+        padding: 0 10px;
+        font-size: .78rem;
+        white-space: nowrap;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #homeSourcesSectionHeader .home-sources-link,
+      #homeSourcesSectionHeader .home-sources-link svg {
+        transition: none;
+      }
+    }
+
     /* Presentación responsive de Últimas Noticias: tarjetas uniformes y legibles. */
     #homeNoticiasContainer.news-3d-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -923,9 +1027,9 @@
 
     <!-- SECCIÓN FUENTES RECOMENDADAS (REPOSITORIOS CON SCROLL HORIZONTAL TIPO APP) -->
     <section class="list-section" style="margin-top: 40px; margin-bottom: 20px;">
-      <div class="section-header">
-        <h2 class="section-title"><i data-lucide="database"></i> Fuentes Recomendadas</h2>
-        <a href="repos.html" class="view-all">Ver repositorio →</a>
+      <div class="section-header" id="homeSourcesSectionHeader">
+        <h2 class="home-sources-heading"><span class="home-sources-icon"><i data-lucide="database"></i></span> Fuentes Recomendadas</h2>
+        <a href="repos.html" class="home-sources-link">Ver repositorio <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
       </div>
       <div id="homeReposContainer" class="sources-scroll-container home-sources-grid">
         <p style="color: var(--text-secondary); padding: 10px;">Cargando fuentes recomendadas...</p>
