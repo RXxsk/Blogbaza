@@ -640,7 +640,99 @@
     @media (prefers-reduced-motion:reduce) {
       .repo-discord-notice,.repo-discord-notice-card,.repo-discord-notice-actions button { transition:none; }
     }
-  </style>
+      
+    /* Rediseño local del previsualizador de Repositorios. */
+    #repoModal { --repo-accent:#78a9ff; --repo-accent-strong:#a8c8ff; --repo-panel:#171b22; --repo-panel-raised:#202630; --repo-border:#343d49; --repo-text:#f2f5f9; --repo-muted:#b4bfcd; }
+    #repoModal .repo-modal-content { width:min(480px,calc(100vw - 32px)); max-width:480px; max-height:min(90dvh,900px); padding:0; overflow-x:hidden; overflow-y:auto; border:1px solid var(--repo-border); border-radius:20px; background:var(--repo-panel); color:var(--repo-text); box-shadow:0 24px 72px rgba(0,0,0,.55); scrollbar-width:thin; scrollbar-color:#536071 transparent; overscroll-behavior:contain; transform:translateY(16px) scale(.985); transition:transform .24s ease; }
+    #repoModal.active .repo-modal-content { transform:translateY(0) scale(1); }
+    #repoModal .repo-modal-close { z-index:8; top:16px; right:16px; width:44px; height:44px; border:1px solid rgba(255,255,255,.28); background:rgba(12,16,22,.72); color:#fff; backdrop-filter:blur(12px); box-shadow:0 4px 16px rgba(0,0,0,.28); }
+    #repoModal .repo-modal-close:hover { background:rgba(35,43,55,.94); border-color:var(--repo-accent); color:#fff; }
+    #repoModal .repo-modal-close svg { width:20px; height:20px; }
+    #repoModal .repo-modal-hero { height:156px; position:relative; overflow:hidden; background:#242c37; }
+    #repoModal .repo-modal-banner { display:block; width:100%; height:100%; margin:0; border:0; border-radius:0; object-fit:cover; }
+    #repoModal .repo-modal-hero-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(15,19,25,.02) 15%,rgba(23,27,34,.28) 58%,var(--repo-panel) 100%); }
+    #repoModal .repo-modal-image-placeholder { width:100%; height:100%; display:grid; place-items:center; background:linear-gradient(135deg,#293340,#1b222c); color:#b4bfcd; font-size:.82rem; }
+    #repoModal .repo-modal-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 24px; margin:-8px 0 14px; position:relative; z-index:1; }
+    #repoModal .repo-modal-identity { display:flex; align-items:center; gap:12px; min-width:0; }
+    #repoModal .repo-modal-logo, #repoModal .repo-modal-logo-placeholder { flex:0 0 56px; width:56px; height:56px; border:2px solid var(--repo-panel); border-radius:14px; object-fit:cover; background:#303b49; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+    #repoModal .repo-modal-logo-placeholder { display:block; }
+    #repoModal .repo-modal-title-wrap { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; }
+    #repoModal .repo-modal-title { width:100%; margin:0; color:var(--repo-text); font-size:1.42rem; font-weight:760; line-height:1.18; letter-spacing:-.025em; overflow-wrap:anywhere; }
+    #repoModal .repo-modal-author { margin:0; color:var(--repo-muted); font-size:.8rem; line-height:1.35; }
+    #repoModal .repo-modal-author strong { color:#e1e7ef; font-weight:600; }
+    #repoModal .repo-modal-version { display:inline-flex; align-items:center; min-height:22px; padding:2px 8px; border:1px solid #43516a; border-radius:6px; background:#273449; color:#d4e3ff; font-size:.7rem; font-weight:700; line-height:1; }
+    #repoModal .repo-modal-share { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 12px; border:1px solid #46566c; border-radius:10px; background:#263345; color:#e5efff; font:600 .82rem inherit; cursor:pointer; }
+    #repoModal .repo-modal-share svg { width:17px; height:17px; }
+    #repoModal .repo-modal-share:hover { background:#30445e; border-color:var(--repo-accent); }
+    #repoModal .repo-interaction-actions.is-modal { display:flex; gap:8px; padding:0 24px 16px; margin:0; }
+    #repoModal .repo-interaction-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:44px; padding:8px 13px; border:1px solid #46515f; border-radius:10px; background:#242c37; color:#e3e9f1; font-size:.84rem; font-weight:650; }
+    #repoModal .repo-interaction-btn svg { width:17px; height:17px; }
+    #repoModal .repo-interaction-btn:hover:not(:disabled) { border-color:var(--repo-accent); color:#fff; background:#2b3746; }
+    #repoModal .repo-heart-btn.is-active { color:#ff9caf; border-color:#a64c64; background:#392630; }
+    #repoModal .repo-heart-btn.is-active svg { fill:currentColor; }
+    #repoModal .repo-vote-btn.is-active { color:#d7e6ff; border-color:#617da7; background:#29384d; }
+    #repoModal .repo-interaction-btn:disabled { opacity:1; cursor:default; }
+    #repoModal .repo-vote-btn:disabled:not(.is-active) { opacity:.72; }
+    #repoModal .repo-modal-description { margin:0 24px 16px !important; color:#d4dce6 !important; font-size:.9rem !important; line-height:1.55 !important; }
+    #repoModal .repo-description-copy.is-collapsed { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
+    #repoModal .repo-read-more { min-height:36px; margin-top:5px; padding:4px 0; border:0; background:transparent; color:var(--repo-accent-strong); font:650 .82rem inherit; cursor:pointer; }
+    #repoModal .repo-modal-meta { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px !important; margin:0 24px 18px !important; padding:14px !important; border:1px solid var(--repo-border) !important; border-radius:12px !important; background:#1d242d !important; }
+    #repoModal .repo-meta-item { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+    #repoModal .repo-meta-label { color:#aebac8; font-size:.65rem; font-weight:750; letter-spacing:.075em; line-height:1.3; text-transform:uppercase; }
+    #repoModal .repo-meta-value { color:#edf2f8; font-size:.82rem; line-height:1.4; overflow-wrap:anywhere; }
+    #repoModal .repo-developer-chip, #repoModal .repo-compat-chip { display:inline-flex; align-items:center; min-height:22px; padding:2px 7px; border:1px solid #4c5a6b; border-radius:6px; background:#2a3542; color:#dce7f5; font-size:.68rem; font-weight:700; letter-spacing:.025em; }
+    #repoModal .repo-modal-actions { position:sticky; bottom:0; z-index:5; display:flex; flex-direction:column; gap:8px !important; margin:0 !important; padding:14px 24px max(16px,env(safe-area-inset-bottom)) !important; border-top:1px solid var(--repo-border) !important; background:rgba(23,27,34,.97); backdrop-filter:blur(14px); }
+    #repoModal .repo-modal-actions .repo-action-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:44px; padding:10px 12px !important; border-radius:10px; white-space:nowrap; overflow-wrap:normal; font-size:.82rem; line-height:1.15; }
+    #repoModal .repo-modal-actions .repo-action-btn svg { width:17px; height:17px; flex:0 0 17px; }
+    #repoModal .repo-modal-actions .btn-download { width:100%; border:1px solid #4e80c4; background:#356ba9; color:#fff; box-shadow:0 4px 14px rgba(53,107,169,.18); }
+    #repoModal .repo-modal-actions .btn-download:hover { background:#407bbd; }
+    #repoModal .repo-modal-secondary-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #repoModal .repo-modal-secondary-actions .repo-action-btn { width:100%; border:1px solid #46515f; background:#252e39; color:#e5ebf3; }
+    #repoModal .repo-modal-secondary-actions .repo-action-btn:hover { border-color:var(--repo-accent); background:#2d3947; }
+    #repoModal .repo-download-menu { width:100%; min-width:0; }
+    #repoModal .repo-download-menu > summary { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; list-style:none; }
+    #repoModal .repo-download-menu > summary::-webkit-details-marker { display:none; }
+    #repoModal .repo-modal-skeleton { padding:0 24px 24px; }
+    #repoModal .repo-skeleton-banner { height:130px; margin:0 -24px 18px; background:linear-gradient(90deg,#252e39,#303b49,#252e39); background-size:200% 100%; animation:repoSkeletonShimmer 1.2s ease-in-out infinite; }
+    #repoModal .repo-skeleton-heading, #repoModal .repo-skeleton-line, #repoModal .repo-skeleton-meta { border-radius:8px; background:#2b3541; animation:repoSkeletonShimmer 1.2s ease-in-out infinite; }
+    #repoModal .repo-skeleton-heading { height:24px; width:75%; margin-bottom:14px; }
+    #repoModal .repo-skeleton-heading span { display:block; }
+    #repoModal .repo-skeleton-line { height:12px; width:100%; margin:10px 0; }
+    #repoModal .repo-skeleton-line.short { width:58%; }
+    #repoModal .repo-skeleton-meta { height:78px; margin-top:20px; }
+    @keyframes repoSkeletonShimmer { to { background-position:-200% 0; } }
+    body.repo-modal-open { overflow:hidden; }
+    @media (max-width:600px) {
+      #repoModal { align-items:flex-end; padding:0; }
+      #repoModal .repo-modal-content { width:100%; max-width:none; max-height:min(92dvh,900px); border-radius:20px 20px 0 0; padding-bottom:0; border-bottom:0; transform:translateY(32px); }
+      #repoModal.active .repo-modal-content { transform:translateY(0); }
+      #repoModal .repo-modal-content::before { content:""; display:block; position:sticky; top:0; z-index:7; width:38px; height:4px; margin:9px auto 0; border-radius:4px; background:#697789; }
+      #repoModal .repo-modal-hero { height:clamp(104px,22vw,148px); }
+      #repoModal .repo-modal-heading { padding:0 16px; gap:8px; align-items:flex-start; margin-bottom:12px; }
+      #repoModal .repo-modal-logo, #repoModal .repo-modal-logo-placeholder { flex-basis:48px; width:48px; height:48px; border-radius:12px; }
+      #repoModal .repo-modal-title { font-size:1.22rem; }
+      #repoModal .repo-modal-share { width:44px; min-width:44px; padding:0; }
+      #repoModal .repo-modal-share span { display:none; }
+      #repoModal .repo-interaction-actions.is-modal { padding:0 16px 12px; }
+      #repoModal .repo-modal-description { margin:0 16px 12px !important; }
+      #repoModal .repo-modal-meta { margin:0 16px 14px !important; padding:12px !important; gap:10px 12px !important; }
+      #repoModal .repo-modal-actions { padding:12px 16px max(14px,env(safe-area-inset-bottom)) !important; }
+      #repoModal .repo-modal-actions .repo-modal-download-primary { min-height:48px; }
+    }
+    @media (max-width:360px) {
+      #repoModal .repo-modal-heading { padding:0 12px; }
+      #repoModal .repo-interaction-actions.is-modal { padding-right:12px; padding-left:12px; }
+      #repoModal .repo-modal-description { margin-right:12px !important; margin-left:12px !important; }
+      #repoModal .repo-modal-meta { margin-right:12px !important; margin-left:12px !important; }
+      #repoModal .repo-modal-actions { padding-right:12px !important; padding-left:12px !important; }
+      #repoModal .repo-modal-title { font-size:1.1rem; }
+      #repoModal .repo-modal-secondary-actions .repo-action-btn { font-size:.74rem; gap:5px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      #repoModal .repo-modal-content, #repoModal .repo-modal-skeleton *,
+      #repoModal .repo-modal-skeleton { transition:none !important; animation:none !important; }
+    }
+</style>
 </head>
 <body>
 
@@ -717,9 +809,9 @@
   </main>
 
   <!-- VENTANA MODAL PARA DETALLES COMPLETOS -->
-  <div id="repoModal" class="repo-modal-backdrop">
+  <div id="repoModal" class="repo-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="repo-modal-content">
-      <button id="closeRepoModal" class="repo-modal-close" aria-label="Cerrar ventana">
+      <button type="button" id="closeRepoModal" class="repo-modal-close" aria-label="Cerrar ventana">
         <i data-lucide="x"></i>
       </button>
       <div id="modalBodyContent">
@@ -819,11 +911,11 @@
       const state = repoInteractions[id] || { hearts: 0, votes: 0, hearted: false, voted: false };
       const cls = modalMode ? 'repo-interaction-actions is-modal' : 'repo-interaction-actions';
       return `<div class="${cls}" data-interaction-id="${id}">
-        <button type="button" class="repo-interaction-btn repo-heart-btn ${state.hearted ? 'is-active' : ''}" data-repo-action="heart" data-repo-id="${id}" aria-pressed="${state.hearted}" ${id ? '' : 'disabled'}>
-          <i data-lucide="heart"></i><span>${state.hearts}</span>
+        <button type="button" class="repo-interaction-btn repo-heart-btn ${state.hearted ? 'is-active' : ''}" data-repo-action="heart" data-repo-id="${id}" aria-pressed="${Boolean(state.hearted)}" aria-label="${state.hearted ? 'Quitar Me gusta' : 'Me gusta'}" ${id ? '' : 'disabled'}>
+          <i data-lucide="heart" aria-hidden="true"></i><span>${Number(state.hearts) || 0}</span>
         </button>
-        <button type="button" class="repo-interaction-btn repo-vote-btn ${state.voted ? 'is-active' : ''}" data-repo-action="vote" data-repo-id="${id}" aria-pressed="${state.voted}" ${!id || state.voted ? 'disabled' : ''}>
-          <i data-lucide="thumbs-up"></i><span>${state.voted ? 'Votado' : 'Votar'}</span><b>${state.votes}</b>
+        <button type="button" class="repo-interaction-btn repo-vote-btn ${state.voted ? 'is-active' : ''}" data-repo-action="vote" data-repo-id="${id}" aria-pressed="${Boolean(state.voted)}" aria-label="${state.voted ? 'Ya votaste por este repositorio' : 'Votar por este repositorio'}" ${!id || state.voted ? 'disabled' : ''}>
+          <i data-lucide="thumbs-up" aria-hidden="true"></i><span>${state.voted ? 'Votaste' : 'Votar'}</span><b>${Number(state.votes) || 0}</b>
         </button>
       </div>`;
     }
@@ -1066,100 +1158,175 @@
     }
 
     // 3. ABRIR VENTANA MODAL CON INFORMACIÓN EXTENDIDA
+    let repoModalReturnFocus = null;
+    let repoModalScrollY = 0;
+    let repoModalDescriptionExpanded = false;
+
     function openModal(item) {
-      window.currentActiveRepo = item; // Guardar referencia global del repo activo
+      if (!item) return;
+      window.currentActiveRepo = item;
+      repoModalReturnFocus = document.activeElement;
+      repoModalScrollY = window.scrollY || window.pageYOffset || 0;
+      repoModalDescriptionExpanded = false;
 
-      const title = item.titulo || item.title || 'Sin título';
-      const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
-      const extendedDesc = item.extendedDesc || item.content || desc;
-      const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
-      const logo = item.logoUrl || item.avatar || '';
-      const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
-      const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
-      
-      const rawWebUrl = item.webUrl || item.website || '';
-      const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
-      const hasWeb = rawWebUrlTrim !== '' && rawWebUrlTrim !== '#' && rawWebUrlTrim !== 'undefined';
-
-      const rawDownloadUrl = item.downloadUrl ? item.downloadUrl.trim() : '';
-      const hasDownload = rawDownloadUrl !== '' && rawDownloadUrl !== '#' && rawDownloadUrl !== 'undefined';
-
-      const version = item.version ? `v${item.version}` : '';
-      const emulatorMeta = item.tipo === 'emulador' ? `
-        <div class="repo-modal-meta" style="display:grid;gap:8px;margin:0 0 20px;padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface,rgba(255,255,255,.03));">
-          ${item.version ? `<p style="margin:0;"><strong>Version:</strong> ${item.version}</p>` : ''}
-          ${item.fecha ? `<p style="margin:0;"><strong>Release date:</strong> ${item.fecha}</p>` : ''}
-          ${item.firstReleaseDate ? `<p style="margin:0;"><strong>First release:</strong> ${item.firstReleaseDate}</p>` : ''}
-          ${item.releaseTag ? `<p style="margin:0;"><strong>Release tag:</strong> ${item.releaseTag}</p>` : ''}
-          ${item.desarrollador ? `<p style="margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;background:#b4232f;color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.04em;">DEVELOPER</span><strong>${item.desarrollador}</strong></p>` : ''}
-          ${item.by ? `<p style="margin:0;"><strong>UWP Port by:</strong> ${item.by}</p>` : ''}
-          ${item.compatibilidad ? `<p style="margin:0;"><strong>Compatibility:</strong> ${item.compatibilidad}</p>` : ''}
-          ${item.maintainers ? `<p style="margin:0;"><strong>Maintainers:</strong> ${item.maintainers}</p>` : ''}
-          ${item.requisitos ? `<p style="margin:0;"><strong>Requirements:</strong> ${item.requisitos}</p>` : ''}
-          ${item.features ? `<p style="margin:0;"><strong>Features:</strong> ${item.features}</p>` : ''}
-        </div>` : '';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', item.titulo || item.title || 'Detalles del repositorio');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('repo-modal-open');
+      document.body.style.position = 'fixed';
+      document.body.style.top = '-' + repoModalScrollY + 'px';
+      document.body.style.width = '100%';
+      modal.classList.add('active');
 
       modalBody.innerHTML = `
-        ${banner ? `<img src="${banner}" alt="Banner" class="repo-modal-banner">` : ''}
-        <div class="repo-modal-header-flex" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-          <div style="display: flex; align-items: center; gap: 12px;">
-            ${logo ? `<img src="${logo}" alt="Logo" class="repo-modal-logo">` : ''}
-            <div>
-              <h2 class="repo-modal-title" style="margin: 0; font-size: 1.3rem; color: var(--text-main);">${title} ${version ? `<span style="font-size: 0.9rem; color: var(--primary-green); font-weight: 600;">(${version})</span>` : ''}</h2>
-              <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">${authorLabel}: <strong>${author}</strong></p>
-            </div>
+        <div class="repo-modal-skeleton" aria-label="Cargando detalles" role="status">
+          <div class="repo-skeleton-banner"></div>
+          <div class="repo-skeleton-heading"><span></span><span></span></div>
+          <div class="repo-skeleton-line"></div><div class="repo-skeleton-line short"></div>
+          <div class="repo-skeleton-meta"></div>
+        </div>`;
+      requestAnimationFrame(() => {
+        if (window.currentActiveRepo !== item || !modal.classList.contains('active')) return;
+
+        const title = item.titulo || item.title || 'Sin título';
+        const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
+        const extendedDesc = item.extendedDesc || item.content || desc;
+        const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
+        const logo = item.logoUrl || item.avatar || '';
+        const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
+        const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
+        const rawWebUrl = item.webUrl || item.website || '';
+        const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
+        const hasWeb = rawWebUrlTrim !== '' && rawWebUrlTrim !== '#' && rawWebUrlTrim !== 'undefined';
+        const rawDownloadUrl = item.downloadUrl ? item.downloadUrl.trim() : '';
+        const hasDownload = rawDownloadUrl !== '' && rawDownloadUrl !== '#' && rawDownloadUrl !== 'undefined';
+        const version = item.version ? 'v' + item.version : '';
+        const toText = value => Array.isArray(value) ? value.join(' · ') : (value || '');
+        const metadata = item.tipo === 'emulador' ? [
+          ['Versión', item.version],
+          ['Fecha de lanzamiento', item.fecha],
+          ['Primer lanzamiento', item.firstReleaseDate],
+          ['Release tag', item.releaseTag],
+          ['Desarrollador', item.desarrollador, 'developer'],
+          ['UWP Port by', item.by],
+          ['Compatibilidad', item.compatibilidad, 'chip'],
+          ['Maintainers', toText(item.maintainers)],
+          ['Requisitos', toText(item.requisitos)],
+          ['Características', toText(item.features)]
+        ].filter(entry => entry[1]) : [];
+        const metadataHtml = metadata.length ? `
+          <section class="repo-modal-meta" aria-label="Información del repositorio">
+            ${metadata.map(([label,value,type]) => `
+              <div class="repo-meta-item">
+                <span class="repo-meta-label">${label}</span>
+                <span class="repo-meta-value">${type === 'developer' ? '<span class="repo-developer-chip">DEVELOPER</span> ' : ''}${type === 'chip' ? '<span class="repo-compat-chip">' + value + '</span>' : value}</span>
+              </div>`).join('')}
+          </section>` : '';
+
+        const downloads = Array.isArray(item.downloads)
+          ? item.downloads.filter(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined')
+          : [];
+        const downloadUrl = downloads.length === 1 ? downloads[0].url.trim() : rawDownloadUrl;
+        const downloadAction = downloads.length > 1
+          ? `<details class="repo-download-menu repo-modal-download-primary"><summary class="repo-action-btn btn-download"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${downloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${entry.url.trim()}" target="_blank" rel="noopener" class="repo-download-option">${label}</a>`; }).join('')}</div></details>`
+          : (downloadUrl && downloadUrl !== '#' && downloadUrl !== 'undefined'
+            ? `<a href="${downloadUrl}" class="repo-action-btn btn-download repo-modal-download-primary" target="_blank" rel="noopener"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span></a>`
+            : '');
+        const descriptionText = String(extendedDesc).replace(/\n/g, '<br>');
+        const hasLongDescription = String(extendedDesc).length > 220;
+        const descriptionHtml = `
+          <section class="repo-modal-description" id="repoModalDescription">
+            <div class="repo-description-copy ${hasLongDescription ? 'is-collapsed' : ''}" id="repoDescriptionCopy">${descriptionText}</div>
+            ${hasLongDescription ? '<button type="button" class="repo-read-more" id="repoReadMore" aria-expanded="false" aria-controls="repoDescriptionCopy">Leer más</button>' : ''}
+          </section>`;
+
+        modalBody.innerHTML = `
+          <div class="repo-modal-hero">
+            ${banner
+              ? `<img src="${banner}" alt="Portada de ${title}" class="repo-modal-banner" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'repo-modal-image-placeholder',textContent:'Imagen no disponible','aria-label':'Imagen no disponible'}))">`
+              : '<div class="repo-modal-image-placeholder" role="img" aria-label="Sin imagen de portada"></div>'}
+            <div class="repo-modal-hero-shade"></div>
           </div>
+          <header class="repo-modal-heading">
+            <div class="repo-modal-identity">
+              ${logo ? `<img src="${logo}" alt="Logo de ${title}" class="repo-modal-logo" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'repo-modal-logo-placeholder','aria-label':'Logo no disponible'}))">` : '<span class="repo-modal-logo-placeholder" aria-hidden="true"></span>'}
+              <div class="repo-modal-title-wrap">
+                <h2 class="repo-modal-title">${title}</h2>
+                <p class="repo-modal-author">${authorLabel}: <strong>${author}</strong></p>
+                ${version ? `<span class="repo-modal-version">${version}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" class="repo-modal-share" onclick="shareActiveRepoModal()" aria-label="Compartir repositorio" title="Compartir repositorio"><i data-lucide="share-2" aria-hidden="true"></i><span>Compartir</span></button>
+          </header>
+          ${renderRepoInteractionActions(item, true)}
+          ${descriptionHtml}
+          ${metadataHtml}
+          <footer class="repo-modal-actions">
+            ${downloadAction}
+            <div class="repo-modal-secondary-actions">
+              ${item.releaseNotesUrl ? `<a href="${item.releaseNotesUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="file-text" aria-hidden="true"></i><span>Notas de versión</span></a>` : ''}
+              ${hasWeb ? `<a href="${rawWebUrlTrim}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i><span>Visitar sitio web</span></a>` : ''}
+            </div>
+          </footer>
+        `;
 
-          <!-- Botón Compartir Integrado con URL Corta -->
-          <button class="repo-modal-share" onclick="shareActiveRepoModal()" style="
-            color: #107C10;
-            font-size: 13px;
-            font-weight: 600;
-            padding: 8px 14px;
-            border-radius: 12px;
-            background: rgba(16, 124, 16, 0.12);
-            border: 1px solid rgba(16, 124, 16, 0.25);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.2s ease;
-            flex-shrink: 0;
-          " title="Compartir repositorio">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#107C10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-            Compartir
-          </button>
-        </div>
-        ${renderRepoInteractionActions(item, true)}
-        <div class="repo-modal-description" style="margin-bottom: 24px; color: var(--text-main); line-height: 1.6; font-size: 0.95rem;">
-          <p>${extendedDesc.replace(/\n/g, '<br>')}</p>
-        </div>
-        ${emulatorMeta}
-        <div class="repo-modal-actions" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--border-color, #333); padding-top: 18px;">
-          ${(() => { const downloads = Array.isArray(item.downloads) ? item.downloads.filter(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined') : []; if (downloads.length > 1) return `<details class="repo-download-menu"><summary class="repo-action-btn btn-download" style="flex: 1; padding: 12px; text-align: center; justify-content: center; list-style: none;">Download <i data-lucide="download" style="width: 16px; height: 16px;"></i> <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i></summary><div class="repo-download-options">${downloads.map((entry, index) => { const label = entry.label || entry.name || entry.filename || `Download ${index + 1}`; return `<a href="${entry.url.trim()}" target="_blank" rel="noopener" class="repo-download-option">${label}</a>`; }).join('')}</div></details>`; const downloadUrl = downloads.length === 1 ? downloads[0].url.trim() : rawDownloadUrl; return downloadUrl && downloadUrl !== '#' && downloadUrl !== 'undefined' ? `<a href="${downloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Download <i data-lucide="download" style="width: 16px; height: 16px;"></i></a>` : ''; })()}
-          ${item.releaseNotesUrl ? `<a href="${item.releaseNotesUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Notas de versión <i data-lucide="file-text" style="width: 16px; height: 16px;"></i></a>` : ''}
-          ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" style="flex: 1; padding: 12px; text-align: center; justify-content: center;">Visitar Sitio web <i data-lucide="external-link" style="width: 16px; height: 16px;"></i></a>` : ''}
-        </div>
-      `;
-
-      if (window.lucide) lucide.createIcons();
-      bindRepoInteractionButtons(modalBody);
-      modal.classList.add('active');
+        const readMore = document.getElementById('repoReadMore');
+        if (readMore) readMore.addEventListener('click', () => {
+          const copy = document.getElementById('repoDescriptionCopy');
+          const expanded = readMore.getAttribute('aria-expanded') === 'true';
+          copy.classList.toggle('is-collapsed', expanded);
+          readMore.setAttribute('aria-expanded', String(!expanded));
+          readMore.textContent = expanded ? 'Leer más' : 'Leer menos';
+        });
+        if (window.lucide) lucide.createIcons();
+        bindRepoInteractionButtons(modalBody);
+      });
+      closeModalBtn.focus({ preventScroll: true });
     }
 
     function closeModal() {
+      if (!modal.classList.contains('active')) return;
       modal.classList.remove('active');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('repo-modal-open');
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      window.scrollTo(0, repoModalScrollY);
+      if (repoModalReturnFocus && typeof repoModalReturnFocus.focus === 'function') {
+        repoModalReturnFocus.focus({ preventScroll: true });
+      }
+      repoModalReturnFocus = null;
     }
 
+    function trapRepoModalFocus(event) {
+      if (!modal.classList.contains('active')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...modal.querySelectorAll('a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')]
+        .filter(element => element.offsetParent !== null);
+      if (!focusable.length) {
+        event.preventDefault();
+        closeModalBtn.focus();
+        return;
+      }
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    }
+    document.addEventListener('keydown', trapRepoModalFocus);
+
     closeModalBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
     });
 
     // 4. ACTUALIZAR CONTADORES DE LOS BOTONES DE FILTRO
