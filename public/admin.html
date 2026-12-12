@@ -461,6 +461,56 @@
         font-size: 0.85rem;
       }
     }
+  
+    /* ==========================================================
+       ADMIN TEAM — CAPA PROFESIONAL AISLADA
+       ========================================================== */
+    .admin-wrapper { max-width: 1440px; align-items: stretch; }
+    #dashboardSection { display: grid; gap: 20px; }
+    .admin-header-panel { border-radius: 18px; padding: 22px 26px; }
+    .admin-tabs { justify-content: flex-start; gap: 8px; padding: 7px; background: rgba(7,13,26,.72); border: 1px solid rgba(148,163,184,.13); border-radius: 16px; }
+    .tab-btn { border-radius: 11px; padding: 12px 18px; }
+    .admin-card { border-radius: 18px; padding: 28px; }
+    .admin-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .admin-stat { padding:18px 20px; border:1px solid rgba(148,163,184,.15); border-radius:15px; background:linear-gradient(145deg,rgba(15,23,42,.9),rgba(7,13,26,.8)); display:flex; align-items:center; gap:14px; min-width:0; }
+    .admin-stat-icon { width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(16,255,117,.1);color:var(--admin-neon);flex:none; }
+    .admin-stat-icon svg,.admin-tool-btn svg,.admin-section-heading svg,.admin-status svg { width:19px;height:19px;stroke:currentColor; }
+    .admin-stat strong { display:block;color:#fff;font-size:1.45rem;line-height:1.2; }
+    .admin-stat span { color:#94a3b8;font-size:.82rem; }
+    .admin-section-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 22px; }
+    .admin-section-heading h3 { margin:0;color:#f8fafc;font-size:1.18rem; }
+    .admin-editor-toolbar { display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(3,7,18,.7);border:1px solid rgba(148,163,184,.16);border-bottom:0;border-radius:12px 12px 0 0; }
+    .admin-tool-btn { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 10px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:rgba(15,23,42,.8);color:#cbd5e1;cursor:pointer;font-size:.82rem; }
+    .admin-tool-btn:hover { border-color:var(--admin-neon);color:var(--admin-neon); }
+    .admin-editor-toolbar + textarea { border-top-left-radius:0;border-top-right-radius:0; }
+    .admin-field-meta { display:flex;justify-content:space-between;gap:10px;color:#94a3b8;font-size:.78rem;margin-top:6px; }
+    .admin-media-preview { display:none;margin-top:12px;padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(3,7,18,.55); }
+    .admin-media-preview.is-visible { display:block; }
+    .admin-media-preview img { display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:auto; }
+    .admin-manage-tools { display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:12px;margin:0 0 18px; }
+    .admin-search-wrap { position:relative; }
+    .admin-search-wrap svg { position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#94a3b8;pointer-events:none; }
+    .admin-search-wrap input { padding-left:40px; }
+    .admin-list-summary { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;color:#94a3b8;font-size:.84rem; }
+    .admin-status { display:inline-flex;align-items:center;gap:6px;color:#86efac;font-size:.78rem; }
+    .admin-preview-box { margin-top:18px;padding:16px;border:1px solid rgba(148,163,184,.17);border-radius:13px;background:rgba(3,7,18,.55); }
+    .admin-preview-box h4 { margin:0 0 8px;color:#fff; }
+    .admin-preview-box p { margin:0;color:#94a3b8;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .admin-helper { color:#94a3b8;font-size:.82rem;line-height:1.5;margin:-8px 0 18px; }
+    .admin-card .form-group label { font-family:'Afacad Flux',sans-serif;letter-spacing:.35px;text-transform:none;font-size:.9rem;color:#cbd5e1; }
+    .admin-card .form-input,.admin-card .form-select,.admin-card .form-textarea { border-radius:10px; }
+    .item-list-row { border-radius:13px;padding:16px 18px; }
+    .item-info h4 { font-size:1.05rem; }
+    .btn-action { border-radius:9px; }
+    .btn-admin { border-radius:11px; }
+    @media(max-width:768px) {
+      .admin-overview { grid-template-columns:1fr;gap:9px; }
+      .admin-manage-tools { grid-template-columns:1fr; }
+      .admin-card { padding:20px 15px; }
+      .admin-tabs { display:grid;grid-template-columns:1fr 1fr; }
+      .tab-btn { justify-content:center;padding:11px 8px; }
+    }
+
   </style>
 </head>
 <body>
@@ -510,6 +560,7 @@
       </div>
 
       <!-- TABS DE NAVEGACIÓN SUPERIOR CENTRADAS -->
+      <div class="admin-overview" aria-label="Resumen del panel"><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="file-text"></i></div><div><strong id="statPosts">—</strong><span>Publicaciones cargadas</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="layers"></i></div><div><strong>4</strong><span>Tipos de contenido</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="shield-check"></i></div><div><strong>Activo</strong><span>Panel y sesión</span></div></div></div>
       <div class="admin-tabs">
         <button id="tabBtnCreate" class="tab-btn active" data-tab="create">
           <i class="fa-solid fa-plus-circle"></i> <span id="tabCreateText">Publicar Nuevo</span>
@@ -522,20 +573,20 @@
       <!-- TAB 1: FORMULARIO DE CREACIÓN / EDICIÓN -->
       <div id="tabCreate" class="tab-content">
         <div class="admin-card">
-          <h3 id="formCardTitle" style="margin-top:0; font-family: 'Comfortaa', cursive; color: var(--admin-neon); font-size: 1.3rem; margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
+          <div class="admin-section-heading"><h3 id="formCardTitle" style="margin-top:0; font-family: 'Comfortaa', cursive; color: var(--admin-neon); font-size: 1.3rem; margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-pen-to-square"></i> Crear Nueva Publicación
-          </h3>
-          
+          </h3><span class="admin-status"><i data-lucide="shield-check"></i> Editor de contenido</span></div>
+          <p class="admin-helper">Completa los campos de la publicación. Puedes revisar el contenido antes de guardarlo.</p>
           <form id="createForm">
             <input type="hidden" id="editingItemId" value="">
 
             <div class="form-group">
               <label><i class="fa-solid fa-layer-group"></i> Tipo de Contenido</label>
               <select id="contentType" class="form-select">
-                <option value="posts">📝 Post / Artículo de Blog</option>
-                <option value="noticias">📰 Noticia Rápida</option>
-                <option value="videos">🎬 Video de YouTube</option>
-                <option value="repos">💾 Repositorio / Herramienta</option>
+                <option value="posts">Post / Artículo de Blog</option>
+                <option value="noticias">Noticia rápida</option>
+                <option value="videos">Video de YouTube</option>
+                <option value="repos">Repositorio / Herramienta</option>
               </select>
             </div>
 
@@ -587,13 +638,13 @@
 
               <div class="form-group" id="coverUrlBox">
                 <label id="coverUrlLabel"><i class="fa-solid fa-image"></i> URL de Imagen de Portada</label>
-                <input type="text" id="itemCoverUrl" class="form-input" placeholder="https://ejemplo.com/imagen.jpg o URL de Twitter">
+                <input type="url" id="itemCoverUrl" class="form-input" placeholder="https://ejemplo.com/imagen.jpg o URL de Twitter"><div id="coverPreview" class="admin-media-preview"><img id="coverPreviewImage" alt="Vista previa de portada"></div>
               </div>
 
               <!-- ZONA DE ESCRITURA EXTENDIDA -->
               <div class="form-group" id="contentBox">
                 <label id="contentLabel"><i class="fa-solid fa-code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)</label>
-                <textarea id="itemContent" class="form-textarea" placeholder="Escribe o pega el contenido completo aquí..."></textarea>
+                <div class="admin-editor-toolbar" aria-label="Herramientas de formato"><button type="button" class="admin-tool-btn" data-format="bold"><i data-lucide="bold"></i> Negrita</button><button type="button" class="admin-tool-btn" data-format="italic"><i data-lucide="italic"></i> Cursiva</button><button type="button" class="admin-tool-btn" data-format="heading"><i data-lucide="heading-2"></i> Título</button><button type="button" class="admin-tool-btn" data-format="link"><i data-lucide="link"></i> Enlace</button><button type="button" class="admin-tool-btn" data-format="list"><i data-lucide="list"></i> Lista</button><button type="button" class="admin-tool-btn" data-format="quote"><i data-lucide="quote"></i> Cita</button></div><textarea id="itemContent" class="form-textarea" placeholder="Escribe o pega el contenido completo aquí..."></textarea><div class="admin-field-meta"><span>Contenido HTML compatible</span><span id="contentCharCount">0 caracteres</span></div><div class="admin-preview-box"><h4>Vista previa del texto</h4><p id="contentLivePreview">La vista previa aparecerá mientras escribes.</p></div>
               </div>
             </div>
 
@@ -614,9 +665,9 @@
               <div class="form-group">
                 <label><i class="fa-solid fa-filter"></i> Categoría del Repositorio</label>
                 <select id="repoCategory" class="form-select">
-                  <option value="xbox">🎮 Emu / Consolas (xbox)</option>
-                  <option value="scripts">💻 BIOS & DEP (scripts)</option>
-                  <option value="utilidades">🛠️ Utilidades PC (utilidades)</option>
+                  <option value="xbox">Emuladores / Consolas</option>
+                  <option value="scripts">BIOS & DEP</option>
+                  <option value="utilidades">Utilidades PC</option>
                 </select>
               </div>
               <div class="form-group">
@@ -633,11 +684,11 @@
               </div>
               <div class="form-group">
                 <label><i class="fa-solid fa-icons"></i> URL del Logo Pequeño</label>
-                <input type="text" id="repoLogoUrl" class="form-input" placeholder="https://ejemplo.com/logo.png">
+                <input type="url" id="repoLogoUrl" class="form-input" placeholder="https://ejemplo.com/logo.png"><div id="repoLogoPreview" class="admin-media-preview"><img id="repoLogoPreviewImage" alt="Vista previa del logo"></div>
               </div>
               <div class="form-group">
                 <label><i class="fa-solid fa-panorama"></i> URL de Imagen Banner</label>
-                <input type="text" id="repoBannerUrl" class="form-input" placeholder="https://ejemplo.com/banner.jpg">
+                <input type="url" id="repoBannerUrl" class="form-input" placeholder="https://ejemplo.com/banner.jpg"><div id="repoBannerPreview" class="admin-media-preview"><img id="repoBannerPreviewImage" alt="Vista previa del banner"></div>
               </div>
               <div class="form-group">
                 <label><i class="fa-solid fa-globe"></i> Sitio Web Oficial (Opcional)</label>
@@ -667,7 +718,7 @@
       <!-- TAB 2: GESTOR DE CONTENIDOS -->
       <div id="tabManage" class="tab-content hidden">
         <div class="admin-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px;">
+          <div class="admin-section-heading">
             <h3 style="margin:0; font-family: 'Comfortaa', cursive; color: #fff; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
               <i class="fa-solid fa-folder-open"></i> Contenido Registrado y Controladores
             </h3>
@@ -680,7 +731,7 @@
             </select>
           </div>
 
-          <div id="itemsContainer">
+          <div class="admin-manage-tools"><div class="admin-search-wrap"><i data-lucide="search"></i><input id="manageSearch" class="form-input" type="search" placeholder="Buscar por título, autor o categoría..."></div><select id="manageSort" class="form-select" aria-label="Ordenar contenido"><option value="newest">Más recientes</option><option value="oldest">Más antiguos</option><option value="title">Título A-Z</option></select></div><div class="admin-list-summary"><span id="manageResultsCount">Preparando contenido...</span><span>Gestión de publicaciones</span></div><div id="itemsContainer">
           </div>
         </div>
       </div>
@@ -742,6 +793,42 @@
     const contentType = document.getElementById('contentType');
     const newsSubTagSelect = document.getElementById('newsSubTagSelect');
     const submitBtn = document.getElementById('submitBtn');
+
+
+    // Herramientas profesionales del editor: formato, contador, vista previa y medios.
+    function refreshAdminIcons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function updateContentPreview() {
+      const field=document.getElementById('itemContent');
+      const count=document.getElementById('contentCharCount');
+      const preview=document.getElementById('contentLivePreview');
+      if(!field || !count || !preview) return;
+      count.textContent=field.value.length.toLocaleString('es-MX')+' caracteres';
+      preview.textContent=field.value.trim() || 'La vista previa aparecerá mientras escribes.';
+    }
+    function insertEditorFormat(type) {
+      const field=document.getElementById('itemContent');
+      if(!field) return;
+      const start=field.selectionStart,end=field.selectionEnd,selected=field.value.slice(start,end);
+      const formats={bold:['<strong>','</strong>'],italic:['<em>','</em>'],heading:['<h2>','</h2>'],link:['<a href="https://">','</a>'],list:['<ul>\n  <li>','</li>\n</ul>'],quote:['<blockquote>','</blockquote>']};
+      const pair=formats[type]; if(!pair) return;
+      const value=pair[0]+(selected || 'texto')+pair[1];
+      field.setRangeText(value,start,end,'select'); field.focus(); updateContentPreview();
+    }
+    document.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>insertEditorFormat(button.dataset.format)));
+    document.getElementById('itemContent')?.addEventListener('input',updateContentPreview);
+    function bindImagePreview(inputId,boxId,imageId) {
+      const input=document.getElementById(inputId),box=document.getElementById(boxId),img=document.getElementById(imageId);
+      if(!input||!box||!img) return;
+      const update=()=>{const url=input.value.trim();if(/^https?:\/\//i.test(url)){img.src=url;box.classList.add('is-visible');}else{img.removeAttribute('src');box.classList.remove('is-visible');}};
+      input.addEventListener('input',update); input.addEventListener('change',update);
+      img.addEventListener('error',()=>box.classList.remove('is-visible')); update();
+    }
+    bindImagePreview('itemCoverUrl','coverPreview','coverPreviewImage');
+    bindImagePreview('repoLogoUrl','repoLogoPreview','repoLogoPreviewImage');
+    bindImagePreview('repoBannerUrl','repoBannerPreview','repoBannerPreviewImage');
+    refreshAdminIcons();
 
     // Comprobar estado de sesión
     if (authToken) {
@@ -969,13 +1056,37 @@
       }
     });
 
+
+    const manageSearch=document.getElementById('manageSearch');
+    const manageSort=document.getElementById('manageSort');
+    function filterManageRows() {
+      const container=document.getElementById('itemsContainer');
+      const query=(manageSearch?.value || '').trim().toLocaleLowerCase('es-MX');
+      const rows=Array.from(container.querySelectorAll('.item-list-row'));
+      rows.forEach(row=>{row.hidden=!!query && !row.textContent.toLocaleLowerCase('es-MX').includes(query);});
+      const visible=rows.filter(row=>!row.hidden).length;
+      const count=document.getElementById('manageResultsCount');
+      if(count) count.textContent=visible+' de '+rows.length+' publicaciones';
+    }
+    manageSearch?.addEventListener('input',filterManageRows);
+    manageSort?.addEventListener('change',()=>{
+      const container=document.getElementById('itemsContainer');
+      const rows=Array.from(container.querySelectorAll('.item-list-row'));
+      rows.sort((a,b)=>{
+        if(manageSort.value==='title') return a.querySelector('h4').textContent.localeCompare(b.querySelector('h4').textContent,'es');
+        const da=Date.parse(a.dataset.sortDate||'')||0,db=Date.parse(b.dataset.sortDate||'')||0;
+        return manageSort.value==='oldest'?da-db:db-da;
+      }).forEach(row=>container.appendChild(row));
+      filterManageRows();
+    });
+
     // Gestor de Contenidos Registrados
     const manageTypeSelect = document.getElementById('manageTypeSelect');
     manageTypeSelect.addEventListener('change', () => loadManageItems(manageTypeSelect.value));
 
     async function loadManageItems(type) {
       const container = document.getElementById('itemsContainer');
-      container.innerHTML = '<p style="color: var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i> Cargando elementos...</p>';
+      container.innerHTML = '<p style="color: var(--text-muted)">Cargando contenido...</p>'; if(manageSearch) manageSearch.value='';
 
       try {
         if (type === 'emuladores') {
@@ -1035,7 +1146,8 @@
           const title = escapeHtml(item.titulo || item.title || 'Sin Título');
           const author = escapeHtml(item.autor || item.author || 'N/A');
           const category = escapeHtml(item.categoria || item.category || 'N/A');
-          const dateStr = item.createdAt || item.timestamp ? new Date(item.createdAt || item.timestamp).toLocaleDateString() : 'Sin fecha';
+          const rawDate=item.createdAt || item.timestamp || '';
+          const dateStr = rawDate ? new Date(rawDate).toLocaleDateString() : 'Sin fecha';
 
           return `
             <div class="item-list-row">
@@ -1059,6 +1171,7 @@
             </div>
           `;
         }).join('');
+        filterManageRows();
 
       } catch (err) {
         container.innerHTML = '<p style="color: #ef4444"><i class="fa-solid fa-triangle-exclamation"></i> Error al cargar datos del servidor.</p>';
@@ -1098,6 +1211,7 @@
       contentType.dispatchEvent(new Event('change'));
 
       document.getElementById('itemTitle').value = item.titulo || item.title || '';
+      updateContentPreview();
       document.getElementById('itemAuthor').value = item.autor || item.author || 'El Tio Baza';
       
       let avatarVal = item.avatar || item.authorAvatar || 'Avatar Baza';
@@ -1158,6 +1272,8 @@
 
       contentType.value = 'posts';
       contentType.dispatchEvent(new Event('change'));
+      updateContentPreview();
+      ['itemCoverUrl','repoLogoUrl','repoBannerUrl'].forEach(id=>document.getElementById(id)?.dispatchEvent(new Event('input')));
     }
 
     // Eliminar Ítem
