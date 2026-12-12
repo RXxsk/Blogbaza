@@ -771,12 +771,18 @@
             </button>
           </div>
           <p class="admin-helper">Administra perfiles públicos y feeds RSS que alimentan Noticias. Las publicaciones se sincronizan automáticamente cada 30 minutos.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;">
-            <form id="addNewsSourceForm" style="display:flex;gap:10px;flex:1;min-width:240px;flex-wrap:wrap;">
+          <div style="display:grid;gap:12px;margin:18px 0;">
+            <form id="addNewsSourceForm" style="display:flex;gap:10px;flex-wrap:wrap;">
               <input id="newsSourceHandle" class="form-input" type="text" maxlength="16" placeholder="@usuario de X" autocomplete="off" required style="flex:1;min-width:190px;">
               <button type="submit" class="btn-admin" style="width:auto;margin:0;padding:10px 16px;"><i data-lucide="plus"></i> Agregar X</button>
             </form>
-            <button type="button" id="addVandalRssBtn" class="btn-action"><i data-lucide="rss"></i> Agregar RSS de Vandal</button>
+            <form id="addRssSourceForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:14px;border:1px solid rgba(148,163,184,.18);border-radius:12px;background:rgba(15,23,42,.35);">
+              <div style="grid-column:1/-1;color:#f8fafc;font-weight:600;display:flex;align-items:center;gap:8px;"><i data-lucide="rss"></i> Agregar fuente RSS</div>
+              <input id="rssSourceName" class="form-input" type="text" maxlength="80" placeholder="Nombre de la fuente (ej. Vandal)" autocomplete="off" style="min-width:0;">
+              <input id="rssSourceUrl" class="form-input" type="url" maxlength="2048" placeholder="https://sitio.com/feed.xml" autocomplete="url" required style="min-width:0;">
+              <button type="submit" class="btn-admin" style="width:auto;margin:0;padding:10px 16px;"><i data-lucide="plus"></i> Agregar RSS</button>
+              <p class="admin-helper" style="grid-column:1/-1;margin:0;">Pega la dirección HTTPS de cualquier feed RSS o Atom. Vandal también se agrega desde aquí.</p>
+            </form>
           </div>
           <div id="newsSourcesStatus" role="status" aria-live="polite" class="admin-helper">Cargando fuentes…</div>
           <div id="newsSourcesList" style="display:grid;gap:12px;margin-top:14px;"></div>
@@ -1233,20 +1239,17 @@
       } catch(error) { newsSourcesStatus.textContent = error.message || 'Error al consultar fuentes.'; }
     }
 
-    document.getElementById('addVandalRssBtn')?.addEventListener('click', async event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      newsSourcesStatus.textContent = 'Registrando RSS de Vandal…';
+    document.getElementById('addRssSourceForm')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form=event.currentTarget,nameInput=document.getElementById('rssSourceName'),urlInput=document.getElementById('rssSourceUrl'),submit=form.querySelector('button[type="submit"]');
+      submit.disabled=true;newsSourcesStatus.textContent='Validando y registrando el feed RSS…';
       try {
-        const response = await fetch(`${API_URL}/api/admin/news-sources`, {
-          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
-          body:JSON.stringify({platform:'rss',source:'vandal'})
-        });
-        const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo agregar el RSS de Vandal.');
-        await loadNewsSources();
-      } catch(error) { newsSourcesStatus.textContent = error.message || 'Error al agregar Vandal.'; }
-      finally { button.disabled = false; }
+        const response=await fetch(`${API_URL}/api/admin/news-sources`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},body:JSON.stringify({platform:'rss',displayName:nameInput.value.trim(),feedUrl:urlInput.value.trim()})});
+        const result=await response.json();
+        if(!response.ok||!result.success)throw new Error(result.error||'No se pudo agregar el RSS.');
+        form.reset();await loadNewsSources();
+      } catch(error){newsSourcesStatus.textContent=error.message||'Error al agregar el RSS.';}
+      finally{submit.disabled=false;}
     });
 
     addNewsSourceForm?.addEventListener('submit', async event => {
