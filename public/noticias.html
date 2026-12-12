@@ -439,20 +439,43 @@
 
   function getNewsMedia(item) {
     if (!item || typeof item !== "object") return [];
-    const supplied = Array.isArray(item.sourceMedia) ? item.sourceMedia : [];
-    const normalized = supplied.map(entry => {
-      if (!entry || typeof entry !== "object") return null;
-      const type = String(entry.type || "").toLowerCase(), url = String(entry.url || "").trim(), poster = String(entry.poster || "").trim();
+    const media = [];
+    const seen = new Set();
+    const addImage = value => {
+      const raw = typeof value === "string" ? value : value?.url || value?.media_url_https || value?.media_url || "";
       try {
-        if (type === "video" && url) { const u = new URL(url); if (u.protocol.startsWith("http") && u.hostname.toLowerCase() === "video.twimg.com") return {type:"video",url,poster}; }
-        if (type === "image" && url) { const u = new URL(url); if (u.protocol.startsWith("http") && u.hostname.toLowerCase() === "pbs.twimg.com") return {type:"image",url}; }
+        const parsed = new URL(String(raw).trim());
+        if (!["http:", "https:"].includes(parsed.protocol) || seen.has(parsed.href)) return;
+        seen.add(parsed.href);
+        media.push({ type:"image", url:parsed.href });
       } catch {}
-      return null;
-    }).filter(Boolean);
-    if (normalized.length) return normalized;
-    const images = Array.isArray(item.sourceImages) ? item.sourceImages : [];
-    return images.map(entry => { const url = typeof entry === "string" ? entry : entry?.url || entry?.media_url_https || ""; try { const u = new URL(url); return u.protocol.startsWith("http") && u.hostname.toLowerCase() === "pbs.twimg.com" ? {type:"image",url} : null; } catch { return null; } }).filter(Boolean);
-    if (!images.length) { const fallback = item.coverUrl || item.imagen || item.image; try { const u = new URL(fallback); if (u.protocol.startsWith("http") && u.hostname.toLowerCase() === "pbs.twimg.com") return [{type:"image",url:fallback}]; } catch {} }
+    };
+    const addVideo = entry => {
+      const url = String(entry?.url || "").trim();
+      const poster = String(entry?.poster || "").trim();
+      try {
+        const parsed = new URL(url);
+        if (!["http:", "https:"].includes(parsed.protocol) || !/^(video\.twimg\.com|pbs\.twimg\.com)$/i.test(parsed.hostname)) return;
+        if (seen.has(parsed.href)) return;
+        seen.add(parsed.href);
+        media.push({ type:"video", url:parsed.href, poster });
+      } catch {}
+    };
+
+    if (Array.isArray(item.sourceMedia)) {
+      item.sourceMedia.forEach(entry => {
+        if (String(entry?.type || "").toLowerCase() === "video") addVideo(entry);
+        else if (String(entry?.type || "").toLowerCase() === "image") addImage(entry);
+      });
+    }
+    if (Array.isArray(item.sourceImages)) item.sourceImages.forEach(addImage);
+    if (Array.isArray(item.media)) item.media.forEach(addImage);
+    if (!media.some(entry => entry.type === "image")) {
+      addImage(item.coverUrl);
+      addImage(item.imagen);
+      addImage(item.image);
+    }
+    return media;
   }
   function renderNewsMediaGallery(media, mode) {
     if (!Array.isArray(media) || !media.length) return "";
