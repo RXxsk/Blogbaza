@@ -105,6 +105,28 @@ function getXPostId(value) {
   return match ? match[1] : "";
 }
 
+async function fetchXPostFullText(tweetId) {
+  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\.)/g, "");
+  const endpoint = "https://cdn.syndication.twimg.com/tweet-result?id=" +
+    encodeURIComponent(tweetId) + "&lang=es&token=" + encodeURIComponent(token);
+  const response = await fetch(endpoint, {
+    headers: {
+      "Accept": "application/json",
+      "User-Agent": "Mozilla/5.0 (compatible; BlogbazaNewsSync/1.0)"
+    },
+    signal: AbortSignal.timeout(10000),
+    cf: { cacheTtl: 0, cacheEverything: false }
+  });
+  if (!response.ok) throw new Error("X no permitió consultar el texto completo (HTTP " + response.status + ").");
+  const contentType = (response.headers.get("Content-Type") || "").toLowerCase();
+  if (!contentType.includes("json")) throw new Error("X no devolvió los datos completos de la publicación.");
+  const data = await response.json();
+  if (!data || data.__typename === "TweetTombstone" || data.__typename === "TweetUnavailable") {
+    throw new Error("La publicación no está disponible públicamente.");
+  }
+  return String(data.full_text || data.text || data.legacy?.full_text || data.legacy?.text || "").trim();
+}
+
 async function extractXPostImage(tweetId) {
   const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\.)/g, "");
   const endpoint = "https://cdn.syndication.twimg.com/tweet-result?id=" +
@@ -164,7 +186,7 @@ async function extractXPostImage(tweetId) {
     images,
     sourceUrl: "https://x.com/i/status/" + tweetId,
     source: "x",
-    postText: String(data.text || "").slice(0, 280)
+    postText: String(data.full_text || data.text || data.legacy?.full_text || data.legacy?.text || "").trim()
   };
 }
 
@@ -1098,7 +1120,17 @@ async function syncNewsSource(db, source) {
     const batch = candidates.slice(offset, offset + 5);
     const prepared = await Promise.all(batch.map(async tweet => {
       const externalId = String(tweet.id_str || tweet.id);
-      const text = String(tweet.full_text || tweet.text || "").trim();
+      let text = String(tweet.full_text || tweet.text || "").trim();
+      // Algunos proveedores del timeline devuelven un resumen terminado en "...".
+      // En ese caso consultar el endpoint individual de X para recuperar el texto íntegro.
+      if (/(?:\.\.\.|…)$/.test(text)) {
+        try {
+          const fullText = await fetchXPostFullText(externalId);
+          if (fullText.length > text.length) text = fullText;
+        } catch (error) {
+          console.warn("Blogbaza: no se pudo ampliar el texto de X", externalId, error?.message || error);
+        }
+      }
       const url = tweet.sourceUrl || "https://x.com/" + handle + "/status/" + externalId;
       let images = [];
       const media = [
@@ -1148,6 +1180,15 @@ async function syncNewsSource(db, source) {
                 existingPayload.title = sourceTitle;
                 changed = true;
               }
+              const storedText = String(existingPayload.full_text || existingPayload.contenido || existingPayload.content || existingPayload.subtitulo || "");
+              if (existingPayload.sourcePlatform === "x" && item.text.length > storedText.length &&
+                  (/(?:\.\.\.|…)\s*$/.test(storedText) || item.text.length > storedText.length + 3)) {
+                existingPayload.full_text = item.text;
+                existingPayload.subtitulo = item.text;
+                existingPayload.contenido = item.text;
+                existingPayload.content = item.text;
+                changed = true;
+              }
               const currentImage = existingPayload.coverUrl || existingPayload.imagen || existingPayload.image || "";
               if (!currentImage && item.images.length) {
                 const recoveredImage = item.images[0].url;
@@ -1173,7 +1214,7 @@ async function syncNewsSource(db, source) {
       const parsedDate = new Date(item.createdAt);
       const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
       const now = new Date().toISOString();
-      const payload = { id, titulo:title, title, subtitulo:item.text, contenido:item.text, content:item.text,
+      const payload = { id, titulo:title, title, full_text:item.text, subtitulo:item.text, contenido:item.text, content:item.text,
         fecha:publishedAt, date:publishedAt, autor:"@"+handle, author:"@"+handle,
         categoria:"Xbox", category:"Xbox", coverUrl:image, imagen:image, image,
         sourcePlatform:"x", sourceHandle:handle, sourceUrl:item.url, externalId:item.externalId, sourceImages:item.images };
