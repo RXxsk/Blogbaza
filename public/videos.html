@@ -452,9 +452,9 @@
           console.warn('No se pudo recuperar el historial público de YouTube; se conservarán los videos manuales.', youtubeError);
         }
         const merged = new Map();
-        for (const video of [...manualVideos, ...importedVideos]) {
+        for (const video of [...importedVideos, ...manualVideos]) {
           const id = video.youtubeId || video.id || extractYouTubeId(video.youtubeUrl || video.url || '');
-          if (id) merged.set(id, { ...video, id, youtubeId:id });
+          if (id && !merged.has(id)) merged.set(id, { ...video, id, youtubeId:id });
         }
         allVideosData = Array.from(merged.values()).sort((a, b) => {
           const dateA = Date.parse(a.fecha || a.date || '') || 0;
@@ -490,14 +490,18 @@
           if (!response.ok) throw new Error("No se pudo leer YouTube (HTTP " + response.status + ")");
           const payload = await response.json();
           if (!payload.success || !Array.isArray(payload.items)) throw new Error(payload.error || "Respuesta de YouTube no válida");
+          let reachedOlderHistory = false;
           for (const video of payload.items) {
             const published = String(video.fecha || video.date || "").toLowerCase();
             const years = published.match(/(\d+)\s+years? ago|(\d+)\s+años?\s+atrás|hace\s+(\d+)\s+años?/);
-            if (years && Number(years[1] || years[2] || years[3]) > 6) continue;
+            if (years && Number(years[1] || years[2] || years[3]) > 6) {
+              reachedOlderHistory = true;
+              break;
+            }
             const id = video.youtubeId || video.id;
             if (id && !seen.has(id)) { seen.add(id); collected.push(video); }
           }
-          continuation = payload.continuation || "";
+          continuation = reachedOlderHistory ? "" : (payload.continuation || "");
           pageCount++;
           if (!payload.items.length && !continuation) break;
         } catch (pageError) {
