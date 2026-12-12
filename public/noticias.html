@@ -109,6 +109,48 @@
       #newsPreviewModal .news-preview-title { font-size:1.02rem; line-height:1.3; }
     }
     @media(prefers-reduced-motion:reduce) { #newsPreviewModal,#newsPreviewModal .news-preview-panel { transition:none!important; } }
+
+    /* Rediseño aislado del previsualizador de Noticias */
+    #newsPreviewModal { padding:0; }
+    #newsPreviewModal .news-preview-panel { width:min(560px,calc(100vw - 32px)); max-height:85vh; max-height:85dvh; padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)); }
+    #newsPreviewModal .news-preview-drag-handle { display:flex; align-items:center; justify-content:center; width:100%; height:30px; margin:0; padding:0; border:0; background:transparent; cursor:grab; touch-action:none; }
+    #newsPreviewModal .news-preview-drag-handle span { display:block; width:38px; height:4px; border-radius:4px; background:#697789; }
+    #newsPreviewModal .news-preview-close { top:36px; right:16px; width:40px; height:40px; }
+    #newsPreviewModal .news-preview-heading { padding:0 68px 0 20px; margin:0 0 16px; }
+    #newsPreviewModal .news-preview-identity { gap:12px; }
+    #newsPreviewModal .news-preview-avatar,#newsPreviewModal .news-preview-avatar-placeholder { flex-basis:44px; width:44px; height:44px; border-radius:10px; }
+    #newsPreviewModal .news-preview-title-wrap { gap:5px; }
+    #newsPreviewModal .news-preview-title { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; font-size:21px; font-weight:650; line-height:1.28; overflow-wrap:anywhere; }
+    #newsPreviewModal .news-preview-author { font-size:13px; }
+    #newsPreviewModal .news-preview-meta { display:flex; align-items:center; gap:12px; padding:0 20px; margin:0 0 16px; font-size:13px; }
+    #newsPreviewModal .news-preview-date { display:inline-flex; align-items:center; gap:6px; }
+    #newsPreviewModal .news-preview-date svg { width:14px; height:14px; }
+    #newsPreviewModal .news-preview-body { margin:0 20px 16px; font-size:15.5px; line-height:1.5; white-space:normal; }
+    #newsPreviewModal .news-preview-image-wrap { width:calc(100% - 40px); max-width:none; aspect-ratio:16 / 9; margin:0 20px 20px; border-radius:12px; }
+    #newsPreviewModal .news-preview-cover { object-fit:cover; }
+    #newsPreviewModal .news-preview-footer { display:flex; align-items:center; gap:10px; margin:0 20px; padding-top:4px; }
+    #newsPreviewModal .news-preview-share,#newsPreviewModal .news-preview-read-link { display:inline-flex; flex:1 1 0; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:44px; box-sizing:border-box; padding:10px 12px; border:1px solid #46566c; border-radius:10px; background:#263345; color:#e5efff; font-family:inherit; font-size:14px; font-weight:600; line-height:1.2; text-decoration:none; cursor:pointer; }
+    #newsPreviewModal .news-preview-share { width:auto; }
+    #newsPreviewModal .news-preview-share span { display:inline; }
+    #newsPreviewModal .news-preview-read-link { border-color:#107c10; background:#107c10; color:#fff; }
+    #newsPreviewModal .news-preview-footer svg { width:17px; height:17px; flex:0 0 auto; }
+    @media(max-width:600px) {
+      #newsPreviewModal { align-items:flex-end; padding:0; }
+      #newsPreviewModal .news-preview-panel { width:100%; max-width:none; max-height:85vh; max-height:85dvh; padding-bottom:calc(14px + env(safe-area-inset-bottom,0px)); border-radius:20px 20px 0 0; }
+      #newsPreviewModal .news-preview-close { top:34px; right:14px; width:38px; height:38px; }
+      #newsPreviewModal .news-preview-heading { padding:0 62px 0 16px; margin-bottom:16px; }
+      #newsPreviewModal .news-preview-avatar,#newsPreviewModal .news-preview-avatar-placeholder { flex-basis:44px; width:44px; height:44px; }
+      #newsPreviewModal .news-preview-title { font-size:20px; }
+      #newsPreviewModal .news-preview-meta { padding:0 16px; margin-bottom:16px; }
+      #newsPreviewModal .news-preview-body { margin:0 16px 16px; }
+      #newsPreviewModal .news-preview-image-wrap { width:calc(100% - 32px); margin:0 16px 20px; }
+      #newsPreviewModal .news-preview-footer { margin:0 16px; gap:8px; }
+      #newsPreviewModal .news-preview-share,#newsPreviewModal .news-preview-read-link { min-height:44px; padding:10px 8px; font-size:13px; }
+    }
+    @media(max-width:360px) {
+      #newsPreviewModal .news-preview-footer { flex-direction:column; }
+      #newsPreviewModal .news-preview-share,#newsPreviewModal .news-preview-read-link { width:100%; flex:auto; }
+    }
   </style>
 </head>
 <body>
@@ -437,59 +479,60 @@
   }
 
   // PREVISUALIZACIÓN INTERIOR: AQUÍ SÍ SE CARGA TODO EL TEXTO EXTENSO
+  function cleanNewsPreviewText(value) {
+    const decoder = document.createElement('textarea');
+    decoder.innerHTML = String(value ?? '');
+    return decoder.value.replace(/[▫�□]/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function normalizeNewsPreviewText(value) {
+    return cleanNewsPreviewText(value).replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+  }
   function openNewsModal(item, displayedImageUrl = '') {
     if (!item) return;
     window.currentActiveNews = item;
-    const title = item.titulo || item.title || 'Noticia';
-    const dateValue = item.fecha || item.date || item.createdAt || item.timestamp || '';
+    const title = cleanNewsPreviewText(item.title || item.titulo || 'Noticia');
+    const dateValue = item.date || item.fecha || item.createdAt || item.timestamp || '';
     const date = dateValue ? (Number.isNaN(Date.parse(dateValue)) ? String(dateValue) : new Date(dateValue).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})) : 'Reciente';
-    const author = item.autor || item.author || 'RXx8';
-    const avatar = resolveAuthorAvatar(author,item.avatar || item.authorAvatar || '');
-    const image = displayedImageUrl || getNewsImageUrl(item);
-    const category = item.categoria || item.category || 'XBOX Wire Español';
+    const author = cleanNewsPreviewText(item.author || item.autor || '@InfoXbox_');
+    const source = item.source && typeof item.source === 'object' ? item.source : {};
+    const avatar = resolveAuthorAvatar(author, source.avatarUrl || item.avatar || item.authorAvatar || '');
+    const image = displayedImageUrl || item.image || getNewsImageUrl(item);
+    const category = cleanNewsPreviewText(item.category || item.categoria || 'Xbox');
     const newsId = item._id || item.id || '';
-    const rawFullContent = item.content || item.contenido || item.description || item.subtitulo || '<p>Sin contenido detallado.</p>';
+    const rawBody = item.body ?? item.content ?? item.contenido ?? item.description ?? item.subtitulo ?? '';
+    const body = cleanNewsPreviewText(rawBody);
+    const showBody = Boolean(body) && normalizeNewsPreviewText(body) !== normalizeNewsPreviewText(title);
+    const articleUrl = (() => { try { const parsed = new URL(String(item.url || '').trim(), window.location.href); return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : ''; } catch { return ''; } })();
     const content = document.getElementById('newsPreviewContent');
-    content.innerHTML = `
-      ${renderNewsActionButtons(item.buttons)}
+    content.innerHTML = \`
       <header class="news-preview-heading">
         <div class="news-preview-identity">
-          ${avatar ? `<img src="${escapeHTML(avatar)}" class="news-preview-avatar" alt="Avatar de ${escapeHTML(author)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'news-preview-avatar-placeholder'}))">` : '<span class="news-preview-avatar-placeholder"></span>'}
+          \${avatar ? \`<img src="\${escapeHTML(avatar)}" class="news-preview-avatar" alt="Avatar de \${escapeHTML(author)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'news-preview-avatar-placeholder'}))">\` : '<span class="news-preview-avatar-placeholder"></span>'}
           <div class="news-preview-title-wrap">
-            <h2 class="news-preview-title">${escapeHTML(title)}</h2>
-            <p class="news-preview-author">Por <strong>${escapeHTML(author)}</strong></p>
-            <span class="news-preview-category ${String(category).toLowerCase().includes('xbox') ? 'is-xbox' : ''}">${escapeHTML(category)}</span>
+            <h2 class="news-preview-title" id="newsPreviewTitle">\${escapeHTML(title)}</h2>
+            <p class="news-preview-author">Por <strong>\${escapeHTML(author)}</strong></p>
           </div>
         </div>
       </header>
-      <div class="news-preview-share-row">
-        <button type="button" id="newsPreviewShare" class="news-preview-share" aria-label="Compartir noticia"><i data-lucide="share-2"></i><span>Compartir</span></button>
+      <div class="news-preview-meta">
+        <span class="news-preview-category \${category.toLowerCase().includes('xbox') ? 'is-xbox' : ''}">\${escapeHTML(category)}</span>
+        <span class="news-preview-date"><i data-lucide="calendar" aria-hidden="true"></i>\${escapeHTML(date)}</span>
       </div>
-      <div class="news-preview-meta"><span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> ${escapeHTML(date)}</span></div>
-      <div id="newsPreviewBody" class="news-preview-body">${rawFullContent}</div>
-      <div class="news-preview-image-wrap">
-        ${image ? `<img src="${escapeHTML(image)}" class="news-preview-cover" alt="Imagen de ${escapeHTML(title)}" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'news-preview-image-placeholder',textContent:'Imagen no disponible'}))">` : '<div class="news-preview-image-placeholder">Baza NEWS</div>'}
-      </div>
-    `;
-    // Asignar la URL directamente al elemento para conservarla exactamente
-    // como la tarjeta que abrió el previsualizador, sin reinterpretarla en HTML.
-    const previewCover = content.querySelector('.news-preview-cover');
-    if (previewCover && image) previewCover.src = image;
-
+      \${showBody ? \`<div id="newsPreviewBody" class="news-preview-body">\${escapeHTML(body).replace(/\\n/g, '<br>')}</div>\` : ''}
+      \${image ? \`<div class="news-preview-image-wrap"><img src="\${escapeHTML(image)}" class="news-preview-cover" alt="Imagen de la noticia: \${escapeHTML(title)}" loading="eager" onerror="this.closest('.news-preview-image-wrap')?.remove()"></div>\` : ''}
+      <footer class="news-preview-footer">
+        <button type="button" id="newsPreviewShare" class="news-preview-share" aria-label="Compartir noticia"><i data-lucide="share-2" aria-hidden="true"></i><span>Compartir</span></button>
+        \${articleUrl ? \`<a class="news-preview-read-link" href="\${escapeHTML(articleUrl)}" target="_blank" rel="noopener noreferrer">Leer noticia completa <i data-lucide="external-link" aria-hidden="true"></i></a>\` : ''}
+      </footer>
+    \`;
     openNewsPreviewShell();
     const shareBtn = document.getElementById('newsPreviewShare');
-    if (shareBtn) shareBtn.addEventListener('click',event => {
-      event.stopPropagation();
-      shareNewsById(newsId,title);
-    });
-
+    if (shareBtn) shareBtn.addEventListener('click', event => { event.stopPropagation(); shareNewsById(newsId, title, articleUrl); });
     if (window.lucide) lucide.createIcons();
   }
 
-  function shareNewsById(newsId, title) {
-    if (!newsId) return;
-
-    const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(newsId)}`;
+  function shareNewsById(newsId, title, articleUrl = '') {
+    const shareUrl = articleUrl || (newsId ? `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(newsId)}` : window.location.href);
 
     if (navigator.share) {
       navigator.share({
