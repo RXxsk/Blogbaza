@@ -598,13 +598,39 @@
     if (window.lucide) lucide.createIcons();
   }
 
+  function getFullNewsDescription(item, title) {
+    if (!item || typeof item !== 'object') return '';
+    // X entrega el texto completo como full_text/text y Blogbaza lo conserva
+    // también en contenido/content. En estas publicaciones el título puede
+    // ser exactamente el mismo texto; no debe descartarse por duplicado.
+    const isXPost = String(item.sourcePlatform || item.platform || '').toLowerCase() === 'x' ||
+      Boolean(item.sourceHandle || item.externalId || item.sourceUrl);
+    const candidates = [
+      item.full_text, item.fullText, item.content_text, item.contentText,
+      item.postText, item.tweetText, item.text,
+      item.contenido, item.content, item.content_html, item.contentHtml,
+      item.articleBody, item.article_body, item.articleText, item.article_text,
+      item.description, item.body, item.texto,
+      item.tweet?.full_text, item.tweet?.text, item.legacy?.full_text,
+      item.legacy?.text, item.article?.content, item.article?.body,
+      item.article?.text, item.data?.full_text, item.data?.text,
+      item.subtitulo, item.subtitle, item.summary, item.resumen
+    ];
+    for (const candidate of candidates) {
+      const value = cleanNewsPreviewText(candidate);
+      if (!value) continue;
+      if (!isXPost && normalizeNewsPreviewText(value) === normalizeNewsPreviewText(title)) continue;
+      return value;
+    }
+    return '';
+  }
+
   function openFullNewsArticle(item, meta) {
     const modal = document.getElementById('newsPreviewModal');
     const preview = document.getElementById('newsPreviewContent');
     const full = document.getElementById('newsFullArticle');
     if (!modal || !preview || !full) return;
-    const candidates = [item.contenido, item.description, item.body, item.full_text, item.fullText, item.articleBody, item.texto, item.subtitulo, item.content];
-    const description = candidates.map(cleanNewsPreviewText).find(value => value && normalizeNewsPreviewText(value) !== normalizeNewsPreviewText(meta.title)) || '';
+    const description = getFullNewsDescription(item, meta.title);
     const paragraphs = description ? description.split(/\n{2,}/).map(part => '<p>' + escapeHTML(part.trim()).replace(/\n/g, '<br>') + '</p>').join('') : '<p class="news-full-empty">Esta publicación no incluye una descripción adicional en los datos recibidos.</p>';
     full.innerHTML =
       '<div class="news-full-topbar">' +
