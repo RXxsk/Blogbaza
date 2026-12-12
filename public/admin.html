@@ -1178,7 +1178,7 @@
               <span style="font-size:.78rem;color:${active?'#4ade80':'#94a3b8'};">${active?'● Activa':'● Pausada'}</span>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#94a3b8;font-size:.82rem;">
-              <span>Importadas: ${Number(source.imported_count)||0}</span><span>Última sincronización: ${escapeHtml(last)}</span>
+              <span>Importadas: ${Number(source.imported_count)||0}</span><span>Eliminadas en última limpieza: ${Number(source.last_deleted_count)||0}</span><span>Última sincronización: ${escapeHtml(last)}</span>${source.last_deleted_at ? `<span>Última eliminación: ${escapeHtml(new Date(source.last_deleted_at).toLocaleString('es-MX'))}</span>` : ''}
             </div>${error}
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
               <button type="button" class="btn-action" data-source-toggle="${escapeHtml(source.id)}" data-active="${active?'1':'0'}">${active?'Pausar':'Activar'}</button>
@@ -1215,7 +1215,7 @@
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.error || 'No se pudieron importar las publicaciones anteriores.');
             const item = result.outcome || {};
-            newsSourcesStatus.textContent = '@'+(item.handle || 'fuente')+': '+(item.imported||0)+' noticias anteriores nuevas de '+(item.fetched||0)+' detectadas; '+(item.skipped||0)+' ya existentes.';
+            newsSourcesStatus.textContent = '@'+(item.handle || 'fuente')+': '+(item.imported||0)+' noticias anteriores nuevas de '+(item.fetched||0)+' detectadas; '+(item.skipped||0)+' ya existentes. Total actualmente registradas: '+(item.importedCount ?? 'no disponible')+'.'
             await loadNewsSources();
           } catch(error) {
             newsSourcesStatus.textContent = error.message || 'Error al recuperar publicaciones anteriores.';
