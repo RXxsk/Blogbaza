@@ -118,11 +118,11 @@ body {
 /* --------------------------------------------------------------------------
    CABECERAS DE SECCIÓN E INTERFACES
    -------------------------------------------------------------------------- */
-.page-header { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 2rem 1.5rem; }
+.page-header { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 1.2rem 1.5rem; }
 .header-container { max-width: 1100px; margin: 0 auto; }
-.header-action-wrapper { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-.page-title { display: flex; align-items: center; gap: 0.5rem; font-size: 1.8rem; font-weight: 800; margin-bottom: 0.3rem; }
-.page-description { color: var(--text-secondary); font-size: 0.95rem; }
+.header-action-wrapper { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
+.page-title { display: flex; align-items: center; gap: 0.45rem; font-size: 1.55rem; font-weight: 800; margin-bottom: 0.2rem; }
+.page-description { color: var(--text-secondary); font-size: 0.9rem; }
 
 /* Selector de Modo de Vista (Escritorio) */
 .view-mode-selector {
@@ -590,7 +590,8 @@ body {
   
   /* Ajuste de contenedor y rellenos en móvil */
   .content-section { padding: 1.2rem 1rem; }
-  .page-header { padding: 1.5rem 1rem; }
+  .page-header { padding: 0.9rem 1rem; }
+  .page-title { font-size: 1.35rem; }
   
   /* Ajuste del Header de Videos y Selector de Vista */
   .header-action-wrapper {
