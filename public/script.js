@@ -8,7 +8,6 @@ const API_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
 
 document.addEventListener('DOMContentLoaded', () => {
   // Inicialización de la UI base
-  initThemeToggle();
   initKebabMenu();
 
   // Detectar la página actual y cargar sus datos dinámicos
@@ -571,20 +570,6 @@ function openVideoModal(youtubeId) {
 /* ==========================================================================
    2. COMPONENTES GLOBALES (TEMA Y MENÚ KEBAB)
    ========================================================================== */
-
-function initThemeToggle() {
-  const themeToggleBtn = document.getElementById('themeToggleBtn');
-  if (!themeToggleBtn) return;
-
-  const currentTheme = localStorage.getItem('theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', currentTheme);
-
-  themeToggleBtn.addEventListener('click', () => {
-    const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-  });
-}
 
 function initKebabMenu() {
   const kebabBtn = document.getElementById('kebabBtn');

@@ -704,20 +704,6 @@
     const API_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
     if (window.lucide) lucide.createIcons();
 
-    // Gestor de Tema Oscuro/Claro con la bombilla
-    const themeBtn = document.getElementById('themeToggleBtn');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-      });
-
-      const savedTheme = localStorage.getItem('theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    }
-
     let authToken = localStorage.getItem('adminToken');
     let loadedItemsMap = {}; // Caché local para edición rápida
 

@@ -111,9 +111,8 @@
     }).join('');
     let actions = '';
     if (cfg.admin) {
-      actions = '<div style="display:flex;align-items:center;gap:10px;"><button id="themeToggleBtn" class="theme-btn" aria-label="Cambiar tema"><i data-lucide="lightbulb" class="icon-bulb"></i></button><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a></div>';
+      actions = '<div style="display:flex;align-items:center;gap:10px;"><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a></div>';
     } else {
-      if (cfg.theme !== false) actions += '<button id="themeToggleBtn" class="theme-btn" aria-label="Cambiar tema"><i data-lucide="lightbulb" class="icon-bulb"></i></button>';
       if (cfg.menu) {
         const items = cfg.menu.map(function (item) {
           if (item[0] === 'divider') return '<li class="menu-divider"></li>';
@@ -194,17 +193,6 @@
             delete desktopNav.dataset.suppressClick;
           }
         }, true);
-      }
-      const themeButton = document.getElementById('themeToggleBtn');
-      if (themeButton && !themeButton.dataset.blogbazaBound) {
-        themeButton.dataset.blogbazaBound = 'true';
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        themeButton.addEventListener('click', function () {
-          const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', nextTheme);
-          localStorage.setItem('theme', nextTheme);
-        });
       }
       const kebabButton = document.getElementById('kebabBtn');
       const kebabDropdown = document.getElementById('kebabDropdown');
