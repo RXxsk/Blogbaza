@@ -868,10 +868,15 @@
       .slice(0, 70) || 'publicacion';
     const shareUrl = window.location.origin + '/share/repos/' + encodeURIComponent(repoSlug) + '?id=' + encodeURIComponent(repoId);
 
+    const shareCategory = String(item.categoria || item.category || item.categorySlug || '').trim().toLowerCase();
+    const shareText = ['emuladores', 'emulator', 'emulators'].includes(shareCategory)
+      ? 'Mira este emulador: ' + shareTitle
+      : 'Mira esta herramienta: ' + shareTitle;
+
     if (navigator.share) {
       navigator.share({
         title: shareTitle,
-        text: 'Mira esta herramienta: ' + shareTitle,
+        text: shareText,
         url: shareUrl
       }).catch(() => {});
     } else {
