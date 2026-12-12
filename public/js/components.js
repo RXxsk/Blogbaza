@@ -122,7 +122,7 @@
         actions += '<div class="dropdown-wrapper"><button id="kebabBtn" class="icon-btn" aria-label="Más opciones"><i data-lucide="more-vertical"></i></button><div id="kebabDropdown" class="dropdown-menu kebab-menu hidden"><ul>' + items + '</ul></div></div>';
       }
     }
-    const brand = cfg.admin ? '<i class="fa-brands fa-xbox logo-icon"></i>' : '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image">';
+    const brand = cfg.admin ? '<i class="fa-brands fa-xbox logo-icon"></i>' : '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
     const brandName = cfg.admin ? 'Admin' : 'Blog';
     return '<header class="navbar"><div class="nav-container"><a href="index.html" class="nav-logo"><div class="avatar-badge">' + brand + '</div><span>El Tio Baza <span class="logo-accent">' + brandName + '</span></span></a><nav class="nav-sections desktop-only">' + links + '</nav><div class="nav-actions">' + actions + '</div></div></header>';
   }
