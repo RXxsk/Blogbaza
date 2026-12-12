@@ -490,7 +490,7 @@
   function cleanNewsPreviewText(value) {
     const decoder = document.createElement('textarea');
     decoder.innerHTML = String(value ?? '');
-    return decoder.value.replace(/[▫�□]/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    return decoder.value.replace(/<br\s*\/?\s*>/gi, '\n').replace(/<\/p\s*>/gi, '\n').replace(/<[^>]*>/g, '').replace(/[▫�□]/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   }
   function normalizeNewsPreviewText(value) {
     return cleanNewsPreviewText(value).replace(/\s+/g, ' ').trim().toLocaleLowerCase();
@@ -548,13 +548,26 @@
         text: `Echa un vistazo a esta noticia: ${title}`,
         url: shareUrl
       }).catch(() => {});
-    } else {
+    } else if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(shareUrl).then(() => {
         alert(`¡Enlace copiado al portapapeles!\n${shareUrl}`);
-      }).catch(err => {
-        console.error('Error al copiar el enlace:', err);
-      });
+      }).catch(() => copyNewsPreviewFallback(shareUrl));
+    } else {
+      copyNewsPreviewFallback(shareUrl);
     }
+  }
+
+  function copyNewsPreviewFallback(value) {
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    try { document.execCommand('copy'); alert('¡Enlace copiado al portapapeles!\\n' + value); }
+    catch (error) { console.error('No se pudo copiar el enlace:', error); }
+    field.remove();
   }
 
   function escapeHTML(str) {
