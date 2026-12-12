@@ -435,14 +435,7 @@
 
 <!-- SCRIPT DE LÓGICA DE TEMA, LUCIDE Y API DE REPOS CON MODAL -->
 <script src="script.js"></script>
-<script>
-  // Constante oficial de la API de Render
-  const API_BASE_URL = 'https://rxtiobaza-data.onrender.com';
-  
-  // URL de respaldo apuntando directamente carpeta data en GitHub
-  const FALLBACK_JSON_URL = 'https://raw.githubusercontent.com/RXxsk/Blogbaza/main/data';
-
-  document.addEventListener('DOMContentLoaded', async () => {
+<script>  document.addEventListener('DOMContentLoaded', async () => {
     if (window.lucide) lucide.createIcons();
 
     const container = document.getElementById('reposContainer');
@@ -460,23 +453,9 @@
 
     // 1. CARGAR DATOS DESDE LA API DE RENDER O RESPALDO DE GITHUB
     async function fetchRepos() {
-      let reposData = [];
-
       try {
-        try {
-          // Intento 1: Servidor principal en Render
-          const response = await fetch(`${API_BASE_URL}/api/repos`);
-          if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-          reposData = await response.json();
-        } catch (err) {
-          console.warn('Render no disponible para repos, cargando respaldo desde GitHub...');
-          // Intento 2 (Respaldo): Archivo JSON estático alojado en GitHub
-          const fallbackResponse = await fetch(`${FALLBACK_JSON_URL}/repos.json`);
-          if (!fallbackResponse.ok) throw new Error('Error al cargar respaldo de GitHub');
-          reposData = await fallbackResponse.json();
-        }
-
-        allRepos = Array.isArray(reposData) ? reposData : (reposData.repos || []);
+        const result = await window.BlogbazaDataLoader.getContent('repos');
+        allRepos = result.items;
         
         renderRepos();
         updateCounters();
@@ -492,7 +471,7 @@
         }
 
       } catch (error) {
-        console.error('Error al cargar repositorios (Render y GitHub fallaron):', error);
+        console.error('Error al cargar repositorios desde Cloudflare y el respaldo JSON:', error);
         container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Error al cargar los repositorios desde el servidor o el respaldo.</p>`;
       }
     }
