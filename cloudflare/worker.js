@@ -52,6 +52,92 @@ async function listContent(db, type, limit = 100) {
   return (result.results || []).map(parseContentRow).filter(Boolean);
 }
 
+
+function validatePublicPageUrl(value) {
+  let parsed;
+  try { parsed = new URL(String(value || "").trim()); } catch { throw new Error("El enlace no es válido."); }
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password ||
+      parsed.port || !host.includes(".") || host === "localhost" ||
+      host.endsWith(".localhost") || host.endsWith(".local") ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) {
+    throw new Error("Solo se permiten enlaces web públicos HTTP o HTTPS.");
+  }
+  return parsed;
+}
+
+function decodeHtmlEntities(value) {
+  return String(value || "")
+    .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+}
+
+function getHtmlAttribute(tag, name) {
+  const escaped = name.replace(/[.*+?^{}()|[\]\\]/g, "\\async function getEmulatorCatalog() {");
+  const match = tag.match(new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"));
+  return decodeHtmlEntities(match ? (match[1] ?? match[2] ?? match[3] ?? "") : "");
+}
+
+async function extractPageImage(sourceUrl) {
+  let current = validatePublicPageUrl(sourceUrl);
+  let response;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    response = await fetch(current.toString(), {
+      redirect: "manual",
+      headers: {
+        "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
+        "User-Agent": "Mozilla/5.0 (compatible; BlogbazaImageFinder/1.0)"
+      }
+    });
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("Location");
+      if (!location || attempt === 3) throw new Error("El sitio redirige demasiadas veces.");
+      current = validatePublicPageUrl(new URL(location, current).toString());
+      continue;
+    }
+    break;
+  }
+  if (!response?.ok) throw new Error("No se pudo leer la página (HTTP " + (response?.status || "desconocido") + ").");
+  const contentType = (response.headers.get("Content-Type") || "").toLowerCase();
+  if (contentType.startsWith("image/")) return { imageUrl: current.toString(), sourceUrl: current.toString() };
+  if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
+    throw new Error("El enlace no contiene una página web compatible.");
+  }
+  const declaredLength = Number(response.headers.get("Content-Length") || 0);
+  if (declaredLength > 2 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
+  const html = await response.text();
+  if (html.length > 2 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
+
+  let image = "";
+  const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+  const priorities = ["og:image", "og:image:url", "twitter:image", "twitter:image:src"];
+  for (const property of priorities) {
+    for (const tag of metaTags) {
+      const key = getHtmlAttribute(tag, "property") || getHtmlAttribute(tag, "name");
+      if (key.toLowerCase() === property) {
+        image = getHtmlAttribute(tag, "content");
+        if (image) break;
+      }
+    }
+    if (image) break;
+  }
+  if (!image) {
+    const links = html.match(/<link\b[^>]*>/gi) || [];
+    const imageLink = links.find((tag) => /(?:^|\s)image_src(?:\s|$)/i.test(getHtmlAttribute(tag, "rel")));
+    if (imageLink) image = getHtmlAttribute(imageLink, "href");
+  }
+  if (!image) throw new Error("No encontramos una imagen Open Graph o Twitter en esa página.");
+  let imageUrl;
+  try { imageUrl = new URL(image, current).toString(); } catch { throw new Error("La página devolvió una URL de imagen no válida."); }
+  if (!["http:", "https:"].includes(new URL(imageUrl).protocol) || new URL(imageUrl).username || new URL(imageUrl).password) {
+    throw new Error("La página devolvió una URL de imagen no segura.");
+  }
+  return { imageUrl, sourceUrl: current.toString() };
+}
+
 async function getEmulatorCatalog() {
   const sourceUrl = "https://emulationrevival.github.io/api/catalog.json";
   const upstream = await fetch(sourceUrl, {
@@ -479,6 +565,19 @@ export default {
       if (path.startsWith("/api/admin/")) {
         const admin = await requireAdmin(request, env);
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
+
+        if (path === "/api/admin/extract-image" && request.method === "POST") {
+          const body = await readBody(request);
+          if (!body?.url || typeof body.url !== "string" || body.url.length > 2048) {
+            return json({ success: false, error: "Proporciona un enlace válido de hasta 2048 caracteres." }, 400);
+          }
+          try {
+            const result = await extractPageImage(body.url);
+            return json({ success: true, ...result });
+          } catch (error) {
+            return json({ success: false, error: error.message || "No se pudo extraer la imagen." }, 422);
+          }
+        }
 
         if (path === "/api/admin/emulators" && request.method === "GET") {
           const catalog = await getEmulatorCatalog();
