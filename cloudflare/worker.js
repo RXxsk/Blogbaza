@@ -107,6 +107,111 @@ async function getEmulatorCatalog() {
   };
 }
 
+const YOUTUBE_CHANNEL_ID = "UCdja-Nsn6r0PAznV1yfNLbA";
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@tiobaza/videos";
+
+function findJsonValue(source, key) {
+  const match = source.match(new RegExp('"' + key + '"\\s*:\\s*"([^"]+)"'));
+  return match ? match[1] : "";
+}
+
+function extractAssignedJson(source, variableName) {
+  const marker = variableName + " =";
+  const startAt = source.indexOf(marker);
+  if (startAt < 0) return null;
+  const start = source.indexOf("{", startAt + marker.length);
+  if (start < 0) return null;
+  let depth = 0, quoted = false, escaped = false;
+  for (let i = start; i < source.length; i++) {
+    const char = source[i];
+    if (quoted) { if (escaped) escaped = false; else if (char === "\\\\") escaped = true; else if (char === '"' ) quoted = false; continue; }
+    if (char === '"' ) quoted = true;
+    else if (char === "{") depth++;
+    else if (char === "}" && --depth === 0) { try { return JSON.parse(source.slice(start, i + 1)); } catch { return null; } }
+  }
+  return null;
+}
+
+function youtubeText(value) {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (value.simpleText) return value.simpleText;
+  if (Array.isArray(value.runs)) return value.runs.map((run) => run.text || "").join("");
+  if (value.content) return youtubeText(value.content);
+  return "";
+}
+
+function walkYoutube(value, callback) {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) { for (const entry of value) walkYoutube(entry, callback); return; }
+  callback(value);
+  for (const child of Object.values(value)) walkYoutube(child, callback);
+}
+
+function normalizeYoutubeVideos(data) {
+  const found = new Map();
+  walkYoutube(data, (node) => {
+    const renderer = node.videoRenderer || node.gridVideoRenderer;
+    if (renderer && renderer.videoId) {
+      const badges = JSON.stringify(renderer.badges || []) + JSON.stringify(renderer.thumbnailOverlays || []);
+      const live = /LIVE|EN VIVO|UPCOMING|ESTRENO/i.test(badges) || renderer.isLiveContent === true || !!renderer.upcomingEventData;
+      if (!live) {
+        const id = renderer.videoId;
+        const title = youtubeText(renderer.title) || "Video de YouTube";
+        const duration = youtubeText(renderer.lengthText || renderer.thumbnailOverlays?.[0]?.thumbnailOverlayTimeStatusRenderer?.text);
+        const published = youtubeText(renderer.publishedTimeText);
+        const thumbnail = renderer.thumbnail?.thumbnails?.slice(-1)[0]?.url || "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+        found.set(id, { id, youtubeId:id, titulo:title, title, autor:"Baza Gamer Blood", author:"Baza Gamer Blood", fecha:published, date:published, duracion:duration, duration, thumbnail, youtubeUrl:"https://www.youtube.com/watch?v=" + id, url:"https://www.youtube.com/watch?v=" + id });
+      }
+    }
+    const lockup = node.lockupViewModel;
+    if (lockup && lockup.contentId && !found.has(lockup.contentId)) {
+      const id = lockup.contentId;
+      const metadata = lockup.metadata?.lockupMetadataViewModel || {};
+      const title = youtubeText(metadata.title) || youtubeText(lockup.title) || "";
+      const details = JSON.stringify(metadata.metadata || {});
+      const thumbnail = lockup.contentImage?.thumbnailViewModel?.image?.sources?.slice(-1)[0]?.url || "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+      const durationMatch = JSON.stringify(lockup.contentImage || {}).match(/"text":"(\\d{1,2}:\\d{2}(?::\\d{2})?)"/);
+      const duration = durationMatch ? durationMatch[1] : "";
+      const publishedMatch = details.match(/\\d+\\s+(?:second|minute|hour|day|week|month|year)s? ago/i);
+      const published = publishedMatch ? publishedMatch[0] : "";
+      if (title) found.set(id, { id, youtubeId:id, titulo:title, title, autor:"Baza Gamer Blood", author:"Baza Gamer Blood", fecha:published, date:published, duracion:duration, duration, thumbnail, youtubeUrl:"https://www.youtube.com/watch?v=" + id, url:"https://www.youtube.com/watch?v=" + id });
+    }
+  });
+  return Array.from(found.values());
+}
+
+function findYoutubeContinuation(data) {
+  let token = "";
+  walkYoutube(data, (node) => {
+    if (!token && node.continuationCommand?.token) token = node.continuationCommand.token;
+    if (!token && node.nextContinuationData?.continuation) token = node.nextContinuationData.continuation;
+    if (!token && node.reloadContinuationData?.continuation) token = node.reloadContinuationData.continuation;
+  });
+  return token;
+}
+
+async function getYoutubeVideoPage(continuation) {
+  const pageResponse = await fetch(YOUTUBE_CHANNEL_URL, { headers: { "User-Agent":"Mozilla/5.0 (compatible; Blogbaza/1.0)", "Accept-Language":"es-MX,es;q=0.9,en;q=0.8" }, cf: { cacheTtl:900, cacheEverything:true } });
+  if (!pageResponse.ok) throw new Error("YouTube respondió HTTP " + pageResponse.status);
+  const html = await pageResponse.text();
+  const apiKey = findJsonValue(html, "INNERTUBE_API_KEY");
+  const clientVersion = findJsonValue(html, "INNERTUBE_CLIENT_VERSION");
+  const initialData = extractAssignedJson(html, "ytInitialData");
+  if (!apiKey || !clientVersion || !initialData) throw new Error("YouTube no entregó los datos públicos de la pestaña Videos");
+  let payload = initialData;
+  if (continuation) {
+    const context = { client: { clientName:"WEB", clientVersion, hl:"es", gl:"MX" } };
+    const response = await fetch("https://www.youtube.com/youtubei/v1/browse?key=" + encodeURIComponent(apiKey), {
+      method:"POST", headers:{ "Content-Type":"application/json", "Origin":"https://www.youtube.com", "Referer":YOUTUBE_CHANNEL_URL, "User-Agent":"Mozilla/5.0", "X-YouTube-Client-Name":"1", "X-YouTube-Client-Version":clientVersion },
+      body:JSON.stringify({ context, continuation }), cf:{ cacheTtl:900, cacheEverything:true }
+    });
+    if (!response.ok) throw new Error("La paginación de YouTube respondió HTTP " + response.status);
+    payload = await response.json();
+  }
+  return { items:normalizeYoutubeVideos(payload), continuation:findYoutubeContinuation(payload) || null, source:"youtube-public-web", channelId:YOUTUBE_CHANNEL_ID };
+}
+
 async function ensureEmulatorVisibilityTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS emulator_visibility (
     id TEXT PRIMARY KEY,
@@ -315,6 +420,12 @@ export default {
       }
 
       if (request.method === "GET") {
+        if (path === "/api/youtube/videos") {
+          const continuation = url.searchParams.get("continuation") || "";
+          if (continuation.length > 12000) return json({ success:false, error:"Token de paginación no válido" }, 400);
+          const page = await getYoutubeVideoPage(continuation);
+          return json({ success:true, ...page });
+        }
         if (path === "/api/emuladores") {
           const catalog = await getEmulatorCatalog();
           await ensureEmulatorVisibilityTable(env.DB);
