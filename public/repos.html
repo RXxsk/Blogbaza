@@ -573,25 +573,46 @@
     .repo-interaction-btn b { font-size:.75rem; }
     .repo-interaction-actions.is-modal .repo-interaction-btn { min-height:38px; padding:8px 13px; }
 
-    /* Aviso de acceso con Discord: exclusivo de Repositorios. */
-    .repo-discord-notice { position:fixed; inset:0; z-index:10020; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(5,8,18,.78); backdrop-filter:blur(7px); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .22s ease,visibility .22s ease; }
-    .repo-discord-notice.is-open { opacity:1; visibility:visible; pointer-events:auto; }
-    .repo-discord-notice-card { width:min(100%,460px); max-height:min(90vh,760px); overflow:auto; padding:28px; border:1px solid rgba(148,163,184,.2); border-radius:20px; background:var(--bg-card,#1e1e2f); color:var(--text-main,#fff); box-shadow:0 24px 70px rgba(0,0,0,.48); transform:translateY(12px) scale(.985); transition:transform .22s ease; }
-    .repo-discord-notice.is-open .repo-discord-notice-card { transform:translateY(0) scale(1); }
-    .repo-discord-notice-icon { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 16px; border-radius:17px; background:#5865f2; color:#fff; }
-    .repo-discord-notice-icon svg { width:34px; height:34px; }
-    .repo-discord-notice h2 { margin:0 0 10px; text-align:center; font-size:1.35rem; line-height:1.25; }
-    .repo-discord-notice-intro { margin:0 0 20px; color:var(--text-secondary,#aaa); text-align:center; line-height:1.55; font-size:.94rem; }
-    .repo-discord-notice-list { display:grid; gap:11px; margin:0 0 20px; padding:15px; list-style:none; border:1px solid var(--border-color,#333); border-radius:13px; background:var(--bg-surface,rgba(255,255,255,.035)); }
-    .repo-discord-notice-list li { display:flex; align-items:flex-start; gap:10px; color:var(--text-secondary,#bbb); font-size:.88rem; line-height:1.45; }
-    .repo-discord-notice-list svg { width:17px; height:17px; flex:0 0 17px; margin-top:1px; color:#35c98a; }
-    .repo-discord-notice-foot { margin:0 0 20px; color:var(--text-muted,#999); font-size:.8rem; line-height:1.5; text-align:center; }
-    .repo-discord-notice-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .repo-discord-notice-actions button { min-height:44px; border-radius:10px; padding:10px 14px; font:inherit; font-weight:700; cursor:pointer; transition:filter .18s ease,transform .18s ease; }
-    .repo-discord-notice-login { border:1px solid #5865f2; background:#5865f2; color:#fff; }
-    .repo-discord-notice-dismiss { border:1px solid var(--border-color,#444); background:transparent; color:var(--text-main,#fff); }
-    .repo-discord-notice-actions button:hover { filter:brightness(1.08); transform:translateY(-1px); }
-    @media (max-width:480px) { .repo-discord-notice-card { padding:23px 18px; border-radius:17px; } .repo-discord-notice-actions { grid-template-columns:1fr; } }
+    /* Aviso Discord flotante: no bloquea ni oscurece el contenido de la página. */
+    .repo-discord-notice { position:fixed; inset:auto 24px 24px auto; z-index:10020; display:block; width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
+    .repo-discord-notice.is-open { opacity:1; visibility:visible; pointer-events:none; transform:translateY(0) scale(1); }
+    .repo-discord-notice-card { position:relative; width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:27px 25px 23px; border:1px solid rgba(88,101,242,.55); border-radius:18px; background:linear-gradient(155deg,#22264b 0%,#1b1d32 38%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 16px 48px rgba(0,0,0,.42),0 0 0 1px rgba(88,101,242,.12); pointer-events:auto; }
+    .repo-discord-notice-card::before { content:""; position:absolute; inset:0 0 auto; height:5px; border-radius:18px 18px 0 0; background:linear-gradient(90deg,#5865f2,#7289da,#8b9bff); }
+    .repo-discord-notice-icon { width:54px; height:54px; display:grid; place-items:center; margin:0 auto 14px; border-radius:16px; background:#5865f2; color:#fff; box-shadow:0 7px 22px rgba(88,101,242,.3); }
+    .repo-discord-notice-icon svg { width:32px; height:32px; }
+    .repo-discord-notice h2 { margin:0 0 9px; text-align:center; font-size:1.28rem; line-height:1.25; letter-spacing:-.02em; }
+    .repo-discord-notice-intro { margin:0 0 17px; color:#c9ccef; text-align:center; line-height:1.5; font-size:.9rem; }
+    .repo-discord-notice-list { display:grid; gap:10px; margin:0 0 16px; padding:14px; list-style:none; border:1px solid rgba(148,163,255,.2); border-radius:12px; background:rgba(9,12,32,.32); }
+    .repo-discord-notice-list li { display:flex; align-items:flex-start; gap:9px; color:#e0e2f5; font-size:.84rem; line-height:1.42; }
+    .repo-discord-notice-list svg { width:17px; height:17px; flex:0 0 17px; margin-top:1px; color:#7ee0b2; }
+    .repo-discord-notice-foot { margin:0 0 17px; color:#aeb4d8; font-size:.77rem; line-height:1.45; text-align:center; }
+    .repo-discord-notice-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .repo-discord-notice-actions button { min-width:0; min-height:43px; border-radius:10px; padding:10px 13px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; transition:filter .18s ease,transform .18s ease,background .18s ease; }
+    .repo-discord-notice-login { border:1px solid #5865f2; background:#5865f2; color:#fff; box-shadow:0 5px 14px rgba(88,101,242,.22); }
+    .repo-discord-notice-dismiss { border:1px solid rgba(174,180,216,.35); background:rgba(255,255,255,.045); color:#e6e8fa; }
+    .repo-discord-notice-actions button:hover { filter:brightness(1.1); transform:translateY(-1px); }
+    @media (max-width:600px) {
+      .repo-discord-notice { inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px; width:auto; max-height:calc(100dvh - 24px); }
+      .repo-discord-notice-card { max-height:calc(100dvh - 24px - env(safe-area-inset-bottom)); padding:23px 17px 17px; border-radius:16px; }
+      .repo-discord-notice-card::before { border-radius:16px 16px 0 0; }
+      .repo-discord-notice-icon { width:46px; height:46px; margin-bottom:11px; border-radius:14px; }
+      .repo-discord-notice-icon svg { width:28px; height:28px; }
+      .repo-discord-notice h2 { font-size:1.12rem; }
+      .repo-discord-notice-intro { font-size:.84rem; margin-bottom:13px; }
+      .repo-discord-notice-list { gap:8px; padding:11px; margin-bottom:12px; }
+      .repo-discord-notice-list li { font-size:.78rem; gap:8px; }
+      .repo-discord-notice-foot { font-size:.73rem; margin-bottom:13px; }
+      .repo-discord-notice-actions { grid-template-columns:1fr 1fr; gap:8px; }
+      .repo-discord-notice-actions button { min-height:42px; padding:9px 8px; font-size:.82rem; }
+    }
+    @media (max-width:360px) {
+      .repo-discord-notice { inset-inline:8px; }
+      .repo-discord-notice-card { padding-inline:13px; }
+      .repo-discord-notice-actions { grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .repo-discord-notice,.repo-discord-notice-card,.repo-discord-notice-actions button { transition:none; }
+    }
   </style>
 </head>
 <body>
@@ -681,7 +702,7 @@
   </div>
 
   <!-- Aviso de inicio de sesión: solo se muestra al intentar una acción protegida. -->
-  <div class="repo-discord-notice" id="repoDiscordNotice" role="dialog" aria-modal="true" aria-labelledby="repoDiscordNoticeTitle" aria-hidden="true">
+  <div class="repo-discord-notice" id="repoDiscordNotice" role="dialog" aria-modal="false" aria-labelledby="repoDiscordNoticeTitle" aria-hidden="true">
     <div class="repo-discord-notice-card">
       <div class="repo-discord-notice-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.73 5.1A18.9 18.9 0 0 0 15.1 3.67l-.57 1.16a17.4 17.4 0 0 0-5.06 0L8.9 3.67A18.8 18.8 0 0 0 4.27 5.1C1.34 9.45.55 13.7.95 17.9a18.9 18.9 0 0 0 5.68 2.87l1.22-1.98c-.67-.25-1.31-.57-1.91-.94l.47-.37c3.68 1.7 7.67 1.7 11.31 0l.48.37c-.6.37-1.24.69-1.91.94l1.22 1.98a18.8 18.8 0 0 0 5.68-2.87c.47-4.87-.8-9.08-3.46-12.8ZM8.55 14.7c-.7 0-1.27-.65-1.27-1.45s.56-1.45 1.27-1.45 1.28.65 1.28 1.45-.57 1.45-1.28 1.45Zm6.9 0c-.7 0-1.28-.65-1.28-1.45s.57-1.45 1.28-1.45 1.27.65 1.27 1.45-.56 1.45-1.27 1.45Z"/></svg>
