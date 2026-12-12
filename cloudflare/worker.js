@@ -154,7 +154,8 @@ function normalizeYoutubeVideos(data) {
     const renderer = node.videoRenderer || node.gridVideoRenderer;
     if (renderer && renderer.videoId) {
       const badges = JSON.stringify(renderer.badges || []) + JSON.stringify(renderer.thumbnailOverlays || []);
-      const liveMetadata = youtubeText(renderer.publishedTimeText) + " " + youtubeText(renderer.badge?.label);\n      const live = /LIVE|EN VIVO|UPCOMING|ESTRENO/i.test(badges) || /STREAMED|TRANSMITID[OA]|EMITID[OA]\\s+EN DIRECTO|TRANSMISIÓN EN DIRECTO/i.test(liveMetadata) || renderer.isLiveContent === true || !!renderer.upcomingEventData;
+      const liveMetadata = youtubeText(renderer.publishedTimeText) + " " + youtubeText(renderer.badge?.label);
+      const live = /LIVE|EN VIVO|UPCOMING|ESTRENO/i.test(badges) || /STREAMED|TRANSMITID[OA]|EMITID[OA]\s+EN DIRECTO|TRANSMISIÓN EN DIRECTO/i.test(liveMetadata) || renderer.isLiveContent === true || !!renderer.upcomingEventData;
       if (!live) {
         const id = renderer.videoId;
         const title = youtubeText(renderer.title) || "Video de YouTube";
