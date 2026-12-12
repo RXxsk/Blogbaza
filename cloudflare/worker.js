@@ -1244,11 +1244,22 @@ async function syncNewsSource(db, source, options = {}) {
             try {
               const existingPayload = JSON.parse(existingRow.payload_json);
               const isInfoXbox = String(handle || "").toLowerCase() === "infoxbox_";
+              const isRss = source.platform === "rss";
               const splitText = isInfoXbox ? splitInfoXboxPostText(item.text) : null;
-              const sourceTitle = (splitText?.title || item.text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim()) || "Publicación de @" + handle;
+              const sourceTitle = (isRss ? item.rssTitle : splitText?.title) || item.text.replace(/https?:\/\S+/g, "").replace(/\s+/g, " ").trim() || "Publicación de @" + handle;
               const legacyTitle = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
               const currentTitle = String(existingPayload.titulo || existingPayload.title || existingRow.title || "").trim();
               let changed = false;
+              const isLegacyRssTitle = isRss && item.rssTitle && (
+                !currentTitle || currentTitle === item.text.trim() ||
+                currentTitle === item.text.replace(/\s+/g, " ").trim() ||
+                currentTitle === legacyTitle
+              );
+              if (isLegacyRssTitle) {
+                existingPayload.titulo = item.rssTitle;
+                existingPayload.title = item.rssTitle;
+                changed = true;
+              }
               const legacyFullTextTitle = item.text.replace(/\s+/g, " ").trim();
               const isLegacyInfoXboxTitle = isInfoXbox && (
                 currentTitle === legacyTitle || currentTitle === legacyFullTextTitle || currentTitle === item.text.trim()
