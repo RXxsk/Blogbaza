@@ -460,7 +460,11 @@
       box-sizing:border-box;
     }
     .home-page .home-repo-download {background:var(--primary-green,#107c10);color:#fff;border:1px solid var(--primary-green,#107c10);}
-    .home-page .home-repo-official {background:rgba(16,124,16,.12);color:var(--primary-green,#107c10);border:1px solid rgba(16,124,16,.3);}
+    .home-page .home-repo-official,
+    .home-page .home-repo-official:link,
+    .home-page .home-repo-official:visited,
+    .home-page .home-repo-official:hover,
+    .home-page .home-repo-official:active {background:rgba(255,255,255,.055);color:var(--text-primary,#f3f4f6) !important;border:1px solid rgba(255,255,255,.16);text-decoration:none;}
     .home-page .source-app-name {
       white-space:normal; overflow-wrap:anywhere; line-height:1.35;
       font-size:.96rem; font-weight:750; letter-spacing:-.01em;
@@ -1047,7 +1051,9 @@
 
       const title = item.titulo || item.title || 'Sin título';
       const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
-      const extendedDesc = item.extendedDesc || item.content || desc;
+      const extendedDesc = item.extendedDesc || item.content || '';
+      const normalizeDescription = value => String(value || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+      const showExtendedDesc = extendedDesc && normalizeDescription(extendedDesc) !== normalizeDescription(desc);
       const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
       const logo = item.logoUrl || item.avatar || item.logo || '';
       const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
@@ -1102,7 +1108,7 @@
           <button type="button" id="homeRepoShareButton" style="flex-shrink:0;color:#107C10;font-size:13px;font-weight:600;padding:8px 12px;border-radius:12px;background:rgba(16,124,16,.12);border:1px solid rgba(16,124,16,.25);cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="share-2"></i> Compartir</button>
         </div>
         <p style="margin:0 0 15px;color:var(--text-secondary);font-size:.9rem;line-height:1.5;">${escapeHTML(desc)}</p>
-        <div style="margin-bottom:24px;color:var(--text-main);line-height:1.6;font-size:.95rem;overflow-wrap:anywhere;">${escapeHTML(extendedDesc).replace(/\\n/g, '<br>')}</div>
+        ${showExtendedDesc ? '<div style="margin-bottom:24px;color:var(--text-main);line-height:1.6;font-size:.95rem;overflow-wrap:anywhere;">' + escapeHTML(extendedDesc).replace(/\\n/g, '<br>') + '</div>' : ''}
         ${emulatorMeta}
         ${actionLinks ? '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-color,#333);padding-top:18px;">' + actionLinks + '</div>' : ''}
       `;
