@@ -526,6 +526,20 @@
       }
     }
 
+    /* Animación aislada para la rotación automática de Últimas Noticias. */
+    #homeNoticiasContainer.home-news-animate .news-3d-card {
+      animation: homeNewsCardEnter .55s cubic-bezier(.2,.7,.2,1) both;
+    }
+    #homeNoticiasContainer.home-news-animate .news-3d-card:nth-child(2) { animation-delay: .09s; }
+    #homeNoticiasContainer.home-news-animate .news-3d-card:nth-child(3) { animation-delay: .18s; }
+    @keyframes homeNewsCardEnter {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #homeNoticiasContainer.home-news-animate .news-3d-card { animation: none; }
+    }
+
     /* Presentación responsive de Últimas Noticias: tarjetas uniformes y legibles. */
     #homeNoticiasContainer.news-3d-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1249,6 +1263,8 @@
 
     // Variable global segura para almacenar las noticias cargadas
     let globalNoticiasList = [];
+    let homeNewsRotationTimer = null;
+    let homeNewsRotationIndex = 0;
 
     // Inicialización de íconos de Lucide
     document.addEventListener('DOMContentLoaded', () => {
@@ -1358,6 +1374,54 @@
       return 'Hace ' + elapsedYears + (elapsedYears === 1 ? ' año' : ' años');
     }
 
+    // Renderiza un grupo de tres noticias sin alterar el resto de la página.
+    function renderHomeNewsBatch(startIndex, animate = true) {
+      const container = document.getElementById('homeNoticiasContainer');
+      const total = globalNoticiasList.length;
+      if (!container || !total) return;
+
+      const batch = Array.from({ length: Math.min(3, total) }, (_, offset) => {
+        const index = (startIndex + offset) % total;
+        return { item: globalNoticiasList[index], index };
+      });
+
+      container.innerHTML = batch.map(({ item, index }) => {
+        const title = item.titulo || item.title || 'Sin título';
+        const subtitle = item.subtitulo || item.descripcion || item.summary || 'Sin descripción disponible...';
+        const cover = item.coverUrl || item.image || item.imagen || 'blogpre.jpg';
+        const category = item.categoria || item.category || 'Noticia';
+        const author = item.autor || item.author || 'El Tío Baza';
+        const publishedDate = getHomeNewsPublishedDate(item.fecha || item.date || item.createdAt || item.timestamp);
+        const date = publishedDate ? formatHomeNewsTimeAgo(publishedDate) : 'Reciente';
+
+        return `
+          <div class="news-3d-card" onclick="openNewsByIndex(${index})">
+            <div class="news-3d-media">
+              <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" loading="lazy" onerror="this.onerror=null;this.closest('.news-3d-media').classList.add('media-fallback');this.remove();">
+              <div style="position: absolute; top: 10px; left: 10px;">
+                <span style="background: rgba(16,124,16,0.85); backdrop-filter: blur(4px); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">${escapeHTML(category)}</span>
+              </div>
+            </div>
+            <div class="news-3d-content">
+              <h3 style="margin: 0; font-size: 1.05rem; color: #fff; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escapeHTML(title)}</h3>
+              <p style="margin: 0; font-size: 0.83rem; color: var(--text-secondary); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${String(subtitle).replace(/<[^>]*>?/gm, '')}</p>
+              <div class="news-3d-meta">
+                <span><i data-lucide="user" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${escapeHTML(author)}</span>
+                <span><i data-lucide="calendar" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${date}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (animate) {
+        container.classList.remove('home-news-animate');
+        void container.offsetWidth;
+        container.classList.add('home-news-animate');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
     // Cargar dinámicamente Noticias, Destacados, Fuentes (Repositorios) y Carrusel de Videos
     async function loadHomeDynamicSections() {
       try {
@@ -1370,38 +1434,21 @@
             
             // Guardamos en la variable global de forma segura
             globalNoticiasList = noticiasList;
-            const latestNoticias = noticiasList.slice(0, 3);
+            if (homeNewsRotationTimer) {
+              clearInterval(homeNewsRotationTimer);
+              homeNewsRotationTimer = null;
+            }
+            homeNewsRotationIndex = 0;
 
-            if (latestNoticias.length > 0 && noticiasContainer) {
-              noticiasContainer.innerHTML = latestNoticias.map((item, idx) => {
-                const title = item.titulo || item.title || 'Sin título';
-                const subtitle = item.subtitulo || item.descripcion || item.summary || 'Sin descripción disponible...';
-                const cover = item.coverUrl || item.image || item.imagen || 'blogpre.jpg';
-                const category = item.categoria || item.category || 'Noticia';
-                const author = item.autor || item.author || 'El Tío Baza';
-                const publishedDate = getHomeNewsPublishedDate(item.fecha || item.date || item.createdAt || item.timestamp);
-                const date = publishedDate ? formatHomeNewsTimeAgo(publishedDate) : 'Reciente';
+            if (noticiasList.length > 0 && noticiasContainer) {
+              renderHomeNewsBatch(homeNewsRotationIndex, false);
 
-                return `
-                  <div class="news-3d-card" onclick="openNewsByIndex(${idx})">
-                    <div class="news-3d-media">
-                      <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" loading="lazy" onerror="this.onerror=null;this.closest('.news-3d-media').classList.add('media-fallback');this.remove();">
-                      <div style="position: absolute; top: 10px; left: 10px;">
-                        <span style="background: rgba(16,124,16,0.85); backdrop-filter: blur(4px); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">${category}</span>
-                      </div>
-                    </div>
-                    <div class="news-3d-content">
-                      <h3 style="margin: 0; font-size: 1.05rem; color: #fff; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escapeHTML(title)}</h3>
-                      <p style="margin: 0; font-size: 0.83rem; color: var(--text-secondary); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${subtitle.replace(/<[^>]*>?/gm, '')}</p>
-                      <div class="news-3d-meta">
-                        <span><i data-lucide="user" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${author}</span>
-                        <span><i data-lucide="calendar" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${date}</span>
-                      </div>
-                    </div>
-                  </div>
-                `;
-              }).join('');
-              if (window.lucide) lucide.createIcons();
+              if (noticiasList.length > 3) {
+                homeNewsRotationTimer = setInterval(() => {
+                  homeNewsRotationIndex = (homeNewsRotationIndex + 3) % globalNoticiasList.length;
+                  renderHomeNewsBatch(homeNewsRotationIndex, true);
+                }, 5000);
+              }
             } else if (noticiasContainer) {
               noticiasContainer.innerHTML = '<p style="color: var(--text-secondary);">No hay noticias disponibles.</p>';
             }
