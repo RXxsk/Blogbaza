@@ -1335,6 +1335,34 @@ async function syncNewsSource(db, source, options = {}) {
                 existingPayload.content = item.text;
                 changed = true;
               }
+              if (isRss && existingPayload.sourcePlatform === "rss" && item.rssTitle) {
+                const cleanTitle = String(item.rssTitle).trim();
+                const cleanDescription = String(item.rssDescription || "").trim();
+                if (existingPayload.titulo !== cleanTitle || existingPayload.title !== cleanTitle) {
+                  existingPayload.titulo = cleanTitle;
+                  existingPayload.title = cleanTitle;
+                  changed = true;
+                }
+                if (existingPayload.rssTitle !== cleanTitle || existingPayload.newsTitle !== cleanTitle) {
+                  existingPayload.rssTitle = cleanTitle;
+                  existingPayload.newsTitle = cleanTitle;
+                  changed = true;
+                }
+                if (existingPayload.newsDescription !== cleanDescription ||
+                    existingPayload.full_text !== cleanDescription ||
+                    existingPayload.subtitulo !== cleanDescription ||
+                    existingPayload.contenido !== cleanDescription ||
+                    existingPayload.content !== cleanDescription ||
+                    existingPayload.description !== cleanDescription) {
+                  existingPayload.newsDescription = cleanDescription;
+                  existingPayload.full_text = cleanDescription;
+                  existingPayload.subtitulo = cleanDescription;
+                  existingPayload.contenido = cleanDescription;
+                  existingPayload.content = cleanDescription;
+                  existingPayload.description = cleanDescription;
+                  changed = true;
+                }
+              }
               if (existingPayload.sourcePlatform === "x" && item.sourceMedia.length) {
                 if (JSON.stringify(existingPayload.sourceMedia || []) !== JSON.stringify(item.sourceMedia)) {
                   existingPayload.sourceMedia = item.sourceMedia;
