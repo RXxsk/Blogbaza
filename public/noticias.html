@@ -813,13 +813,6 @@
     requestAnimationFrame(() => back?.focus({preventScroll:true}));
   }
 
-  function createNewsShareSlug(title) {
-    return String(title || 'noticia')
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase().replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '').slice(0, 64).replace(/-+$/g, '') || 'noticia';
-  }
-
   function shareNewsById(newsId, title) {
     if (!newsId) {
       console.warn('No se puede compartir esta noticia porque no tiene un ID.');
@@ -829,7 +822,6 @@
     sharePage.search = '';
     sharePage.hash = '';
     sharePage.searchParams.set('id', String(newsId));
-    sharePage.searchParams.set('titulo', createNewsShareSlug(title));
     const shareUrl = sharePage.href;
 
     if (navigator.share) {
