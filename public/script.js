@@ -4,7 +4,7 @@
  */
 
 // 🌐 URL Base de tu backend en Render
-const API_URL = 'https://tiobaza-backend.onrender.com';
+const API_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
 
 document.addEventListener('DOMContentLoaded', () => {
   // Inicialización de la UI base
