@@ -457,6 +457,19 @@
         justify-content: center;
       }
     }
+
+    /* Interacciones de repositorios: estilos locales, sin alterar los botones existentes. */
+    .repo-interaction-actions { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .repo-interaction-actions.is-modal { display:flex; width:100%; margin:0 0 16px; }
+    .repo-interaction-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:6px 10px; border:1px solid var(--border-color,#333); border-radius:9px; background:var(--bg-surface,rgba(255,255,255,.04)); color:var(--text-secondary,#aaa); font:600 .78rem inherit; cursor:pointer; transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease; }
+    .repo-interaction-btn svg { width:15px; height:15px; }
+    .repo-interaction-btn:hover:not(:disabled) { transform:translateY(-1px); border-color:var(--primary-green,#107c10); color:var(--text-main,#fff); }
+    .repo-heart-btn.is-active { color:#ef476f; border-color:rgba(239,71,111,.45); background:rgba(239,71,111,.09); }
+    .repo-heart-btn.is-active svg { fill:currentColor; }
+    .repo-vote-btn.is-active { color:var(--primary-green,#107c10); }
+    .repo-interaction-btn:disabled { opacity:.7; cursor:default; }
+    .repo-interaction-btn b { font-size:.75rem; }
+    .repo-interaction-actions.is-modal .repo-interaction-btn { min-height:38px; padding:8px 13px; }
   </style>
 </head>
 <body>
@@ -500,6 +513,9 @@
       </div>
 
       <div class="filter-bar" id="filterBar">
+        <button class="filter-btn" data-filter="popular">
+          <i data-lucide="trending-up"></i> Populares <span class="filter-count" id="countPopular">0</span>
+        </button>
         <button class="filter-btn active" data-filter="all">
           <i data-lucide="grid"></i> Todos <span class="filter-count" id="countAll">0</span>
         </button>
@@ -566,6 +582,93 @@
     let allRepos = [];
     let currentFilter = 'all';
     let currentViewStyle = 'apps'; // 'apps' o 'compact'
+    let repoInteractions = Object.create(null);
+
+    function getRepoInteractionId(item) {
+      return String(item?._id || item?.id || item?.appId || '').trim();
+    }
+
+    function renderRepoInteractionActions(item, modalMode = false) {
+      const id = getRepoInteractionId(item);
+      const state = repoInteractions[id] || { hearts: 0, votes: 0, hearted: false, voted: false };
+      const cls = modalMode ? 'repo-interaction-actions is-modal' : 'repo-interaction-actions';
+      return `<div class="${cls}" data-interaction-id="${id}">
+        <button type="button" class="repo-interaction-btn repo-heart-btn ${state.hearted ? 'is-active' : ''}" data-repo-action="heart" data-repo-id="${id}" aria-pressed="${state.hearted}" ${id ? '' : 'disabled'}>
+          <i data-lucide="heart"></i><span>${state.hearts}</span>
+        </button>
+        <button type="button" class="repo-interaction-btn repo-vote-btn ${state.voted ? 'is-active' : ''}" data-repo-action="vote" data-repo-id="${id}" aria-pressed="${state.voted}" ${!id || state.voted ? 'disabled' : ''}>
+          <i data-lucide="thumbs-up"></i><span>${state.voted ? 'Votado' : 'Votar'}</span><b>${state.votes}</b>
+        </button>
+      </div>`;
+    }
+
+    async function loadRepoInteractions() {
+      const ids = [...new Set(allRepos.map(getRepoInteractionId).filter(Boolean))];
+      for (let offset = 0; offset < ids.length; offset += 80) {
+        const batch = ids.slice(offset, offset + 80);
+        try {
+          const response = await fetch('/api/repos/interactions?ids=' + encodeURIComponent(batch.join(',')), {
+            credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' }
+          });
+          if (!response.ok) continue;
+          const payload = await response.json();
+          if (payload.success && payload.interactions) Object.assign(repoInteractions, payload.interactions);
+        } catch (error) {
+          console.warn('No se pudieron cargar las interacciones de repositorios:', error);
+        }
+      }
+      renderRepos();
+    }
+
+    function bindRepoInteractionButtons(root) {
+      if (!root) return;
+      root.querySelectorAll('[data-repo-action]').forEach(button => {
+        if (button.dataset.interactionBound === 'true') return;
+        button.dataset.interactionBound = 'true';
+        button.addEventListener('click', async event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const repoId = button.dataset.repoId;
+          const action = button.dataset.repoAction;
+          if (!repoId || button.disabled) return;
+          button.disabled = true;
+          try {
+            const response = await fetch('/api/repos/interactions/' + action, {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ repoId })
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (response.status === 401 || payload.code === 'AUTH_REQUIRED') {
+              alert('Inicia sesión con Discord para participar.');
+              window.location.href = '/api/auth/discord/start';
+              return;
+            }
+            if (!response.ok) {
+              if (payload.code === 'ALREADY_VOTED') {
+                repoInteractions[repoId] = { ...(repoInteractions[repoId] || {}), voted: true };
+                alert(payload.error || 'Ya has votado por este repositorio.');
+              } else {
+                alert(payload.error || 'No se pudo guardar tu interacción.');
+              }
+            } else if (action === 'heart') {
+              repoInteractions[repoId] = { ...(repoInteractions[repoId] || {}), hearts: payload.hearts, hearted: payload.hearted };
+            } else {
+              repoInteractions[repoId] = { ...(repoInteractions[repoId] || {}), votes: payload.votes, voted: true };
+            }
+            renderRepos();
+            if (modal.classList.contains('active') && window.currentActiveRepo &&
+                getRepoInteractionId(window.currentActiveRepo) === repoId) openModal(window.currentActiveRepo);
+          } catch (error) {
+            console.error('Error al guardar interacción:', error);
+            alert('No se pudo conectar con el servidor. Inténtalo de nuevo.');
+          } finally {
+            button.disabled = false;
+          }
+        });
+      });
+    }
+
 
     // 1. CARGAR DATOS DESDE LA API DE RENDER O RESPALDO DE GITHUB
     async function fetchRepos() {
@@ -601,6 +704,7 @@
 
         renderRepos();
         updateCounters();
+        loadRepoInteractions();
 
         // Verificar si la URL trae un ID para abrir la previsualización automáticamente
         const urlParams = new URLSearchParams(window.location.search);
@@ -629,11 +733,13 @@
         const title = (item.titulo || item.title || '').toLowerCase();
         const excerpt = (item.descripcion || item.excerpt || '').toLowerCase();
 
-        const matchesCategory = (currentFilter === 'all' || category === currentFilter);
+        const matchesCategory = (currentFilter === 'all' || currentFilter === 'popular' || category === currentFilter);
         const matchesQuery = (title.includes(query) || excerpt.includes(query));
-
         return matchesCategory && matchesQuery;
-      });
+      }).filter(item => currentFilter !== 'popular' || (repoInteractions[getRepoInteractionId(item)]?.votes || 0) > 0)
+        .sort((a, b) => currentFilter === 'popular'
+          ? (repoInteractions[getRepoInteractionId(b)]?.votes || 0) - (repoInteractions[getRepoInteractionId(a)]?.votes || 0)
+          : 0);
 
       if (filtered.length === 0) {
         container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px 0;">No se encontraron repositorios disponibles.</p>`;
@@ -673,6 +779,7 @@
                 </div>
               </div>
               <div class="post-footer" onclick="event.stopPropagation()">
+                ${renderRepoInteractionActions(item)}
                 ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" title="Sitio Oficial"><i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Sitio</a>` : ''}
                 ${hasDownload ? `<a href="${rawDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener">Descargar <i data-lucide="download" style="width: 14px; height: 14px;"></i></a>` : ''}
               </div>
@@ -693,6 +800,7 @@
                 <p class="post-excerpt" style="font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);">${desc}</p>
               </div>
               <div class="post-footer" onclick="event.stopPropagation()">
+                ${renderRepoInteractionActions(item)}
                 <span class="read-time" style="font-size: 0.8rem; color: var(--text-muted);"><i data-lucide="hard-drive" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${sizeOrBadge}</span>
                 <div style="display: flex; gap: 8px; align-items: center;">
                   ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" title="Sitio Oficial"><i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Sitio</a>` : ''}
@@ -705,6 +813,7 @@
       }).join('');
 
       if (window.lucide) lucide.createIcons();
+      bindRepoInteractionButtons(container);
       clearBtn.classList.toggle('hidden', query === '');
       document.getElementById('resultsCount').textContent = `Se encontraron ${filtered.length} herramientas`;
 
@@ -788,6 +897,7 @@
             Compartir
           </button>
         </div>
+        ${renderRepoInteractionActions(item, true)}
         <div class="repo-modal-description" style="margin-bottom: 24px; color: var(--text-main); line-height: 1.6; font-size: 0.95rem;">
           <p>${extendedDesc.replace(/\n/g, '<br>')}</p>
         </div>
@@ -800,6 +910,7 @@
       `;
 
       if (window.lucide) lucide.createIcons();
+      bindRepoInteractionButtons(modalBody);
       modal.classList.add('active');
     }
 
@@ -815,6 +926,8 @@
     // 4. ACTUALIZAR CONTADORES DE LOS BOTONES DE FILTRO
     function updateCounters() {
       document.getElementById('countAll').textContent = allRepos.length;
+      const popularCount = allRepos.filter(item => (repoInteractions[getRepoInteractionId(item)]?.votes || 0) > 0).length;
+      document.getElementById('countPopular').textContent = popularCount;
       document.getElementById('countXbox').textContent = allRepos.filter(i => (i.categoria || i.category) === 'xbox').length;
       document.getElementById('countScripts').textContent = allRepos.filter(i => (i.categoria || i.category) === 'scripts').length;
       document.getElementById('countUtils').textContent = allRepos.filter(i => (i.categoria || i.category) === 'utilidades').length;
