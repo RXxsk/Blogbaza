@@ -576,6 +576,33 @@
     /* Aviso Discord flotante: no bloquea ni oscurece el contenido de la página. */
     .repo-discord-notice { position:fixed; inset:auto 24px 24px auto; z-index:10020; display:block; width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
     .repo-discord-notice.is-open { opacity:1; visibility:visible; pointer-events:none; transform:translateY(0) scale(1); }
+    /* Oculta la barra gris del aviso sin quitar el desplazamiento en pantallas pequeñas. */
+    .repo-discord-notice-card { scrollbar-width:none; -ms-overflow-style:none; }
+    .repo-discord-notice-card::-webkit-scrollbar { display:none; width:0; height:0; }
+    .repo-discord-notice.is-intro .repo-discord-notice-card > :not(.repo-discord-notice-icon) { opacity:0; visibility:hidden; }
+    .repo-discord-notice-card > :not(.repo-discord-notice-icon) { transition:opacity .22s ease; }
+    .repo-discord-notice.is-intro .repo-discord-notice-icon { animation:repoDiscordLogoIntro .68s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes repoDiscordLogoIntro {
+      0% { opacity:0; transform:translateY(10px) scale(.45) rotate(-18deg); filter:blur(5px); }
+      55% { opacity:1; transform:translateY(-3px) scale(1.12) rotate(5deg); filter:blur(0); }
+      78% { transform:translateY(1px) scale(.96) rotate(-2deg); }
+      100% { opacity:1; transform:translateY(0) scale(1) rotate(0); }
+    }
+    .repo-interaction-btn.is-loading { pointer-events:none; animation:repoActionPulse .85s ease-in-out infinite alternate; }
+    .repo-interaction-btn.is-loading svg { animation:repoActionIcon .65s ease-in-out infinite alternate; }
+    .repo-heart-btn.is-loading svg { color:#ef476f; }
+    .repo-vote-btn.is-loading svg { color:#7289ff; }
+    .repo-interaction-btn.is-confirmed { animation:repoActionPop .34s ease-out; }
+    @keyframes repoActionPulse { from { box-shadow:0 0 0 0 rgba(114,137,218,0); } to { box-shadow:0 0 0 4px rgba(114,137,218,.16); } }
+    @keyframes repoActionIcon { from { transform:scale(.88); } to { transform:scale(1.18); } }
+    @keyframes repoActionPop { 0% { transform:scale(.88); } 65% { transform:scale(1.12); } 100% { transform:scale(1); } }
+    @media (prefers-reduced-motion:reduce) {
+      .repo-discord-notice.is-intro .repo-discord-notice-icon,
+      .repo-interaction-btn.is-loading,
+      .repo-interaction-btn.is-loading svg,
+      .repo-interaction-btn.is-confirmed { animation:none !important; }
+      .repo-discord-notice-card > :not(.repo-discord-notice-icon) { transition:none; }
+    }
     .repo-discord-notice-card { position:relative; width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:27px 25px 23px; border:1px solid rgba(88,101,242,.55); border-radius:18px; background:linear-gradient(155deg,#22264b 0%,#1b1d32 38%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 16px 48px rgba(0,0,0,.42),0 0 0 1px rgba(88,101,242,.12); pointer-events:auto; }
     .repo-discord-notice-card::before { content:""; position:absolute; inset:0 0 auto; height:5px; border-radius:18px 18px 0 0; background:linear-gradient(90deg,#5865f2,#7289da,#8b9bff); }
     .repo-discord-notice-icon { width:54px; height:54px; display:grid; place-items:center; margin:0 auto 14px; border-radius:16px; background:#5865f2; color:#fff; box-shadow:0 7px 22px rgba(88,101,242,.3); }
@@ -754,14 +781,21 @@
 
     function closeDiscordNotice() {
       if (!discordNotice) return;
-      discordNotice.classList.remove('is-open');
+      discordNotice.classList.remove('is-open', 'is-intro');
+      if (discordNoticeIntroTimer) { clearTimeout(discordNoticeIntroTimer); discordNoticeIntroTimer = null; }
       discordNotice.setAttribute('aria-hidden', 'true');
     }
+    let discordNoticeIntroTimer = null;
     function openDiscordNotice() {
       if (!discordNotice) return;
-      discordNotice.classList.add('is-open');
+      if (discordNoticeIntroTimer) clearTimeout(discordNoticeIntroTimer);
+      discordNotice.classList.add('is-open', 'is-intro');
       discordNotice.setAttribute('aria-hidden', 'false');
-      if (discordNoticeDismiss) discordNoticeDismiss.focus();
+      discordNoticeIntroTimer = setTimeout(() => {
+        discordNotice.classList.remove('is-intro');
+        discordNoticeIntroTimer = null;
+        if (discordNoticeDismiss) discordNoticeDismiss.focus();
+      }, 720);
     }
     if (discordNoticeLogin) discordNoticeLogin.addEventListener('click', function () {
       window.location.href = '/api/auth/discord/start';
@@ -825,6 +859,8 @@
           const action = button.dataset.repoAction;
           if (!repoId || button.disabled) return;
           button.disabled = true;
+          button.classList.remove('is-confirmed');
+          button.classList.add('is-loading');
           try {
             const response = await fetch('/api/repos/interactions/' + action, {
               method: 'POST', credentials: 'same-origin',
@@ -848,6 +884,8 @@
             } else {
               repoInteractions[repoId] = { ...(repoInteractions[repoId] || {}), votes: payload.votes, voted: true };
             }
+            button.classList.remove('is-loading');
+            button.classList.add('is-confirmed');
             updateCounters();
             renderRepos();
             if (modal.classList.contains('active') && window.currentActiveRepo &&
@@ -856,6 +894,7 @@
             console.error('Error al guardar interacción:', error);
             alert('No se pudo conectar con el servidor. Inténtalo de nuevo.');
           } finally {
+            button.classList.remove('is-loading');
             button.disabled = false;
           }
         });
