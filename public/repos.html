@@ -858,8 +858,15 @@
     const repoId = item._id || item.id || '';
     const shareTitle = item.titulo || item.title || document.title;
 
-    // Enlace corto y limpio
-    const shareUrl = window.location.origin + window.location.pathname + '?id=' + encodeURIComponent(repoId);
+    // Enlace legible con el nombre de la publicación y un ID estable.
+    const repoSlug = shareTitle
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 70) || 'publicacion';
+    const shareUrl = window.location.origin + '/share/repos/' + encodeURIComponent(repoSlug) + '?id=' + encodeURIComponent(repoId);
 
     if (navigator.share) {
       navigator.share({
