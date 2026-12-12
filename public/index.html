@@ -1099,7 +1099,7 @@
               <p style="margin:4px 0 0;font-size:.85rem;color:var(--text-muted);">${authorLabel}: <strong>${escapeHTML(author)}</strong></p>
             </div>
           </div>
-          <button type="button" onclick="shareHomeRepoModal()" style="flex-shrink:0;color:#107C10;font-size:13px;font-weight:600;padding:8px 12px;border-radius:12px;background:rgba(16,124,16,.12);border:1px solid rgba(16,124,16,.25);cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="share-2"></i> Compartir</button>
+          <button type="button" id="homeRepoShareButton" style="flex-shrink:0;color:#107C10;font-size:13px;font-weight:600;padding:8px 12px;border-radius:12px;background:rgba(16,124,16,.12);border:1px solid rgba(16,124,16,.25);cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="share-2"></i> Compartir</button>
         </div>
         <p style="margin:0 0 15px;color:var(--text-secondary);font-size:.9rem;line-height:1.5;">${escapeHTML(desc)}</p>
         <div style="margin-bottom:24px;color:var(--text-main);line-height:1.6;font-size:.95rem;overflow-wrap:anywhere;">${escapeHTML(extendedDesc).replace(/\\n/g, '<br>')}</div>
@@ -1107,6 +1107,8 @@
         ${actionLinks ? '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-color,#333);padding-top:18px;">' + actionLinks + '</div>' : ''}
       `;
       openUniversalModal(html);
+      const shareButton = document.getElementById('homeRepoShareButton');
+      if (shareButton) shareButton.addEventListener('click', shareHomeRepoModal);
     }
 
     function shareHomeRepoModal() {
