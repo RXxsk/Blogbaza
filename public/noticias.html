@@ -452,6 +452,7 @@
     if (normalized.length) return normalized;
     const images = Array.isArray(item.sourceImages) ? item.sourceImages : [];
     return images.map(entry => { const url = typeof entry === "string" ? entry : entry?.url || entry?.media_url_https || ""; try { const u = new URL(url); return u.protocol.startsWith("http") && u.hostname.toLowerCase() === "pbs.twimg.com" ? {type:"image",url} : null; } catch { return null; } }).filter(Boolean);
+    if (!images.length) { const fallback = item.coverUrl || item.imagen || item.image; try { const u = new URL(fallback); if (u.protocol.startsWith("http") && u.hostname.toLowerCase() === "pbs.twimg.com") return [{type:"image",url:fallback}]; } catch {} }
   }
   function renderNewsMediaGallery(media, mode) {
     if (!Array.isArray(media) || !media.length) return "";
