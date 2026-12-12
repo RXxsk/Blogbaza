@@ -11,7 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Afacad+Flux:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   
   <!-- FontAwesome Icons & CSS Principal -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -523,22 +522,22 @@
 
     <!-- 1. PANTALLA DE LOGIN -->
     <section id="loginSection" class="login-box">
-      <h2><i class="fa-brands fa-xbox"></i> Acceso Central</h2>
+      <h2><i data-lucide="gamepad-2"></i> Acceso Central</h2>
       <p style="color: #94a3b8; font-size: 0.88rem; margin-bottom: 22px;">
         Introduce tus credenciales para administrar el portal.
       </p>
 
       <form id="loginForm">
         <div class="form-group">
-          <label><i class="fa-solid fa-user"></i> Usuario</label>
+          <label><i data-lucide="user-round"></i> Usuario</label>
           <input type="text" id="loginUser" class="form-input" placeholder="admin" required autocomplete="username">
         </div>
         <div class="form-group">
-          <label><i class="fa-solid fa-lock"></i> Contraseña</label>
+          <label><i data-lucide="lock-keyhole"></i> Contraseña</label>
           <input type="password" id="loginPass" class="form-input" placeholder="••••••••" required autocomplete="current-password">
         </div>
         <button type="submit" id="loginBtn" class="btn-admin">
-          <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
+          <i data-lucide="log-in"></i> Iniciar Sesión
         </button>
       </form>
       <div id="loginError" style="color: #f87171; margin-top: 12px; font-size: 0.85rem;" class="hidden"></div>
@@ -551,11 +550,11 @@
         <div>
           <h1 style="font-family: 'Comfortaa', cursive; margin: 0 0 4px 0; font-size: 1.6rem; color: #fff;">Panel de Control</h1>
           <span style="color: var(--admin-neon); font-family: 'Share Tech Mono', monospace; font-size: 0.85rem; text-shadow: 0 0 8px var(--admin-neon-glow);">
-            <i class="fa-solid fa-circle-check"></i> Sesión Segura Activa
+            <i data-lucide="circle-check"></i> Sesión Segura Activa
           </span>
         </div>
         <button id="logoutBtn" class="btn-action delete">
-          <i class="fa-solid fa-power-off"></i> Cerrar Sesión
+          <i data-lucide="log-out"></i> Cerrar Sesión
         </button>
       </div>
 
@@ -563,10 +562,10 @@
       <div class="admin-overview" aria-label="Resumen del panel"><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="file-text"></i></div><div><strong id="statPosts">—</strong><span>Publicaciones cargadas</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="layers"></i></div><div><strong>4</strong><span>Tipos de contenido</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="shield-check"></i></div><div><strong>Activo</strong><span>Panel y sesión</span></div></div></div>
       <div class="admin-tabs">
         <button id="tabBtnCreate" class="tab-btn active" data-tab="create">
-          <i class="fa-solid fa-plus-circle"></i> <span id="tabCreateText">Publicar Nuevo</span>
+          <i data-lucide="circle-plus"></i> <span id="tabCreateText">Publicar Nuevo</span>
         </button>
         <button id="tabBtnManage" class="tab-btn" data-tab="manage">
-          <i class="fa-solid fa-list-check"></i> Administrar Existentes
+          <i data-lucide="list-checks"></i> Administrar Existentes
         </button>
       </div>
 
@@ -574,14 +573,14 @@
       <div id="tabCreate" class="tab-content">
         <div class="admin-card">
           <div class="admin-section-heading"><h3 id="formCardTitle" style="margin-top:0; font-family: 'Comfortaa', cursive; color: var(--admin-neon); font-size: 1.3rem; margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-pen-to-square"></i> Crear Nueva Publicación
+            <i data-lucide="square-pen"></i> Crear Nueva Publicación
           </h3><span class="admin-status"><i data-lucide="shield-check"></i> Editor de contenido</span></div>
           <p class="admin-helper">Completa los campos de la publicación. Puedes revisar el contenido antes de guardarlo.</p>
           <form id="createForm">
             <input type="hidden" id="editingItemId" value="">
 
             <div class="form-group">
-              <label><i class="fa-solid fa-layer-group"></i> Tipo de Contenido</label>
+              <label><i data-lucide="layers"></i> Tipo de Contenido</label>
               <select id="contentType" class="form-select">
                 <option value="posts">Post / Artículo de Blog</option>
                 <option value="noticias">Noticia rápida</option>
@@ -593,7 +592,7 @@
             <!-- SECCIÓN DE AUTOR Y AVATAR -->
             <div class="author-avatar-grid">
               <div class="form-group" style="margin-bottom: 0;">
-                <label><i class="fa-solid fa-user-ninja"></i> Autor</label>
+                <label><i data-lucide="user-round"></i> Autor</label>
                 <select id="itemAuthor" class="form-select" onchange="updateDefaultAvatar(this.value)">
                   <option value="RXx8">RXx8</option>
                   <option value="El Tio Baza" selected>El Tio Baza</option>
@@ -602,7 +601,7 @@
               </div>
 
               <div class="form-group" style="margin-bottom: 0;">
-                <label><i class="fa-solid fa-image-portrait"></i> Avatar</label>
+                <label><i data-lucide="image"></i> Avatar</label>
                 <select id="itemAvatar" class="form-select">
                   <option value="Avatar RXx8">Avatar RXx8</option>
                   <option value="Avatar Baza" selected>Avatar Baza</option>
@@ -612,38 +611,38 @@
             </div>
 
             <div class="form-group">
-              <label><i class="fa-solid fa-heading"></i> Título / Encabezado</label>
+              <label><i data-lucide="heading"></i> Título / Encabezado</label>
               <input type="text" id="itemTitle" class="form-input" placeholder="Ej: Nueva Actualización de Xbox..." required>
             </div>
 
             <!-- CAMPOS DINÁMICOS POSTS / NOTICIAS -->
             <div id="postFields">
               <div class="form-group">
-                <label><i class="fa-solid fa-align-left"></i> Subtítulo / Resumen Corto</label>
+                <label><i data-lucide="align-left"></i> Subtítulo / Resumen Corto</label>
                 <input type="text" id="itemSubtitle" class="form-input" placeholder="Breve descripción del artículo">
               </div>
 
               <div class="form-group">
-                <label id="categoryLabel"><i class="fa-solid fa-tag"></i> Categoría</label>
+                <label id="categoryLabel"><i data-lucide="tag"></i> Categoría</label>
                 <input type="text" id="itemCategory" class="form-input" placeholder="Tutoriales, Modding, Software...">
                 
                 <select id="newsSubTagSelect" class="form-select hidden" style="margin-top: 8px;">
-                  <option value="📌 Aviso" selected>📌 Aviso</option>
-                  <option value="🔄 Actualización">🔄 Actualización</option>
-                  <option value="🛠️ Mantenimiento">🛠️ Mantenimiento</option>
-                  <option value="🎉 Sorteo">🎉 Sorteo</option>
+                  <option value="📌 Aviso" selected>Aviso</option>
+                  <option value="🔄 Actualización">Actualización</option>
+                  <option value="🛠️ Mantenimiento">Mantenimiento</option>
+                  <option value="🎉 Sorteo">Sorteo</option>
                   <option value="custom">✏️ Otro (Especificar arriba)</option>
                 </select>
               </div>
 
               <div class="form-group" id="coverUrlBox">
-                <label id="coverUrlLabel"><i class="fa-solid fa-image"></i> URL de Imagen de Portada</label>
+                <label id="coverUrlLabel"><i data-lucide="image"></i> URL de Imagen de Portada</label>
                 <input type="url" id="itemCoverUrl" class="form-input" placeholder="https://ejemplo.com/imagen.jpg o URL de Twitter"><div id="coverPreview" class="admin-media-preview"><img id="coverPreviewImage" alt="Vista previa de portada"></div>
               </div>
 
               <!-- ZONA DE ESCRITURA EXTENDIDA -->
               <div class="form-group" id="contentBox">
-                <label id="contentLabel"><i class="fa-solid fa-code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)</label>
+                <label id="contentLabel"><i data-lucide="code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)</label>
                 <div class="admin-editor-toolbar" aria-label="Herramientas de formato"><button type="button" class="admin-tool-btn" data-format="bold"><i data-lucide="bold"></i> Negrita</button><button type="button" class="admin-tool-btn" data-format="italic"><i data-lucide="italic"></i> Cursiva</button><button type="button" class="admin-tool-btn" data-format="heading"><i data-lucide="heading-2"></i> Título</button><button type="button" class="admin-tool-btn" data-format="link"><i data-lucide="link"></i> Enlace</button><button type="button" class="admin-tool-btn" data-format="list"><i data-lucide="list"></i> Lista</button><button type="button" class="admin-tool-btn" data-format="quote"><i data-lucide="quote"></i> Cita</button></div><textarea id="itemContent" class="form-textarea" placeholder="Escribe o pega el contenido completo aquí..."></textarea><div class="admin-field-meta"><span>Contenido HTML compatible</span><span id="contentCharCount">0 caracteres</span></div><div class="admin-preview-box"><h4>Vista previa del texto</h4><p id="contentLivePreview">La vista previa aparecerá mientras escribes.</p></div>
               </div>
             </div>
@@ -651,11 +650,11 @@
             <!-- CAMPOS DINÁMICOS VIDEOS -->
             <div id="videoFields" class="hidden">
               <div class="form-group">
-                <label><i class="fa-brands fa-youtube"></i> ID de Video de YouTube</label>
+                <label><i data-lucide="youtube"></i> ID de Video de YouTube</label>
                 <input type="text" id="youtubeId" class="form-input" placeholder="Ej: dQw4w9WgXcQ (solo el ID)">
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-file-lines"></i> Descripción del Video</label>
+                <label><i data-lucide="file-text"></i> Descripción del Video</label>
                 <textarea id="videoDesc" class="form-textarea" rows="4" placeholder="Detalles sobre este video..."></textarea>
               </div>
             </div>
@@ -663,7 +662,7 @@
             <!-- CAMPOS DINÁMICOS REPOSITORIOS -->
             <div id="reposFields" class="hidden">
               <div class="form-group">
-                <label><i class="fa-solid fa-filter"></i> Categoría del Repositorio</label>
+                <label><i data-lucide="filter"></i> Categoría del Repositorio</label>
                 <select id="repoCategory" class="form-select">
                   <option value="xbox">Emuladores / Consolas</option>
                   <option value="scripts">BIOS & DEP</option>
@@ -671,45 +670,45 @@
                 </select>
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-code-branch"></i> Versión del Software</label>
+                <label><i data-lucide="git-branch"></i> Versión del Software</label>
                 <input type="text" id="repoVersion" class="form-input" placeholder="Ej: v1.0.4 o Release Final">
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-weight-scale"></i> Badge / Tamaño</label>
+                <label><i data-lucide="scale"></i> Badge / Tamaño</label>
                 <input type="text" id="repoSize" class="form-input" placeholder="Ej: 15.4 MB o Open Source">
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-download"></i> Enlace de Descarga</label>
+                <label><i data-lucide="download"></i> Enlace de Descarga</label>
                 <input type="text" id="repoDownloadUrl" class="form-input" placeholder="https://github.com/... o enlace directo">
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-icons"></i> URL del Logo Pequeño</label>
+                <label><i data-lucide="shapes"></i> URL del Logo Pequeño</label>
                 <input type="url" id="repoLogoUrl" class="form-input" placeholder="https://ejemplo.com/logo.png"><div id="repoLogoPreview" class="admin-media-preview"><img id="repoLogoPreviewImage" alt="Vista previa del logo"></div>
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-panorama"></i> URL de Imagen Banner</label>
+                <label><i data-lucide="panorama"></i> URL de Imagen Banner</label>
                 <input type="url" id="repoBannerUrl" class="form-input" placeholder="https://ejemplo.com/banner.jpg"><div id="repoBannerPreview" class="admin-media-preview"><img id="repoBannerPreviewImage" alt="Vista previa del banner"></div>
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-globe"></i> Sitio Web Oficial (Opcional)</label>
+                <label><i data-lucide="globe"></i> Sitio Web Oficial (Opcional)</label>
                 <input type="text" id="repoWebUrl" class="form-input" placeholder="https://github.com/usuario">
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-text-width"></i> Descripción Corta</label>
+                <label><i data-lucide="text"></i> Descripción Corta</label>
                 <textarea id="repoDesc" class="form-textarea" rows="3" placeholder="Breve explicación visible en la tarjeta..."></textarea>
               </div>
               <div class="form-group">
-                <label><i class="fa-solid fa-file-code"></i> Información Detallada / del Repositorio</label>
+                <label><i data-lucide="file-code"></i> Información Detallada / del Repositorio</label>
                 <textarea id="repoExtendedDesc" class="form-textarea" placeholder="Instrucciones completas, características, notas del desarrollador.."></textarea>
               </div>
             </div>
 
             <button type="submit" id="submitBtn" class="btn-admin">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Publicar Ahora
+              <i data-lucide="cloud-upload"></i> Publicar Ahora
             </button>
 
             <button type="button" id="cancelEditBtn" class="btn-admin btn-cancel hidden" onclick="resetFormState()">
-              <i class="fa-solid fa-xmark"></i> Cancelar Edición
+              <i data-lucide="x"></i> Cancelar Edición
             </button>
           </form>
         </div>
@@ -720,7 +719,7 @@
         <div class="admin-card">
           <div class="admin-section-heading">
             <h3 style="margin:0; font-family: 'Comfortaa', cursive; color: #fff; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
-              <i class="fa-solid fa-folder-open"></i> Contenido Registrado y Controladores
+              <i data-lucide="folder-open"></i> Contenido Registrado y Controladores
             </h3>
             <select id="manageTypeSelect" class="form-select" style="width: 220px;">
               <option value="posts">Posts</option>
@@ -845,7 +844,7 @@
       const loginBtn = document.getElementById('loginBtn');
 
       loginBtn.disabled = true;
-      loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Autenticando...';
+      loginBtn.innerHTML = '<i data-lucide="loader-circle"></i> Autenticando...';
 
       try {
         const res = await fetch(`${API_URL}/api/login`, {
@@ -868,7 +867,7 @@
         loginError.classList.remove('hidden');
       } finally {
         loginBtn.disabled = false;
-        loginBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión';
+        loginBtn.innerHTML = '<i data-lucide="log-in"></i> Iniciar Sesión';
       }
     });
 
@@ -934,9 +933,9 @@
         
         // Habilitar campos de imagen y contenido opcional para noticias
         coverUrlBox.classList.remove('hidden');
-        coverUrlLabel.innerHTML = '<i class="fa-solid fa-image"></i> URL de Imagen / Twitter (Opcional)';
+        coverUrlLabel.innerHTML = '<i data-lucide="image"></i> URL de Imagen / Twitter (Opcional)';
         contentBox.classList.remove('hidden');
-        contentLabel.innerHTML = '<i class="fa-solid fa-code"></i> Texto Adicional o Código Twitter (Opcional)';
+        contentLabel.innerHTML = '<i data-lucide="code"></i> Texto Adicional o Código Twitter (Opcional)';
 
         if (!itemCategory.value) {
           itemCategory.value = newsSubTagSelect.value !== 'custom' ? newsSubTagSelect.value : '';
@@ -949,9 +948,9 @@
         categoryLabel.textContent = 'Categoría';
         newsSubTagSelect.classList.add('hidden');
         coverUrlBox.classList.remove('hidden');
-        coverUrlLabel.innerHTML = '<i class="fa-solid fa-image"></i> URL de Imagen de Portada';
+        coverUrlLabel.innerHTML = '<i data-lucide="image"></i> URL de Imagen de Portada';
         contentBox.classList.remove('hidden');
-        contentLabel.innerHTML = '<i class="fa-solid fa-code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)';
+        contentLabel.innerHTML = '<i data-lucide="code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)';
       }
     });
 
@@ -1018,7 +1017,7 @@
       const method = isEditing ? 'PUT' : 'POST';
 
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${isEditing ? 'Guardando...' : 'Publicando...'}`;
+      submitBtn.innerHTML = `<i data-lucide="loader-circle"></i> ${isEditing ? 'Guardando...' : 'Publicando...'}`;
 
       try {
         const res = await fetch(endpoint, {
@@ -1049,9 +1048,9 @@
       } finally {
         submitBtn.disabled = false;
         if (!document.getElementById('editingItemId').value) {
-          submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Publicar Ahora`;
+          submitBtn.innerHTML = `<i data-lucide="cloud-upload"></i> Publicar Ahora`;
         } else {
-          submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios`;
+          submitBtn.innerHTML = `<i data-lucide="save"></i> Guardar Cambios`;
         }
       }
     });
@@ -1101,6 +1100,7 @@
           if (!res.ok) throw new Error('No se pudo consultar el catálogo de emuladores');
           const data = await res.json();
           const items = Array.isArray(data.items) ? data.items : [];
+          const statPosts=document.getElementById('statPosts'); if(statPosts) statPosts.textContent=items.length.toLocaleString('es-MX');
           loadedItemsMap = {};
           if (!items.length) {
             container.innerHTML = '<p style="color: var(--text-muted)">La API no devolvió emuladores.</p>';
@@ -1120,12 +1120,13 @@
                 </div>
                 <div class="item-actions">
                   <button class="btn-action ${visible ? 'delete' : 'edit'}" onclick="setEmulatorVisibility(decodeURIComponent('${idArg}'), ${!visible})" title="${visible ? 'Ocultar emulador' : 'Mostrar emulador'}">
-                    <i class="fa-solid ${visible ? 'fa-eye-slash' : 'fa-eye'}"></i> ${visible ? 'Ocultar' : 'Mostrar'}
+                    <i data-lucide="${visible ? 'eye-off' : 'eye'}"></i> ${visible ? 'Ocultar' : 'Mostrar'}
                   </button>
                 </div>
               </div>
             `;
           }).join('');
+          refreshAdminIcons();
           return;
         }
 
@@ -1133,6 +1134,7 @@
         if (!res.ok) throw new Error('Error al consultar servidor');
 
         const items = await res.json();
+        const statPosts=document.getElementById('statPosts'); if(statPosts) statPosts.textContent=Array.isArray(items)?items.length.toLocaleString('es-MX'):'0';
         loadedItemsMap = {};
 
         if (!items || items.length === 0) {
@@ -1150,7 +1152,7 @@
           const dateStr = rawDate ? new Date(rawDate).toLocaleDateString() : 'Sin fecha';
 
           return `
-            <div class="item-list-row">
+            <div class="item-list-row" data-sort-date="${escapeHtml(rawDate)}">
               <div class="item-info">
                 <h4>${title}</h4>
                 <span>ID: <code>${escapeHtml(item.id)}</code> | Autor: <strong>${author}</strong> | Cat: <strong>${category}</strong> | Fecha: <strong>${dateStr}</strong></span>
@@ -1158,23 +1160,24 @@
               <div class="item-actions">
                 ${type === 'posts' ? `
                   <button class="btn-action star ${item.destacado ? 'active' : ''}" onclick="setFeatured('${item.id}')" title="Destacar en Inicio">
-                    <i class="fa-solid fa-star"></i> ${item.destacado ? 'Destacado' : 'Destacar'}
+                    <i data-lucide="star"></i> ${item.destacado ? 'Destacado' : 'Destacar'}
                   </button>
                 ` : ''}
                 <button class="btn-action edit" onclick="startEditingItem('${type}', '${item.id}')" title="Editar contenido">
-                  <i class="fa-solid fa-pen"></i> Editar
+                  <i data-lucide="pencil"></i> Editar
                 </button>
                 <button class="btn-action delete" onclick="deleteItem('${type}', '${item.id}')" title="Eliminar contenido">
-                  <i class="fa-solid fa-trash"></i> Eliminar
+                  <i data-lucide="trash-2"></i> Eliminar
                 </button>
               </div>
             </div>
           `;
         }).join('');
         filterManageRows();
+        refreshAdminIcons();
 
       } catch (err) {
-        container.innerHTML = '<p style="color: #ef4444"><i class="fa-solid fa-triangle-exclamation"></i> Error al cargar datos del servidor.</p>';
+        container.innerHTML = '<p style="color: #ef4444"><i data-lucide="alert-triangle"></i> Error al cargar datos del servidor.</p>';
       }
     }
 
@@ -1251,8 +1254,8 @@
         document.getElementById('repoExtendedDesc').value = item.extendedDesc || '';
       }
 
-      document.getElementById('formCardTitle').innerHTML = `<i class="fa-solid fa-pen"></i> Editando Publicación`;
-      submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios`;
+      document.getElementById('formCardTitle').innerHTML = `<i data-lucide="pencil"></i> Editando Publicación`;
+      submitBtn.innerHTML = `<i data-lucide="save"></i> Guardar Cambios`;
       document.getElementById('tabCreateText').textContent = 'Editando Publicación';
       document.getElementById('cancelEditBtn').classList.remove('hidden');
 
@@ -1265,8 +1268,8 @@
       document.getElementById('editingItemId').value = '';
       updateDefaultAvatar('El Tio Baza');
 
-      document.getElementById('formCardTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Crear Nueva Publicación`;
-      submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Publicar Ahora`;
+      document.getElementById('formCardTitle').innerHTML = `<i data-lucide="square-pen"></i> Crear Nueva Publicación`;
+      submitBtn.innerHTML = `<i data-lucide="cloud-upload"></i> Publicar Ahora`;
       document.getElementById('tabCreateText').textContent = 'Publicar Nuevo';
       document.getElementById('cancelEditBtn').classList.add('hidden');
 
