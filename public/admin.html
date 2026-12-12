@@ -532,7 +532,7 @@
       .tab-btn { justify-content:center;padding:11px 8px; }
     }
 
-  </style>
+  .admin-publisher-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.82fr);gap:22px;align-items:start}.admin-live-preview{position:sticky;top:18px;min-width:0;border:1px solid rgba(148,163,184,.18);border-radius:18px;background:linear-gradient(160deg,rgba(15,23,42,.96),rgba(5,10,20,.98));padding:18px;box-shadow:0 18px 45px rgba(0,0,0,.24)}.admin-live-preview h3{margin:0 0 5px;color:var(--admin-neon);font:600 1rem 'Comfortaa',cursive}.admin-live-preview-note{font-size:.78rem;color:#94a3b8;margin:0 0 14px}.admin-preview-post{overflow:hidden;border:1px solid rgba(148,163,184,.16);border-radius:14px;background:#080f1d;color:#e5e7eb}.admin-preview-post-cover{display:block;width:100%;max-height:230px;object-fit:cover;background:#111827}.admin-preview-post-inner{padding:17px}.admin-preview-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#94a3b8;font-size:.75rem;margin-bottom:12px}.admin-preview-category{border:1px solid rgba(16,255,117,.25);background:rgba(16,255,117,.08);color:#10ff75;padding:4px 9px;border-radius:99px}.admin-preview-post h2{font:700 1.35rem/1.25 'Comfortaa',cursive;color:#fff;margin:0 0 9px;overflow-wrap:anywhere}.admin-preview-subtitle{color:#aebbd0;font-size:.92rem;line-height:1.5;margin:0 0 14px}.admin-preview-content{font-size:.92rem;line-height:1.7;color:#d5deeb;overflow-wrap:anywhere;word-break:break-word}.admin-preview-content img{max-width:100%;height:auto;border-radius:10px}.admin-preview-content a{color:#55d98a}.admin-preview-buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.admin-preview-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:10px;background:#107c10;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:.85rem;border:1px solid rgba(16,255,117,.28);overflow-wrap:anywhere}.admin-link-button-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid rgba(148,163,184,.15);border-radius:12px;background:rgba(5,10,20,.48);margin-top:9px}.admin-link-button-row .form-input{min-width:0;padding:10px 11px;font-size:.9rem}.admin-link-button-remove{width:38px;height:38px;border-radius:10px;border:1px solid rgba(248,113,113,.28);background:rgba(248,113,113,.1);color:#f87171;cursor:pointer}.admin-link-buttons-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.admin-link-buttons-add{border:1px solid rgba(16,255,117,.28);background:rgba(16,255,117,.09);color:#10ff75;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}@media(max-width:980px){.admin-publisher-grid{grid-template-columns:1fr}.admin-live-preview{position:static}}@media(max-width:560px){.admin-link-button-row{grid-template-columns:1fr auto}.admin-link-button-row .admin-link-button-label,.admin-link-button-row .admin-link-button-url{grid-column:1}.admin-link-button-remove{grid-column:2;grid-row:1/3;height:100%}}</style>
 </head>
 <body>
 
@@ -598,7 +598,7 @@
             <i data-lucide="square-pen"></i> Crear Nueva Publicación
           </h3><span class="admin-status"><i data-lucide="shield-check"></i> Editor de contenido</span></div>
           <p class="admin-helper">Completa los campos de la publicación. Puedes revisar el contenido antes de guardarlo.</p>
-          <form id="createForm">
+          <div class="admin-publisher-grid"><div class="admin-publisher-form-column"><form id="createForm">
             <input type="hidden" id="editingItemId" value="">
 
             <div class="form-group">
@@ -725,6 +725,7 @@
               </div>
             </div>
 
+<div class="form-group" id="postButtonsEditor"><div class="admin-link-buttons-head"><label style="margin:0"><i data-lucide="mouse-pointer-click"></i> Botones con enlace</label><button type="button" id="addPostButton" class="admin-link-buttons-add"><i data-lucide="plus"></i> Agregar botón</button></div><p class="admin-helper" style="margin:7px 0 4px">Añade llamadas a la acción que aparecerán al final de la publicación.</p><div id="postButtonsList"></div></div>
             <button type="submit" id="submitBtn" class="btn-admin">
               <i data-lucide="cloud-upload"></i> Publicar Ahora
             </button>
@@ -732,7 +733,7 @@
             <button type="button" id="cancelEditBtn" class="btn-admin btn-cancel hidden" onclick="resetFormState()">
               <i data-lucide="x"></i> Cancelar Edición
             </button>
-          </form>
+          </form></div><aside class="admin-live-preview" id="adminLivePreviewPanel" aria-live="polite"><h3><i data-lucide="eye"></i> Vista previa de la publicación</h3><p class="admin-live-preview-note">Se actualiza automáticamente mientras editas.</p><div class="admin-preview-post"><img id="adminPreviewCover" class="admin-preview-post-cover" alt="" hidden><div class="admin-preview-post-inner"><div class="admin-preview-meta"><span id="adminPreviewCategory" class="admin-preview-category">General</span><span id="adminPreviewDate">Ahora</span></div><h2 id="adminPreviewTitle">Título de tu publicación</h2><p id="adminPreviewSubtitle" class="admin-preview-subtitle" hidden></p><div id="adminPreviewContent" class="admin-preview-content">El contenido de tu publicación aparecerá aquí.</div><div id="adminPreviewButtons" class="admin-preview-buttons"></div></div></div></aside></div>
         </div>
       </div>
 
@@ -827,6 +828,7 @@
       if(!field || !count || !preview) return;
       count.textContent=field.value.length.toLocaleString('es-MX')+' caracteres';
       preview.textContent=field.value.trim() || 'La vista previa aparecerá mientras escribes.';
+      updateAdminPublicationPreview();
     }
     function insertEditorFormat(type) {
       const field=document.getElementById('itemContent');
@@ -839,6 +841,15 @@
     }
     document.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>insertEditorFormat(button.dataset.format)));
     document.getElementById('itemContent')?.addEventListener('input',updateContentPreview);
+    const postButtonsList=document.getElementById('postButtonsList');let postButtonDrafts=[];
+    function validAdminLink(value){try{const u=new URL(String(value||'').trim());return(u.protocol==='http:'||u.protocol==='https:')?u.href:'';}catch{return'';}}
+    function renderPostButtonFields(){if(!postButtonsList)return;postButtonsList.innerHTML=postButtonDrafts.map((item,index)=>'<div class="admin-link-button-row" data-button-index="'+index+'"><input class="form-input admin-link-button-label" type="text" maxlength="40" placeholder="Texto del botón" aria-label="Texto del botón" value="'+escapeHtml(item.label||'')+'"><input class="form-input admin-link-button-url" type="url" placeholder="https://ejemplo.com" aria-label="Enlace del botón" value="'+escapeHtml(item.url||'')+'"><button type="button" class="admin-link-button-remove" data-remove-button="'+index+'" aria-label="Eliminar botón"><i data-lucide="trash-2"></i></button></div>').join('');refreshAdminIcons();updateAdminPublicationPreview();}
+    function addPostButtonFields(item){if(postButtonDrafts.length>=8){alert('Puedes agregar hasta 8 botones por publicación.');return;}postButtonDrafts.push({label:item?.label||'',url:item?.url||''});renderPostButtonFields();}
+    function collectPostButtons(){return postButtonDrafts.map(x=>({label:String(x.label||'').trim(),url:validAdminLink(x.url)})).filter(x=>x.label&&x.url);}
+    function setPostButtons(items){postButtonDrafts=Array.isArray(items)?items.slice(0,8).map(x=>({label:x.label||x.text||'',url:x.url||x.href||''})):[];renderPostButtonFields();}
+    function updateAdminPublicationPreview(){const get=id=>document.getElementById(id),type=get('contentType')?.value||'posts';const title=get('itemTitle')?.value.trim()||'Título de tu publicación';const subtitle=get('itemSubtitle')?.value.trim()||'';const category=type==='repos'?(get('repoCategory')?.selectedOptions[0]?.textContent||'Repositorio'):(get('itemCategory')?.value.trim()||(type==='noticias'?'📌 Aviso':'General'));const cover=get('itemCoverUrl')?.value.trim()||'',image=get('adminPreviewCover');if(image){if(cover.startsWith('http://')||cover.startsWith('https://')){image.src=cover;image.hidden=false;}else{image.removeAttribute('src');image.hidden=true;}}get('adminPreviewTitle').textContent=title;get('adminPreviewCategory').textContent=category;get('adminPreviewDate').textContent=new Date().toLocaleDateString('es-MX');const sub=get('adminPreviewSubtitle');sub.textContent=subtitle;sub.hidden=!subtitle;const raw=type==='videos'?get('videoDesc')?.value:(type==='repos'?get('repoExtendedDesc')?.value:get('itemContent')?.value);get('adminPreviewContent').innerHTML=raw&&raw.trim()?raw:'El contenido de tu publicación aparecerá aquí.';const buttons=get('adminPreviewButtons');buttons.innerHTML=(type==='posts'||type==='noticias')?collectPostButtons().map(b=>'<a class="admin-preview-button" href="'+escapeHtml(b.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(b.label)+'</a>').join(''):'';}
+    document.getElementById('addPostButton')?.addEventListener('click',()=>addPostButtonFields());postButtonsList?.addEventListener('input',event=>{const row=event.target.closest('[data-button-index]');if(!row)return;const item=postButtonDrafts[Number(row.dataset.buttonIndex)];if(!item)return;if(event.target.classList.contains('admin-link-button-label'))item.label=event.target.value;if(event.target.classList.contains('admin-link-button-url'))item.url=event.target.value;updateAdminPublicationPreview();});postButtonsList?.addEventListener('click',event=>{const btn=event.target.closest('[data-remove-button]');if(!btn)return;postButtonDrafts.splice(Number(btn.dataset.removeButton),1);renderPostButtonFields();});document.getElementById('createForm')?.querySelectorAll('input,textarea,select').forEach(field=>field.addEventListener('input',updateAdminPublicationPreview));document.getElementById('createForm')?.addEventListener('change',updateAdminPublicationPreview);setPostButtons([]);updateAdminPublicationPreview();
+
     function bindImagePreview(inputId,boxId,imageId) {
       const input=document.getElementById(inputId),box=document.getElementById(boxId),img=document.getElementById(imageId);
       if(!input||!box||!img) return;
@@ -1118,6 +1129,7 @@
       const contentBox = document.getElementById('contentBox');
       const contentLabel = document.getElementById('contentLabel');
       const itemCategory = document.getElementById('itemCategory');
+      document.getElementById('postButtonsEditor').classList.toggle('hidden',type!=='posts'&&type!=='noticias');updateAdminPublicationPreview();
 
       if (type === 'videos') {
         document.getElementById('postFields').classList.add('hidden');
@@ -1194,6 +1206,7 @@
         payload.categoria = document.getElementById('itemCategory').value.trim() || 'General';
         payload.coverUrl = document.getElementById('itemCoverUrl').value.trim();
         payload.content = document.getElementById('itemContent').value;
+        payload.buttons = collectPostButtons();
       } else if (type === 'videos') {
         payload.youtubeId = document.getElementById('youtubeId').value.trim();
         payload.descripcion = document.getElementById('videoDesc').value.trim();
@@ -1203,6 +1216,7 @@
         payload.categoria = document.getElementById('itemCategory').value.trim() || '📌 Aviso';
         payload.coverUrl = document.getElementById('itemCoverUrl').value.trim();
         payload.content = document.getElementById('itemContent').value;
+        payload.buttons = collectPostButtons();
         payload.badgeColor = 'green';
       } else if (type === 'repos') {
         payload.categoria = document.getElementById('repoCategory').value;
@@ -1430,10 +1444,12 @@
         document.getElementById('itemCategory').value = item.categoria || 'General';
         document.getElementById('itemCoverUrl').value = item.coverUrl || '';
         document.getElementById('itemContent').value = item.content || '';
+        setPostButtons(item.buttons || []);
       } else if (type === 'noticias') {
         document.getElementById('itemSubtitle').value = item.subtitulo || '';
         document.getElementById('itemCoverUrl').value = item.coverUrl || '';
         document.getElementById('itemContent').value = item.content || '';
+        setPostButtons(item.buttons || []);
         const cat = item.categoria || item.category || '📌 Aviso';
         document.getElementById('itemCategory').value = cat;
 
@@ -1479,7 +1495,8 @@
 
       contentType.value = 'posts';
       contentType.dispatchEvent(new Event('change'));
-      updateContentPreview();
+      setPostButtons([]);
+      updateContentPreview();updateAdminPublicationPreview();
       ['itemCoverUrl','repoLogoUrl','repoBannerUrl'].forEach(id=>document.getElementById(id)?.dispatchEvent(new Event('input')));
     }
 
