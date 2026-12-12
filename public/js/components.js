@@ -119,6 +119,7 @@
           return '<li><a href="' + (item[0] === '#' ? '#' : pageHref(item[0])) + '"><i data-lucide="' + item[1] + '"></i> ' + item[2] + '</a></li>';
         }).join('');
         actions += '<div class="dropdown-wrapper"><button id="kebabBtn" class="icon-btn" aria-label="Más opciones"><i data-lucide="more-vertical"></i></button><div id="kebabDropdown" class="dropdown-menu kebab-menu hidden"><ul>' + items + '</ul></div></div>';
+        actions += '<div class="discord-auth" id="discordAuth"><a class="discord-login-btn" id="discordLoginBtn" href="/api/auth/discord/start" aria-label="Iniciar sesión con Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Login</span></a><div class="discord-profile hidden" id="discordProfile"><button class="discord-avatar-btn" id="discordAvatarBtn" type="button" aria-label="Abrir menú de usuario" aria-expanded="false"><img id="discordAvatar" alt="Avatar de Discord"><span class="discord-avatar-fallback" id="discordAvatarFallback"></span><span class="discord-online-dot"></span></button><div class="discord-profile-menu" id="discordProfileMenu" aria-hidden="true"><div class="discord-profile-summary"><img id="discordMenuAvatar" alt=""><div><strong id="discordDisplayName"></strong><span id="discordUsername"></span></div></div><div class="discord-profile-divider"></div><button class="discord-logout-btn" id="discordLogoutBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Cerrar sesión</span></button></div></div></div>';
       }
     }
     const brand = '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
@@ -206,10 +207,97 @@
           kebabDropdown.classList.add('hidden');
         });
       }
+      initializeDiscordHeader();
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     } catch (error) {
       console.error('Blogbaza: error al cargar el encabezado compartido.', error);
     }
+  }
+
+
+  function initializeDiscordHeader() {
+    const root = document.getElementById('discordAuth');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+    const login = document.getElementById('discordLoginBtn');
+    const profile = document.getElementById('discordProfile');
+    const avatarButton = document.getElementById('discordAvatarBtn');
+    const profileMenu = document.getElementById('discordProfileMenu');
+    const avatar = document.getElementById('discordAvatar');
+    const menuAvatar = document.getElementById('discordMenuAvatar');
+    const fallback = document.getElementById('discordAvatarFallback');
+    const logout = document.getElementById('discordLogoutBtn');
+    const displayName = document.getElementById('discordDisplayName');
+    const username = document.getElementById('discordUsername');
+
+    function closeMenu() {
+      profileMenu.classList.remove('is-open');
+      profileMenu.setAttribute('aria-hidden', 'true');
+      avatarButton.setAttribute('aria-expanded', 'false');
+    }
+    function setAvatarImage(user) {
+      const id = String(user.id || '');
+      const hash = String(user.avatar || '');
+      let imageUrl = '';
+      if (/^\\d{17,20}$/.test(id) && /^[a-f0-9]{20,40}$/i.test(hash)) {
+        imageUrl = 'https://cdn.discordapp.com/avatars/' + id + '/' + hash + '.png?size=128';
+      } else if (/^\\d{17,20}$/.test(id)) {
+        try { imageUrl = 'https://cdn.discordapp.com/embed/avatars/' + Number((BigInt(id) >> 22n) % 6n) + '.png'; } catch (_) {}
+      }
+      [avatar, menuAvatar].forEach(function (image) {
+        image.hidden = !imageUrl;
+        if (imageUrl) image.src = imageUrl;
+        else image.removeAttribute('src');
+      });
+      fallback.textContent = (user.globalName || user.username || 'U').trim().charAt(0).toUpperCase();
+      fallback.hidden = !!imageUrl;
+    }
+    function showAuthenticatedUser(user) {
+      if (!user || !user.id || !user.username) return;
+      displayName.textContent = String(user.globalName || user.username).slice(0, 100);
+      username.textContent = '@' + String(user.username).slice(0, 100);
+      setAvatarImage(user);
+      login.classList.add('hidden');
+      profile.classList.remove('hidden');
+    }
+
+    avatarButton.addEventListener('click', function (event) {
+      event.stopPropagation();
+      const open = !profileMenu.classList.contains('is-open');
+      profileMenu.classList.toggle('is-open', open);
+      profileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+      avatarButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    profileMenu.addEventListener('click', function (event) { event.stopPropagation(); });
+    document.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeMenu(); });
+
+    logout.addEventListener('click', async function () {
+      logout.disabled = true;
+      try {
+        const response = await fetch('/api/auth/discord/logout', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!response.ok) throw new Error('No se pudo cerrar la sesión.');
+        window.location.reload();
+      } catch (error) {
+        console.error('Blogbaza: no se pudo cerrar la sesión de Discord.', error);
+        logout.disabled = false;
+      }
+    });
+
+    fetch('/api/auth/discord/me', {
+      method: 'GET', credentials: 'same-origin',
+      headers: { 'Accept': 'application/json' }, cache: 'no-store'
+    }).then(function (response) {
+      if (!response.ok) return null;
+      return response.json();
+    }).then(function (payload) {
+      if (payload && payload.authenticated && payload.user) showAuthenticatedUser(payload.user);
+    }).catch(function (error) {
+      console.warn('Blogbaza: no se pudo consultar la sesión de Discord.', error);
+    });
   }
 
   function initializeComponents() {
