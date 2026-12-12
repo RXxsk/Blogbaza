@@ -239,13 +239,17 @@
       const id = String(user.id || '');
       const hash = String(user.avatar || '');
       let imageUrl = '';
-      if (/^\\d{17,20}$/.test(id) && /^[a-f0-9]{20,40}$/i.test(hash)) {
+      if (/^\d{17,20}$/.test(id) && /^[a-f0-9]{20,40}$/i.test(hash)) {
         imageUrl = 'https://cdn.discordapp.com/avatars/' + id + '/' + hash + '.png?size=128';
-      } else if (/^\\d{17,20}$/.test(id)) {
+      } else if (/^\d{17,20}$/.test(id)) {
         try { imageUrl = 'https://cdn.discordapp.com/embed/avatars/' + Number((BigInt(id) >> 22n) % 6n) + '.png'; } catch (_) {}
       }
       [avatar, menuAvatar].forEach(function (image) {
         image.hidden = !imageUrl;
+        image.onerror = function () {
+          image.hidden = true;
+          if (image === avatar) fallback.hidden = false;
+        };
         if (imageUrl) image.src = imageUrl;
         else image.removeAttribute('src');
       });
