@@ -993,11 +993,8 @@
     .home-page .source-app-card:hover .source-app-logo {
       transform:scale(1.045); border-radius:18px;
     }
-    .home-page .source-app-logo.is-broken { visibility:hidden; position:relative; }
-    .home-page .source-app-card:has(.source-app-logo.is-broken):not(:has(.source-app-card-placeholder)):before {
-      /* El espacio del logo se conserva aunque la imagen no esté disponible. */
-    }
-    .home-page .source-app-card:has(.source-app-logo.is-broken) .source-app-logo {
+    .home-page .source-app-logo.is-broken {
+      visibility:visible; object-fit:contain;
       background:linear-gradient(145deg,rgba(16,124,16,.2),rgba(255,255,255,.04));
     }
     .home-page .source-app-info {
