@@ -494,8 +494,11 @@
     .admin-cover-choice img { display:block;width:100%;height:88px;object-fit:contain;border-radius:6px;background:#020617; }
     .admin-cover-choice span { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;font-size:.72rem;color:#94a3b8; }
     .admin-cover-choice.is-selected { border-color:var(--admin-neon);box-shadow:0 0 0 1px var(--admin-neon); }
-    .admin-media-preview { display:none;margin-top:12px;padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(3,7,18,.55); }
+    .admin-media-preview { display:none;position:relative;margin-top:12px;padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(3,7,18,.55); }
     .admin-media-preview.is-visible { display:block; }
+    .admin-cover-preview-remove { position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(248,113,113,.55);border-radius:50%;background:#7f1d1d;color:#fff;cursor:pointer; }
+    .admin-cover-preview-remove:hover,.admin-cover-preview-remove:focus-visible { background:#b91c1c;outline:2px solid rgba(248,113,113,.45);outline-offset:2px; }
+    .admin-cover-preview-remove svg { width:16px;height:16px; }
     .admin-media-preview img { display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:auto; }
     .admin-manage-tools { display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:12px;margin:0 0 18px; }
     .admin-search-wrap { position:relative; }
@@ -648,7 +651,7 @@
 
               <div class="form-group" id="coverUrlBox">
                 <label id="coverUrlLabel"><i data-lucide="image"></i> URL de Imagen de Portada</label>
-                <input type="url" id="itemCoverUrl" class="form-input" placeholder="Pega el enlace de la publicación o la imagen"><div class="admin-field-meta"><span>Pega un enlace y extraeremos su imagen automáticamente.</span><span id="coverExtractStatus" class="admin-cover-extract-status" role="status" aria-live="polite"></span></div><div id="coverPreview" class="admin-media-preview"><img id="coverPreviewImage" alt="Vista previa de portada"></div><div id="coverExtractResults" class="admin-cover-extract-results" aria-label="Imágenes encontradas"></div>
+                <input type="url" id="itemCoverUrl" class="form-input" placeholder="Pega el enlace de la publicación o la imagen"><div class="admin-field-meta"><span>Pega un enlace y extraeremos su imagen automáticamente.</span><span id="coverExtractStatus" class="admin-cover-extract-status" role="status" aria-live="polite"></span></div><div id="coverPreview" class="admin-media-preview"><button type="button" id="coverPreviewRemove" class="admin-cover-preview-remove" aria-label="Quitar imagen seleccionada" title="Quitar imagen seleccionada"><i data-lucide="x"></i></button><img id="coverPreviewImage" alt="Vista previa de portada"></div><div id="coverExtractResults" class="admin-cover-extract-results" aria-label="Imágenes encontradas"></div>
               </div>
 
               <!-- ZONA DE ESCRITURA EXTENDIDA -->
@@ -836,6 +839,18 @@
       img.addEventListener('error',()=>box.classList.remove('is-visible')); update();
     }
     bindImagePreview('itemCoverUrl','coverPreview','coverPreviewImage');
+    document.getElementById('coverPreviewRemove').addEventListener('click', () => {
+      clearTimeout(coverExtractTimer);
+      coverExtractRequest++;
+      applyingExtractedCover = true;
+      coverInput.value = '';
+      coverInput.dispatchEvent(new Event('input', { bubbles: true }));
+      applyingExtractedCover = false;
+      document.getElementById('coverPreviewImage').removeAttribute('src');
+      document.getElementById('coverPreview').classList.remove('is-visible');
+      clearCoverExtractResults();
+      setCoverExtractStatus('Imagen seleccionada quitada.', 'success');
+    });
 
     // Extractor universal: muestra las imágenes detectadas para elegir la portada.
     const coverInput = document.getElementById('itemCoverUrl');
