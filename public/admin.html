@@ -1171,6 +1171,7 @@
             </div>${error}
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
               <button type="button" class="btn-action" data-source-toggle="${escapeHtml(source.id)}" data-active="${active?'1':'0'}">${active?'Pausar':'Activar'}</button>
+              <button type="button" class="btn-action" data-source-backfill="${escapeHtml(source.id)}">Publicar noticias anteriores</button>
               <button type="button" class="btn-action delete" data-source-delete="${escapeHtml(source.id)}">Eliminar fuente</button>
             </div>
           </article>`;
@@ -1188,6 +1189,29 @@
             if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo actualizar la fuente.');
             await loadNewsSources();
           } catch(error) { newsSourcesStatus.textContent = error.message; button.disabled = false; }
+        }));
+        newsSourcesList.querySelectorAll('[data-source-backfill]').forEach(button => button.addEventListener('click', async () => {
+          const id = button.dataset.sourceBackfill;
+          if (!confirm('¿Buscar e importar publicaciones anteriores disponibles de esta fuente? Las noticias que ya existen se omitirán.')) return;
+          button.disabled = true;
+          const originalText = button.textContent;
+          button.textContent = 'Buscando anteriores…';
+          newsSourcesStatus.textContent = 'Recuperando publicaciones anteriores de la fuente seleccionada…';
+          try {
+            const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(id)}/backfill`, {
+              method:'POST', headers:{'Authorization':`Bearer ${authToken}`}
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'No se pudieron importar las publicaciones anteriores.');
+            const item = result.outcome || {};
+            newsSourcesStatus.textContent = '@'+(item.handle || 'fuente')+': '+(item.imported||0)+' noticias anteriores nuevas de '+(item.fetched||0)+' detectadas; '+(item.skipped||0)+' ya existentes.';
+            await loadNewsSources();
+          } catch(error) {
+            newsSourcesStatus.textContent = error.message || 'Error al recuperar publicaciones anteriores.';
+          } finally {
+            button.disabled = false;
+            button.textContent = originalText;
+          }
         }));
         newsSourcesList.querySelectorAll('[data-source-delete]').forEach(button => button.addEventListener('click', async () => {
           if (!confirm('¿Eliminar esta fuente? Las noticias ya publicadas se conservarán.')) return;
