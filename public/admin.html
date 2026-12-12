@@ -665,7 +665,7 @@
               <!-- ZONA DE ESCRITURA EXTENDIDA -->
               <div class="form-group" id="contentBox">
                 <label id="contentLabel"><i data-lucide="code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)</label>
-                <div class="admin-editor-toolbar" aria-label="Herramientas de formato"><button type="button" class="admin-tool-btn" data-format="bold"><i data-lucide="bold"></i> Negrita</button><button type="button" class="admin-tool-btn" data-format="italic"><i data-lucide="italic"></i> Cursiva</button><button type="button" class="admin-tool-btn" data-format="heading"><i data-lucide="heading-2"></i> Título</button><button type="button" class="admin-tool-btn" data-format="link"><i data-lucide="link"></i> Enlace</button><button type="button" class="admin-tool-btn" data-format="list"><i data-lucide="list"></i> Lista</button><button type="button" class="admin-tool-btn" data-format="quote"><i data-lucide="quote"></i> Cita</button></div><textarea id="itemContent" class="form-textarea" placeholder="Escribe o pega el contenido completo aquí..."></textarea><div class="admin-field-meta"><span>Contenido HTML compatible</span><span id="contentCharCount">0 caracteres</span></div><div class="admin-preview-box"><h4>Vista previa del texto</h4><p id="contentLivePreview">La vista previa aparecerá mientras escribes.</p></div>
+                <div class="admin-editor-toolbar" aria-label="Herramientas de formato"><button type="button" class="admin-tool-btn" data-format="bold"><i data-lucide="bold"></i> Negrita</button><button type="button" class="admin-tool-btn" data-format="italic"><i data-lucide="italic"></i> Cursiva</button><button type="button" class="admin-tool-btn" data-format="heading"><i data-lucide="heading-2"></i> Título</button><button type="button" class="admin-tool-btn" data-format="link"><i data-lucide="link"></i> Enlace</button><button type="button" class="admin-tool-btn" data-format="list"><i data-lucide="list"></i> Lista</button><button type="button" class="admin-tool-btn" data-format="quote"><i data-lucide="quote"></i> Cita</button></div><textarea id="itemContent" class="form-textarea" placeholder="Escribe o pega el contenido completo aquí..."></textarea><div class="admin-field-meta"><span>Contenido HTML compatible</span><span id="contentCharCount">0 caracteres</span></div>
               </div>
             </div>
 
@@ -824,10 +824,8 @@
     function updateContentPreview() {
       const field=document.getElementById('itemContent');
       const count=document.getElementById('contentCharCount');
-      const preview=document.getElementById('contentLivePreview');
-      if(!field || !count || !preview) return;
+      if(!field || !count) return;
       count.textContent=field.value.length.toLocaleString('es-MX')+' caracteres';
-      preview.textContent=field.value.trim() || 'La vista previa aparecerá mientras escribes.';
       updateAdminPublicationPreview();
     }
     function insertEditorFormat(type) {
