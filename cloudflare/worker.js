@@ -1185,7 +1185,10 @@ async function syncNewsSource(db, source) {
               const legacyTitle = item.text.split("https://")[0].replace(/\s+/g, " ").trim().slice(0, 110) || "Publicación de @" + handle;
               const currentTitle = String(existingPayload.titulo || existingPayload.title || existingRow.title || "").trim();
               let changed = false;
-              const isLegacyInfoXboxTitle = isInfoXbox && (currentTitle === legacyTitle || currentTitle === item.text.trim());
+              const legacyFullTextTitle = item.text.replace(/\s+/g, " ").trim();
+              const isLegacyInfoXboxTitle = isInfoXbox && (
+                currentTitle === legacyTitle || currentTitle === legacyFullTextTitle || currentTitle === item.text.trim()
+              );
               if (existingPayload.sourcePlatform === "x" && (
                 isLegacyInfoXboxTitle ||
                 (!isInfoXbox && currentTitle === legacyTitle && sourceTitle.length > currentTitle.length)
