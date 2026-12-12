@@ -458,6 +458,108 @@
       }
     }
 
+
+    /* Correcciones de desbordamiento: exclusivas de la página Repositorios. */
+    @media (max-width: 768px) {
+      /* Los filtros se acomodan en dos columnas sin ensanchar el viewport. */
+      #filterBar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        gap: 8px;
+      }
+      #filterBar .filter-btn {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+        padding: 9px 7px;
+        gap: 5px;
+        font-size: .78rem;
+        line-height: 1.2;
+      }
+      #filterBar .filter-btn i,
+      #filterBar .filter-btn svg,
+      #filterBar .filter-count {
+        flex: 0 0 auto;
+      }
+      #filterBar .filter-count {
+        padding: 2px 5px;
+      }
+
+      /* Evita que corazones, votos y enlaces ensanchen las tarjetas. */
+      #reposContainer,
+      #reposContainer .post-card,
+      #reposContainer .post-footer {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      #reposContainer .post-footer {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        row-gap: 10px;
+      }
+      #reposContainer .repo-interaction-actions {
+        min-width: 0;
+        max-width: 100%;
+        flex: 0 1 auto;
+      }
+      #reposContainer .repo-interaction-btn {
+        min-width: 0;
+        padding: 6px 8px;
+        white-space: nowrap;
+      }
+      .repos-grid-compact .post-footer {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .repos-grid-compact .post-footer > div:last-child {
+        min-width: 0;
+        max-width: 100%;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+      }
+      .repos-grid-compact .repo-action-btn {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      /* Barra inferior: centrada y limitada al ancho real del móvil.
+         Esta regla solo afecta a la navegación de esta página. */
+      body:has(#reposContainer) .mobile-bottom-nav {
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        transform: none !important;
+        padding-left: 6px;
+        padding-right: 6px;
+        gap: 0;
+        overflow: hidden;
+      }
+      body:has(#reposContainer) .mobile-bottom-nav .mobile-nav-item {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        font-size: clamp(.58rem, 2.5vw, .68rem);
+      }
+      body:has(#reposContainer) .mobile-bottom-nav .mobile-nav-item span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
     /* Interacciones de repositorios: estilos locales, sin alterar los botones existentes. */
     .repo-interaction-actions { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .repo-interaction-actions.is-modal { display:flex; width:100%; margin:0 0 16px; }
