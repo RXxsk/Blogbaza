@@ -185,7 +185,7 @@
         throw new Error('El cargador compartido no está disponible');
       }
 
-      const result = await window.BlogbazaDataLoader.getContent('noticias', { allowFallback: false });
+      const result = await window.BlogbazaDataLoader.getContent('noticias');
       allNewsData = result.items;
       renderFilteredNews();
 
