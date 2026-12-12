@@ -78,7 +78,51 @@
     }
   }
 
+
+  const HEADER_CONFIG = {"index":{"active":"index","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["noticias","newspaper","Ver Noticias"],["repos","database","Recursos"]]},"noticias":{"active":"noticias","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorio"]],"menu":[["noticias","newspaper","Ver Noticias"],["#","folder-down","Descargas & Scripts"]]},"posts":{"active":"posts","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["posts","file-text","Ver Todos los Posts"],["noticias","newspaper","Ver Noticias"],["#","folder-down","Descargas & Scripts"]]},"repos":{"active":"repos","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorio"]],"menu":[["index","home","Ir a Inicio"],["posts","file-text","Ver Posts"]]},"videos":{"active":"videos","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorio"]],"menu":[["posts","file-text","Ver Todos los Posts"],["noticias","newspaper","Ver Noticias"],["#","folder-down","Descargas & Scripts"]]},"about":{"active":"about","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorio"],["about","Acerca de"]],"menu":[["index","home","Ir a Inicio"],["about","info","Acerca de"]],"theme":false},"admin":{"active":"admin","admin":true,"nav":[["index","Ir a la Web","house"],["posts","Posts"],["noticias","Noticias"],["repos","Repositorio"]]}};
+  function pageHref(key) { return key === 'index' ? 'index.html' : key + '.html'; }
+  function buildHeader(page) {
+    const cfg = HEADER_CONFIG[page];
+    if (!cfg) return null;
+    const links = cfg.nav.map(function (item) {
+      const key = item[0], label = item[1], icon = item[2];
+      const active = key === cfg.active;
+      const iconMarkup = icon ? '<i class="fa-solid fa-' + icon + '"></i> ' : '';
+      return '<a href="' + pageHref(key) + '" class="nav-link' + (active ? ' active' : '') + '">' + iconMarkup + label + '</a>';
+    }).join('');
+    let actions = '';
+    if (cfg.admin) {
+      actions = '<div style="display:flex;align-items:center;gap:10px;"><button id="themeToggleBtn" class="theme-btn" aria-label="Cambiar tema"><i data-lucide="lightbulb" class="icon-bulb"></i></button><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a></div>';
+    } else {
+      if (cfg.theme !== false) actions += '<button id="themeToggleBtn" class="theme-btn" aria-label="Cambiar tema"><i data-lucide="lightbulb" class="icon-bulb"></i></button>';
+      if (cfg.menu) {
+        const items = cfg.menu.map(function (item) {
+          return '<li><a href="' + (item[0] === '#' ? '#' : pageHref(item[0])) + '"><i data-lucide="' + item[1] + '"></i> ' + item[2] + '</a></li>';
+        }).join('');
+        actions += '<div class="dropdown-wrapper"><button id="kebabBtn" class="icon-btn" aria-label="Más opciones"><i data-lucide="more-vertical"></i></button><div id="kebabDropdown" class="dropdown-menu kebab-menu hidden"><ul>' + items + '</ul></div></div>';
+      }
+    }
+    const brand = cfg.admin ? '<i class="fa-brands fa-xbox logo-icon"></i>' : '<i data-lucide="gamepad-2"></i>';
+    const brandName = cfg.admin ? 'Admin' : 'Blog';
+    return '<header class="navbar"><div class="nav-container"><a href="index.html" class="nav-logo"><div class="avatar-badge">' + brand + '</div><span>El Tio Baza <span class="logo-accent">' + brandName + '</span></span></a><nav class="nav-sections desktop-only">' + links + '</nav><div class="nav-actions">' + actions + '</div></div></header>';
+  }
+  async function loadHeader() {
+    const mount = document.querySelector('[data-blogbaza-component="header"]');
+    if (!mount) return;
+    try {
+      const page = mount.getAttribute('data-page') || 'index';
+      const header = buildHeader(page);
+      if (!header) throw new Error('Configuración de encabezado no encontrada: ' + page);
+      mount.outerHTML = header;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      if (typeof window.initBlogbazaHeaderControls === 'function') window.initBlogbazaHeaderControls();
+    } catch (error) {
+      console.error('Blogbaza: error al cargar el encabezado compartido.', error);
+    }
+  }
+
   function initializeComponents() {
+    loadHeader();
     loadMobileBottomNav();
     loadFooter();
   }
