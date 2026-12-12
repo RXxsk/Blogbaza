@@ -1471,11 +1471,10 @@
           const repos = Array.isArray(resRepos?.items) ? resRepos.items.slice() : [];
 
           // Igualar la carga de la sección Repos: añadir el catálogo oficial
-          // de emuladores desde Cloudflare y conservar su JSON como respaldo.
-          // Esto no recupera data/repos.json cuando /api/repos responde vacío.
+          // de emuladores directamente desde Cloudflare.
           try {
             let emulatorItems = [];
-            const liveResponse = await fetch('https://blogbaza-api.rxxsk8.workers.dev/api/emuladores', {
+            const liveResponse = await fetch('https://blogbaza-api.rxxsk.workers.dev/api/emuladores', {
               headers: { Accept: 'application/json' },
               cache: 'no-store'
             });
@@ -1487,18 +1486,6 @@
               }
             }
 
-            if (!emulatorItems.length) {
-              const fallbackResponse = await fetch('apis/emuladores.json', {
-                headers: { Accept: 'application/json' },
-                cache: 'no-store'
-              });
-              if (fallbackResponse.ok) {
-                const fallbackPayload = await fallbackResponse.json();
-                emulatorItems = Array.isArray(fallbackPayload)
-                  ? fallbackPayload
-                  : (Array.isArray(fallbackPayload.items) ? fallbackPayload.items : []);
-              }
-            }
 
             const existingIds = new Set(repos.map(item => String(item._id || item.id || '')));
             emulatorItems.forEach(item => {
