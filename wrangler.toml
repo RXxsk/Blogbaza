@@ -7,3 +7,6 @@ workers_dev = true
 binding = "DB"
 database_name = "blogbaza-db"
 database_id = "8d513367-3165-4bdc-b392-3527378e5a7b"
+
+[vars]
+DISCORD_CLIENT_ID = "1528994369925939341"
