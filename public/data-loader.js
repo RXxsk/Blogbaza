@@ -1,7 +1,6 @@
 /**
  * Blogbaza — Cargador centralizado de contenido
- * Prioridad: Cloudflare Worker + D1.
- * Respaldo: archivos JSON públicos de GitHub.
+ * Fuente única: Cloudflare Worker + D1.
  *
  * Este archivo solo expone utilidades. No modifica el DOM ni inicia
  * cargas automáticamente; cada página decidirá cuándo y cómo renderizar.
@@ -10,20 +9,18 @@
   'use strict';
 
   const API_BASE_URL = 'https://blogbaza-api.rxxsk.workers.dev';
-  const FALLBACK_JSON_URL = 'https://raw.githubusercontent.com/RXxsk/Blogbaza/main/data';
-
   const CONTENT_TYPES = {
-    noticias: { endpoint: '/api/noticias', json: 'noticias.json' },
-    posts: { endpoint: '/api/posts', json: 'posts.json' },
-    repos: { endpoint: '/api/repos', json: 'repos.json' },
-    videos: { endpoint: '/api/videos', json: 'videos.json' }
+    noticias: { endpoint: '/api/noticias' },
+    posts: { endpoint: '/api/posts' },
+    repos: { endpoint: '/api/repos' },
+    videos: { endpoint: '/api/videos' }
   };
 
   function extractItems(payload, type) {
     if (Array.isArray(payload)) return payload;
     if (!payload || typeof payload !== 'object') return null;
 
-    // Respuestas habituales de la API y de los respaldos JSON.
+    // Formatos habituales de respuesta de la API.
     const candidates = [
       payload[type],
       payload.items,
@@ -49,66 +46,35 @@
     return null;
   }
 
-  async function readJson(url) {
-    const response = await fetch(url, {
+  async function getContent(type) {
+    const config = CONTENT_TYPES[type];
+    if (!config) {
+      throw new Error('Tipo de contenido no reconocido: ' + type);
+    }
+
+    const response = await fetch(API_BASE_URL + config.endpoint, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       cache: 'no-store'
     });
 
     if (!response.ok) {
-      throw new Error('Solicitud fallida (' + response.status + ')');
+      throw new Error('Solicitud a Cloudflare fallida (' + response.status + ')');
     }
 
-    return response.json();
-  }
+    const payload = await response.json();
+    const items = extractItems(payload, type);
 
-  /**
-   * Obtiene publicaciones de un tipo.
-   * Si Worker responde correctamente con [], se respeta el vacío:
-   * no se mezclan publicaciones antiguas del respaldo.
-   *
-   * @param {'noticias'|'posts'|'repos'|'videos'} type
-   * @param {{allowFallback?: boolean}} options
-   * @returns {Promise<{items: Array, source: 'cloudflare'|'json'}>}
-   */
-  async function getContent(type, options) {
-    const config = CONTENT_TYPES[type];
-    if (!config) {
-      throw new Error('Tipo de contenido no reconocido: ' + type);
+    if (items === null) {
+      throw new Error('La respuesta de Cloudflare no contiene una lista válida');
     }
 
-    const settings = Object.assign({ allowFallback: true }, options || {});
-
-    try {
-      const payload = await readJson(API_BASE_URL + config.endpoint);
-      const items = extractItems(payload, type);
-
-      if (items === null) {
-        throw new Error('La respuesta de Cloudflare no contiene una lista válida');
-      }
-
-      return { items: items, source: 'cloudflare' };
-    } catch (apiError) {
-      if (!settings.allowFallback) throw apiError;
-
-      const fallbackPayload = await readJson(
-        FALLBACK_JSON_URL + '/' + config.json
-      );
-      const fallbackItems = extractItems(fallbackPayload, type);
-
-      if (fallbackItems === null) {
-        throw new Error('El respaldo JSON no contiene una lista válida');
-      }
-
-      return { items: fallbackItems, source: 'json' };
-    }
+    return { items: items, source: 'cloudflare' };
   }
 
   window.BlogbazaDataLoader = Object.freeze({
     getContent: getContent,
     apiBaseUrl: API_BASE_URL,
-    fallbackBaseUrl: FALLBACK_JSON_URL,
     contentTypes: Object.freeze(Object.keys(CONTENT_TYPES))
   });
 })(window);
