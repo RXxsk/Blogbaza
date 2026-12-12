@@ -626,13 +626,10 @@
 <a href="about.html" class="mobile-nav-item"><i data-lucide="info"></i><span>Acerca</span></a>
   </nav>
 
+<script src="data-loader.js"></script>
+<script>window.BlogbazaHomeOwnsNews = true;</script>
 <script src="script.js"></script>
 <script>
-    // Constante oficial de la API de Render
-    const API_BASE_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
-    
-    // URL de respaldo apuntando directamente a tu carpeta data en GitHub
-    const FALLBACK_JSON_URL = 'https://raw.githubusercontent.com/RXxsk/Blogbaza/main/data';
 
     // Variable global segura para almacenar las noticias cargadas
     let globalNoticiasList = [];
@@ -705,18 +702,10 @@
       try {
         // 1. Cargar Noticias para la sección "Últimas Noticias" (Efecto 3D Transparente)
         try {
-          let resNoticias;
-          try {
-            resNoticias = await fetch(`${API_BASE_URL}/api/noticias`);
-            if (!resNoticias.ok) throw new Error();
-          } catch (e) {
-            resNoticias = await fetch(`${FALLBACK_JSON_URL}/noticias.json`);
-          }
-
-          if (resNoticias && resNoticias.ok) {
-            const noticias = await resNoticias.json();
+          const resNoticias = await window.BlogbazaDataLoader.getContent('noticias');
+          if (resNoticias && Array.isArray(resNoticias.items)) {
+            const noticiasList = resNoticias.items;
             const noticiasContainer = document.getElementById('homeNoticiasContainer');
-            const noticiasList = Array.isArray(noticias) ? noticias : (noticias.noticias || []);
             
             // Guardamos en la variable global de forma segura
             globalNoticiasList = noticiasList;
@@ -763,18 +752,10 @@
 
         // 2. Cargar Posts para la sección "Destacado"
         try {
-          let resPosts;
-          try {
-            resPosts = await fetch(`${API_BASE_URL}/api/posts`);
-            if (!resPosts.ok) throw new Error();
-          } catch (e) {
-            resPosts = await fetch(`${FALLBACK_JSON_URL}/posts.json`);
-          }
-
-          if (resPosts && resPosts.ok) {
-            const postsData = await resPosts.json();
+          const resPosts = await window.BlogbazaDataLoader.getContent('posts');
+          if (resPosts && Array.isArray(resPosts.items)) {
             const destContainer = document.getElementById('homeDestacadoContainer');
-            const postsList = Array.isArray(postsData) ? postsData : (postsData.posts || postsData.data || []);
+            const postsList = resPosts.items;
             const featured = postsList.find(p => p.destacado) || postsList[0];
 
             if (featured && destContainer) {
@@ -850,17 +831,9 @@
 
         // 3. Cargar Repositorios para "Fuentes Recomendadas"
         try {
-          let resRepos;
-          try {
-            resRepos = await fetch(`${API_BASE_URL}/api/repos`);
-            if (!resRepos.ok) throw new Error();
-          } catch (e) {
-            resRepos = await fetch(`${FALLBACK_JSON_URL}/repos.json`);
-          }
-
-          if (resRepos && resRepos.ok) {
-            const reposData = await resRepos.json();
-            const repos = Array.isArray(reposData) ? reposData : (reposData.repos || reposData.data || []);
+          const resRepos = await window.BlogbazaDataLoader.getContent('repos');
+          if (resRepos && Array.isArray(resRepos.items)) {
+            const repos = resRepos.items;
             const reposContainer = document.getElementById('homeReposContainer');
 
             if (repos && repos.length > 0 && reposContainer) {
@@ -890,17 +863,9 @@
 
         // 4. Cargar Videos para el Carrusel
         try {
-          let resVideos;
-          try {
-            resVideos = await fetch(`${API_BASE_URL}/api/videos`);
-            if (!resVideos.ok) throw new Error();
-          } catch (e) {
-            resVideos = await fetch(`${FALLBACK_JSON_URL}/videos.json`);
-          }
-
-          if (resVideos && resVideos.ok) {
-            const videosData = await resVideos.json();
-            const videos = Array.isArray(videosData) ? videosData : (videosData.videos || videosData.data || []);
+          const resVideos = await window.BlogbazaDataLoader.getContent('videos');
+          if (resVideos && Array.isArray(resVideos.items)) {
+            const videos = resVideos.items;
             const videoContainer = document.getElementById('homeVideoCarousel');
 
             if (videos && videos.length > 0 && videoContainer) {
