@@ -275,6 +275,7 @@ export default {
               version: item.version || "",
               fecha: item.releaseDate || "",
               desarrollador: (item.contributors?.developers || []).map((person) => person.name).filter(Boolean).join(", "),
+              by: (item.contributors?.porters || []).map((person) => person.name).filter(Boolean).join(", "),
               compatibilidad: item.compatibility || "",
               requisitos: Array.isArray(item.requirements) ? item.requirements.join(" · ") : "",
               downloadUrl: item.downloadUrl || item.downloads?.find((download) => download.url)?.url || "",
