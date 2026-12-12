@@ -59,7 +59,7 @@ async function getEmulatorCatalog() {
             cf: { cacheTtl: 300, cacheEverything: true },
           });
           if (!upstream.ok) {
-            return json({ success: false, error: "No se pudo consultar el catálogo de Emulation Revival" }, 502);
+            throw new Error("No se pudo consultar el catálogo de Emulation Revival");
           }
           const catalog = await upstream.json();
           const items = (Array.isArray(catalog.items) ? catalog.items : [])
