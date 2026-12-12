@@ -1171,8 +1171,8 @@ async function fetchXProfileTimeline(handle, options = {}) {
 }
 async function syncNewsSource(db, source, options = {}) {
   const handle = String(source.handle || "").replace(/^@/, "").trim();
-  if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
   const isRss = String(source.platform || "").toLowerCase() === "rss";
+  if (!isRss && !/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
   const timeline = isRss ? await fetchRssNewsFeed(source.feed_url || "https://vandal.elespanol.com/xml.cgi") : await fetchXProfileTimeline(handle, options);
   const candidates = timeline.tweets
     .filter(tweet => isRss || !tweet.user?.screen_name || String(tweet.user.screen_name).toLowerCase() === handle.toLowerCase())
