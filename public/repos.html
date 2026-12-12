@@ -417,24 +417,30 @@
         const result = await window.BlogbazaDataLoader.getContent('repos');
         allRepos = result.items;
 
-        // Catálogo estático independiente: emuladores de Xbox Dev Mode.
-        // Si el JSON no está disponible, los repositorios habituales siguen funcionando.
+        // Catálogo oficial dinámico: detecta altas, cambios e imágenes nuevas.
+        // Si la fuente no responde, conserva el JSON local como respaldo.
         try {
-          const emulatorResponse = await fetch('apis/emuladores.json', { headers: { Accept: 'application/json' } });
-          if (emulatorResponse.ok) {
-            const emulatorPayload = await emulatorResponse.json();
-            const emulatorItems = Array.isArray(emulatorPayload) ? emulatorPayload : emulatorPayload.items;
-            if (Array.isArray(emulatorItems)) {
-              allRepos = allRepos.concat(emulatorItems.map(item => ({
-                ...item,
-                categoria: 'emuladores',
-                category: 'emuladores',
-                tipo: 'emulador'
-              })));
+          let emulatorItems = [];
+          const liveResponse = await fetch('https://blogbaza-api.rxxsk8.workers.dev/api/emuladores', { headers: { Accept: 'application/json' } });
+          if (liveResponse.ok) {
+            const livePayload = await liveResponse.json();
+            if (livePayload.success && Array.isArray(livePayload.items)) emulatorItems = livePayload.items;
+          }
+          if (!emulatorItems.length) {
+            const fallbackResponse = await fetch('apis/emuladores.json', { headers: { Accept: 'application/json' } });
+            if (fallbackResponse.ok) {
+              const fallbackPayload = await fallbackResponse.json();
+              emulatorItems = Array.isArray(fallbackPayload) ? fallbackPayload : (fallbackPayload.items || []);
             }
           }
+          allRepos = allRepos.concat(emulatorItems.map(item => ({
+            ...item,
+            categoria: 'emuladores',
+            category: 'emuladores',
+            tipo: 'emulador'
+          })));
         } catch (emulatorError) {
-          console.warn('No se pudo cargar el catálogo estático de emuladores:', emulatorError);
+          console.warn('No se pudo cargar el catálogo dinámico de emuladores:', emulatorError);
         }
 
         renderRepos();
@@ -495,7 +501,7 @@
         const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
         const hasWeb = rawWebUrlTrim !== '' && rawWebUrlTrim !== '#' && rawWebUrlTrim !== 'undefined';
 
-        const logoUrl = item.logoUrl || item.avatar || '';
+        const logoUrl = item.imageUrl || item.logoUrl || item.avatar || '';
 
         if (currentViewStyle === 'compact') {
           return `
@@ -562,7 +568,7 @@
       const title = item.titulo || item.title || 'Sin título';
       const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
       const extendedDesc = item.extendedDesc || item.content || desc;
-      const banner = item.bannerUrl || item.coverUrl || '';
+      const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
       const logo = item.logoUrl || item.avatar || '';
       const author = item.autor || item.author || 'El Tio Baza';
       
