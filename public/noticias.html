@@ -442,6 +442,8 @@
         const target = allNewsData.find(n => String(n._id || n.id) === String(newsIdFromUrl));
         if (target) {
           openNewsModal(target);
+          // Los enlaces compartidos abren directamente la lectura completa.
+          document.getElementById('newsPreviewExpand')?.click();
         }
       }
     });
@@ -811,18 +813,34 @@
     requestAnimationFrame(() => back?.focus({preventScroll:true}));
   }
 
-  function shareNewsById(newsId, title, articleUrl = '') {
-    const shareUrl = articleUrl || (newsId ? `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(newsId)}` : window.location.href);
+  function createNewsShareSlug(title) {
+    return String(title || 'noticia')
+      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '').slice(0, 64).replace(/-+$/g, '') || 'noticia';
+  }
+
+  function shareNewsById(newsId, title) {
+    if (!newsId) {
+      console.warn('No se puede compartir esta noticia porque no tiene un ID.');
+      return;
+    }
+    const sharePage = new URL(window.location.href);
+    sharePage.search = '';
+    sharePage.hash = '';
+    sharePage.searchParams.set('id', String(newsId));
+    sharePage.searchParams.set('titulo', createNewsShareSlug(title));
+    const shareUrl = sharePage.href;
 
     if (navigator.share) {
       navigator.share({
-        title: title,
-        text: `Echa un vistazo a esta noticia: ${title}`,
+        title: title || 'Noticia de Baza NEWS',
+        text: `Echa un vistazo a esta noticia: ${title || ''}`.trim(),
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(shareUrl).then(() => {
-        alert(`¡Enlace copiado al portapapeles!\n${shareUrl}`);
+        alert(`¡Enlace copiado al portapapeles!\\n${shareUrl}`);
       }).catch(() => copyNewsPreviewFallback(shareUrl));
     } else {
       copyNewsPreviewFallback(shareUrl);
