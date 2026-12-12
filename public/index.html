@@ -421,6 +421,111 @@
       }
     }
 
+
+    /* Encabezado de Videos Destacados: misma línea visual de las secciones anteriores. */
+    #homeVideosSectionHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 0 20px;
+      padding: 0 0 16px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+    #homeVideosSectionHeader .home-videos-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      margin: 0;
+      color: var(--text-primary, #fff);
+      font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+      line-height: 1.15;
+      letter-spacing: -.035em;
+      font-weight: 800;
+    }
+    #homeVideosSectionHeader .home-videos-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      color: #72df91;
+      background: linear-gradient(145deg, rgba(35,145,75,.22), rgba(35,145,75,.07));
+      border: 1px solid rgba(91,211,128,.24);
+      border-radius: 12px;
+    }
+    #homeVideosSectionHeader .home-videos-icon svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 2;
+    }
+    #homeVideosSectionHeader .home-videos-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 0 15px;
+      color: #a8e8b9;
+      background: rgba(42,145,76,.09);
+      border: 1px solid rgba(91,211,128,.25);
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    #homeVideosSectionHeader .home-videos-link:hover {
+      color: #d8ffe2;
+      background: rgba(42,145,76,.18);
+      border-color: rgba(91,211,128,.52);
+      transform: translateY(-1px);
+    }
+    #homeVideosSectionHeader .home-videos-link svg {
+      width: 16px;
+      height: 16px;
+      transition: transform .2s ease;
+    }
+    #homeVideosSectionHeader .home-videos-link:hover svg {
+      transform: translateX(3px);
+    }
+    @media (max-width: 480px) {
+      #homeVideosSectionHeader {
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 13px;
+      }
+      #homeVideosSectionHeader .home-videos-heading {
+        gap: 9px;
+        font-size: 1.25rem;
+      }
+      #homeVideosSectionHeader .home-videos-icon {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+      #homeVideosSectionHeader .home-videos-icon svg {
+        width: 19px;
+        height: 19px;
+      }
+      #homeVideosSectionHeader .home-videos-link {
+        min-height: 38px;
+        gap: 6px;
+        padding: 0 10px;
+        font-size: .78rem;
+        white-space: nowrap;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #homeVideosSectionHeader .home-videos-link,
+      #homeVideosSectionHeader .home-videos-link svg {
+        transition: none;
+      }
+    }
+
     /* Presentación responsive de Últimas Noticias: tarjetas uniformes y legibles. */
     #homeNoticiasContainer.news-3d-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1039,9 +1144,9 @@
     
     <!-- SECCIÓN CARRUSEL DE VIDEOS DE YOUTUBE -->
     <section class="list-section" style="margin-top: 40px; margin-bottom: 30px;">
-      <div class="section-header">
-        <h2 class="section-title"><i data-lucide="film"></i> Videos Destacados</h2>
-        <a href="videos.html" class="view-all">Ver canal →</a>
+      <div class="section-header" id="homeVideosSectionHeader">
+        <h2 class="home-videos-heading"><span class="home-videos-icon"><i data-lucide="film"></i></span> Videos Destacados</h2>
+        <a href="videos.html" class="home-videos-link">Ver canal <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
       </div>
       <div id="homeVideoCarousel" class="video-carousel-wrapper">
         <p style="color: var(--text-secondary); padding: 20px; text-align: center;">Cargando videos...</p>
