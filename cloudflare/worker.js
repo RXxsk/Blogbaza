@@ -883,6 +883,12 @@ async function ensureNewsSourceTables(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS news_source_locks (
     source_id TEXT PRIMARY KEY, lock_token TEXT NOT NULL, expires_at TEXT NOT NULL
   )`).run();
+  try { await db.prepare("ALTER TABLE news_sources ADD COLUMN last_deleted_count INTEGER NOT NULL DEFAULT 0").run(); } catch {}
+  try { await db.prepare("ALTER TABLE news_sources ADD COLUMN last_deleted_at TEXT").run(); } catch {}
+  await db.prepare(`CREATE TABLE IF NOT EXISTS news_source_events (
+    id TEXT PRIMARY KEY, source_id TEXT NOT NULL, event_type TEXT NOT NULL,
+    affected_count INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, details TEXT
+  )`).run();
   const seeded = await db.prepare("INSERT OR IGNORE INTO news_source_meta (key, value) VALUES ('default_seeded', '1')").run();
   if (seeded.meta?.changes) {
     await db.prepare("INSERT OR IGNORE INTO news_sources (id, platform, handle, display_name, active, created_at) VALUES (?, 'x', 'InfoXbox_', 'InfoXbox', 1, ?)")
@@ -1235,6 +1241,14 @@ async function syncNewsSource(db, source, options = {}) {
       const exists = await db.prepare("SELECT content_id FROM news_source_posts WHERE source_id = ? AND external_id = ? LIMIT 1")
         .bind(source.id, item.externalId).first();
       if (exists) {
+        const linkedContent = exists.content_id
+          ? await db.prepare("SELECT id FROM content WHERE id=? AND type='news' LIMIT 1").bind(exists.content_id).first()
+          : null;
+        if (!linkedContent) {
+          // El vínculo quedó huérfano: retirarlo permite que la noticia se importe de nuevo.
+          await db.prepare("DELETE FROM news_source_posts WHERE source_id=? AND external_id=?")
+            .bind(source.id, item.externalId).run();
+        } else {
         // Reparar títulos truncados por el límite anterior de 110 caracteres
         // y completar imágenes faltantes sin sobrescribir títulos editados.
         if (exists.content_id) {
@@ -1315,6 +1329,7 @@ async function syncNewsSource(db, source, options = {}) {
         }
         skipped++;
         continue;
+        }
       }
       const id = isRss ? "rss_" + Array.from(new TextEncoder().encode(item.externalId)).map(byte => byte.toString(16).padStart(2,"0")).join("").slice(0,180) : "x_" + item.externalId;
       const isInfoXbox = !isRss && String(handle || "").toLowerCase() === "infoxbox_";
@@ -1341,9 +1356,13 @@ async function syncNewsSource(db, source, options = {}) {
     }
   }
   const now = new Date().toISOString();
-  await db.prepare("UPDATE news_sources SET last_synced_at=?,last_error=NULL,imported_count=imported_count+? WHERE id=?")
-    .bind(now,imported,source.id).run();
-  return { sourceId:source.id, handle, provider:timeline.provider, fetched:candidates.length, imported, skipped, imageErrors, lastSyncedAt:now };
+  const actualCount = await db.prepare(
+    "SELECT COUNT(DISTINCT p.content_id) AS total FROM news_source_posts p INNER JOIN content c ON c.id=p.content_id AND c.type='news' WHERE p.source_id=?"
+  ).bind(source.id).first();
+  const importedCount = Number(actualCount?.total) || 0;
+  await db.prepare("UPDATE news_sources SET last_synced_at=?,last_error=NULL,imported_count=? WHERE id=?")
+    .bind(now,importedCount,source.id).run();
+  return { sourceId:source.id, handle, provider:timeline.provider, fetched:candidates.length, imported, skipped, importedCount, imageErrors, lastSyncedAt:now };
 }
 async function withNewsSourceSyncLock(db, source, task) {
   const now = new Date();
@@ -1657,7 +1676,12 @@ export default {
             }
             await env.DB.prepare("DELETE FROM news_source_posts WHERE source_id=?").bind(sourceId).run();
             const sync = await syncNewsSource(env.DB, source, {timeline});
-            return {sourceId,handle:source.handle,deleted,imported:sync.imported,skipped:sync.skipped,fetched:sync.fetched};
+            const resetAt = new Date().toISOString();
+            await env.DB.prepare("UPDATE news_sources SET last_deleted_count=?,last_deleted_at=?,imported_count=? WHERE id=?")
+              .bind(deleted,resetAt,sync.importedCount,sourceId).run();
+            await env.DB.prepare("INSERT INTO news_source_events (id,source_id,event_type,affected_count,created_at,details) VALUES (?,?,?,?,?,?)")
+              .bind(crypto.randomUUID(),sourceId,"reset_vandal",deleted,resetAt,JSON.stringify({imported:sync.imported,skipped:sync.skipped,fetched:sync.fetched})).run();
+            return {sourceId,handle:source.handle,deleted,imported:sync.imported,skipped:sync.skipped,fetched:sync.fetched,importedCount:sync.importedCount,deletedAt:resetAt};
           });
           if (outcome?.locked) return json({success:false,busy:true,error:"Esta fuente ya se está sincronizando. Inténtalo de nuevo en unos minutos."},409);
           return json({success:true,outcome});
@@ -1669,7 +1693,14 @@ export default {
           const source = await env.DB.prepare("SELECT * FROM news_sources WHERE id=? LIMIT 1").bind(sourceId).first();
           if (!source) return json({success:false,error:"Fuente no encontrada."},404);
           try {
-            const outcome = await withNewsSourceSyncLock(env.DB, source, () => syncNewsSource(env.DB, source, {history:true}));
+            const outcome = await withNewsSourceSyncLock(env.DB, source, async () => {
+              // Quitar solo vínculos huérfanos de esta fuente antes de intentar la importación histórica.
+              await env.DB.prepare(`DELETE FROM news_source_posts
+                WHERE source_id=? AND NOT EXISTS (
+                  SELECT 1 FROM content c WHERE c.id=news_source_posts.content_id AND c.type='news'
+                )`).bind(sourceId).run();
+              return syncNewsSource(env.DB, source, {history:true});
+            });
             if (outcome?.locked) return json({success:false,busy:true,error:"Esta fuente ya se está sincronizando. Inténtalo de nuevo en unos minutos."},409);
             return json({success:true,outcome});
           } catch(error) {
