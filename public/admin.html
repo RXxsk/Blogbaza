@@ -499,6 +499,14 @@
     .admin-cover-preview-remove { position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(248,113,113,.55);border-radius:50%;background:#7f1d1d;color:#fff;cursor:pointer; }
     .admin-cover-preview-remove:hover,.admin-cover-preview-remove:focus-visible { background:#b91c1c;outline:2px solid rgba(248,113,113,.45);outline-offset:2px; }
     .admin-cover-preview-remove svg { width:16px;height:16px; }
+    .admin-cover-url-controls { display:flex;gap:8px;align-items:stretch;margin-top:8px; }
+    .admin-cover-url-controls .form-input { flex:1;min-width:0; }
+    .admin-cover-url-action { display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:0 13px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.8);color:#e2e8f0;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s; }
+    .admin-cover-url-action:hover,.admin-cover-url-action:focus-visible { border-color:var(--admin-neon);background:rgba(34,211,238,.1);outline:none; }
+    .admin-cover-url-action svg { width:16px;height:16px; }
+    .admin-cover-url-action.is-clear { width:42px;padding:0;border-color:rgba(248,113,113,.45);color:#fecaca; }
+    .admin-cover-url-action.is-clear:hover { background:rgba(127,29,29,.55);border-color:#f87171; }
+    @media(max-width:560px) { .admin-cover-url-controls { flex-wrap:wrap; } .admin-cover-url-controls .form-input { flex-basis:100%; } .admin-cover-url-action:not(.is-clear) { flex:1;min-height:42px; } .admin-cover-url-action.is-clear { min-height:42px; } }
     .admin-media-preview img { display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:auto; }
     .admin-manage-tools { display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:12px;margin:0 0 18px; }
     .admin-search-wrap { position:relative; }
@@ -651,7 +659,7 @@
 
               <div class="form-group" id="coverUrlBox">
                 <label id="coverUrlLabel"><i data-lucide="image"></i> URL de Imagen de Portada</label>
-                <input type="url" id="itemCoverUrl" class="form-input" placeholder="Pega el enlace de la publicación o la imagen"><div class="admin-field-meta"><span>Pega un enlace y extraeremos su imagen automáticamente.</span><span id="coverExtractStatus" class="admin-cover-extract-status" role="status" aria-live="polite"></span></div><div id="coverPreview" class="admin-media-preview"><button type="button" id="coverPreviewRemove" class="admin-cover-preview-remove" aria-label="Quitar imagen seleccionada" title="Quitar imagen seleccionada"><i data-lucide="x"></i></button><img id="coverPreviewImage" alt="Vista previa de portada"></div><div id="coverExtractResults" class="admin-cover-extract-results" aria-label="Imágenes encontradas"></div>
+                <div class="admin-cover-url-controls"><input type="url" id="itemCoverUrl" class="form-input" placeholder="Pega el enlace de la página o imagen"><button type="button" id="coverPasteButton" class="admin-cover-url-action"><i data-lucide="clipboard-paste"></i> Pegar de tu portapapeles</button><button type="button" id="coverClearUrlButton" class="admin-cover-url-action is-clear" aria-label="Limpiar enlace" title="Limpiar enlace" hidden><i data-lucide="x"></i></button></div><div class="admin-field-meta"><span>Pega un enlace y extraeremos su imagen automáticamente.</span><span id="coverExtractStatus" class="admin-cover-extract-status" role="status" aria-live="polite"></span></div><div id="coverPreview" class="admin-media-preview"><button type="button" id="coverPreviewRemove" class="admin-cover-preview-remove" aria-label="Quitar imagen seleccionada" title="Quitar imagen seleccionada"><i data-lucide="x"></i></button><img id="coverPreviewImage" alt="Vista previa de portada"></div><div id="coverExtractResults" class="admin-cover-extract-results" aria-label="Imágenes encontradas"></div>
               </div>
 
               <!-- ZONA DE ESCRITURA EXTENDIDA -->
@@ -840,15 +848,7 @@
     }
     bindImagePreview('itemCoverUrl','coverPreview','coverPreviewImage');
     document.getElementById('coverPreviewRemove').addEventListener('click', () => {
-      clearTimeout(coverExtractTimer);
-      coverExtractRequest++;
-      applyingExtractedCover = true;
-      coverInput.value = '';
-      coverInput.dispatchEvent(new Event('input', { bubbles: true }));
-      applyingExtractedCover = false;
-      document.getElementById('coverPreviewImage').removeAttribute('src');
-      document.getElementById('coverPreview').classList.remove('is-visible');
-      clearCoverExtractResults();
+      clearCoverUrl();
       setCoverExtractStatus('Imagen seleccionada quitada.', 'success');
     });
 
@@ -859,6 +859,58 @@
     let coverExtractTimer = null;
     let coverExtractRequest = 0;
     let applyingExtractedCover = false;
+    const coverPasteButton = document.getElementById('coverPasteButton');
+    const coverClearUrlButton = document.getElementById('coverClearUrlButton');
+
+    function syncCoverUrlControls() {
+      const hasUrl = Boolean(coverInput.value.trim());
+      coverPasteButton.hidden = hasUrl;
+      coverClearUrlButton.hidden = !hasUrl;
+    }
+
+    function clearCoverUrl() {
+      clearTimeout(coverExtractTimer);
+      coverExtractRequest++;
+      applyingExtractedCover = true;
+      coverInput.value = '';
+      coverInput.dispatchEvent(new Event('input', { bubbles: true }));
+      applyingExtractedCover = false;
+      document.getElementById('coverPreviewImage').removeAttribute('src');
+      document.getElementById('coverPreview').classList.remove('is-visible');
+      clearCoverExtractResults();
+      setCoverExtractStatus('', '');
+      syncCoverUrlControls();
+      coverInput.focus();
+    }
+
+    coverPasteButton.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+          throw new Error('Tu navegador no permite leer el portapapeles. Pega el enlace manualmente.');
+        }
+        const clipboardText = (await navigator.clipboard.readText()).trim();
+        if (!clipboardText) {
+          setCoverExtractStatus('Tu portapapeles está vacío.', 'error');
+          return;
+        }
+        let parsed;
+        try {
+          parsed = new URL(clipboardText);
+          if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+        } catch {
+          setCoverExtractStatus('El portapapeles no contiene un enlace HTTP o HTTPS válido.', 'error');
+          return;
+        }
+        coverInput.value = parsed.toString();
+        syncCoverUrlControls();
+        coverInput.dispatchEvent(new Event('input', { bubbles: true }));
+        setCoverExtractStatus('Enlace pegado. Buscando imágenes…', 'loading');
+      } catch (error) {
+        setCoverExtractStatus(error.message || 'No se pudo leer el portapapeles.', 'error');
+      }
+    });
+
+    coverClearUrlButton.addEventListener('click', clearCoverUrl);
 
     function setCoverExtractStatus(message, state) {
       coverExtractStatus.textContent = message;
@@ -971,8 +1023,12 @@
       coverExtractTimer = setTimeout(extractCoverImagesFromPage, delay);
     }
 
-    coverInput.addEventListener('input', () => scheduleCoverImageExtraction(900));
+    coverInput.addEventListener('input', () => {
+      syncCoverUrlControls();
+      scheduleCoverImageExtraction(900);
+    });
     coverInput.addEventListener('blur', () => scheduleCoverImageExtraction(0));
+    syncCoverUrlControls();
     bindImagePreview('repoLogoUrl','repoLogoPreview','repoLogoPreviewImage');
     bindImagePreview('repoBannerUrl','repoBannerPreview','repoBannerPreviewImage');
     refreshAdminIcons();
