@@ -42,13 +42,23 @@ function parseContentRow(row) {
 
 async function listContent(db, type, limit = 100) {
   const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 200);
-  const result = await db.prepare(
-    `SELECT id, payload_json, created_at, views
-     FROM content
-     WHERE type = ? AND published = 1
-     ORDER BY COALESCE(created_at, '') DESC, id DESC
-     LIMIT ?`
-  ).bind(type, safeLimit).all();
+  // Los repositorios históricos pueden estar guardados con los alias
+  // "repos" o "repo". La API pública los unifica con el tipo actual "resource".
+  const result = type === "resource"
+    ? await db.prepare(
+        `SELECT id, payload_json, created_at, views
+         FROM content
+         WHERE type IN ('resource', 'repos', 'repo') AND published = 1
+         ORDER BY COALESCE(created_at, '') DESC, id DESC
+         LIMIT ?`
+      ).bind(safeLimit).all()
+    : await db.prepare(
+        `SELECT id, payload_json, created_at, views
+         FROM content
+         WHERE type = ? AND published = 1
+         ORDER BY COALESCE(created_at, '') DESC, id DESC
+         LIMIT ?`
+      ).bind(type, safeLimit).all();
   return (result.results || []).map(parseContentRow).filter(Boolean);
 }
 
