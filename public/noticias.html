@@ -294,7 +294,11 @@
   function closeNewsPreview() {
     const modal = document.getElementById('newsPreviewModal');
     if (!modal || !modal.classList.contains('is-open')) return;
-    modal.classList.remove('is-open');
+    modal.classList.remove('is-open', 'is-expanded');
+    const fullView = document.getElementById('newsFullArticle');
+    const previewView = document.getElementById('newsPreviewContent');
+    if (fullView) { fullView.hidden = true; fullView.setAttribute('aria-hidden', 'true'); }
+    if (previewView) previewView.hidden = false;
     modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('news-preview-open');
     document.body.style.position = '';
@@ -610,7 +614,7 @@
       '<article class="news-full-article-inner">' +
         '<div class="news-full-meta"><span class="news-preview-category ' + (meta.category.toLowerCase().includes('xbox') ? 'is-xbox' : '') + '">' + escapeHTML(meta.category) + '</span><span><i data-lucide="calendar" aria-hidden="true"></i>' + escapeHTML(meta.date) + '</span></div>' +
         '<h1 class="news-full-title">' + escapeHTML(meta.title) + '</h1>' +
-        '<div class="news-full-author">' + (meta.avatar ? '<img src="' + escapeHTML(meta.avatar) + '" alt="Avatar de ' + escapeHTML(meta.author) + '" onerror="this.style.display=\\'none\\'">' : '') + '<span>Por <strong>' + escapeHTML(meta.author) + '</strong></span></div>' +
+        '<div class="news-full-author">' + (meta.avatar ? '<img src="' + escapeHTML(meta.avatar) + '" alt="Avatar de ' + escapeHTML(meta.author) + '" onerror="this.style.display=\'none\'">' : '') + '<span>Por <strong>' + escapeHTML(meta.author) + '</strong></span></div>' +
         (meta.image ? '<figure class="news-full-hero"><img src="' + escapeHTML(meta.image) + '" alt="Imagen de la noticia: ' + escapeHTML(meta.title) + '"></figure>' : '') +
         '<div class="news-full-body">' + paragraphs + '</div>' +
         '<div class="news-full-actions"><button type="button" id="newsFullShare" class="news-full-share"><i data-lucide="share-2" aria-hidden="true"></i>Compartir noticia</button>' +
