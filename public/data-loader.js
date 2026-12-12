@@ -88,22 +88,6 @@
         throw new Error('La respuesta de Cloudflare no contiene una lista válida');
       }
 
-      // Las fuentes históricas siguen en el respaldo JSON mientras se completa
-      // su migración a D1. Si la API aún no tiene registros, recuperarlas solo
-      // para "repos" evita mostrar un catálogo vacío sin alterar otros módulos.
-      if (type === 'repos' && items.length === 0 && settings.allowFallback) {
-        const fallbackPayload = await readJson(
-          FALLBACK_JSON_URL + '/' + config.json
-        );
-        const fallbackItems = extractItems(fallbackPayload, type);
-
-        if (fallbackItems === null) {
-          throw new Error('El respaldo JSON no contiene una lista válida');
-        }
-
-        return { items: fallbackItems, source: 'json' };
-      }
-
       return { items: items, source: 'cloudflare' };
     } catch (apiError) {
       if (!settings.allowFallback) throw apiError;
