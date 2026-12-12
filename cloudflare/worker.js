@@ -127,69 +127,43 @@ async function fetchXPostFullText(tweetId) {
   return String(data.full_text || data.text || data.legacy?.full_text || data.legacy?.text || "").trim();
 }
 
-async function extractXPostImage(tweetId) {
-  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\.)/g, "");
-  const endpoint = "https://cdn.syndication.twimg.com/tweet-result?id=" +
-    encodeURIComponent(tweetId) + "&lang=es&token=" + encodeURIComponent(token);
-  const response = await fetch(endpoint, {
-    headers: {
-      "Accept": "application/json",
-      "User-Agent": "Mozilla/5.0 (compatible; BlogbazaImageFinder/1.0)"
-    },
-    signal: AbortSignal.timeout(10000)
-  });
+async function fetchXPostMedia(tweetId) {
+  const token = (Number(tweetId) / 1e15 * Math.PI).toString(36).replace(/(0+|\\.)/g, "");
+  const endpoint = "https://cdn.syndication.twimg.com/tweet-result?id=" + encodeURIComponent(tweetId) + "&lang=es&token=" + encodeURIComponent(token);
+  const response = await fetch(endpoint, { headers:{ "Accept":"application/json", "User-Agent":"Mozilla/5.0 (compatible; BlogbazaMediaFinder/1.0)" }, signal:AbortSignal.timeout(10000), cf:{cacheTtl:0,cacheEverything:false} });
   if (!response.ok) throw new Error("X no permitió consultar esa publicación (HTTP " + response.status + ").");
-  const contentType = (response.headers.get("Content-Type") || "").toLowerCase();
-  if (!contentType.includes("json")) throw new Error("X no devolvió los datos de la publicación.");
+  if (!(response.headers.get("Content-Type") || "").toLowerCase().includes("json")) throw new Error("X no devolvió los datos multimedia.");
   const data = await response.json();
-  if (!data || data.__typename === "TweetTombstone" || data.__typename === "TweetUnavailable") {
-    throw new Error("La publicación no está disponible públicamente.");
-  }
-
-  const media = [
-    ...(Array.isArray(data.mediaDetails) ? data.mediaDetails : []),
-    ...(Array.isArray(data.quoted_tweet?.mediaDetails) ? data.quoted_tweet.mediaDetails : [])
-  ];
-  const candidates = [
-    ...media.filter((item) => item?.type === "photo").map((item) => item.media_url_https || item.media_url),
-    ...(Array.isArray(data.photos) ? data.photos.map((item) => item?.url) : [])
-  ];
-  const images = [];
-  const seen = new Set();
-  for (const imageUrl of candidates) {
-    if (!imageUrl) continue;
-    try {
-      const parsedImage = new URL(imageUrl);
-      if (!["http:", "https:"].includes(parsedImage.protocol) ||
-          parsedImage.hostname.toLowerCase() !== "pbs.twimg.com" || seen.has(parsedImage.toString())) continue;
-      seen.add(parsedImage.toString());
-      images.push({ url: parsedImage.toString(), alt: "Imagen de publicación de X", source: "X" });
-    } catch {}
-  }
-  if (!images.length) {
-    const video = media.find((item) => item?.type === "video" && (item.media_url_https || item.media_url));
-    const videoUrl = video?.media_url_https || video?.media_url || "";
-    if (videoUrl) {
+  if (!data || data.__typename === "TweetTombstone" || data.__typename === "TweetUnavailable") throw new Error("La publicación no está disponible públicamente.");
+  const entries = [...(Array.isArray(data.mediaDetails) ? data.mediaDetails : []), ...(Array.isArray(data.quoted_tweet?.mediaDetails) ? data.quoted_tweet.mediaDetails : [])];
+  const media = [], seen = new Set();
+  const add = item => { if (item && (item.url || item.poster) && !seen.has(item.url || item.poster)) { seen.add(item.url || item.poster); media.push(item); } };
+  for (const item of entries) {
+    const type = String(item?.type || "").toLowerCase();
+    const posterUrl = item?.media_url_https || item?.media_url || "";
+    if (type === "photo") {
+      try { const u = new URL(posterUrl || item.url); if (["http:","https:"].includes(u.protocol) && u.hostname.toLowerCase() === "pbs.twimg.com") add({type:"image",url:u.toString(),alt:"Imagen de publicación de X",source:"X"}); } catch {}
+    } else if (type === "video" || type === "animated_gif") {
+      const variants = Array.isArray(item.video_info?.variants) ? item.video_info.variants : [];
+      const best = variants.filter(v => v.url && /mp4/i.test(v.content_type || "")).sort((a,b) => Number(b.bitrate || 0)-Number(a.bitrate || 0))[0];
       try {
-        const parsedVideo = new URL(videoUrl);
-        if (["http:", "https:"].includes(parsedVideo.protocol) &&
-            ["pbs.twimg.com", "video.twimg.com"].includes(parsedVideo.hostname.toLowerCase())) {
-          images.push({ url: parsedVideo.toString(), alt: "Miniatura de video de X", source: "X · Video" });
-        }
+        const v = best?.url ? new URL(best.url) : null;
+        const p = posterUrl ? new URL(posterUrl) : null;
+        if (v && ["http:","https:"].includes(v.protocol) && v.hostname.toLowerCase() === "video.twimg.com") add({type:"video",url:v.toString(),mimeType:"video/mp4",poster:p?.hostname.toLowerCase()==="pbs.twimg.com"?p.toString():"",alt:"Video de publicación de X",source:"X"});
+        else if (p && p.hostname.toLowerCase()==="pbs.twimg.com") add({type:"video",url:"",poster:p.toString(),alt:"Video de publicación de X",source:"X"});
       } catch {}
     }
   }
-  if (!images.length) {
-    throw new Error("La publicación de X no contiene imágenes adjuntas accesibles.");
+  for (const photo of Array.isArray(data.photos)?data.photos:[]) {
+    try { const u=new URL(photo?.url || ""); if (["http:","https:"].includes(u.protocol) && u.hostname.toLowerCase()==="pbs.twimg.com") add({type:"image",url:u.toString(),alt:"Imagen de publicación de X",source:"X"}); } catch {}
   }
-  return {
-    images,
-    sourceUrl: "https://x.com/i/status/" + tweetId,
-    source: "x",
-    postText: String(data.full_text || data.text || data.legacy?.full_text || data.legacy?.text || "").trim()
-  };
+  return {media,images:media.filter(x=>x.type==="image"),videos:media.filter(x=>x.type==="video"&&x.url),sourceUrl:"https://x.com/i/status/"+tweetId,source:"x",postText:String(data.full_text||data.text||data.legacy?.full_text||data.legacy?.text||"").trim()};
 }
-
+async function extractXPostImage(tweetId) {
+  const result = await fetchXPostMedia(tweetId);
+  if (!result.media.length) throw new Error("La publicación de X no contiene imágenes o videos accesibles.");
+  return result;
+}
 function addExtractedImage(list, seen, rawUrl, baseUrl, alt, source) {
   if (!rawUrl || typeof rawUrl !== "string") return;
   let value = decodeHtmlEntities(rawUrl.trim())
@@ -1132,31 +1106,32 @@ async function syncNewsSource(db, source) {
         }
       }
       const url = tweet.sourceUrl || "https://x.com/" + handle + "/status/" + externalId;
-      let images = [];
-      const media = [
-        ...(Array.isArray(tweet.mediaDetails) ? tweet.mediaDetails : []),
-        ...(Array.isArray(tweet.photos) ? tweet.photos : [])
-      ];
-      images = media.map(item => {
-        if (typeof item === "string") return item;
-        return item?.media_url_https || item?.media_url || item?.url || item?.expanded_url || "";
-      }).filter(value => {
-        try {
-          const parsed = new URL(value);
-          return ["http:","https:"].includes(parsed.protocol) &&
-            ["pbs.twimg.com","video.twimg.com"].includes(parsed.hostname.toLowerCase());
-        } catch { return false; }
-      }).map(value => ({url:value,source:"X"}));
-
-      // Algunas respuestas de X incluyen la publicación pero omiten sus medios
-      // en el timeline. Si hay indicios de contenido multimedia, consultar el
-      // endpoint individual aunque el arreglo de medios venga vacío.
-      const hasMediaHint = media.length > 0 || /pic\.twitter\.com|pbs\.twimg\.com/i.test(text);
-      if (!images.length && hasMediaHint) {
-        try { images = (await extractXPostImage(externalId)).images || []; }
-        catch { imageErrors++; }
+      let sourceMedia = [];
+      const media = [...(Array.isArray(tweet.mediaDetails)?tweet.mediaDetails:[]),...(Array.isArray(tweet.photos)?tweet.photos:[])];
+      for (const entry of media) {
+        const raw = typeof entry === "string" ? entry : entry?.media_url_https || entry?.media_url || entry?.url || "";
+        const type = String(entry?.type || "").toLowerCase();
+        if (type === "video" || type === "animated_gif") {
+          const variants = Array.isArray(entry.video_info?.variants)?entry.video_info.variants:[];
+          const best = variants.filter(v=>v.url&&/mp4/i.test(v.content_type||"")).sort((a,b)=>Number(b.bitrate||0)-Number(a.bitrate||0))[0];
+          try { const v=best?.url?new URL(best.url):null; const p=raw?new URL(raw):null;
+            if(v&&v.hostname.toLowerCase()==="video.twimg.com") sourceMedia.push({type:"video",url:v.toString(),mimeType:"video/mp4",poster:p?.hostname.toLowerCase()==="pbs.twimg.com"?p.toString():"",source:"X"});
+            else if(p?.hostname.toLowerCase()==="pbs.twimg.com") sourceMedia.push({type:"video",url:"",poster:p.toString(),source:"X"});
+          } catch {}
+        } else {
+          try { const u=new URL(raw); if(["http:","https:"].includes(u.protocol)&&u.hostname.toLowerCase()==="pbs.twimg.com") sourceMedia.push({type:"image",url:u.toString(),source:"X"}); } catch {}
+        }
       }
-      return { externalId, text, url, images, createdAt:tweet.created_at || new Date().toISOString() };
+      sourceMedia=[...new Map(sourceMedia.filter(x=>x.url||x.poster).map(x=>[x.url||x.poster,x])).values()];
+      const hasMediaHint=media.length>0||/pic\\.twitter\\.com|pbs\\.twimg\\.com|video\\.twimg\\.com/i.test(text);
+      if (!sourceMedia.length || hasMediaHint) {
+        try { const recovered=await fetchXPostMedia(externalId); if(recovered.media.length) sourceMedia=recovered.media;
+          if(recovered.postText.length>text.length&&/(?:\\.\\.\\.|…)$/ .test(text)) text=recovered.postText;
+        } catch(error) { if(hasMediaHint||media.length) imageErrors++; console.warn("Blogbaza: no se pudieron recuperar los medios de X",externalId,error?.message||error); }
+      }
+      const images=sourceMedia.filter(x=>x.type==="image");
+      const videos=sourceMedia.filter(x=>x.type==="video"&&x.url);
+      return { externalId, text, url, images, videos, sourceMedia, createdAt:tweet.created_at||new Date().toISOString() };
     }));
     for (const item of prepared) {
       if (!item.text) { skipped++; continue; }
@@ -1189,14 +1164,15 @@ async function syncNewsSource(db, source) {
                 existingPayload.content = item.text;
                 changed = true;
               }
-              const currentImage = existingPayload.coverUrl || existingPayload.imagen || existingPayload.image || "";
-              if (!currentImage && item.images.length) {
-                const recoveredImage = item.images[0].url;
-                existingPayload.coverUrl = recoveredImage;
-                existingPayload.imagen = recoveredImage;
-                existingPayload.image = recoveredImage;
-                existingPayload.sourceImages = item.images;
-                changed = true;
+              if (existingPayload.sourcePlatform === "x" && item.sourceMedia.length) {
+                if (JSON.stringify(existingPayload.sourceMedia || []) !== JSON.stringify(item.sourceMedia)) {
+                  existingPayload.sourceMedia = item.sourceMedia;
+                  existingPayload.sourceImages = item.images;
+                  existingPayload.sourceVideos = item.videos;
+                  const recoveredImage = item.images[0]?.url || item.videos[0]?.poster || "";
+                  if (recoveredImage) { existingPayload.coverUrl=recoveredImage; existingPayload.imagen=recoveredImage; existingPayload.image=recoveredImage; }
+                  changed = true;
+                }
               }
               if (changed) {
                 await db.prepare("UPDATE content SET title = ?, payload_json = ?, updated_at = ? WHERE id = ? AND type = 'news'")
@@ -1214,10 +1190,12 @@ async function syncNewsSource(db, source) {
       const parsedDate = new Date(item.createdAt);
       const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
       const now = new Date().toISOString();
+      const previewImage = image || item.videos[0]?.poster || "";
       const payload = { id, titulo:title, title, full_text:item.text, subtitulo:item.text, contenido:item.text, content:item.text,
         fecha:publishedAt, date:publishedAt, autor:"@"+handle, author:"@"+handle,
-        categoria:"Xbox", category:"Xbox", coverUrl:image, imagen:image, image,
-        sourcePlatform:"x", sourceHandle:handle, sourceUrl:item.url, externalId:item.externalId, sourceImages:item.images };
+        categoria:"Xbox", category:"Xbox", coverUrl:previewImage, imagen:previewImage, image:previewImage,
+        sourcePlatform:"x", sourceHandle:handle, sourceUrl:item.url, externalId:item.externalId,
+        sourceImages:item.images, sourceVideos:item.videos, sourceMedia:item.sourceMedia };
       const inserted = await db.prepare("INSERT OR IGNORE INTO content (id,type,title,payload_json,created_at,updated_at,published,views) VALUES (?,'news',?,?,?,?,1,0)")
         .bind(id,title,JSON.stringify(payload),publishedAt,now).run();
       await db.prepare("INSERT OR IGNORE INTO news_source_posts (source_id,external_id,content_id,published_at,imported_at) VALUES (?,?,?,?,?)")
