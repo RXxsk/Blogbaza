@@ -589,6 +589,9 @@
         <button id="tabBtnManage" class="tab-btn" data-tab="manage">
           <i data-lucide="list-checks"></i> Administrar Existentes
         </button>
+        <button id="tabBtnSources" class="tab-btn" data-tab="sources">
+          <i data-lucide="radio-tower"></i> Fuentes de Noticias
+        </button>
       </div>
 
       <!-- TAB 1: FORMULARIO DE CREACIÓN / EDICIÓN -->
@@ -755,6 +758,25 @@
 
           <div class="admin-manage-tools"><div class="admin-search-wrap"><i data-lucide="search"></i><input id="manageSearch" class="form-input" type="search" placeholder="Buscar por título, autor o categoría..."></div><select id="manageSort" class="form-select" aria-label="Ordenar contenido"><option value="newest">Más recientes</option><option value="oldest">Más antiguos</option><option value="title">Título A-Z</option></select></div><div class="admin-list-summary"><span id="manageResultsCount">Preparando contenido...</span><span>Gestión de publicaciones</span></div><div id="itemsContainer">
           </div>
+        </div>
+      </div>
+      <div id="tabSources" class="tab-content hidden">
+        <div class="admin-card">
+          <div class="admin-section-heading">
+            <h3 style="margin:0;color:#fff;font-family:'Comfortaa',cursive;font-size:1.2rem;display:flex;align-items:center;gap:9px;">
+              <i data-lucide="radio-tower"></i> Fuentes automáticas de noticias
+            </h3>
+            <button type="button" id="syncNewsSourcesBtn" class="btn-admin" style="width:auto;margin:0;padding:10px 16px;">
+              <i data-lucide="refresh-cw"></i> Sincronizar ahora
+            </button>
+          </div>
+          <p class="admin-helper">Administra perfiles públicos que alimentan la sección Noticias. Las publicaciones se guardan en Blogbaza y se sincronizan automáticamente cada 30 minutos.</p>
+          <form id="addNewsSourceForm" style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;">
+            <input id="newsSourceHandle" class="form-input" type="text" maxlength="16" placeholder="@usuario de X" autocomplete="off" required style="flex:1;min-width:190px;">
+            <button type="submit" class="btn-admin" style="width:auto;margin:0;padding:10px 16px;"><i data-lucide="plus"></i> Agregar fuente</button>
+          </form>
+          <div id="newsSourcesStatus" role="status" aria-live="polite" class="admin-helper">Cargando fuentes…</div>
+          <div id="newsSourcesList" style="display:grid;gap:12px;margin-top:14px;"></div>
         </div>
       </div>
 
@@ -1108,14 +1130,117 @@
         btn.classList.add('active');
 
         const tab = btn.getAttribute('data-tab');
-        if (tab === 'create') {
-          document.getElementById('tabCreate').classList.remove('hidden');
-          document.getElementById('tabManage').classList.add('hidden');
-        } else {
-          document.getElementById('tabCreate').classList.add('hidden');
-          document.getElementById('tabManage').classList.remove('hidden');
-        }
+        document.getElementById('tabCreate').classList.toggle('hidden', tab !== 'create');
+        document.getElementById('tabManage').classList.toggle('hidden', tab !== 'manage');
+        document.getElementById('tabSources').classList.toggle('hidden', tab !== 'sources');
+        if (tab === 'sources') loadNewsSources();
       });
+    });
+
+    // Gestor aislado de fuentes de noticias
+    const newsSourcesList = document.getElementById('newsSourcesList');
+    const newsSourcesStatus = document.getElementById('newsSourcesStatus');
+    const addNewsSourceForm = document.getElementById('addNewsSourceForm');
+    const syncNewsSourcesBtn = document.getElementById('syncNewsSourcesBtn');
+
+    async function loadNewsSources() {
+      if (!newsSourcesList) return;
+      newsSourcesStatus.textContent = 'Consultando fuentes registradas…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/news-sources`, {
+          headers: { 'Accept':'application/json', 'Authorization': `Bearer ${authToken}` }
+        });
+        if (response.status === 401) { handleLogout(); return; }
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'No se pudieron cargar las fuentes.');
+        const items = Array.isArray(data.items) ? data.items : [];
+        newsSourcesStatus.textContent = items.length + ' fuente(s) registradas.';
+        newsSourcesList.innerHTML = items.map(source => {
+          const handle = escapeHtml('@' + source.handle);
+          const name = escapeHtml(source.display_name || source.handle);
+          const active = Number(source.active) === 1;
+          const last = source.last_synced_at ? new Date(source.last_synced_at).toLocaleString('es-MX') : 'Pendiente';
+          const error = source.last_error ? `<p style="margin:8px 0 0;color:#fca5a5;font-size:.82rem;">${escapeHtml(source.last_error)}</p>` : '';
+          return `<article style="padding:16px;border:1px solid rgba(148,163,184,.18);border-radius:14px;background:rgba(15,23,42,.55);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+              <div><strong style="display:block;color:#f8fafc;">${name}</strong><span style="color:#94a3b8;font-size:.85rem;">${handle} · X / Twitter</span></div>
+              <span style="font-size:.78rem;color:${active?'#4ade80':'#94a3b8'};">${active?'● Activa':'● Pausada'}</span>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#94a3b8;font-size:.82rem;">
+              <span>Importadas: ${Number(source.imported_count)||0}</span><span>Última sincronización: ${escapeHtml(last)}</span>
+            </div>${error}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <button type="button" class="btn-action" data-source-toggle="${escapeHtml(source.id)}" data-active="${active?'1':'0'}">${active?'Pausar':'Activar'}</button>
+              <button type="button" class="btn-action delete" data-source-delete="${escapeHtml(source.id)}">Eliminar fuente</button>
+            </div>
+          </article>`;
+        }).join('') || '<p class="admin-helper">Todavía no hay fuentes registradas.</p>';
+        newsSourcesList.querySelectorAll('[data-source-toggle]').forEach(button => button.addEventListener('click', async () => {
+          const id = button.dataset.sourceToggle;
+          const active = button.dataset.active !== '1';
+          button.disabled = true;
+          try {
+            const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(id)}`, {
+              method:'PUT', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+              body:JSON.stringify({active})
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo actualizar la fuente.');
+            await loadNewsSources();
+          } catch(error) { newsSourcesStatus.textContent = error.message; button.disabled = false; }
+        }));
+        newsSourcesList.querySelectorAll('[data-source-delete]').forEach(button => button.addEventListener('click', async () => {
+          if (!confirm('¿Eliminar esta fuente? Las noticias ya publicadas se conservarán.')) return;
+          button.disabled = true;
+          try {
+            const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(button.dataset.sourceDelete)}`, {
+              method:'DELETE', headers:{'Authorization':`Bearer ${authToken}`}
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo eliminar la fuente.');
+            await loadNewsSources();
+          } catch(error) { newsSourcesStatus.textContent = error.message; button.disabled = false; }
+        }));
+        refreshAdminIcons();
+      } catch(error) { newsSourcesStatus.textContent = error.message || 'Error al consultar fuentes.'; }
+    }
+
+    addNewsSourceForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const input = document.getElementById('newsSourceHandle');
+      const handle = input.value.trim().replace(/^@/, '');
+      if (!handle) return;
+      const submit = addNewsSourceForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const response = await fetch(`${API_URL}/api/admin/news-sources`, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+          body:JSON.stringify({handle})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo agregar la fuente.');
+        input.value = '';
+        await loadNewsSources();
+      } catch(error) { newsSourcesStatus.textContent = error.message; }
+      finally { submit.disabled = false; }
+    });
+
+    syncNewsSourcesBtn?.addEventListener('click', async () => {
+      syncNewsSourcesBtn.disabled = true;
+      newsSourcesStatus.textContent = 'Sincronizando publicaciones…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/news-sources/sync`, {
+          method:'POST', headers:{'Authorization':`Bearer ${authToken}`}
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo sincronizar.');
+        const summary = (result.outcomes || []).map(item => item.success
+          ? '@'+item.handle+': '+item.imported+' nuevas, '+item.skipped+' ya existentes'
+          : '@'+item.handle+': '+item.error).join(' · ');
+        newsSourcesStatus.textContent = summary || 'No hay fuentes activas.';
+        await loadNewsSources();
+      } catch(error) { newsSourcesStatus.textContent = error.message || 'Error de sincronización.'; }
+      finally { syncNewsSourcesBtn.disabled = false; }
     });
 
     // Control de campos condicionales según el tipo seleccionado
