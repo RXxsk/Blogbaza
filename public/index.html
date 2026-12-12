@@ -864,34 +864,67 @@
 
         // 3. Cargar Repositorios para "Fuentes Recomendadas"
         try {
+          const reposContainer = document.getElementById('homeReposContainer');
           const resRepos = await window.BlogbazaDataLoader.getContent('repos');
-          if (resRepos && Array.isArray(resRepos.items)) {
-            const repos = resRepos.items;
-            const reposContainer = document.getElementById('homeReposContainer');
+          const repos = Array.isArray(resRepos?.items) ? resRepos.items : [];
 
-            if (repos && repos.length > 0 && reposContainer) {
-              reposContainer.innerHTML = repos.map(repo => {
-                const name = repo.titulo || repo.title || 'Herramienta';
-                const logo = repo.logoUrl || repo.avatar || repo.coverUrl || 'blogpre.jpg';
-                const desc = repo.descripcion || repo.excerpt || 'Sin descripción.';
-                const extDesc = repo.extendedDesc || repo.content || desc;
-                const download = repo.downloadUrl || '#';
-                const version = repo.version ? `v${repo.version}` : 'v1.0';
+          if (reposContainer) {
+            reposContainer.replaceChildren();
 
-                return `
-                  <div class="source-app-card" onclick='showRepoModal(${JSON.stringify(name)}, ${JSON.stringify(logo)}, ${JSON.stringify(desc)}, ${JSON.stringify(extDesc)}, ${JSON.stringify(download)}, ${JSON.stringify(version)})'>
-                    <img src="${escapeHTML(logo)}" alt="${escapeHTML(name)}" class="source-app-logo" loading="lazy" onerror="this.onerror=null;this.classList.add('is-broken');this.removeAttribute('src');">
-                    <span class="source-app-name">${name}</span>
-                    <span style="font-size: 0.7rem; color: var(--text-secondary);">${version}</span>
-                  </div>
-                `;
-              }).join('');
-            } else if (reposContainer) {
-              reposContainer.innerHTML = '<p style="color: var(--text-secondary);">No hay fuentes registradas.</p>';
+            if (repos.length > 0) {
+              repos.forEach(repo => {
+                const name = String(repo.titulo || repo.title || 'Herramienta');
+                const logo = String(repo.logoUrl || repo.avatar || repo.coverUrl || 'blogpre.jpg');
+                const desc = String(repo.descripcion || repo.excerpt || 'Sin descripción.');
+                const extDesc = String(repo.extendedDesc || repo.content || desc);
+                const download = String(repo.downloadUrl || '#');
+                const version = repo.version ? 'v' + repo.version : 'v1.0';
+
+                const card = document.createElement('div');
+                card.className = 'source-app-card';
+                card.tabIndex = 0;
+                card.setAttribute('role', 'button');
+                card.setAttribute('aria-label', 'Ver detalles de ' + name);
+
+                const image = document.createElement('img');
+                image.src = logo;
+                image.alt = name;
+                image.className = 'source-app-logo';
+                image.loading = 'lazy';
+                image.onerror = function () {
+                  this.onerror = null;
+                  this.classList.add('is-broken');
+                  this.removeAttribute('src');
+                };
+
+                const title = document.createElement('span');
+                title.className = 'source-app-name';
+                title.textContent = name;
+
+                const versionLabel = document.createElement('span');
+                versionLabel.style.cssText = 'font-size:0.7rem;color:var(--text-secondary);';
+                versionLabel.textContent = version;
+
+                const openDetails = () => showRepoModal(name, logo, desc, extDesc, download, version);
+                card.addEventListener('click', openDetails);
+                card.addEventListener('keydown', event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openDetails();
+                  }
+                });
+
+                card.append(image, title, versionLabel);
+                reposContainer.appendChild(card);
+              });
+            } else {
+              reposContainer.innerHTML = '<p style="color: var(--text-secondary); padding: 10px;">No hay fuentes registradas.</p>';
             }
           }
         } catch (err) {
-          console.error('Error al cargar repositorios:', err);
+          console.error('Error al cargar repositorios para Fuentes Recomendadas:', err);
+          const reposContainer = document.getElementById('homeReposContainer');
+          if (reposContainer) reposContainer.innerHTML = '<p style="color: var(--text-secondary); padding: 10px;">No se pudieron cargar las fuentes. Inténtalo de nuevo más tarde.</p>';
         }
 
         // 4. Cargar Videos para el Carrusel
