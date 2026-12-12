@@ -142,10 +142,9 @@
     <a href="index.html" class="mobile-nav-item"><i data-lucide="home"></i><span>Inicio</span></a>
   </nav>
 
+  <script src="data-loader.js"></script>
   <script src="script.js"></script>
 <script>
-  const API_BASE_URL = 'https://rxtiobaza-data.onrender.com';
-  const FALLBACK_JSON_URL = 'https://raw.githubusercontent.com/RXxsk/Blogbaza/main/data';
 
   let allNewsData = [];
   let filteredNewsData = [];
@@ -231,21 +230,12 @@
     const container = document.getElementById('noticiasGridContainer');
 
     try {
-      let response;
-      try {
-        response = await fetch(`${API_BASE_URL}/api/noticias`);
-        if (!response.ok) throw new Error();
-      } catch (err) {
-        try {
-          response = await fetch(`${FALLBACK_JSON_URL}/noticias.json`);
-          if (!response.ok) throw new Error();
-        } catch (e2) {
-          response = await fetch('data/noticias.json');
-        }
+      if (!window.BlogbazaDataLoader) {
+        throw new Error('El cargador compartido no está disponible');
       }
 
-      const data = await response.json();
-      allNewsData = Array.isArray(data) ? data : (data.noticias || []);
+      const result = await window.BlogbazaDataLoader.getContent('noticias');
+      allNewsData = result.items;
       renderFilteredNews();
 
     } catch (error) {
