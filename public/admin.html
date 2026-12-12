@@ -483,6 +483,10 @@
     .admin-tool-btn:hover { border-color:var(--admin-neon);color:var(--admin-neon); }
     .admin-editor-toolbar + textarea { border-top-left-radius:0;border-top-right-radius:0; }
     .admin-field-meta { display:flex;justify-content:space-between;gap:10px;color:#94a3b8;font-size:.78rem;margin-top:6px; }
+    .admin-cover-extract-status { text-align:right; }
+    .admin-cover-extract-status.is-loading { color:#22d3ee; }
+    .admin-cover-extract-status.is-success { color:#10ff75; }
+    .admin-cover-extract-status.is-error { color:#f87171; }
     .admin-media-preview { display:none;margin-top:12px;padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(3,7,18,.55); }
     .admin-media-preview.is-visible { display:block; }
     .admin-media-preview img { display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:auto; }
@@ -637,7 +641,7 @@
 
               <div class="form-group" id="coverUrlBox">
                 <label id="coverUrlLabel"><i data-lucide="image"></i> URL de Imagen de Portada</label>
-                <input type="url" id="itemCoverUrl" class="form-input" placeholder="https://ejemplo.com/imagen.jpg o URL de Twitter"><div id="coverPreview" class="admin-media-preview"><img id="coverPreviewImage" alt="Vista previa de portada"></div>
+                <input type="url" id="itemCoverUrl" class="form-input" placeholder="Pega el enlace de la publicación o la imagen"><div class="admin-field-meta"><span>Pega un enlace y extraeremos su imagen automáticamente.</span><span id="coverExtractStatus" class="admin-cover-extract-status" role="status" aria-live="polite"></span></div><div id="coverPreview" class="admin-media-preview"><img id="coverPreviewImage" alt="Vista previa de portada"></div>
               </div>
 
               <!-- ZONA DE ESCRITURA EXTENDIDA -->
@@ -825,6 +829,79 @@
       img.addEventListener('error',()=>box.classList.remove('is-visible')); update();
     }
     bindImagePreview('itemCoverUrl','coverPreview','coverPreviewImage');
+
+    // Extrae automáticamente la imagen Open Graph de enlaces pegados en URL de portada.
+    const coverInput = document.getElementById('itemCoverUrl');
+    const coverExtractStatus = document.getElementById('coverExtractStatus');
+    let coverExtractTimer = null;
+    let coverExtractRequest = 0;
+    let applyingExtractedCover = false;
+
+    function setCoverExtractStatus(message, state) {
+      coverExtractStatus.textContent = message;
+      coverExtractStatus.className = 'admin-cover-extract-status' + (state ? ' is-' + state : '');
+    }
+
+    async function extractCoverImageFromLink() {
+      const sourceUrl = coverInput.value.trim();
+      if (!sourceUrl) return;
+      let parsed;
+      try {
+        parsed = new URL(sourceUrl);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+      } catch {
+        setCoverExtractStatus('Introduce un enlace válido.', 'error');
+        return;
+      }
+
+      const requestId = ++coverExtractRequest;
+      setCoverExtractStatus('Buscando imagen…', 'loading');
+      try {
+        const response = await fetch(`${API_URL}/api/admin/extract-image`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ url: sourceUrl })
+        });
+        if (response.status === 401) {
+          alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
+          handleLogout();
+          return;
+        }
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.imageUrl) {
+          throw new Error(result.error || 'No se encontró una imagen en ese enlace.');
+        }
+        if (requestId !== coverExtractRequest || coverInput.value.trim() !== sourceUrl) return;
+        applyingExtractedCover = true;
+        coverInput.value = result.imageUrl;
+        coverInput.dispatchEvent(new Event('input', { bubbles: true }));
+        applyingExtractedCover = false;
+        setCoverExtractStatus('Imagen encontrada y aplicada.', 'success');
+      } catch (error) {
+        if (requestId === coverExtractRequest && coverInput.value.trim() === sourceUrl) {
+          setCoverExtractStatus(error.message || 'No se pudo extraer la imagen.', 'error');
+        }
+      } finally {
+        applyingExtractedCover = false;
+      }
+    }
+
+    function scheduleCoverImageExtraction(delay) {
+      if (applyingExtractedCover) return;
+      clearTimeout(coverExtractTimer);
+      coverExtractRequest++;
+      if (!coverInput.value.trim()) {
+        setCoverExtractStatus('', '');
+        return;
+      }
+      coverExtractTimer = setTimeout(extractCoverImageFromLink, delay);
+    }
+
+    coverInput.addEventListener('input', () => scheduleCoverImageExtraction(900));
+    coverInput.addEventListener('blur', () => scheduleCoverImageExtraction(0));
     bindImagePreview('repoLogoUrl','repoLogoPreview','repoLogoPreviewImage');
     bindImagePreview('repoBannerUrl','repoBannerPreview','repoBannerPreviewImage');
     refreshAdminIcons();
