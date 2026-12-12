@@ -369,6 +369,12 @@
       <button class="modal-close" id="modalCloseBtn" onclick="closeVideoModal()" aria-label="Cerrar video">
         <i data-lucide="x"></i>
       </button>
+      <div class="youtube-app-notice" role="alert" style="padding:14px 18px;background:#161616;color:#fff;border-bottom:1px solid #333;text-align:center;">
+        <p style="margin:0 0 10px;font-weight:600;">Míralo en la app para tener una mejor experiencia</p>
+        <a id="youtubeAppButton" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:8px;background:#cc0000;color:#fff;text-decoration:none;font-weight:700;">
+          <i data-lucide="youtube"></i> Abrir en YouTube
+        </a>
+      </div>
       <div class="video-responsive">
         <iframe id="youtubeIframe" src="" title="Video El Tio Baza" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
@@ -378,6 +384,13 @@
   <script src="data-loader.js"></script>
   <script src="script.js"></script>
   <script>    let allVideosData = [];
+    let visibleVideoCount = 30;
+    let youtubeContinuation = "";
+    let youtubeHasMore = true;
+    let youtubeLoading = false;
+    let youtubePageCount = 0;
+    const VIDEOS_PAGE_SIZE = 30;
+    const youtubeSeenIds = new Set();
 
     // MAPA OFICIAL DE AVATARES REGISTRADOS (Fallback local)
     const DEFAULT_AVATAR = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR5QBZS-JdOQ6BiXC_usrCPWQ04zwUEPCHS0oxcqKHcg&s=10';
@@ -390,79 +403,43 @@
     };
 
     function resolveAuthorAvatar(authorName, avatarFromApi) {
-      if (avatarFromApi && avatarFromApi.trim().startsWith('http')) {
-        return avatarFromApi.trim();
-      }
+      if (avatarFromApi && avatarFromApi.trim().startsWith('http')) return avatarFromApi.trim();
       const key = (authorName || '').toLowerCase().trim();
       return AVATAR_FRONTEND_MAP[key] || DEFAULT_AVATAR;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
-
-      // Cargar lista de videos desde la API
       fetchVideos();
 
-      // Control del selector de layout / vistas
       const viewButtons = document.querySelectorAll('.view-mode-btn');
       const container = document.getElementById('videosGridContainer');
-
       viewButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           viewButtons.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-
           const mode = btn.getAttribute('data-view');
-          
           container.className = '';
-          if (mode === 'grid') {
-            container.classList.add('videos-layout-grid');
-          } else if (mode === 'compact') {
-            container.classList.add('videos-layout-compact');
-          } else if (mode === 'immersive') {
-            container.classList.add('videos-layout-immersive');
-          }
-
-          // Volvemos a renderizar los ítems para garantizar que se apliquen las imágenes del autor
-          if (allVideosData && allVideosData.length > 0) {
-            renderVideosGrid(allVideosData);
-          }
+          if (mode === 'grid') container.classList.add('videos-layout-grid');
+          else if (mode === 'compact') container.classList.add('videos-layout-compact');
+          else if (mode === 'immersive') container.classList.add('videos-layout-immersive');
+          renderVideosGrid();
         });
       });
 
-      // Tecla Escape para cerrar modal
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeVideoModal();
-      });
+      // Cargar la siguiente tanda únicamente cuando el visitante se acerca al final.
+      window.addEventListener('scroll', handleVideosScroll, { passive: true });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVideoModal(); });
     });
 
-    /**
-     * Consume la API oficial de Render o usa el respaldo JSON de GitHub si falla
-     */
     async function fetchVideos() {
       const container = document.getElementById('videosGridContainer');
-
       try {
         const result = await window.BlogbazaDataLoader.getContent('videos');
         const manualVideos = Array.isArray(result.items) ? result.items : [];
-        let importedVideos = [];
-        try {
-          importedVideos = await loadAllYoutubeVideos();
-        } catch (youtubeError) {
-          console.warn('No se pudo recuperar el historial público de YouTube; se conservarán los videos manuales.', youtubeError);
-        }
-        const merged = new Map();
-        for (const video of [...importedVideos, ...manualVideos]) {
-          const id = video.youtubeId || video.id || extractYouTubeId(video.youtubeUrl || video.url || '');
-          if (id) merged.set(id, { ...video, id, youtubeId:id });
-        }
-        allVideosData = Array.from(merged.values()).sort((a, b) => {
-          const dateA = Date.parse(a.fecha || a.date || '') || 0;
-          const dateB = Date.parse(b.fecha || b.date || '') || 0;
-          return dateB - dateA;
-        });
-        renderVideosGrid(allVideosData);
-
+        mergeVideos(manualVideos);
+        await fetchNextYoutubePage();
+        renderVideosGrid();
       } catch (error) {
         console.error('Error al cargar videos desde Cloudflare y el respaldo JSON:', error);
         if (container) {
@@ -479,57 +456,96 @@
       }
     }
 
-    async function loadAllYoutubeVideos() {
-      const collected = [], seen = new Set();
-      let continuation = "", pageCount = 0;
-      const maxPages = 100;
-      do {
-        try {
-          const endpoint = window.BlogbazaDataLoader.apiBaseUrl + "/api/youtube/videos" + (continuation ? "?continuation=" + encodeURIComponent(continuation) : "");
-          const response = await fetch(endpoint, { headers:{ Accept:"application/json" } });
-          if (!response.ok) throw new Error("No se pudo leer YouTube (HTTP " + response.status + ")");
-          const payload = await response.json();
-          if (!payload.success || !Array.isArray(payload.items)) throw new Error(payload.error || "Respuesta de YouTube no válida");
-          let reachedOlderHistory = false;
-          for (const video of payload.items) {
-            const published = String(video.fecha || video.date || "").toLowerCase();
-            const years = published.match(/(\d+)\s+years? ago|(\d+)\s+años?\s+atrás|hace\s+(\d+)\s+años?/);
-            const minimumVideoYear = 2023;
-            const maximumVideoYear = new Date().getFullYear();
-            const maximumRelativeAge = maximumVideoYear - minimumVideoYear;
-            if (years && Number(years[1] || years[2] || years[3]) > maximumRelativeAge) {
-              reachedOlderHistory = true;
-              break;
-            }
-            const id = video.youtubeId || video.id;
-            if (id && !seen.has(id)) { seen.add(id); collected.push(video); }
-          }
-          continuation = reachedOlderHistory ? "" : (payload.continuation || "");
-          pageCount++;
-          if (!payload.items.length && !continuation) break;
-        } catch (pageError) {
-          console.warn('Se detuvo la lectura del historial de YouTube en la página ' + (pageCount + 1), pageError);
-          break;
-        }
-      } while (continuation && pageCount < maxPages);
-      if (continuation) console.warn("El historial de YouTube superó el límite de seguridad de páginas; se muestran los resultados recuperados.");
-      return collected;
+    function mergeVideos(videos) {
+      const merged = new Map(allVideosData.map(video => [video.youtubeId || video.id, video]));
+      for (const video of videos) {
+        const id = video.youtubeId || video.id || extractYouTubeId(video.youtubeUrl || video.url || '');
+        if (id) merged.set(id, { ...video, id, youtubeId: id });
+      }
+      allVideosData = Array.from(merged.values()).sort((a, b) => {
+        const dateA = Date.parse(a.fecha || a.date || '') || 0;
+        const dateB = Date.parse(b.fecha || b.date || '') || 0;
+        return dateB - dateA;
+      });
     }
-    /**
-     * Renderiza la lista de videos en la cuadrícula asegurando la carga de los avatares
-     */
-    function renderVideosGrid(videos) {
+
+    async function fetchNextYoutubePage() {
+      if (youtubeLoading || !youtubeHasMore || youtubePageCount >= 100) return 0;
+      youtubeLoading = true;
+      try {
+        const endpoint = window.BlogbazaDataLoader.apiBaseUrl + "/api/youtube/videos" +
+          (youtubeContinuation ? "?continuation=" + encodeURIComponent(youtubeContinuation) : "");
+        const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error("No se pudo leer YouTube (HTTP " + response.status + ")");
+        const payload = await response.json();
+        if (!payload.success || !Array.isArray(payload.items)) throw new Error(payload.error || "Respuesta de YouTube no válida");
+
+        const accepted = [];
+        let reachedOlderHistory = false;
+        for (const video of payload.items) {
+          const published = String(video.fecha || video.date || "").toLowerCase();
+          const years = published.match(/(\\d+)\\s+years? ago|(\\d+)\\s+años?\\s+atrás|hace\\s+(\\d+)\\s+años?/);
+          const minimumVideoYear = 2023;
+          const maximumVideoYear = new Date().getFullYear();
+          const maximumRelativeAge = maximumVideoYear - minimumVideoYear;
+          if (years && Number(years[1] || years[2] || years[3]) > maximumRelativeAge) {
+            reachedOlderHistory = true;
+            break;
+          }
+          const id = video.youtubeId || video.id;
+          if (id && !youtubeSeenIds.has(id)) {
+            youtubeSeenIds.add(id);
+            accepted.push(video);
+          }
+        }
+        mergeVideos(accepted);
+        youtubeContinuation = reachedOlderHistory ? "" : (payload.continuation || "");
+        youtubeHasMore = Boolean(youtubeContinuation) && !reachedOlderHistory;
+        youtubePageCount++;
+        return accepted.length;
+      } catch (error) {
+        console.warn('No se pudo cargar la siguiente página de YouTube.', error);
+        youtubeHasMore = false;
+        return 0;
+      } finally {
+        youtubeLoading = false;
+      }
+    }
+
+    async function loadMoreVideos() {
+      if (youtubeLoading) return;
+      if (allVideosData.length > visibleVideoCount) {
+        visibleVideoCount = Math.min(visibleVideoCount + VIDEOS_PAGE_SIZE, allVideosData.length);
+        renderVideosGrid();
+        return;
+      }
+      if (!youtubeHasMore) return;
+      const added = await fetchNextYoutubePage();
+      if (added > 0) {
+        visibleVideoCount += VIDEOS_PAGE_SIZE;
+        renderVideosGrid();
+      } else if (!youtubeHasMore) {
+        renderVideosGrid();
+      }
+    }
+
+    function handleVideosScroll() {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 500) {
+        loadMoreVideos();
+      }
+    }
+
+    function renderVideosGrid() {
       const container = document.getElementById('videosGridContainer');
       if (!container) return;
-
-      if (!videos || videos.length === 0) {
+      const videos = allVideosData.slice(0, visibleVideoCount);
+      if (!videos.length) {
         container.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px;">
             <i data-lucide="film" style="width: 48px; height: 48px; margin-bottom: 12px;"></i>
             <h3>Aún no hay videos disponibles</h3>
             <p style="color: var(--text-secondary);">Regresa más tarde para ver nuevo contenido en video.</p>
-          </div>
-        `;
+          </div>`;
         if (window.lucide) lucide.createIcons();
         return;
       }
@@ -543,36 +559,26 @@
         const duration = video.duracion || video.duration || '10:00';
         const youtubeUrl = video.youtubeUrl || video.url || video.videoUrl || '';
         const videoId = video.youtubeId || video.id || extractYouTubeId(youtubeUrl) || '';
-        
-        // Miniatura oficial de YouTube o fallback
         const thumbnail = video.thumbnail || (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80');
-
         return `
           <article class="video-card" onclick="openVideoModal('${escapeHTML(youtubeUrl)}', '${escapeHTML(videoId)}')">
             <div class="video-thumbnail-box">
               <img src="${escapeHTML(thumbnail)}" alt="${escapeHTML(title)}" class="video-thumbnail-img" loading="lazy" />
-              <div class="video-play-overlay">
-                <div class="video-play-icon-btn">
-                  <i data-lucide="play" style="width: 22px; height: 22px; fill: currentColor;"></i>
-                </div>
-              </div>
+              <div class="video-play-overlay"><div class="video-play-icon-btn"><i data-lucide="play" style="width: 22px; height: 22px; fill: currentColor;"></i></div></div>
               <span class="video-duration-tag">${escapeHTML(duration)}</span>
             </div>
-            
             <div class="video-card-body">
               <h3 class="video-card-title">${escapeHTML(title)}</h3>
-              
               <div class="video-author-box">
                 <img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" class="video-author-avatar" onerror="this.onerror=null; this.src='${DEFAULT_AVATAR}';" />
-                <div class="video-author-info">
-                  <span class="video-author-name">${escapeHTML(author)}</span>
-                  <span class="video-meta-date">${escapeHTML(date)}</span>
-                </div>
+                <div class="video-author-info"><span class="video-author-name">${escapeHTML(author)}</span><span class="video-meta-date">${escapeHTML(date)}</span></div>
               </div>
             </div>
-          </article>
-        `;
-      }).join('');
+          </article>`;
+      }).join('') + (youtubeHasMore || allVideosData.length > visibleVideoCount ? `
+        <div class="videos-load-more" style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);">
+          ${youtubeLoading ? 'Cargando más videos...' : 'Desliza hacia abajo para ver más videos'}
+        </div>` : '');
 
       if (window.lucide) lucide.createIcons();
     }
@@ -599,6 +605,8 @@
       if (!modal || !iframe || !videoId) return;
 
       iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      const appButton = document.getElementById('youtubeAppButton');
+      if (appButton) appButton.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
