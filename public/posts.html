@@ -500,6 +500,7 @@
         font-size: 1.4rem;
       }
     }
+    .modal-post-action-buttons{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}.modal-post-action-button{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;background:var(--primary-green);color:#07110a!important;font-weight:700;text-decoration:none!important;transition:transform .2s ease,filter .2s ease;overflow-wrap:anywhere}.modal-post-action-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
   </style>
 </head>
 <body>
@@ -953,6 +954,7 @@
       <div class="modal-post-content">
         ${content}
       </div>
+      ${Array.isArray(post.buttons) && post.buttons.length ? `<div class="modal-post-action-buttons">${post.buttons.filter(button => button && button.label && button.url && (button.url.startsWith("https://") || button.url.startsWith("http://"))).map(button => `<a class="modal-post-action-button" href="${escapeHTML(button.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(button.label)}</a>`).join("")}</div>` : ""}
     `;
 
     if (window.lucide) lucide.createIcons();
