@@ -1095,7 +1095,11 @@ async function fetchRssNewsFeed(feedUrl) {
     for(const match of entry.matchAll(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*\/?\s*>/gi))addImage(match[1]);
     for(const match of rawDescription.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi))addImage(match[1]);
     const date=read("pubDate")||read("published")||read("updated")||read("date")||read("dc:date");
-    items.push({id_str:externalId,full_text:[title,description].filter(Boolean).join("\n\n"),newsTitle:title,newsDescription:description,created_at:date||new Date().toISOString(),user:{screen_name:"RSS"},photos,mediaDetails:[],sourceUrl:link||url.toString()});
+    const rssCategories=[...new Set([...entry.matchAll(/<(?:[\w.-]+:)?category\b([^>]*)>([\s\S]*?)<\/(?:[\w.-]+:)?category\s*>/gi)]
+      .flatMap(match=>{const attribute=match[1].match(/\b(?:term|label)=["']([^"']+)["']/i)?.[1]||"";return [decodeField(attribute),decodeField(match[2])];})
+      .flatMap(value=>value.split(/[\\s,;|]+/).map(category=>category.trim()).filter(Boolean))
+      .map(category=>category.slice(0,60)))];
+    items.push({id_str:externalId,full_text:[title,description].filter(Boolean).join("\n\n"),newsTitle:title,newsDescription:description,rssCategories,created_at:date||new Date().toISOString(),user:{screen_name:"RSS"},photos,mediaDetails:[],sourceUrl:link||url.toString()});
   }
   if(!items.length)throw new Error("El feed no contiene noticias con título o descripción válidos.");
   return {tweets:items,provider:"rss",providerUrl:url.toString()};
@@ -1259,7 +1263,7 @@ async function syncNewsSource(db, source, options = {}) {
       }
       const images=sourceMedia.filter(x=>x.type==="image");
       const videos=sourceMedia.filter(x=>x.type==="video"&&x.url);
-      return { externalId, text, rssTitle:tweet.newsTitle || "", rssDescription:tweet.newsDescription || "", url, images, videos, sourceMedia, createdAt:tweet.created_at||new Date().toISOString() };
+      return { externalId, text, rssTitle:tweet.newsTitle || "", rssDescription:tweet.newsDescription || "", rssCategories:Array.isArray(tweet.rssCategories)?tweet.rssCategories:[], url, images, videos, sourceMedia, createdAt:tweet.created_at||new Date().toISOString() };
     }));
     for (const item of prepared) {
       if (!item.text) { skipped++; continue; }
@@ -1336,6 +1340,12 @@ async function syncNewsSource(db, source, options = {}) {
                 changed = true;
               }
               if (isRss && existingPayload.sourcePlatform === "rss" && item.rssTitle) {
+                const cleanCategories = Array.isArray(item.rssCategories) ? item.rssCategories : [];
+                if (JSON.stringify(existingPayload.rssCategories || []) !== JSON.stringify(cleanCategories)) {
+                  existingPayload.rssCategories = cleanCategories;
+                  existingPayload.categories = cleanCategories;
+                  changed = true;
+                }
                 const cleanTitle = String(item.rssTitle).trim();
                 const cleanDescription = String(item.rssDescription || "").trim();
                 if (existingPayload.titulo !== cleanTitle || existingPayload.title !== cleanTitle) {
@@ -1394,7 +1404,7 @@ async function syncNewsSource(db, source, options = {}) {
       const publishedAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
       const now = new Date().toISOString();
       const previewImage = image || item.videos[0]?.poster || "";
-      const payload = { id, titulo:title, title, ...(isRss ? { rssTitle:item.rssTitle, newsTitle:item.rssTitle, newsDescription:description } : {}),
+      const payload = { id, titulo:title, title, ...(isRss ? { rssTitle:item.rssTitle, newsTitle:item.rssTitle, newsDescription:description, rssCategories:item.rssCategories, categories:item.rssCategories } : {}),
         full_text:description, subtitulo:description, contenido:description, content:description, description,
         ...(isInfoXbox ? { sourceOriginalText:item.text } : {}),
         fecha:publishedAt, date:publishedAt, autor:isRss ? "Vandal" : "@"+handle, author:isRss ? "Vandal" : "@"+handle,
