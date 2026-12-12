@@ -878,6 +878,9 @@ async function ensureNewsSourceTables(db) {
     published_at TEXT, imported_at TEXT NOT NULL, PRIMARY KEY(source_id, external_id)
   )`).run();
   await db.prepare("CREATE TABLE IF NOT EXISTS news_source_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)").run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS news_source_locks (
+    source_id TEXT PRIMARY KEY, lock_token TEXT NOT NULL, expires_at TEXT NOT NULL
+  )`).run();
   const seeded = await db.prepare("INSERT OR IGNORE INTO news_source_meta (key, value) VALUES ('default_seeded', '1')").run();
   if (seeded.meta?.changes) {
     await db.prepare("INSERT OR IGNORE INTO news_sources (id, platform, handle, display_name, active, created_at) VALUES (?, 'x', 'InfoXbox_', 'InfoXbox', 1, ?)")
@@ -1021,7 +1024,7 @@ function parseXProfileRss(xml, handle) {
   return { tweets };
 }
 
-async function fetchXProfileTimeline(handle) {
+async function fetchXProfileTimeline(handle, options = {}) {
   const headers = {
     "Accept":"application/feed+json,application/json,application/rss+xml,application/atom+xml,application/xml,text/xml,text/html;q=0.9,*/*;q=0.8",
     "Accept-Language":"es-MX,es;q=0.9,en;q=0.8",
@@ -1029,7 +1032,8 @@ async function fetchXProfileTimeline(handle) {
   };
   const endpoint = "https://syndication.twitter.com/srv/timeline-profile/screen-name/" + encodeURIComponent(handle);
   const errors = [];
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  const historyMode = options.history === true;
+  if (!historyMode) for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const response = await fetch(endpoint, { headers, signal:AbortSignal.timeout(12000), cf:{ cacheTtl:0, cacheEverything:false } });
       if (!response.ok) throw new Error(response.status === 429 ? "X limitó temporalmente las consultas (HTTP 429)." : "X respondió HTTP " + response.status + ".");
@@ -1044,12 +1048,20 @@ async function fetchXProfileTimeline(handle) {
 
   const rssProviders = [
     { name:"rsshub-main", base:"https://rsshub.app", paths:[
+      ...(historyMode ? [
+        "/twitter/user/" + encodeURIComponent(handle) + "/count=100?format=json",
+        "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies/count=100?format=json"
+      ] : []),
       "/twitter/user/" + encodeURIComponent(handle) + "/count=20?format=json",
       "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies?format=json",
       "/twitter/user/" + encodeURIComponent(handle) + "?format=json",
       "/twitter/user/" + encodeURIComponent(handle)
     ]},
     { name:"rsshub-mirror", base:"https://rsshub.cups.moe", paths:[
+      ...(historyMode ? [
+        "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies/count=100?format=json",
+        "/twitter/user/" + encodeURIComponent(handle) + "/count=100?format=json"
+      ] : []),
       "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies/count=20?format=json",
       "/twitter/user/" + encodeURIComponent(handle) + "?format=json",
       "/twitter/user/" + encodeURIComponent(handle)
@@ -1114,13 +1126,14 @@ async function fetchXProfileTimeline(handle) {
   }
   throw new Error("No se pudo obtener el timeline de @" + handle + ". " + errors.slice(0,10).join(" | "));
 }
-async function syncNewsSource(db, source) {
+async function syncNewsSource(db, source, options = {}) {
   const handle = String(source.handle || "").replace(/^@/, "").trim();
   if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
-  const timeline = await fetchXProfileTimeline(handle);
+  const timeline = await fetchXProfileTimeline(handle, options);
   const candidates = timeline.tweets
     .filter(tweet => !tweet.user?.screen_name || String(tweet.user.screen_name).toLowerCase() === handle.toLowerCase())
-    .filter(tweet => !tweet.in_reply_to_status_id_str && !tweet.in_reply_to_user_id_str).slice(0, 50);
+    .filter(tweet => !tweet.in_reply_to_status_id_str && !tweet.in_reply_to_user_id_str)
+    .slice(0, options.history ? 100 : 50);
   if (!candidates.length) throw new Error("La fuente respondió, pero no hay publicaciones originales para importar.");
   let imported = 0, skipped = 0, imageErrors = 0;
   for (let offset = 0; offset < candidates.length; offset += 5) {
@@ -1266,12 +1279,35 @@ async function syncNewsSource(db, source) {
     .bind(now,imported,source.id).run();
   return { sourceId:source.id, handle, provider:timeline.provider, fetched:candidates.length, imported, skipped, imageErrors, lastSyncedAt:now };
 }
+async function withNewsSourceSyncLock(db, source, task) {
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const expiresAt = new Date(now.getTime() + 20 * 60 * 1000).toISOString();
+  const token = crypto.randomUUID();
+  const acquired = await db.prepare(`INSERT INTO news_source_locks (source_id,lock_token,expires_at)
+    VALUES (?,?,?) ON CONFLICT(source_id) DO UPDATE SET
+    lock_token=excluded.lock_token, expires_at=excluded.expires_at
+    WHERE news_source_locks.expires_at <= ?`)
+    .bind(source.id, token, expiresAt, nowIso).run();
+  if (!acquired.meta?.changes) return { locked:true };
+  try { return await task(); }
+  finally {
+    await db.prepare("DELETE FROM news_source_locks WHERE source_id=? AND lock_token=?")
+      .bind(source.id, token).run();
+  }
+}
+
 async function syncActiveNewsSources(db) {
   await ensureNewsSourceTables(db);
   const result = await db.prepare("SELECT * FROM news_sources WHERE active=1 ORDER BY created_at ASC").all();
   const outcomes = [];
   for (const source of result.results || []) {
-    try { outcomes.push({ success:true, ...await syncNewsSource(db,source) }); }
+    try {
+      const result = await withNewsSourceSyncLock(db, source, () => syncNewsSource(db, source));
+      outcomes.push(result?.locked
+        ? { success:false, busy:true, sourceId:source.id, handle:source.handle, error:"Esta fuente ya se está sincronizando." }
+        : { success:true, ...result });
+    }
     catch (error) {
       const message = String(error?.message || "Error de sincronización").slice(0,500);
       await db.prepare("UPDATE news_sources SET last_synced_at=?,last_error=? WHERE id=?")
@@ -1500,6 +1536,23 @@ export default {
               .bind(id,handle,String(body?.displayName || handle).slice(0,80),new Date().toISOString()).run();
           } catch { return json({ success:false,error:"Esta fuente ya está registrada." },409); }
           return json({ success:true,id,handle },201);
+        }
+        const backfillMatch = path.match(/^\\/api\\/admin\\/news-sources\\/([^/]+)\\/backfill$/);
+        if (backfillMatch && request.method === "POST") {
+          await ensureNewsSourceTables(env.DB);
+          const sourceId = decodeURIComponent(backfillMatch[1]);
+          const source = await env.DB.prepare("SELECT * FROM news_sources WHERE id=? LIMIT 1").bind(sourceId).first();
+          if (!source) return json({success:false,error:"Fuente no encontrada."},404);
+          try {
+            const outcome = await withNewsSourceSyncLock(env.DB, source, () => syncNewsSource(env.DB, source, {history:true}));
+            if (outcome?.locked) return json({success:false,busy:true,error:"Esta fuente ya se está sincronizando. Inténtalo de nuevo en unos minutos."},409);
+            return json({success:true,outcome});
+          } catch(error) {
+            const message=String(error?.message || "No se pudieron recuperar publicaciones anteriores.").slice(0,500);
+            await env.DB.prepare("UPDATE news_sources SET last_synced_at=?,last_error=? WHERE id=?")
+              .bind(new Date().toISOString(),message,source.id).run();
+            return json({success:false,error:message},502);
+          }
         }
         if (path.startsWith("/api/admin/news-sources/")) {
           await ensureNewsSourceTables(env.DB);
