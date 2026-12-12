@@ -118,21 +118,40 @@ async function extractXPostImage(tweetId) {
     ...(Array.isArray(data.mediaDetails) ? data.mediaDetails : []),
     ...(Array.isArray(data.quoted_tweet?.mediaDetails) ? data.quoted_tweet.mediaDetails : [])
   ];
-  const photo = media.find((item) => item?.type === "photo" && (item.media_url_https || item.media_url));
-  const video = media.find((item) => item?.type === "video" && (item.media_url_https || item.media_url));
-  const photoFromPhotos = Array.isArray(data.photos) ? data.photos.find((item) => item?.url) : null;
-  const imageUrl = photo?.media_url_https || photo?.media_url || photoFromPhotos?.url ||
-    video?.media_url_https || video?.media_url || "";
-  if (!imageUrl) {
-    throw new Error("La publicación de X no contiene una imagen adjunta. Si es un video, puede que X no proporcione una miniatura.");
+  const candidates = [
+    ...media.filter((item) => item?.type === "photo").map((item) => item.media_url_https || item.media_url),
+    ...(Array.isArray(data.photos) ? data.photos.map((item) => item?.url) : [])
+  ];
+  const images = [];
+  const seen = new Set();
+  for (const imageUrl of candidates) {
+    if (!imageUrl) continue;
+    try {
+      const parsedImage = new URL(imageUrl);
+      if (!["http:", "https:"].includes(parsedImage.protocol) ||
+          parsedImage.hostname.toLowerCase() !== "pbs.twimg.com" || seen.has(parsedImage.toString())) continue;
+      seen.add(parsedImage.toString());
+      images.push({ url: parsedImage.toString(), alt: "Imagen de publicación de X", source: "X" });
+    } catch {}
   }
-  const parsedImage = new URL(imageUrl);
-  if (!["http:", "https:"].includes(parsedImage.protocol) ||
-      !["pbs.twimg.com", "video.twimg.com"].includes(parsedImage.hostname.toLowerCase())) {
-    throw new Error("X devolvió una dirección de imagen no válida.");
+  if (!images.length) {
+    const video = media.find((item) => item?.type === "video" && (item.media_url_https || item.media_url));
+    const videoUrl = video?.media_url_https || video?.media_url || "";
+    if (videoUrl) {
+      try {
+        const parsedVideo = new URL(videoUrl);
+        if (["http:", "https:"].includes(parsedVideo.protocol) &&
+            ["pbs.twimg.com", "video.twimg.com"].includes(parsedVideo.hostname.toLowerCase())) {
+          images.push({ url: parsedVideo.toString(), alt: "Miniatura de video de X", source: "X · Video" });
+        }
+      } catch {}
+    }
+  }
+  if (!images.length) {
+    throw new Error("La publicación de X no contiene imágenes adjuntas accesibles.");
   }
   return {
-    imageUrl: parsedImage.toString(),
+    images,
     sourceUrl: "https://x.com/i/status/" + tweetId,
     source: "x",
     postText: String(data.text || "").slice(0, 280)
@@ -160,7 +179,10 @@ async function extractPageImages(sourceUrl) {
   const tweetId = getXPostId(sourceUrl);
   if (tweetId) {
     const result = await extractXPostImage(tweetId);
-    return { sourceUrl: result.sourceUrl, images: [{ url: result.imageUrl, alt: result.postText || "Imagen de publicación de X", source: "X" }] };
+    return {
+      sourceUrl: result.sourceUrl,
+      images: result.images.map((image) => ({ ...image, alt: result.postText || image.alt }))
+    };
   }
 
   let current = validatePublicPageUrl(sourceUrl);
