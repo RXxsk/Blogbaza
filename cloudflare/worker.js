@@ -995,53 +995,93 @@ function parseXProfileRss(xml, handle) {
 
 async function fetchXProfileTimeline(handle) {
   const headers = {
-    "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml;q=0.9,*/*;q=0.8",
+    "Accept":"application/feed+json,application/json,application/rss+xml,application/atom+xml,application/xml,text/xml,text/html;q=0.9,*/*;q=0.8",
     "Accept-Language":"es-MX,es;q=0.9,en;q=0.8",
     "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
   };
   const endpoint = "https://syndication.twitter.com/srv/timeline-profile/screen-name/" + encodeURIComponent(handle);
-  let primaryError = "";
-  try {
-    const response = await fetch(endpoint, { headers, signal:AbortSignal.timeout(12000) });
-    if (!response.ok) throw new Error(response.status === 429 ? "X limitó temporalmente las consultas (HTTP 429)." : "X respondió HTTP " + response.status + ".");
-    const html = await response.text();
-    if (html.length > 5 * 1024 * 1024) throw new Error("La respuesta de X superó el tamaño permitido.");
-    return { ...parseXProfileTimeline(html), provider:"x-syndication" };
-  } catch (error) { primaryError = String(error?.message || error); }
-
-  const providers = [
-    "https://rsshub.app/twitter/user/" + encodeURIComponent(handle) + "?format=json",
-    "https://rsshub.cups.moe/twitter/user/" + encodeURIComponent(handle) + "?format=json"
-  ];
-  const fallbackErrors = [];
-  for (const url of providers) {
+  const errors = [];
+  for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const response = await fetch(url, { headers:{...headers, "Accept":"application/feed+json,application/json,application/rss+xml,application/xml,text/xml"}, signal:AbortSignal.timeout(12000) });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const body = await response.text();
-      if (body.length > 5 * 1024 * 1024) throw new Error("La respuesta superó el tamaño permitido.");
-      let tweets;
-      try {
-        const feed = JSON.parse(body);
-        const items = Array.isArray(feed.items) ? feed.items : Array.isArray(feed) ? feed : [];
-        tweets = items.map(item => {
-          const link = String(item.url || item.external_url || item.id || "");
-          const id = link.match(/\/status(?:es)?\/(\d+)/i)?.[1] || String(item.id || "").match(/(\d{5,})/)?.[1] || "";
-          const html = String(item.content_html || item.content_text || item.summary || item.description || "");
-          const text = String(item.title || html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
-          const imageUrls = [...html.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)].map(match => match[1]);
-          if (!id || !text) return null;
-          return { id_str:id, full_text:text, created_at:item.date_published || item.date_modified || new Date().toISOString(),
-            user:{screen_name:handle}, photos:imageUrls.map(url => ({url})), mediaDetails:[], sourceUrl:link };
-        }).filter(Boolean);
-      } catch { tweets = parseXProfileRss(body, handle).tweets; }
-      if (!tweets.length) throw new Error("El feed no contiene publicaciones.");
-      return { tweets, provider:url.includes("rsshub.app") ? "rsshub" : "rsshub-mirror" };
-    } catch (error) { fallbackErrors.push(String(error?.message || error)); }
+      const response = await fetch(endpoint, { headers, signal:AbortSignal.timeout(12000), cf:{ cacheTtl:0, cacheEverything:false } });
+      if (!response.ok) throw new Error(response.status === 429 ? "X limitó temporalmente las consultas (HTTP 429)." : "X respondió HTTP " + response.status + ".");
+      const html = await response.text();
+      if (html.length > 5 * 1024 * 1024) throw new Error("La respuesta de X superó el tamaño permitido.");
+      return { ...parseXProfileTimeline(html), provider:"x-syndication" };
+    } catch (error) {
+      errors.push("X intento " + attempt + ": " + String(error?.message || error));
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 700));
+    }
   }
-  throw new Error("No se pudo obtener el timeline de @" + handle + ". X: " + primaryError + " | RSS: " + fallbackErrors.join(" / "));
-}
 
+  const rssProviders = [
+    { name:"rsshub-main", base:"https://rsshub.app", paths:[
+      "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies/count=20?format=json",
+      "/twitter/user/" + encodeURIComponent(handle) + "?format=json",
+      "/twitter/user/" + encodeURIComponent(handle)
+    ]},
+    { name:"rsshub-mirror", base:"https://rsshub.cups.moe", paths:[
+      "/twitter/user/" + encodeURIComponent(handle) + "/exclude_replies/count=20?format=json",
+      "/twitter/user/" + encodeURIComponent(handle) + "?format=json",
+      "/twitter/user/" + encodeURIComponent(handle)
+    ]}
+  ];
+  for (const provider of rssProviders) {
+    for (const path of provider.paths) {
+      const url = provider.base + path;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const response = await fetch(url, {
+            headers, signal:AbortSignal.timeout(12000),
+            cf:{ cacheTtl:0, cacheEverything:false }
+          });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const body = await response.text();
+          if (body.length > 5 * 1024 * 1024) throw new Error("La respuesta superó el tamaño permitido.");
+          let tweets = [];
+          const trimmed = body.trim();
+          if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            const feed = JSON.parse(trimmed);
+            const items = Array.isArray(feed) ? feed :
+              Array.isArray(feed.items) ? feed.items :
+              Array.isArray(feed.feed?.items) ? feed.feed.items :
+              Array.isArray(feed.item) ? feed.item : [];
+            tweets = items.map(item => {
+              const link = String(item.url || item.external_url || item.externalUrl || item.link || item.id || "");
+              const id = link.match(/\/status(?:es)?\/(\d+)/i)?.[1] ||
+                String(item.id || item.guid || "").match(/(\d{5,})/)?.[1] || "";
+              const html = String(item.content_html || item.contentHtml || item.summary || item.description || "");
+              const text = String(item.content_text || item.contentText ||
+                (item.title && item.title.length > 8 ? item.title : html.replace(/<[^>]*>/g, " ")))
+                .replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+              const imageUrls = [
+                ...[...html.matchAll(/<img\b[^>]*src=["']([^"']+)["']/gi)].map(match => match[1]),
+                ...(Array.isArray(item.attachments) ? item.attachments.map(media => media.url || media.image || "") : []),
+                ...(Array.isArray(item.images) ? item.images.map(media => typeof media === "string" ? media : media.url || "") : [])
+              ].filter(Boolean);
+              if (!id || !text) return null;
+              return {
+                id_str:id, full_text:text,
+                created_at:item.date_published || item.date_modified || item.published || item.updated || new Date().toISOString(),
+                user:{screen_name:handle}, photos:imageUrls.map(url => ({url})),
+                mediaDetails:[], sourceUrl:link
+              };
+            }).filter(Boolean);
+          } else {
+            tweets = parseXProfileRss(body, handle).tweets;
+          }
+          const unique = [...new Map(tweets.map(tweet => [tweet.id_str, tweet])).values()];
+          if (!unique.length) throw new Error("El feed respondió, pero no contiene publicaciones con ID y texto válidos.");
+          return { tweets:unique, provider:provider.name, providerUrl:url, attempts:attempt };
+        } catch (error) {
+          errors.push(provider.name + " " + path.split("?")[0] + " intento " + attempt + ": " + String(error?.message || error));
+          if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 500));
+        }
+      }
+    }
+  }
+  throw new Error("No se pudo obtener el timeline de @" + handle + ". " + errors.slice(0,10).join(" | "));
+}
 async function syncNewsSource(db, source) {
   const handle = String(source.handle || "").replace(/^@/, "").trim();
   if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("El usuario de X no es válido.");
