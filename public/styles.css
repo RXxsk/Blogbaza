@@ -1944,3 +1944,14 @@ body.site-menu-open { overflow: hidden !important; }
 .bb-public-adult-overlay[hidden]{display:none!important;}
 .bb-public-adult-dialog{position:relative;z-index:1;box-sizing:border-box;width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;margin:auto;padding:22px;}
 @media(max-width:560px){.bb-public-adult-overlay{padding:16px;}.bb-public-adult-dialog{width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:18px;}}
+
+
+/* En móviles estrechos la identidad se apila y el avatar queda centrado: anclar la nubecita a esa posición. */
+@media(max-width:420px){
+  .bb-public-page .bb-profile-status-bubble{
+    left:calc(50% + 20px);
+    top:-13px;
+    max-width:calc(50% - 34px);
+  }
+  .bb-public-page .bb-profile-status-bubble::after{left:12px;bottom:-6px;}
+}
