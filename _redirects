@@ -32,7 +32,5 @@
 /repos/     /repos.html     301
 /repos      /repos.html     301
 
-/api/* https://blogbaza-api.rxxsk8.workers.dev/api/:splat 200
-
 # Perfiles públicos: conserva /profile.html como editor privado.
 /profile/* /u.html 200
