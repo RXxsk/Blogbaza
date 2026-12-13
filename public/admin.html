@@ -1547,8 +1547,8 @@
                 <span>ID: <code>${escapeHtml(item.id)}</code> | Autor: <strong>${author}</strong> | Cat: <strong>${category}</strong> | Fecha: <strong>${dateStr}</strong></span>
               </div>
               <div class="item-actions">
-                ${type === 'posts' ? `
-                  <button class="btn-action star ${item.destacado ? 'active' : ''}" onclick="setFeatured('${item.id}')" title="Destacar en Inicio">
+                ${(type === 'posts' || type === 'noticias') ? `
+                  <button class="btn-action star ${item.destacado ? 'active' : ''}" onclick="setFeatured('${item.id}', '${type}')" title="Destacar en Inicio">
                     <i data-lucide="star"></i> ${item.destacado ? 'Destacado' : 'Destacar'}
                   </button>
                 ` : ''}
@@ -1697,10 +1697,11 @@
       }
     }
 
-    // Cambiar estado destacado (Solo para Posts)
-    async function setFeatured(id) {
+    // Cambiar estado destacado por separado para Posts y Noticias.
+    async function setFeatured(id, type = 'posts') {
       try {
-        const res = await fetch(`${API_URL}/api/admin/set-featured/${id}`, {
+        const safeType = type === 'noticias' ? 'noticias' : 'posts';
+        const res = await fetch(`${API_URL}/api/admin/set-featured/${safeType}/${encodeURIComponent(id)}`, {
           method: 'PUT',
           headers: { 'Authorization': `Bearer ${authToken}` }
         });
@@ -1712,7 +1713,7 @@
         }
 
         if (res.ok) {
-          loadManageItems('posts');
+          loadManageItems(safeType);
         } else {
           alert('No se pudo actualizar el estado de destacado.');
         }
