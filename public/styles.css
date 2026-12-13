@@ -1006,3 +1006,6 @@ body.site-menu-open { overflow: hidden !important; }
   .site-menu-overlay.is-open { animation: none; }
   .site-menu-close, .site-menu-account-guest, .site-menu-theme-option, .site-menu-links a { transition: none; }
 }
+
+/* El atributo hidden debe prevalecer sobre el display flex de las tarjetas de cuenta. */
+.site-menu-account[hidden] { display: none !important; }
