@@ -2575,10 +2575,10 @@ body.news-preview-open { overflow:hidden; }
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
       overlay.setAttribute('aria-label', 'Vista previa del repositorio');
-      Object.assign(overlay.style, { position:'fixed', inset:'0', zIndex:'10050', width:'100%', height:'100%', background:'#080b10', overflow:'hidden' });
+      Object.assign(overlay.style, { position:'fixed', inset:'0', zIndex:'10050', width:'100%', height:'100%', background:'transparent', overflow:'hidden', opacity:'0', visibility:'hidden', transition:'opacity 180ms ease' });
       const frame = document.createElement('iframe');
       frame.title = 'Previsualizador de Repositorios';
-      frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#080b10;';
+      frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity 180ms ease;';
       frame.referrerPolicy = 'same-origin';
       const params = new URLSearchParams({ previewEmbed:'1' });
       if (repoId) params.set('id', repoId);
@@ -2589,10 +2589,19 @@ body.news-preview-open { overflow:hidden; }
       if (!window.__homeRepoPreviewMessageBound) {
         window.__homeRepoPreviewMessageBound = true;
         window.addEventListener('message', event => {
-          if (event.origin !== window.location.origin || !event.data || event.data.type !== 'blogbaza:repo-preview-close') return;
+          if (event.origin !== window.location.origin || !event.data) return;
           const activeOverlay = document.getElementById('homeRepoPreviewFrame');
           const activeFrame = activeOverlay && activeOverlay.querySelector('iframe');
-          if (activeFrame && event.source === activeFrame.contentWindow) activeOverlay.remove();
+          if (!activeFrame || event.source !== activeFrame.contentWindow) return;
+          if (event.data.type === 'blogbaza:repo-preview-ready') {
+            activeOverlay.style.visibility = 'visible';
+            requestAnimationFrame(() => {
+              activeOverlay.style.opacity = '1';
+              activeFrame.style.opacity = '1';
+            });
+          } else if (event.data.type === 'blogbaza:repo-preview-close') {
+            activeOverlay.remove();
+          }
         });
       }
     }
