@@ -118,17 +118,48 @@
       actions = '<div style="display:flex;align-items:center;gap:10px;"><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a></div>';
     } else {
       if (cfg.menu) {
-        const items = cfg.menu.map(function (item) {
-          if (item[0] === 'divider') return '<li class="menu-divider"></li>';
-          return '<li><a href="' + (item[0] === '#' ? '#' : pageHref(item[0])) + '"><i data-lucide="' + item[1] + '"></i> ' + item[2] + '</a></li>';
-        }).join('');
-        actions += '<div class="dropdown-wrapper"><button id="kebabBtn" class="icon-btn" aria-label="Más opciones"><i data-lucide="more-vertical"></i></button><div id="kebabDropdown" class="dropdown-menu kebab-menu hidden"><ul>' + items + '</ul></div></div>';
+        actions += '<div class="dropdown-wrapper"><button id="kebabBtn" class="icon-btn" type="button" aria-label="Abrir menú" aria-controls="siteMenu" aria-expanded="false"><i data-lucide="menu"></i></button></div>';
         actions += '<div class="discord-auth" id="discordAuth" style="visibility:hidden"><a class="discord-login-btn" id="discordLoginBtn" href="/api/auth/discord/start" aria-label="Iniciar sesión con Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Login</span></a><div class="discord-profile hidden" id="discordProfile"><button class="discord-avatar-btn" id="discordAvatarBtn" type="button" aria-label="Abrir menú de usuario" aria-expanded="false"><img id="discordAvatar" alt="Avatar de Discord"><span class="discord-avatar-fallback" id="discordAvatarFallback"></span><span class="discord-online-dot"></span></button><div class="discord-profile-menu" id="discordProfileMenu" aria-hidden="true"><div class="discord-profile-summary"><img id="discordMenuAvatar" alt=""><div><strong id="discordDisplayName"></strong><span id="discordUsername"></span></div></div><div class="discord-profile-divider"></div><button class="discord-logout-btn" id="discordLogoutBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Cerrar sesión</span></button></div></div></div>';
       }
     }
+    const siteMenu = cfg.admin ? '' : `
+      <div class="site-menu-overlay" id="siteMenu" aria-hidden="true">
+        <div class="site-menu-shell">
+          <div class="site-menu-topbar">
+            <button class="site-menu-close" id="siteMenuClose" type="button" aria-label="Cerrar menú"><i data-lucide="x"></i></button>
+          </div>
+          <main class="site-menu-content">
+            <section class="site-menu-account-section" aria-label="Cuenta">
+              <a class="site-menu-account site-menu-account-guest" id="siteMenuGuest" href="/api/auth/discord/start">
+                <span class="site-menu-account-icon"><i data-lucide="user-round"></i></span>
+                <span class="site-menu-account-copy"><strong>Inicia sesión</strong><small>Accede a tu cuenta de Blogbaza</small></span>
+                <i class="site-menu-chevron" data-lucide="chevron-right"></i>
+              </a>
+              <div class="site-menu-account site-menu-account-user" id="siteMenuUser" hidden>
+                <img class="site-menu-avatar" id="siteMenuAvatar" alt="Avatar de tu cuenta" hidden>
+                <span class="site-menu-avatar-fallback" id="siteMenuAvatarFallback"><i data-lucide="user-round"></i></span>
+                <span class="site-menu-account-copy"><strong id="siteMenuDisplayName">Tu cuenta</strong><small id="siteMenuUsername"></small></span>
+                <span class="site-menu-profile-label">Perfil</span>
+              </div>
+            </section>
+            <section class="site-menu-section" aria-labelledby="siteMenuAppearanceTitle">
+              <h2 id="siteMenuAppearanceTitle">Apariencia</h2>
+              <div class="site-menu-theme-options" role="group" aria-label="Elegir apariencia">
+                <button class="site-menu-theme-option" type="button" data-theme-choice="dark" aria-pressed="true"><i data-lucide="moon"></i><span>Oscuro</span></button>
+                <button class="site-menu-theme-option" type="button" data-theme-choice="light" aria-pressed="false"><i data-lucide="sun"></i><span>Claro</span></button>
+                <button class="site-menu-theme-option" type="button" data-theme-choice="auto" aria-pressed="false"><i data-lucide="monitor"></i><span>Automático</span></button>
+              </div>
+            </section>
+            <section class="site-menu-section site-menu-links" aria-label="Información">
+              <a href="/politica-de-privacidad.html"><i data-lucide="shield-check"></i><span>Política de Privacidad</span><i class="site-menu-chevron" data-lucide="chevron-right"></i></a>
+            </section>
+          </main>
+          <div class="site-menu-footer">BLOGBAZA <span>·</span> Tu espacio digital</div>
+        </div>
+      </div>`;
     const brand = '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
     const brandName = cfg.admin ? 'Admin' : 'Blog';
-    return '<header class="navbar"><div class="nav-container"><a href="index.html" class="nav-logo"><div class="avatar-badge">' + brand + '</div><span>El Tio Baza <span class="logo-accent">' + brandName + '</span></span></a><nav class="nav-sections desktop-only">' + links + '</nav><div class="nav-actions">' + actions + '</div></div></header>';
+    return '<header class="navbar"><div class="nav-container"><a href="index.html" class="nav-logo"><div class="avatar-badge">' + brand + '</div><span>El Tio Baza <span class="logo-accent">' + brandName + '</span></span></a><nav class="nav-sections desktop-only">' + links + '</nav><div class="nav-actions">' + actions + '</div></div></header>' + siteMenu;
   }
   async function loadHeader() {
     const mount = document.querySelector('[data-blogbaza-component="header"]');
@@ -199,16 +230,35 @@
           }
         }, true);
       }
-      const kebabButton = document.getElementById('kebabBtn');
-      const kebabDropdown = document.getElementById('kebabDropdown');
-      if (kebabButton && kebabDropdown && !kebabButton.dataset.blogbazaBound) {
-        kebabButton.dataset.blogbazaBound = 'true';
-        kebabButton.addEventListener('click', function (event) {
-          event.stopPropagation();
-          kebabDropdown.classList.toggle('hidden');
+      const menuButton = document.getElementById('kebabBtn');
+      const siteMenu = document.getElementById('siteMenu');
+      const menuCloseButton = document.getElementById('siteMenuClose');
+      if (menuButton && siteMenu && menuCloseButton && !menuButton.dataset.blogbazaBound) {
+        menuButton.dataset.blogbazaBound = 'true';
+        const closeSiteMenu = function (restoreFocus) {
+          siteMenu.classList.remove('is-open');
+          siteMenu.setAttribute('aria-hidden', 'true');
+          menuButton.setAttribute('aria-expanded', 'false');
+          document.body.classList.remove('site-menu-open');
+          if (restoreFocus) menuButton.focus({ preventScroll: true });
+        };
+        menuButton.addEventListener('click', function () {
+          siteMenu.classList.add('is-open');
+          siteMenu.setAttribute('aria-hidden', 'false');
+          menuButton.setAttribute('aria-expanded', 'true');
+          document.body.classList.add('site-menu-open');
+          menuCloseButton.focus({ preventScroll: true });
         });
-        document.addEventListener('click', function () {
-          kebabDropdown.classList.add('hidden');
+        menuCloseButton.addEventListener('click', function () { closeSiteMenu(true); });
+        siteMenu.addEventListener('click', function (event) {
+          if (event.target === siteMenu) closeSiteMenu(true);
+          if (event.target.closest('a')) closeSiteMenu(false);
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && siteMenu.classList.contains('is-open')) {
+            event.preventDefault();
+            closeSiteMenu(true);
+          }
         });
       }
       initializeDiscordHeader();
@@ -233,6 +283,12 @@
     const logout = document.getElementById('discordLogoutBtn');
     const displayName = document.getElementById('discordDisplayName');
     const username = document.getElementById('discordUsername');
+    const siteMenuGuest = document.getElementById('siteMenuGuest');
+    const siteMenuUser = document.getElementById('siteMenuUser');
+    const siteMenuAvatar = document.getElementById('siteMenuAvatar');
+    const siteMenuAvatarFallback = document.getElementById('siteMenuAvatarFallback');
+    const siteMenuDisplayName = document.getElementById('siteMenuDisplayName');
+    const siteMenuUsername = document.getElementById('siteMenuUsername');
 
     function closeMenu() {
       profileMenu.classList.remove('is-open');
@@ -248,17 +304,19 @@
       } else if (/^\d{17,20}$/.test(id)) {
         try { imageUrl = 'https://cdn.discordapp.com/embed/avatars/' + Number((BigInt(id) >> 22n) % 6n) + '.png'; } catch (_) {}
       }
-      [avatar, menuAvatar].forEach(function (image) {
+      [avatar, menuAvatar, siteMenuAvatar].filter(Boolean).forEach(function (image) {
         image.hidden = !imageUrl;
         image.onerror = function () {
           image.hidden = true;
           if (image === avatar) fallback.hidden = false;
+          if (image === siteMenuAvatar && siteMenuAvatarFallback) siteMenuAvatarFallback.hidden = false;
         };
         if (imageUrl) image.src = imageUrl;
         else image.removeAttribute('src');
       });
       fallback.textContent = (user.globalName || user.username || 'U').trim().charAt(0).toUpperCase();
       fallback.hidden = !!imageUrl;
+      if (siteMenuAvatarFallback) siteMenuAvatarFallback.hidden = !!imageUrl;
     }
     function showAuthenticatedUser(user) {
       if (!user || !user.id || !user.username) return;
@@ -267,6 +325,10 @@
       setAvatarImage(user);
       login.classList.add('hidden');
       profile.classList.remove('hidden');
+      if (siteMenuGuest) siteMenuGuest.hidden = true;
+      if (siteMenuUser) siteMenuUser.hidden = false;
+      if (siteMenuDisplayName) siteMenuDisplayName.textContent = String(user.globalName || user.username).slice(0, 100);
+      if (siteMenuUsername) siteMenuUsername.textContent = '@' + String(user.username).slice(0, 100);
     }
 
     avatarButton.addEventListener('click', function (event) {
@@ -310,7 +372,45 @@
     });
   }
 
+  function initializeAppearance() {
+    const root = document.documentElement;
+    const storageKey = 'blogbaza-appearance';
+    const systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    let preference = 'dark';
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (['dark', 'light', 'auto'].includes(saved)) preference = saved;
+    } catch (error) {
+      // La apariencia sigue funcionando aunque el almacenamiento esté bloqueado.
+    }
+    function applyAppearance() {
+      const effective = preference === 'auto'
+        ? (systemTheme && systemTheme.matches ? 'dark' : 'light')
+        : preference;
+      root.setAttribute('data-theme', effective);
+      document.querySelectorAll('[data-theme-choice]').forEach(function (button) {
+        button.setAttribute('aria-pressed', button.getAttribute('data-theme-choice') === preference ? 'true' : 'false');
+      });
+    }
+    document.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-theme-choice]');
+      if (!button) return;
+      const next = button.getAttribute('data-theme-choice');
+      if (!['dark', 'light', 'auto'].includes(next)) return;
+      preference = next;
+      try { window.localStorage.setItem(storageKey, preference); } catch (error) {}
+      applyAppearance();
+    });
+    if (systemTheme) {
+      const onSystemThemeChange = function () { if (preference === 'auto') applyAppearance(); };
+      if (systemTheme.addEventListener) systemTheme.addEventListener('change', onSystemThemeChange);
+      else if (systemTheme.addListener) systemTheme.addListener(onSystemThemeChange);
+    }
+    applyAppearance();
+  }
+
   function initializeComponents() {
+    initializeAppearance();
     loadHeader();
     loadMobileBottomNav();
     loadFooter();
