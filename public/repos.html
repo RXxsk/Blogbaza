@@ -1432,8 +1432,20 @@
       });
     });
 
-    // Carga inicial
-    fetchRepos();
+    // En modo incrustado recibimos el objeto directamente desde Inicio:
+    // evita esperar la carga completa del catálogo y los endpoints externos.
+    const isRepoPreviewEmbed = new URLSearchParams(window.location.search).get('previewEmbed') === '1';
+    if (isRepoPreviewEmbed && window.parent !== window) {
+      window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin || event.source !== window.parent ||
+            !event.data || event.data.type !== 'blogbaza:repo-preview-open' ||
+            !event.data.item || typeof event.data.item !== 'object') return;
+        openModal(event.data.item);
+      });
+    } else {
+      // Carga inicial normal de la página Repos.
+      fetchRepos();
+    }
   });
 
   // FUNCIÓN PARA COMPARTIR EL REPOSITORIO CON URL CORTA CLEAN (?id=123)
