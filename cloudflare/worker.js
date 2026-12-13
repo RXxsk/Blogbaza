@@ -750,6 +750,17 @@ async function ensureProfileCustomizationTable(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS discord_profile_customizations (discord_id TEXT PRIMARY KEY, status_text TEXT NOT NULL DEFAULT "", bio TEXT NOT NULL DEFAULT "", banner_color TEXT NOT NULL DEFAULT "#315f91", banner_gradient TEXT NOT NULL DEFAULT "#6686aa", banner_drawing TEXT NOT NULL DEFAULT "[]", accent_color TEXT NOT NULL DEFAULT "#107c10", socials_json TEXT NOT NULL DEFAULT "{}", visibility TEXT NOT NULL DEFAULT "public", avatar_adult INTEGER NOT NULL DEFAULT 0, banner_adult INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS profile_moderation_events (id TEXT PRIMARY KEY, discord_id TEXT NOT NULL, field_name TEXT NOT NULL, created_at TEXT NOT NULL, reason TEXT NOT NULL)').run();
 }
+function normalizeXboxGamertag(value) {
+  return String(value || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
+}
+function isValidXboxGamertag(value) {
+  const tag = String(value || "").normalize("NFKC").trim();
+  const length = Array.from(tag).length;
+  if (!length || length > 16 || /\s{2,}/u.test(tag)) return false;
+  return /^[\p{L}\p{M}\p{N} ._#'’-]+$/u.test(tag) &&
+    !/^[ ._#'’-]|[ ._#'’-]$/u.test(tag);
+}
+
 async function ensureXboxProfileTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS discord_profile_xbox (
     discord_id TEXT PRIMARY KEY,
@@ -792,43 +803,56 @@ function normalizeXboxAchievements(payload) {
 }
 
 async function getXboxProfileForGamertag(env, db, discordId, gamertag) {
-  const cleanGamertag = String(gamertag || "").trim();
+  const cleanGamertag = String(gamertag || "").normalize("NFKC").trim().replace(/\s+/g, " ");
   if (!cleanGamertag) return null;
+  if (!isValidXboxGamertag(cleanGamertag)) return { configured:Boolean(env.OPENXBL_API_KEY), gamertag:cleanGamertag, gamerscore:null, achievements:[], error:"El gamertag guardado no tiene un formato válido. Actualízalo desde la configuración de tu perfil." };
   if (!env.OPENXBL_API_KEY) return { configured:false, gamertag:cleanGamertag, gamerscore:null, achievements:[] };
   await ensureXboxProfileTable(db);
-  const cached = await db.prepare("SELECT cache_json,cached_at FROM discord_profile_xbox WHERE discord_id=?").bind(String(discordId)).first();
-  if (cached?.cache_json && cached.cached_at && Date.now() - Date.parse(cached.cached_at) < 6 * 60 * 60 * 1000) {
+  const cached = await db.prepare("SELECT gamertag,cache_json,cached_at FROM discord_profile_xbox WHERE discord_id=?").bind(String(discordId)).first();
+  if (cached?.cache_json && cached.cached_at && normalizeXboxGamertag(cached.gamertag) === normalizeXboxGamertag(cleanGamertag) && Number.isFinite(Date.parse(cached.cached_at)) && Date.now() - Date.parse(cached.cached_at) < 6 * 60 * 60 * 1000) {
     try { return { configured:true, ...JSON.parse(cached.cache_json) }; } catch {}
   }
-  const headers = { "X-Authorization":String(env.OPENXBL_API_KEY), "Accept":"application/json", "Accept-Language":"es-MX" };
+  const headers = { "X-Authorization":String(env.OPENXBL_API_KEY), "Accept":"application/json", "Accept-Language":"es-MX,es;q=0.9,en;q=0.8" };
   const apiGet = async endpoint => {
-    const response = await fetch("https://api.xbl.io/v2/" + endpoint, {
-      headers, signal:AbortSignal.timeout(12000), cf:{cacheTtl:0,cacheEverything:false}
-    });
-    if (!response.ok) throw new Error("Xbox API respondió HTTP " + response.status);
-    return response.json();
+    let response;
+    try {
+      response = await fetch("https://api.xbl.io/v2/" + endpoint, { headers, signal:AbortSignal.timeout(12000), cf:{cacheTtl:0,cacheEverything:false} });
+    } catch (error) {
+      if (error?.name === "TimeoutError" || error?.name === "AbortError") throw new Error("Xbox tardó demasiado en responder. Inténtalo de nuevo más tarde.");
+      throw new Error("No fue posible conectar con el servicio de Xbox. Inténtalo de nuevo más tarde.");
+    }
+    if (response.status === 401 || response.status === 403) throw new Error("La conexión de Xbox no está autorizada. Revisa la clave OPENXBL_API_KEY del Worker.");
+    if (response.status === 404) throw new Error("Xbox no encontró el perfil solicitado o no permite consultar sus datos.");
+    if (response.status === 429) {
+      const retryAfter = Math.max(1, Math.min(3600, Number(response.headers.get("Retry-After")) || 60));
+      throw new Error("Xbox limitó temporalmente las consultas. Inténtalo de nuevo en " + retryAfter + " segundos.");
+    }
+    if (!response.ok) throw new Error(response.status >= 500 ? "El servicio de Xbox presenta una incidencia temporal." : "Xbox rechazó la consulta (HTTP " + response.status + ").");
+    if (!(response.headers.get("Content-Type") || "").toLowerCase().includes("json")) throw new Error("El servicio de Xbox devolvió una respuesta no válida.");
+    try { return await response.json(); } catch { throw new Error("No se pudo interpretar la respuesta del servicio de Xbox."); }
   };
   const search = await apiGet("search/" + encodeURIComponent(cleanGamertag));
-  const people = search?.people || search?.content?.people || [];
-  const player = people.find(person => String(person.gamertag || "").toLowerCase() === cleanGamertag.toLowerCase()) || null;
-  if (!player?.xuid) throw new Error("No se encontró un gamertag exacto. Comprueba que esté escrito correctamente y que el perfil sea público.");
+  const people = search?.people || search?.content?.people || search?.data?.people || [];
+  const wanted = normalizeXboxGamertag(cleanGamertag);
+  const player = (Array.isArray(people) ? people : []).find(person => normalizeXboxGamertag(person?.gamertag) === wanted) || null;
+  if (!player?.xuid) throw new Error("No encontramos una coincidencia exacta para ese gamertag. Revisa la escritura y la privacidad de tu perfil Xbox.");
   const [profileResult, achievementResult] = await Promise.all([
     apiGet("account/" + encodeURIComponent(String(player.xuid))),
     apiGet("achievements/player/" + encodeURIComponent(String(player.xuid))).catch(() => null)
   ]);
   const { settings } = xboxSettings(profileResult);
   const profileGamertag = String(settings.gamertag || player.gamertag || cleanGamertag);
-  const score = Number(settings.gamerscore ?? player.gamerScore ?? player.gamerscore ?? 0);
-  const achievements = normalizeXboxAchievements(achievementResult);
+  const rawScore = settings.gamerscore ?? player.gamerScore ?? player.gamerscore;
+  const score = rawScore === undefined || rawScore === null || rawScore === "" ? null : Number(rawScore);
+  const gamerpic = String(settings.gamedisplaypicraw || player.displayPicRaw || "");
   const result = {
     gamertag:profileGamertag,
-    gamerscore:Number.isFinite(score) ? score : 0,
-    gamerpic:String(settings.gamedisplaypicraw || player.displayPicRaw || ""),
-    achievements,
+    gamerscore:Number.isFinite(score) ? Math.max(0, score) : null,
+    gamerpic:/^https:\/\//i.test(gamerpic) ? gamerpic : "",
+    achievements:normalizeXboxAchievements(achievementResult),
     updatedAt:new Date().toISOString()
   };
-  await db.prepare("UPDATE discord_profile_xbox SET cache_json=?,cached_at=?,updated_at=? WHERE discord_id=?")
-    .bind(JSON.stringify(result),result.updatedAt,result.updatedAt,String(discordId)).run();
+  await db.prepare("UPDATE discord_profile_xbox SET cache_json=?,cached_at=?,updated_at=? WHERE discord_id=?").bind(JSON.stringify(result),result.updatedAt,result.updatedAt,String(discordId)).run();
   return { configured:true, ...result };
 }
 
@@ -1021,7 +1045,7 @@ async function handleDiscordAuth(request, env, path) {
       }
       let avatarUrl = "", bannerUrl = "", socials = {};
       const xboxGamertag = String(body?.xboxGamertag || "").trim();
-      if (xboxGamertag.length > 32 || (xboxGamertag && !/^[\\p{L}\\p{N} ._#-]{1,32}$/u.test(xboxGamertag))) return json({success:false,error:"Introduce un gamertag de Xbox válido."},400);
+      if (xboxGamertag && !isValidXboxGamertag(xboxGamertag)) return json({success:false,error:"El gamertag no tiene un formato válido. Usa entre 1 y 16 caracteres: letras, números y espacios. También se permiten los separadores habituales de Xbox."},400);
       try { avatarUrl = validateProfileImageUrl(body?.avatarUrl); bannerUrl = validateProfileImageUrl(body?.bannerUrl); socials = validateProfileSocials(body?.socials); }
       catch (error) { return json({ success:false, error:error.message || "Uno de los enlaces no es válido." }, 400); }
       const statusText = String(body?.status || "").trim().slice(0,80);
