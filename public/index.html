@@ -1529,7 +1529,35 @@ body.news-preview-open { overflow:hidden; }
         }).join('') + '</div>';
     }
 
-    // El mismo previsualizador normal usado en la sección Noticias.
+    // Identificación y avatar de fuentes RSS, igual que en Noticias.
+      const AVATAR_FRONTEND_MAP = {
+        'el tio baza': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR5QBZS-JdOQ6BiXC_usrCPWQ04zwUEPCHS0oxcqKHcg&s=10',
+        'el tío baza': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR5QBZS-JdOQ6BiXC_usrCPWQ04zwUEPCHS0oxcqKHcg&s=10',
+        'baza': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR5QBZS-JdOQ6BiXC_usrCPWQ04zwUEPCHS0oxcqKHcg&s=10',
+        'rxx8': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKPhcbxJpIBqKRVJ7R_FNOHclLLV2s_eA4caJBzDpm2Q&s=10',
+        'mannuee': 'https://yt3.googleusercontent.com/7LBoB1HAKUQRANtVR5btTczpra-1vNCbgeHnfl4b6PUviP4LWqxD9Ez6kLyL1GvoRSk0vB1Vdg=s160-c-k-c0x00ffffff-no-rj'
+      };
+    
+      const VANDAL_RSS_AVATAR = 'https://pbcdn1.podbean.com/imglogo/image-logo/3136932/podcast.png';
+    
+      function isVandalRssNews(item) {
+        if (!item || String(item.sourcePlatform || item.platform || '').toLowerCase() !== 'rss') return false;
+        const sourceHandle = String(item.sourceHandle || item.source_handle || '').toLowerCase().trim();
+        const author = String(item.author || item.autor || '').toLowerCase().trim();
+        let sourceHost = '';
+        try { sourceHost = new URL(String(item.sourceUrl || item.url || '')).hostname.toLowerCase(); } catch {}
+        return sourceHandle === 'vandal' || sourceHandle.includes('vandal') ||
+          author === 'vandal' || sourceHost === 'vandal.elespanol.com' ||
+          sourceHost.endsWith('.vandal.elespanol.com');
+      }
+    
+      function resolveAuthorAvatar(authorName, avatarFromApi) {
+        if (avatarFromApi && avatarFromApi.startsWith('http')) return avatarFromApi;
+        const key = (authorName || '').toLowerCase().trim();
+        return AVATAR_FRONTEND_MAP[key] || AVATAR_FRONTEND_MAP['el tío baza'];
+      }
+    
+        // El mismo previsualizador normal usado en la sección Noticias.
       function getNewsMedia(item) {
     if (!item || typeof item !== "object") return [];
     const media = [];
