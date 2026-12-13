@@ -21,13 +21,19 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  try{data=await response.json();}
  catch(_){if(response.status===404)throw new Error('Revisa si el nombre de usuario está correcto.');throw new Error('No se pudo cargar el perfil. Inténtalo de nuevo.');}
  if(!response.ok||!data.success||!data.profile){
-  const message=String(data.error||'');
-  if(response.status===404||/no encontrado|no existe|not found/i.test(message))throw new Error('Revisa si el nombre de usuario está correcto.');
-  throw new Error(message||'Este perfil no está disponible.');
+  if(response.status===403&&data.code==='PROFILE_PRIVATE')return {__private:true};
+  if(response.status===404){window.location.replace('/profile-unavailable');throw new Error('Perfil no encontrado.');}
+  throw new Error(String(data.error||'No se pudo cargar el perfil. Inténtalo de nuevo.'));
  }
  return data.profile;
 })
 .then(p=>{
+ if(p&&p.__private){
+  const privateView=$('bbPublicPrivate');
+  if(privateView)privateView.hidden=false;
+  if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons();
+  return;
+ }
  const name=$('bbPublicName'),handle=$('bbPublicHandle'),card=$('bbPublicCard');
  if(!name||!handle||!card)throw new Error('No se pudo mostrar el perfil. Inténtalo de nuevo.');
  name.textContent=p.username||username;
