@@ -26,6 +26,7 @@
         <a href="#bbProfileIdentity" class="is-current"><i data-lucide="user-round"></i><span>Identidad</span></a>
         <a href="#bbProfileAppearance"><i data-lucide="palette"></i><span>Apariencia</span></a>
         <a href="#bbProfileSocial"><i data-lucide="link-2"></i><span>Redes y privacidad</span></a>
+        <a href="#bbProfileXbox"><i data-lucide="gamepad-2"></i><span>Xbox</span></a>
         <div class="bb-profile-nav-divider"></div>
         
       </nav>
@@ -126,6 +127,19 @@
             <span class="bb-profile-public-url-icon"><i data-lucide="external-link"></i></span>
             <div><strong>Tu enlace público</strong><a id="bbProfilePublicLink" href="#" target="_blank" rel="noopener">Se mostrará al guardar tu nombre de usuario</a></div>
           </div>
+        </section>
+
+        <section class="bb-profile-editor-section" id="bbProfileXbox">
+          <div class="bb-profile-section-title">
+            <span class="bb-profile-section-icon"><i data-lucide="gamepad-2"></i></span>
+            <div><h2>Xbox</h2><p>Vincula tu gamertag para mostrar tus logros en tu perfil público.</p></div>
+          </div>
+          <div class="bb-profile-field">
+            <label for="bbProfileXboxGamertag">Gamertag de Xbox</label>
+            <input id="bbProfileXboxGamertag" maxlength="32" autocomplete="off" spellcheck="false" placeholder="TuGamertag">
+            <span class="bb-profile-hint">Solo necesitas tu gamertag público. Nunca introduzcas tu contraseña ni datos de acceso de Microsoft.</span>
+          </div>
+          <p class="bb-profile-status" id="bbProfileXboxStatus" role="status" aria-live="polite">Los datos de Xbox se consultan mediante el servicio de perfiles de Xbox cuando la API esté configurada.</p>
         </section>
 
         <div class="bb-profile-form-actions">
