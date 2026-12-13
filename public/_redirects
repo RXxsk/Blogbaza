@@ -1,2 +1,1 @@
-# Perfiles públicos: sirve la vista dedicada mediante URL limpia, conservando /profile/usuario.
-/profile/* /u 200
+# Las rutas /profile/:username se gestionan mediante Pages Functions.
