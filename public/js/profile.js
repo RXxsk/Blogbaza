@@ -12,6 +12,28 @@ function normalize(v){return String(v||'').normalize('NFKC').normalize('NFD').re
 function blockedText(v){const t=' '+normalize(v).replace(/[^a-z]+/g,' ')+' ';return blocked.some(w=>t.includes(' '+w+' '));}
 function getSocials(){const o={};keys.forEach(k=>o[k]=$('bbSocial'+k[0].toUpperCase()+k.slice(1)).value.trim());return o;}
 function snapshot(){const values={};ids.forEach(id=>{const el=f[id];values[id]=el.type==='checkbox'?el.checked:el.value;});return JSON.stringify({values,socials:getSocials(),strokes});}
+
+function initProfileTabs(){
+  const nav=document.querySelector('.bb-profile-settings-nav');
+  const links=Array.from(nav.querySelectorAll('a[href^="#"]'));
+  const sections=links.map(a=>$(a.getAttribute('href').slice(1))).filter(Boolean);
+  function activate(id){
+    sections.forEach(section=>{section.hidden=section.id!==id;});
+    links.forEach(link=>{
+      const selected=link.getAttribute('href')==='#'+id;
+      link.classList.toggle('is-current',selected);
+      if(selected)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  links.forEach(link=>link.addEventListener('click',event=>{
+    event.preventDefault();
+    const id=link.getAttribute('href').slice(1);
+    activate(id);
+  }));
+  activate('bbProfileIdentity');
+}
+initProfileTabs();
 function setDirty(){const dirty=!loading&&snapshot()!==savedSnapshot;$('bbProfileChangeState').dataset.dirty=String(dirty);$('bbProfileChangeText').textContent=dirty?'Tienes cambios sin guardar':'Sin cambios pendientes';cancel.disabled=!dirty;save.disabled=loading||!dirty;}
 function setImage(el,url,placeholder){if(!url){el.hidden=true;el.removeAttribute('src');if(placeholder)placeholder.hidden=false;return;}el.onload=()=>{el.hidden=false;if(placeholder)placeholder.hidden=true;};el.onerror=()=>{el.hidden=true;if(placeholder)placeholder.hidden=false;};el.src=url;}
 function render(canvas,c,list){c.clearRect(0,0,canvas.width,canvas.height);list.forEach(line=>{if(!line.points||!line.points.length)return;c.beginPath();c.strokeStyle=line.color;c.lineWidth=line.width;c.lineCap='round';c.lineJoin='round';line.points.forEach((p,i)=>{const x=p.x*canvas.width,y=p.y*canvas.height;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();});}
