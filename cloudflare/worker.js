@@ -734,6 +734,29 @@ async function ensureDiscordUsersTable(db) {
   )`).run();
 }
 
+async function ensureDiscordProfilesTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS discord_profiles (
+    discord_id TEXT PRIMARY KEY,
+    profile_username TEXT NOT NULL UNIQUE,
+    avatar_url TEXT,
+    banner_url TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`).run();
+}
+
+function validateProfileImageUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (raw.length > 2048) throw new Error("El enlace de imagen es demasiado largo.");
+  let parsed;
+  try { parsed = new URL(raw); } catch { throw new Error("Introduce un enlace de imagen válido."); }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password || !parsed.hostname.includes(".")) {
+    throw new Error("Las imágenes deben usar un enlace HTTPS público y válido.");
+  }
+  return parsed.toString();
+}
+
 // REPO_INTERACTIONS_V1
 async function ensureRepoInteractionTables(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS repo_hearts (
@@ -847,11 +870,70 @@ async function handleDiscordAuth(request, env, path) {
   if (path === "/api/auth/discord/me" && request.method === "GET") {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
     if (!session) return json({ success: false, authenticated: false }, 401);
+    let profile = null;
+    if (env.DB) {
+      await ensureDiscordProfilesTable(env.DB);
+      const row = await env.DB.prepare("SELECT profile_username, avatar_url, banner_url FROM discord_profiles WHERE discord_id = ?")
+        .bind(String(session.sub)).first();
+      profile = {
+        username: row?.profile_username || session.username,
+        avatarUrl: row?.avatar_url || "",
+        bannerUrl: row?.banner_url || ""
+      };
+    }
     return json({ success: true, authenticated: true, user: {
       id: session.sub, username: session.username, globalName: session.global_name,
-      avatar: session.avatar, provider: "discord"
+      avatar: session.avatar, provider: "discord", profile
     }});
   }
+  if (path === "/api/auth/profile" && (request.method === "GET" || request.method === "PUT")) {
+    const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
+    if (!session) return json({ success: false, authenticated: false, error: "Inicia sesión para acceder a tu perfil." }, 401);
+    if (!env.DB) return json({ success: false, error: "La base de datos no está disponible." }, 503);
+    if (request.method === "PUT") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+      const body = await readBody(request);
+      const profileUsername = String(body?.username || "").trim();
+      if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(profileUsername)) {
+        return json({ success: false, error: "El nombre debe tener entre 3 y 32 caracteres y solo puede incluir letras, números, puntos, guiones y guiones bajos." }, 400);
+      }
+      let avatarUrl = "", bannerUrl = "";
+      try {
+        avatarUrl = validateProfileImageUrl(body?.avatarUrl);
+        bannerUrl = validateProfileImageUrl(body?.bannerUrl);
+      } catch (error) {
+        return json({ success: false, error: error.message || "Uno de los enlaces de imagen no es válido." }, 400);
+      }
+      await ensureDiscordProfilesTable(env.DB);
+      const now = new Date().toISOString();
+      try {
+        await env.DB.prepare(`INSERT INTO discord_profiles (discord_id, profile_username, avatar_url, banner_url, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?)
+          ON CONFLICT(discord_id) DO UPDATE SET profile_username=excluded.profile_username,
+          avatar_url=excluded.avatar_url, banner_url=excluded.banner_url, updated_at=excluded.updated_at`)
+          .bind(String(session.sub), profileUsername, avatarUrl || null, bannerUrl || null, now, now).run();
+      } catch (error) {
+        const message = String(error?.message || "");
+        if (/unique|constraint/i.test(message)) return json({ success: false, error: "Ese nombre de usuario ya está en uso. Prueba con otro." }, 409);
+        throw error;
+      }
+      return json({ success: true, profile: { username: profileUsername, avatarUrl, bannerUrl } });
+    }
+    await ensureDiscordProfilesTable(env.DB);
+    const row = await env.DB.prepare("SELECT profile_username, avatar_url, banner_url FROM discord_profiles WHERE discord_id = ?")
+      .bind(String(session.sub)).first();
+    const discordAvatar = session.avatar
+      ? "https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(session.sub)) + "/" + encodeURIComponent(String(session.avatar)) + ".png?size=256"
+      : "https://cdn.discordapp.com/embed/avatars/0.png";
+    return json({ success: true, profile: {
+      username: row?.profile_username || session.username,
+      avatarUrl: row?.avatar_url || "",
+      bannerUrl: row?.banner_url || "",
+      defaultAvatarUrl: discordAvatar
+    }});
+  }
+
   if (path === "/api/auth/discord/logout" && request.method === "POST") {
     const origin = request.headers.get("Origin");
     if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
@@ -1470,7 +1552,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    if (path.startsWith("/api/auth/discord")) {
+    if (path.startsWith("/api/auth/discord") || path === "/api/auth/profile") {
       try {
         const authResponse = await handleDiscordAuth(request, env, path);
         if (authResponse) return authResponse;
