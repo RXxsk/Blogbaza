@@ -742,6 +742,154 @@
       #repoModal .repo-modal-skeleton { transition:none !important; animation:none !important; }
     }
 
+    /* Blogbaza: paleta clara exclusiva del previsualizador compartido de repositorios. */
+    :root[data-theme="light"] #repoModal {
+      --repo-panel: #ffffff;
+      --repo-panel-raised: #f2f6fb;
+      --repo-border: #d5dfeb;
+      --repo-text: #172b45;
+      --repo-muted: #5b6b80;
+      --repo-accent: #315f91;
+      --repo-accent-strong: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-content {
+      background: var(--repo-panel);
+      color: var(--repo-text);
+      border-color: var(--repo-border);
+      box-shadow: 0 24px 72px rgba(31,53,82,.2);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-close {
+      border-color: #cbd9eb;
+      background: rgba(242,246,251,.96);
+      color: #315f91;
+      box-shadow: 0 3px 12px rgba(31,53,82,.12);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-close:hover {
+      background: #e7eff9;
+      border-color: #9eb7d7;
+      color: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-hero {
+      background: #e8eef6;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-hero-shade {
+      background: linear-gradient(180deg, rgba(255,255,255,0) 12%, rgba(255,255,255,.12) 55%, var(--repo-panel) 100%);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-image-placeholder {
+      background: linear-gradient(135deg, #edf2f8, #dce6f2);
+      color: #53657b;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-logo,
+    :root[data-theme="light"] #repoModal .repo-modal-logo-placeholder {
+      background: #edf2f8;
+      border-color: #ffffff;
+      box-shadow: 0 2px 12px rgba(31,53,82,.12);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-title {
+      color: #172b45;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-author {
+      color: #617188;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-author strong {
+      color: #315f91 !important;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-version {
+      border-color: #cbd9eb;
+      background: #eaf1fa;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-share {
+      border-color: #cbd9eb;
+      background: #edf3fb;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-share:hover {
+      border-color: #9eb7d7;
+      background: #e1ebf8;
+    }
+    :root[data-theme="light"] #repoModal .repo-interaction-btn {
+      border-color: #d1dce9;
+      background: #f2f6fb;
+      color: #42566f;
+    }
+    :root[data-theme="light"] #repoModal .repo-interaction-btn:hover:not(:disabled) {
+      border-color: #9eb7d7;
+      background: #e8f0fa;
+      color: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-heart-btn.is-active {
+      color: #d9365b;
+      border-color: rgba(217,54,91,.35);
+      background: #fff0f3;
+    }
+    :root[data-theme="light"] #repoModal .repo-vote-btn.is-active {
+      color: #315f91;
+      border-color: #b9cce4;
+      background: #eaf1fa;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-description {
+      color: #42546b !important;
+    }
+    :root[data-theme="light"] #repoModal .repo-read-more {
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-meta {
+      border-color: #d5dfeb !important;
+      background: #f2f6fb !important;
+    }
+    :root[data-theme="light"] #repoModal .repo-meta-label {
+      color: #687a91;
+    }
+    :root[data-theme="light"] #repoModal .repo-meta-value {
+      color: #263b55;
+    }
+    :root[data-theme="light"] #repoModal .repo-developer-chip,
+    :root[data-theme="light"] #repoModal .repo-compat-chip {
+      border-color: #cbd9eb;
+      background: #eaf1fa;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions {
+      border-top-color: #d5dfeb !important;
+      background: rgba(255,255,255,.97);
+      box-shadow: 0 -8px 20px rgba(31,53,82,.045);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .btn-download {
+      border-color: #315f91;
+      background: #315f91;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(49,95,145,.18);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .btn-download:hover {
+      background: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .repo-action-btn:not(.btn-download) {
+      border-color: #cbd9eb;
+      background: #edf3fb;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .repo-action-btn:not(.btn-download):hover {
+      border-color: #9eb7d7;
+      background: #e1ebf8;
+    }
+    :root[data-theme="light"] #repoModal .repo-download-options {
+      border-color: #d5dfeb;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(31,53,82,.14);
+    }
+    :root[data-theme="light"] #repoModal .repo-download-option {
+      color: #263b55;
+    }
+    :root[data-theme="light"] #repoModal .repo-download-option:hover {
+      background: #edf3fb;
+    }
+    :root[data-theme="light"] #repoModal .repo-skeleton-heading,
+    :root[data-theme="light"] #repoModal .repo-skeleton-line,
+    :root[data-theme="light"] #repoModal .repo-skeleton-meta {
+      background: linear-gradient(90deg, #e8eef6 25%, #d9e4f1 50%, #e8eef6 75%);
+    }
+
     /* Modo incrustado: muestra el modal real de Repos sin el resto de la página. */
     html.repo-preview-embed,
     html.repo-preview-embed body {
