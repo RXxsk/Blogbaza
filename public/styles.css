@@ -1403,7 +1403,7 @@ body.site-menu-open { overflow: hidden !important; }
 #bbProfileBannerCanvas,#bbPublicDrawing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bb-profile-preview-status{min-height:1.3em;color:var(--primary-green)!important;font-weight:700}.bb-profile-preview-bio{color:var(--text-secondary);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .bb-profile-field>input[type=url]{margin-top:4px}.bb-public-body{padding:0 30px 30px}.bb-public-socials{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
-.bb-public-socials a{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-main);color:var(--text-primary);text-decoration:none;font-size:.85rem;font-weight:700}
+.bb-public-socials a{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-main);color:var(--text-primary);text-decoration:none;font-size:.85rem;font-weight:700}.bb-public-socials a{gap:8px}.bb-public-social-icon{display:block;width:16px;height:16px;flex:0 0 16px;object-fit:contain}
 .bb-public-socials a:hover{border-color:var(--primary-green);color:var(--primary-green)}.bb-public-page .bb-profile-card{max-width:900px;margin:auto}
 @media(max-width:700px){.bb-public-body{padding:0 16px 22px}}
 
