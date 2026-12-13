@@ -1968,23 +1968,31 @@ body.site-menu-open { overflow: hidden !important; }
 }
 
 
-/* Recorte exclusivo del avatar de sesión en el encabezado; conserva visible el indicador de estado exterior. */
-.discord-profile .discord-avatar-btn{isolation:isolate;}
+/* Recorte contenido del avatar de sesión: la imagen no puede desbordar el círculo ni alterar el encabezado. */
+.discord-profile .discord-avatar-btn{
+  box-sizing:border-box;
+  overflow:hidden;
+  border-radius:50%;
+  isolation:isolate;
+}
 .discord-profile .discord-avatar-btn>img,
 .discord-profile .discord-avatar-btn>.discord-avatar-fallback{
   position:absolute;
   inset:2px;
-  width:auto;
-  height:auto;
+  display:block;
+  width:calc(100% - 4px);
+  height:calc(100% - 4px);
   min-width:0;
   min-height:0;
-  max-width:none;
-  max-height:none;
+  max-width:calc(100% - 4px);
+  max-height:calc(100% - 4px);
   box-sizing:border-box;
   border-radius:50%;
-  overflow:hidden;
-  clip-path:circle(50%);
+  object-fit:cover;
 }
-.discord-profile .discord-avatar-btn>img{display:block;object-fit:cover;}
 .discord-profile .discord-avatar-btn>.discord-avatar-fallback{display:grid;place-items:center;}
-.discord-profile .discord-avatar-btn>.discord-online-dot{z-index:2;}
+.discord-profile .discord-avatar-btn>.discord-online-dot{
+  z-index:2;
+  right:1px;
+  bottom:1px;
+}
