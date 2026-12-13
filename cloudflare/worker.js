@@ -780,21 +780,33 @@ function xboxSettings(profile) {
   return { user, settings };
 }
 
+function xboxAchievementSource(payload) {
+  if (Array.isArray(payload?.achievements)) return payload.achievements;
+  if (Array.isArray(payload?.content?.achievements)) return payload.content.achievements;
+  if (Array.isArray(payload?.titles)) return payload.titles.flatMap(title => Array.isArray(title.achievements) ? title.achievements : []);
+  if (Array.isArray(payload?.content?.titles)) return payload.content.titles.flatMap(title => Array.isArray(title.achievements) ? title.achievements : []);
+  return [];
+}
+function isXboxAchievementUnlocked(item) {
+  const state = String(item?.progressState || item?.state || "").toLowerCase();
+  return item?.unlocked === true || item?.isUnlocked === true || item?.achieved === true ||
+    state === "achieved" || state === "unlocked";
+}
+function xboxAchievementProgress(payload) {
+  const source = xboxAchievementSource(payload);
+  if (!source.length) return { percentage:null, unlockedCount:0, totalCount:0 };
+  const unlockedCount = source.filter(isXboxAchievementUnlocked).length;
+  return { percentage:Math.round((unlockedCount / source.length) * 100), unlockedCount, totalCount:source.length };
+}
 function normalizeXboxAchievements(payload) {
-  const source = payload?.achievements || payload?.content?.achievements ||
-    (Array.isArray(payload?.titles) ? payload.titles.flatMap(title => title.achievements || []) : []);
-  if (!Array.isArray(source)) return [];
-  return source.filter(item => {
-    const state = String(item.progressState || item.state || "").toLowerCase();
-    return item.unlocked === true || item.isUnlocked === true || item.achieved === true ||
-      state === "achieved" || state === "unlocked";
-  }).slice(0, 12).map(item => {
+  const source = xboxAchievementSource(payload);
+  return source.filter(isXboxAchievementUnlocked).slice(0, 30).map(item => {
     const assets = Array.isArray(item.mediaAssets) ? item.mediaAssets : [];
     const iconAsset = assets.find(asset => /icon|tile|image/i.test(String(asset.type || "")) && asset.url) || assets.find(asset => asset.url);
     const icon = item.iconUrl || item.imageUrl || item.displayUri || iconAsset?.url || "";
     return {
       id: String(item.id || item.achievementId || item.name || ""),
-      name: String(item.name || item.title || "Insignia de Xbox").slice(0, 100),
+      name: String(item.name || item.title || "Xbox Achievement").slice(0, 100),
       description: String(item.description || item.lockedDescription || "").slice(0, 240),
       icon: typeof icon === "string" && /^https:\/\//i.test(icon) ? icon : "",
       gamerscore: Math.max(0, Number(item.rewards?.find?.(reward => /gamerscore/i.test(String(reward.type || "")))?.value || item.gamerscore || 0) || 0)
@@ -810,7 +822,7 @@ async function getXboxProfileForGamertag(env, db, discordId, gamertag) {
   await ensureXboxProfileTable(db);
   const cached = await db.prepare("SELECT gamertag,cache_json,cached_at FROM discord_profile_xbox WHERE discord_id=?").bind(String(discordId)).first();
   if (cached?.cache_json && cached.cached_at && normalizeXboxGamertag(cached.gamertag) === normalizeXboxGamertag(cleanGamertag) && Number.isFinite(Date.parse(cached.cached_at)) && Date.now() - Date.parse(cached.cached_at) < 6 * 60 * 60 * 1000) {
-    try { return { configured:true, ...JSON.parse(cached.cache_json) }; } catch {}
+    try { const data = JSON.parse(cached.cache_json); if (data.achievementProgress) return { configured:true, ...data }; } catch {}
   }
   const headers = { "X-Authorization":String(env.OPENXBL_API_KEY), "Accept":"application/json", "Accept-Language":"es-MX,es;q=0.9,en;q=0.8" };
   const apiGet = async endpoint => {
@@ -850,6 +862,7 @@ async function getXboxProfileForGamertag(env, db, discordId, gamertag) {
     gamerscore:Number.isFinite(score) ? Math.max(0, score) : null,
     gamerpic:/^https:\/\//i.test(gamerpic) ? gamerpic : "",
     achievements:normalizeXboxAchievements(achievementResult),
+    achievementProgress:xboxAchievementProgress(achievementResult),
     updatedAt:new Date().toISOString()
   };
   await db.prepare("UPDATE discord_profile_xbox SET cache_json=?,cached_at=?,updated_at=? WHERE discord_id=?").bind(JSON.stringify(result),result.updatedAt,result.updatedAt,String(discordId)).run();
