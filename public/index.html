@@ -2177,84 +2177,55 @@ body.news-preview-open { overflow:hidden; }
           if (noticiasContainer) noticiasContainer.innerHTML = '<p style="color: var(--text-secondary);">No se pudieron cargar las noticias.</p>';
         }
 
-        // 2. Cargar Posts para la sección "Destacado"
+        // 2. Cargar solo Posts y Noticias marcados manualmente como Destacados.
         try {
           const resPosts = await window.BlogbazaDataLoader.getContent('posts');
-          if (resPosts && Array.isArray(resPosts.items)) {
-            const destContainer = document.getElementById('homeDestacadoContainer');
-            const postsList = resPosts.items;
-            const featured = postsList.find(p => p.destacado) || postsList[0];
-
-            if (featured && destContainer) {
-              const postId = featured._id || featured.id || '';
-              const title = featured.titulo || featured.title || 'Sin título';
-              const rawSubtitle = featured.subtitulo || featured.descripcion || featured.excerpt || 'Sin descripción disponible...';
-              const cover = featured.coverUrl || featured.banner || 'blogpre.jpg';
-              const fullContent = featured.content || featured.contenido || rawSubtitle;
-              window.homeFeaturedButtons = Array.isArray(featured.buttons) ? featured.buttons : [];
-
-              // Extraer texto puro para no mostrar etiquetas HTML ni código
+          const destContainer = document.getElementById('homeDestacadoContainer');
+          const selectedPosts = (Array.isArray(resPosts?.items) ? resPosts.items : []).filter(item => item?.destacado === true).slice(0, 2);
+          const selectedNews = globalHomeFeaturedNews.slice(0, 2);
+          if (destContainer) {
+            destContainer.innerHTML = '';
+            const grid = document.createElement('div');
+            grid.className = 'home-featured-grid';
+            const entries = selectedPosts.map(item => ({item, type:'post'})).concat(selectedNews.map(item => ({item, type:'news'})));
+            entries.forEach(({item,type}, index) => {
+              const title = String(item.titulo || item.title || 'Contenido destacado');
+              const rawSummary = item.subtitulo || item.descripcion || item.excerpt || 'Contenido destacado de Blogbaza.';
               const parser = new DOMParser();
-              const parsedDoc = parser.parseFromString(rawSubtitle, 'text/html');
-              let cleanSubtitle = parsedDoc.body.textContent || parsedDoc.body.innerText || '';
-              cleanSubtitle = cleanSubtitle.replace(/\\n/g, ' ').replace(/\s+/g, ' ').trim();
-
-              destContainer.innerHTML = `
-                <div class="featured-diagonal-card" style="cursor: pointer;" onclick='showPostModal(${JSON.stringify(title)}, ${JSON.stringify(fullContent)}, ${JSON.stringify(cover)}, ${JSON.stringify(postId)})'>
-                  <div class="diagonal-media-wrapper">
-                    <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" loading="lazy" onerror="this.onerror=null;this.closest('.diagonal-media-wrapper').classList.add('media-fallback');this.remove();">
-                  </div>
-                  <div class="diagonal-content">
-                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                      <span class="tag" style="background: rgba(16,124,16,0.2); color: var(--primary-green); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">${featured.categoria || featured.category || 'Destacado'}</span>
-                      
-                      <!-- Botón Compartir Aislado -->
-                      <button type="button" class="share-btn-home" style="
-                        color: #107C10;
-                        padding: 6px 10px;
-                        border-radius: 8px;
-                        background: rgba(16, 124, 16, 0.15);
-                        border: 1px solid rgba(16, 124, 16, 0.3);
-                        cursor: pointer;
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 4px;
-                        font-size: 0.75rem;
-                        font-weight: 600;
-                        position: relative;
-                        z-index: 20;
-                      " title="Compartir este post">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#107C10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                          <circle cx="18" cy="5" r="3"></circle>
-                          <circle cx="6" cy="12" r="3"></circle>
-                          <circle cx="18" cy="19" r="3"></circle>
-                          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                        </svg>
-                      </button>
-                    </div>
-
-                    <h3 class="home-featured-title">${escapeHTML(title)}</h3>
-                    <p class="home-featured-description">${escapeHTML(cleanSubtitle)}</p>
-                  </div>
-                </div>
-              `;
-
-              // Listener directo para detener el clic de la previsualización al presionar compartir
-              const shareBtn = destContainer.querySelector('.share-btn-home');
-              if (shareBtn) {
-                shareBtn.addEventListener('click', (e) => {
-                  e.stopPropagation();
-                  sharePostFromHome(postId, title, cover);
-                });
-              }
-
-            } else if (destContainer) {
-              destContainer.innerHTML = '<p style="color: var(--text-secondary);">No hay publicaciones destacadas.</p>';
+              const summary = (parser.parseFromString(String(rawSummary), 'text/html').body.textContent || '').replace(/\\s+/g, ' ').trim();
+              const cover = String(item.coverUrl || item.banner || item.image || item.imagen || 'blogpre.jpg');
+              const id = String(item._id || item.id || '');
+              const card = document.createElement('article');
+              card.className = 'home-featured-entry';
+              card.style.setProperty('--featured-delay', (index * 90) + 'ms');
+              card.tabIndex = 0;
+              card.setAttribute('role', 'button');
+              card.setAttribute('aria-label', 'Abrir ' + title);
+              card.innerHTML = '<div class="home-featured-entry-media"><img src="' + escapeHTML(cover) + '" alt="' + escapeHTML(title) + '" loading="lazy"></div>' +
+                '<div class="home-featured-entry-content"><span class="home-featured-entry-tag">' + (type === 'news' ? 'Noticia destacada' : 'Post destacado') + '</span>' +
+                '<h3 class="home-featured-entry-title">' + escapeHTML(title) + '</h3><p class="home-featured-entry-description">' + escapeHTML(summary || 'Contenido destacado de Blogbaza.') + '</p></div>';
+              const open = () => {
+                if (type === 'post') {
+                  window.homeFeaturedButtons = Array.isArray(item.buttons) ? item.buttons : [];
+                  showPostModal(title, item.content || item.contenido || summary, cover, id);
+                } else { openNewsModal(item, cover); }
+              };
+              card.addEventListener('click', open);
+              card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
+              grid.appendChild(card);
+            });
+            if (!entries.length) {
+              const empty = document.createElement('div');
+              empty.className = 'home-featured-empty';
+              empty.textContent = 'Aún no has seleccionado publicaciones o noticias destacadas desde el panel de administración.';
+              grid.appendChild(empty);
             }
+            destContainer.appendChild(grid);
           }
         } catch (err) {
-          console.error('Error al cargar posts destacados:', err);
+          console.error('Error al cargar el contenido destacado:', err);
+          const destContainer = document.getElementById('homeDestacadoContainer');
+          if (destContainer) destContainer.textContent = 'No se pudo cargar el contenido destacado.';
         }
 
         // 3. Cargar Repositorios para "Fuentes Recomendadas"
