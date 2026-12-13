@@ -1835,14 +1835,16 @@ body.site-menu-open { overflow: hidden !important; }
 .bb-public-xbox-score{display:grid;justify-items:end;gap:2px}
 .bb-public-xbox-score strong{color:var(--text-primary);font-size:1.45rem;font-weight:850;font-variant-numeric:tabular-nums}
 .bb-public-xbox-score span{color:var(--text-secondary);font-size:.56rem;font-weight:850;letter-spacing:.1em}
-.bb-public-xbox-badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
-.bb-public-xbox-badge{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface)}
-.bb-public-xbox-badge img{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:7px}
-.bb-public-xbox-badge>div{min-width:0}
-.bb-public-xbox-badge strong{display:block;color:var(--text-primary);font-size:.72rem;line-height:1.35;overflow-wrap:anywhere}
-.bb-public-xbox-badge p{margin:4px 0 0;color:var(--text-secondary);font-size:.63rem;line-height:1.4;overflow-wrap:anywhere}
+.bb-public-xbox-achievements-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding-top:13px;border-top:1px solid var(--border-color)}
+.bb-public-xbox-achievements-head h3{color:var(--text-primary);font-size:.82rem;font-weight:850;letter-spacing:.04em}
+.bb-public-xbox-progress{display:flex;align-items:baseline;gap:6px}
+.bb-public-xbox-progress strong{color:var(--primary-green);font-size:1rem;font-weight:900;font-variant-numeric:tabular-nums}
+.bb-public-xbox-progress span{color:var(--text-secondary);font-size:.52rem;font-weight:850;letter-spacing:.09em}
+.bb-public-xbox-badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.bb-public-xbox-badge-icon{display:grid;place-items:center;width:54px;height:54px;padding:5px;border:1px solid var(--border-color);border-radius:11px;background:var(--bg-surface)}
+.bb-public-xbox-badge-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px}
 .bb-public-xbox-message{margin:12px 0 0;color:var(--text-secondary);font-size:.7rem;line-height:1.5}
 @media(max-width:560px){
  .bb-public-xbox{margin:0 10px 12px;padding:13px}
- .bb-public-xbox-badges{grid-template-columns:minmax(0,1fr)}
+ .bb-public-xbox-badges{gap:7px} .bb-public-xbox-badge-icon{width:48px;height:48px}
 }
