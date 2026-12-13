@@ -1806,3 +1806,9 @@ body.site-menu-open { overflow: hidden !important; }
   }
   .bb-profile-editor-page .bb-profile-preview-heading h3{font-size:1rem}
 }
+
+
+/* Oculta el indicador superior de cambios sin eliminar sus referencias funcionales. */
+.bb-profile-editor-page .bb-profile-editor-head{
+  display:none!important;
+}
