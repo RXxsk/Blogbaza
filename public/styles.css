@@ -1937,3 +1937,10 @@ body.site-menu-open { overflow: hidden !important; }
 .bb-public-adult-continue{border:1px solid #278a43;background:#167c35;color:#fff;}
 .bb-public-adult-dismiss{border:1px solid rgba(255,255,255,.22);background:transparent;color:#e8eee9;}
 @media(max-width:560px){.bb-public-page .bb-profile-status-bubble{left:61px;top:-15px;max-width:calc(100vw - 125px);}}
+
+
+/* El aviso +18 vive sobre toda la página, centrado y separado del banner. */
+.bb-public-adult-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center!important;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;padding:20px;background:rgba(5,9,7,.48);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);}
+.bb-public-adult-overlay[hidden]{display:none!important;}
+.bb-public-adult-dialog{position:relative;z-index:1;box-sizing:border-box;width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;margin:auto;padding:22px;}
+@media(max-width:560px){.bb-public-adult-overlay{padding:16px;}.bb-public-adult-dialog{width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:18px;}}
