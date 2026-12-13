@@ -3,8 +3,12 @@
 const $=id=>document.getElementById(id);
 const username=decodeURIComponent(location.pathname.replace(/^\/profile\//,'').replace(/\/$/,''));
 function setImage(el,url,placeholder){if(!url){el.hidden=true;if(placeholder)placeholder.hidden=false;return;}el.onload=()=>{el.hidden=false;if(placeholder)placeholder.hidden=true;};el.onerror=()=>{el.hidden=true;if(placeholder)placeholder.hidden=false;};el.src=url;}
-fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'application/json'},cache:'no-store'}).then(r=>r.json().then(data=>({ok:r.ok,data}))).then(({ok,data})=>{
- if(!ok||!data.success)throw new Error(data.error||'Este perfil no está disponible.');
+fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'application/json'},cache:'no-store'}).then(async r=>{
+ let data;
+ try{data=await r.json();}catch(_){if(r.status===404)throw new Error('Revisa si el nombre de usuario está correcto.');throw new Error('No se pudo cargar el perfil. Inténtalo de nuevo.');}
+ if(!r.ok||!data.success){const message=String(data.error||'');if(r.status===404||/no encontrado|no existe|not found/i.test(message))throw new Error('Revisa si el nombre de usuario está correcto.');throw new Error(message||'Este perfil no está disponible.');}
+ return data;
+}).then(data=>{
  const p=data.profile;$('bbPublicName').textContent=p.username;$('bbPublicHandle').textContent='@'+p.username;const statusBubble=$('bbPublicStatus');statusBubble.textContent=p.status||'';statusBubble.hidden=!statusBubble.textContent;if(p.statusExpiresAt){const remaining=Date.parse(p.statusExpiresAt)-Date.now();if(remaining>0)window.setTimeout(()=>{statusBubble.hidden=true;},remaining);}$('bbPublicBio').textContent=p.bio||'Este usuario todavía no ha escrito una biografía.';
  $('bbPublicBanner').style.background='linear-gradient(120deg,'+(p.bannerColor||'#315f91')+','+(p.bannerGradient||'#6686aa')+')';$('bbPublicBanner').style.setProperty('--bb-profile-accent',p.accentColor||'#107c10');
  setImage($('bbPublicAvatar'),p.avatarUrl,$('bbPublicAvatarFallback'));setImage($('bbPublicBannerImage'),p.bannerUrl,null);
