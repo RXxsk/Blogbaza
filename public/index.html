@@ -2760,12 +2760,60 @@ body.news-preview-open { overflow:hidden; }
     }
     document.addEventListener('DOMContentLoaded', () => {
       const modal = document.getElementById('newsPreviewModal');
+      const dragHandle = document.getElementById('newsPreviewDragHandle');
+      const panel = modal?.querySelector('.news-preview-panel');
       document.getElementById('newsPreviewClose')?.addEventListener('click', closeNewsPreview);
       modal?.addEventListener('click', event => { if (event.target === modal) closeNewsPreview(); });
       document.addEventListener('keydown', event => {
         if (!modal?.classList.contains('is-open')) return;
         if (event.key === 'Escape') closeNewsPreview();
       });
+
+      // Arrastre táctil aislado del previsualizador de Noticias de Inicio.
+      if (dragHandle && panel) {
+        let dragPointerId = null;
+        let dragStartY = 0;
+        let dragLastY = 0;
+        let dragLastTime = 0;
+        let dragVelocity = 0;
+
+        dragHandle.addEventListener('pointerdown', event => {
+          if (event.pointerType !== 'touch' || !modal.classList.contains('is-open') || modal.classList.contains('is-expanded')) return;
+          dragPointerId = event.pointerId;
+          dragStartY = event.clientY;
+          dragLastY = event.clientY;
+          dragLastTime = performance.now();
+          dragVelocity = 0;
+          panel.classList.add('is-dragging');
+          try { dragHandle.setPointerCapture(event.pointerId); } catch (_) {}
+          event.preventDefault();
+        });
+
+        dragHandle.addEventListener('pointermove', event => {
+          if (event.pointerId !== dragPointerId) return;
+          const delta = Math.max(0, event.clientY - dragStartY);
+          const now = performance.now();
+          dragVelocity = (event.clientY - dragLastY) / Math.max(1, now - dragLastTime);
+          dragLastY = event.clientY;
+          dragLastTime = now;
+          panel.style.setProperty('--news-drag-y', delta + 'px');
+          event.preventDefault();
+        });
+
+        const finishNewsDrag = (event, cancelled = false) => {
+          if (event.pointerId !== dragPointerId) return;
+          const delta = Math.max(0, event.clientY - dragStartY);
+          const shouldClose = !cancelled && (delta > 110 || (delta > 55 && dragVelocity > .65));
+          dragPointerId = null;
+          panel.classList.remove('is-dragging');
+          panel.style.removeProperty('--news-drag-y');
+          if (shouldClose) closeNewsPreview();
+        };
+
+        dragHandle.addEventListener('pointerup', event => finishNewsDrag(event));
+        dragHandle.addEventListener('pointercancel', event => finishNewsDrag(event, true));
+        dragHandle.addEventListener('lostpointercapture', event => finishNewsDrag(event, true));
+      }
     });
     function openNewsByIndex(index) {
       const item = globalNoticiasList[index];
