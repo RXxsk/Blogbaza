@@ -2268,6 +2268,41 @@ body.news-preview-open { overflow:hidden; }
             console.warn('No se pudo cargar el catálogo de emuladores para Fuentes Recomendadas:', emulatorError);
           }
 
+          // Destacar los tres repositorios con mayor actividad comunitaria y visitas.
+          try {
+            const popularMount = document.getElementById('homePopularReposContainer');
+            if (popularMount) {
+              const ids = repos.map(item => String(item._id || item.id || '')).filter(Boolean).slice(0, 100);
+              let interactions = {};
+              if (ids.length) {
+                const response = await fetch('https://blogbaza-api.rxxsk8.workers.dev/api/repos/interactions?ids=' + encodeURIComponent(ids.join(',')), {headers:{Accept:'application/json'}, cache:'no-store'});
+                if (response.ok) { const data = await response.json(); interactions = data.interactions || {}; }
+              }
+              const score = item => { const stats = interactions[String(item._id || item.id || '')] || {}; return (Number(item.views) || 0) + (Number(stats.hearts) || 0) * 3 + (Number(stats.votes) || 0) * 2; };
+              const popular = repos.slice().sort((a,b) => score(b) - score(a)).slice(0,3);
+              popularMount.innerHTML = '<h3 class="home-popular-heading"><i data-lucide="trending-up"></i> Repositorios populares</h3><div class="home-popular-grid"></div>';
+              const grid = popularMount.querySelector('.home-popular-grid');
+              popular.forEach((item,index) => {
+                const name = String(item.titulo || item.title || 'Repositorio');
+                const logo = String(item.logoUrl || item.avatar || item.coverUrl || item.bannerUrl || 'blogpre.jpg');
+                const stats = interactions[String(item._id || item.id || '')] || {};
+                const activity = (Number(item.views) || 0) + (Number(stats.hearts) || 0) + (Number(stats.votes) || 0);
+                const card = document.createElement('article');
+                card.className = 'home-popular-repo';
+                card.style.setProperty('--featured-delay', (index * 80) + 'ms');
+                card.tabIndex = 0;
+                card.setAttribute('role','button');
+                card.innerHTML = '<img src="' + escapeHTML(logo) + '" alt="" loading="lazy"><div class="home-popular-repo-info"><strong>' + escapeHTML(name) + '</strong><span>' + activity.toLocaleString('es-MX') + ' visitas e interacciones</span></div>';
+                const open = () => showRepoModal(item);
+                card.addEventListener('click',open);
+                card.addEventListener('keydown',event => { if(event.key === 'Enter' || event.key === ' '){event.preventDefault();open();} });
+                grid.appendChild(card);
+              });
+              if (!popular.length) popularMount.innerHTML = '';
+              if (window.lucide) lucide.createIcons();
+            }
+          } catch (popularError) { console.warn('No se pudieron cargar los repositorios populares:', popularError); }
+
           if (reposContainer) {
             reposContainer.replaceChildren();
 
