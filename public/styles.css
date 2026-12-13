@@ -602,6 +602,9 @@ body::-webkit-scrollbar {
 @media (max-width: 768px) {
   .desktop-only { display: none !important; }
   .mobile-only { display: flex; }
+
+  /* En móvil, elimina únicamente la línea inferior de la navegación superior. */
+  .navbar { border-bottom: 0; }
   
   /* Ajuste de contenedor y rellenos en móvil */
   .content-section { padding: 1.2rem 1rem; }
