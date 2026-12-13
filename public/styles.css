@@ -1821,30 +1821,3 @@ body.site-menu-open { overflow: hidden !important; }
 }
 
 
-/* Integración Xbox limitada a las tarjetas de perfil de Blogbaza. */
-.bb-public-xbox{
-  margin:0 18px 18px;
-  padding:17px;
-  border:1px solid var(--border-color);
-  border-radius:13px;
-  background:var(--bg-main);
-}
-.bb-public-xbox-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.bb-public-xbox-heading h2{margin:3px 0;color:var(--text-primary);font-size:1.12rem;font-weight:800}
-.bb-public-xbox-heading p{margin:3px 0 0;color:var(--text-secondary);font-size:.78rem}
-.bb-public-xbox-score{display:grid;justify-items:end;gap:2px}
-.bb-public-xbox-score strong{color:var(--text-primary);font-size:1.45rem;font-weight:850;font-variant-numeric:tabular-nums}
-.bb-public-xbox-score span{color:var(--text-secondary);font-size:.56rem;font-weight:850;letter-spacing:.1em}
-.bb-public-xbox-achievements-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding-top:13px;border-top:1px solid var(--border-color)}
-.bb-public-xbox-achievements-head h3{color:var(--text-primary);font-size:.82rem;font-weight:850;letter-spacing:.04em}
-.bb-public-xbox-progress{display:flex;align-items:baseline;gap:6px}
-.bb-public-xbox-progress strong{color:var(--primary-green);font-size:1rem;font-weight:900;font-variant-numeric:tabular-nums}
-.bb-public-xbox-progress span{color:var(--text-secondary);font-size:.52rem;font-weight:850;letter-spacing:.09em}
-.bb-public-xbox-badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
-.bb-public-xbox-badge-icon{display:grid;place-items:center;width:54px;height:54px;padding:5px;border:1px solid var(--border-color);border-radius:11px;background:var(--bg-surface)}
-.bb-public-xbox-badge-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px}
-.bb-public-xbox-message{margin:12px 0 0;color:var(--text-secondary);font-size:.7rem;line-height:1.5}
-@media(max-width:560px){
- .bb-public-xbox{margin:0 10px 12px;padding:13px}
- .bb-public-xbox-badges{gap:7px} .bb-public-xbox-badge-icon{width:48px;height:48px}
-}
