@@ -2566,74 +2566,35 @@ body.news-preview-open { overflow:hidden; }
 
     function showRepoModal(item) {
       if (!item || typeof item !== 'object') return;
-      window.currentActiveRepo = item;
-
-      const title = item.titulo || item.title || 'Sin título';
-      const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
-      const extendedDesc = item.extendedDesc || item.content || '';
-      const normalizeDescription = value => String(value || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
-      const showExtendedDesc = extendedDesc && normalizeDescription(extendedDesc) !== normalizeDescription(desc);
-      const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
-      const logo = item.logoUrl || item.avatar || item.logo || '';
-      const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
-      const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
-      const version = item.version ? 'v' + item.version : '';
-      const safeUrl = value => {
-        try {
-          const url = new URL(String(value || '').trim());
-          return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
-        } catch { return ''; }
-      };
-      const safeBanner = safeUrl(banner);
-      const safeLogo = safeUrl(logo);
-      const webUrl = safeUrl(item.webUrl || item.website);
-      const rawDownloads = Array.isArray(item.downloads) ? item.downloads : [];
-      const downloads = rawDownloads.map(entry => ({
-        label: entry?.label || entry?.name || entry?.filename || 'Descargar',
-        url: safeUrl(entry?.url)
-      })).filter(entry => entry.url);
-      const singleDownload = safeUrl(item.downloadUrl);
-      const releaseNotes = safeUrl(item.releaseNotesUrl);
-      const emulatorMeta = item.tipo === 'emulador' ? `
-        <div style="display:grid;gap:8px;margin:0 0 20px;padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface,rgba(255,255,255,.03));">
-          ${item.fecha ? '<p style="margin:0;"><strong>Release date:</strong> ' + escapeHTML(item.fecha) + '</p>' : ''}
-          ${item.firstReleaseDate ? '<p style="margin:0;"><strong>First release:</strong> ' + escapeHTML(item.firstReleaseDate) + '</p>' : ''}
-          ${item.releaseTag ? '<p style="margin:0;"><strong>Release tag:</strong> ' + escapeHTML(item.releaseTag) + '</p>' : ''}
-          ${item.desarrollador ? '<p style="margin:0;"><strong>Developer:</strong> ' + escapeHTML(item.desarrollador) + '</p>' : ''}
-          ${item.by ? '<p style="margin:0;"><strong>UWP Port by:</strong> ' + escapeHTML(item.by) + '</p>' : ''}
-          ${item.compatibilidad ? '<p style="margin:0;"><strong>Compatibility:</strong> ' + escapeHTML(item.compatibilidad) + '</p>' : ''}
-          ${item.maintainers ? '<p style="margin:0;"><strong>Maintainers:</strong> ' + escapeHTML(item.maintainers) + '</p>' : ''}
-          ${item.requisitos ? '<p style="margin:0;"><strong>Requirements:</strong> ' + escapeHTML(item.requisitos) + '</p>' : ''}
-          ${item.features ? '<p style="margin:0;"><strong>Features:</strong> ' + escapeHTML(item.features) + '</p>' : ''}
-        </div>` : '';
-
-      const actionLinks = [
-        ...(downloads.length > 1 ? [`<details style="position:relative;flex:1;min-width:150px;"><summary class="home-repo-action home-repo-download" style="cursor:pointer;list-style:none;">Descargas <i data-lucide="download"></i> <i data-lucide="chevron-down"></i></summary><div style="display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto;padding:7px;background:var(--bg-card,#1e1e2f);border:1px solid var(--border-color);border-radius:10px;">${downloads.map(entry => '<a href="' + escapeHTML(entry.url) + '" target="_blank" rel="noopener noreferrer" style="padding:8px;color:var(--text-main);text-decoration:none;">' + escapeHTML(entry.label) + '</a>').join('')}</div></details>`] : []),
-        ...(downloads.length === 1 || (!downloads.length && singleDownload) ? ['<a href="' + escapeHTML(downloads.length === 1 ? downloads[0].url : singleDownload) + '" class="home-repo-action home-repo-download" target="_blank" rel="noopener noreferrer">Descargar <i data-lucide="download"></i></a>'] : []),
-        ...(releaseNotes ? ['<a href="' + escapeHTML(releaseNotes) + '" class="home-repo-action home-repo-official" target="_blank" rel="noopener noreferrer">Notas de versión <i data-lucide="file-text"></i></a>'] : []),
-        ...(webUrl ? ['<a href="' + escapeHTML(webUrl) + '" class="home-repo-action home-repo-official" target="_blank" rel="noopener noreferrer">Visitar sitio web <i data-lucide="external-link"></i></a>'] : [])
-      ].join('');
-
-      const html = `
-        ${safeBanner ? '<img src="' + escapeHTML(safeBanner) + '" alt="Banner" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:18px;">' : ''}
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-            ${safeLogo ? '<img src="' + escapeHTML(safeLogo) + '" alt="Logo" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--border-color);">' : ''}
-            <div style="min-width:0;">
-              <h2 style="margin:0;font-size:1.3rem;color:var(--text-main);overflow-wrap:anywhere;">${escapeHTML(title)} ${version ? '<span style="font-size:.9rem;color:var(--primary-green);">(' + escapeHTML(version) + ')</span>' : ''}</h2>
-              <p style="margin:4px 0 0;font-size:.85rem;color:var(--text-muted);">${authorLabel}: <strong>${escapeHTML(author)}</strong></p>
-            </div>
-          </div>
-          <button type="button" id="homeRepoShareButton" style="flex-shrink:0;color:#107C10;font-size:13px;font-weight:600;padding:8px 12px;border-radius:12px;background:rgba(16,124,16,.12);border:1px solid rgba(16,124,16,.25);cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="share-2"></i> Compartir</button>
-        </div>
-        <p style="margin:0 0 15px;color:var(--text-secondary);font-size:.9rem;line-height:1.5;">${escapeHTML(desc)}</p>
-        ${showExtendedDesc ? '<div style="margin-bottom:24px;color:var(--text-main);line-height:1.6;font-size:.95rem;overflow-wrap:anywhere;">' + escapeHTML(extendedDesc).replace(/\\n/g, '<br>') + '</div>' : ''}
-        ${emulatorMeta}
-        ${actionLinks ? '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-color,#333);padding-top:18px;">' + actionLinks + '</div>' : ''}
-      `;
-      openUniversalModal(html);
-      const shareButton = document.getElementById('homeRepoShareButton');
-      if (shareButton) shareButton.addEventListener('click', shareHomeRepoModal);
+      const repoId = String(item._id || item.id || item.appId || '').trim();
+      const repoTitle = String(item.titulo || item.title || '').trim();
+      const previousFrame = document.getElementById('homeRepoPreviewFrame');
+      if (previousFrame) previousFrame.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'homeRepoPreviewFrame';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Vista previa del repositorio');
+      Object.assign(overlay.style, { position:'fixed', inset:'0', zIndex:'10050', width:'100%', height:'100%', background:'#080b10', overflow:'hidden' });
+      const frame = document.createElement('iframe');
+      frame.title = 'Previsualizador de Repositorios';
+      frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#080b10;';
+      frame.referrerPolicy = 'same-origin';
+      const params = new URLSearchParams({ previewEmbed:'1' });
+      if (repoId) params.set('id', repoId);
+      if (repoTitle) params.set('previewTitle', repoTitle);
+      frame.src = '/repos?' + params.toString();
+      overlay.appendChild(frame);
+      document.body.appendChild(overlay);
+      if (!window.__homeRepoPreviewMessageBound) {
+        window.__homeRepoPreviewMessageBound = true;
+        window.addEventListener('message', event => {
+          if (event.origin !== window.location.origin || !event.data || event.data.type !== 'blogbaza:repo-preview-close') return;
+          const activeOverlay = document.getElementById('homeRepoPreviewFrame');
+          const activeFrame = activeOverlay && activeOverlay.querySelector('iframe');
+          if (activeFrame && event.source === activeFrame.contentWindow) activeOverlay.remove();
+        });
+      }
     }
 
     function shareHomeRepoModal() {
