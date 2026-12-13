@@ -810,7 +810,7 @@ async function getXboxProfileForGamertag(env, db, discordId, gamertag) {
   };
   const search = await apiGet("search/" + encodeURIComponent(cleanGamertag));
   const people = search?.people || search?.content?.people || [];
-  const player = people.find(person => String(person.gamertag || "").toLowerCase() === cleanGamertag.toLowerCase()) || (people.length === 1 ? people[0] : null);
+  const player = people.find(person => String(person.gamertag || "").toLowerCase() === cleanGamertag.toLowerCase()) || null;
   if (!player?.xuid) throw new Error("No se encontró un gamertag exacto. Comprueba que esté escrito correctamente y que el perfil sea público.");
   const [profileResult, achievementResult] = await Promise.all([
     apiGet("account/" + encodeURIComponent(String(player.xuid))),
