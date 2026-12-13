@@ -1,2 +1,5 @@
+# API: reenvía las solicitudes al servicio de datos.
+/api/* https://rxtiobaza-data.onrender.com/api/:splat 200
+
 # Perfiles públicos: sirve la vista dedicada sin cambiar la URL /profile/usuario.
 /profile/* /u.html 200
