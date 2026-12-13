@@ -154,7 +154,6 @@
               <a href="/politica-de-privacidad.html"><i data-lucide="shield-check"></i><span>Política de Privacidad</span><i class="site-menu-chevron" data-lucide="chevron-right"></i></a>
             </section>
           </main>
-          <div class="site-menu-footer">BLOGBAZA <span>·</span> Tu espacio digital</div>
         </div>
       </div>`;
     const brand = '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
@@ -410,8 +409,8 @@
   }
 
   function initializeComponents() {
-    initializeAppearance();
     loadHeader();
+    initializeAppearance();
     loadMobileBottomNav();
     loadFooter();
   }
