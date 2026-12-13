@@ -130,7 +130,7 @@
           </div>
           <main class="site-menu-content">
             <section class="site-menu-account-section" aria-label="Cuenta">
-              <a class="site-menu-account site-menu-account-guest" id="siteMenuGuest" href="/api/auth/discord/start">
+              <a class="site-menu-account site-menu-account-guest" id="siteMenuGuest" href="/api/auth/discord/start" hidden>
                 <span class="site-menu-account-icon"><i data-lucide="user-round"></i></span>
                 <span class="site-menu-account-copy"><strong>Inicia sesión</strong><small>Accede a tu cuenta de Blogbaza</small></span>
                 <i class="site-menu-chevron" data-lucide="chevron-right"></i>
@@ -288,6 +288,7 @@
     const siteMenuAvatarFallback = document.getElementById('siteMenuAvatarFallback');
     const siteMenuDisplayName = document.getElementById('siteMenuDisplayName');
     const siteMenuUsername = document.getElementById('siteMenuUsername');
+    let isAuthenticated = false;
 
     function closeMenu() {
       profileMenu.classList.remove('is-open');
@@ -319,6 +320,7 @@
     }
     function showAuthenticatedUser(user) {
       if (!user || !user.id || !user.username) return;
+      isAuthenticated = true;
       displayName.textContent = String(user.globalName || user.username).slice(0, 100);
       username.textContent = '@' + String(user.username).slice(0, 100);
       setAvatarImage(user);
@@ -369,6 +371,7 @@
     }).catch(function (error) {
       console.warn('Blogbaza: no se pudo consultar la sesión de Discord.', error);
     }).finally(function () {
+      if (!isAuthenticated && siteMenuGuest) siteMenuGuest.hidden = false;
       root.style.visibility = 'visible';
     });
   }
