@@ -12,6 +12,22 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  strokes.forEach(line=>{if(!line.points||!line.points.length)return;ctx.beginPath();ctx.strokeStyle=line.color;ctx.lineWidth=line.width;ctx.lineCap='round';ctx.lineJoin='round';line.points.forEach((pt,i)=>{const x=pt.x*canvas.width,y=pt.y*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});
  const labels={youtube:'YouTube',discord:'Discord',github:'GitHub',instagram:'Instagram',x:'X',tiktok:'TikTok',twitch:'Twitch',facebook:'Facebook'};
  Object.entries(p.socials||{}).forEach(([key,url])=>{if(!url||!labels[key])return;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=labels[key];$('bbPublicSocials').appendChild(a);});
+ if(p.xbox&&p.xbox.gamertag){
+  const xboxRoot=$('bbPublicXbox');xboxRoot.hidden=false;
+  $('bbPublicXboxGamertag').textContent=p.xbox.gamertag;
+  $('bbPublicXboxGamerscore').textContent=Number.isFinite(Number(p.xbox.gamerscore))?Number(p.xbox.gamerscore).toLocaleString('es-MX'):'—';
+  const badges=$('bbPublicXboxBadges'),message=$('bbPublicXboxMessage');
+  const achievements=Array.isArray(p.xbox.achievements)?p.xbox.achievements:[];
+  achievements.forEach(item=>{
+   const badge=document.createElement('article');badge.className='bb-public-xbox-badge';
+   if(item.icon){const img=document.createElement('img');img.src=item.icon;img.alt='';img.loading='lazy';badge.appendChild(img);}
+   const copy=document.createElement('div');const name=document.createElement('strong');name.textContent=item.name||'Insignia de Xbox';copy.appendChild(name);
+   if(item.description){const desc=document.createElement('p');desc.textContent=item.description;copy.appendChild(desc);}
+   badge.appendChild(copy);badges.appendChild(badge);
+  });
+  if(!achievements.length){message.hidden=false;message.textContent=p.xbox.configured===false?'La conexión de Xbox todavía no está configurada.':'No hay insignias públicas disponibles para mostrar.';}
+  if(p.xbox.error){message.hidden=false;message.textContent='No se pudieron actualizar los datos de Xbox en este momento.';}
+ }
  $('bbPublicCard').hidden=false;if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons();
 }).catch(e=>{$('bbPublicErrorText').textContent=e.message;$('bbPublicError').hidden=false;if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons();});
 })();
