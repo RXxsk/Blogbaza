@@ -62,14 +62,15 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   setImage($('bbPublicAvatar'),p.avatarUrl,$('bbPublicAvatarFallback'));
   setImage($('bbPublicBannerImage'),p.bannerUrl,null);
   const adultOverlay=$('bbPublicAdultOverlay'),adultImage=$('bbPublicBannerImage');
+  if(adultOverlay&&adultOverlay.parentElement!==document.body)document.body.appendChild(adultOverlay);
   if(adultImage)adultImage.style.filter=p.bannerAdult?'blur(10px)':'none';
   if(adultOverlay&&p.bannerAdult){
    const skipKey='bb-profile-adult-warning-dismissed';
    let dismissed=false;try{dismissed=localStorage.getItem(skipKey)==='1';}catch(_){}
    if(dismissed){if(adultImage)adultImage.style.filter='none';adultOverlay.hidden=true;}
    else{
-    adultOverlay.hidden=false;
-    const reveal=()=>{if(adultImage)adultImage.style.filter='none';adultOverlay.hidden=true;};
+    adultOverlay.hidden=false;document.body.classList.add('bb-adult-warning-open');
+    const reveal=()=>{if(adultImage)adultImage.style.filter='none';adultOverlay.hidden=true;document.body.classList.remove('bb-adult-warning-open');};
     const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
     if(continueButton)continueButton.addEventListener('click',reveal,{once:true});
     if(dismissButton)dismissButton.addEventListener('click',()=>{try{localStorage.setItem(skipKey,'1');}catch(_){}reveal();},{once:true});
