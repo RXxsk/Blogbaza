@@ -85,10 +85,31 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   const socials=$('bbPublicSocials');
   if(socials){
    socials.replaceChildren();
-   const labels={youtube:'YouTube',discord:'Discord',github:'GitHub',instagram:'Instagram',x:'X',tiktok:'TikTok',twitch:'Twitch',facebook:'Facebook'};
+   const platforms={
+    youtube:{label:'YouTube',slug:'youtube',color:'FF0033'},
+    discord:{label:'Discord',slug:'discord',color:'5865F2'},
+    github:{label:'GitHub',slug:'github',color:'FFFFFF'},
+    instagram:{label:'Instagram',slug:'instagram',color:'E4405F'},
+    x:{label:'X',slug:'x',color:'FFFFFF'},
+    tiktok:{label:'TikTok',slug:'tiktok',color:'FFFFFF'},
+    twitch:{label:'Twitch',slug:'twitch',color:'9146FF'},
+    facebook:{label:'Facebook',slug:'facebook',color:'0866FF'}
+   };
    Object.entries(p.socials||{}).forEach(([key,url])=>{
-    if(!url||!labels[key])return;
-    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=labels[key];socials.appendChild(a);
+    const platform=platforms[key];
+    if(!url||!platform)return;
+    const a=document.createElement('a');
+    a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    const icon=document.createElement('img');
+    icon.className='bb-public-social-icon';
+    icon.src='https://cdn.simpleicons.org/'+platform.slug+'/'+platform.color;
+    icon.alt='';icon.setAttribute('aria-hidden','true');
+    icon.loading='lazy';
+    icon.onerror=()=>{icon.hidden=true;};
+    const label=document.createElement('span');
+    label.textContent=platform.label;
+    a.append(icon,label);
+    socials.appendChild(a);
    });
   }
  }catch(_){}
