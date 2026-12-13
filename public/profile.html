@@ -45,6 +45,18 @@
             <div class="bb-profile-field">
               <label for="bbProfileStatusInput">Mensaje de estado</label>
               <input id="bbProfileStatusInput" maxlength="80" placeholder="¿Qué estás haciendo?">
+              <div class="bb-profile-status-controls">
+                <label for="bbProfileStatusDuration">Eliminar estado</label>
+                <select id="bbProfileStatusDuration">
+                  <option value="1h">Después de 1 hora</option>
+                  <option value="4h">Después de 4 horas</option>
+                  <option value="8h">Después de 8 horas</option>
+                  <option value="24h">Después de 24 horas</option>
+                  <option value="7d">Después de 7 días</option>
+                  <option value="never" selected>Nunca</option>
+                </select>
+                <button type="button" id="bbProfileStatusDelete" class="bb-profile-status-delete"><i data-lucide="x"></i> Eliminar estado</button>
+              </div>
             </div>
           </div>
           <div class="bb-profile-field">
@@ -152,7 +164,8 @@
             </div>
             <div class="bb-profile-preview-identity">
               <div class="bb-profile-preview-avatar"><img id="bbProfileAvatarImage" alt="Avatar" hidden><span id="bbProfileAvatarFallback"><i data-lucide="user-round"></i></span></div>
-              <div class="bb-profile-preview-heading"><h3 id="bbProfileDisplayName">Tu nombre</h3><p id="bbProfileHandle">@usuario</p><p id="bbProfilePreviewStatus" class="bb-profile-preview-status"></p></div>
+              <span id="bbProfilePreviewStatus" class="bb-profile-status-bubble" hidden></span>
+              <div class="bb-profile-preview-heading"><h3 id="bbProfileDisplayName">Tu nombre</h3><p id="bbProfileHandle">@usuario</p></div>
             </div>
             <div class="bb-profile-preview-body">
               <span class="bb-profile-preview-section-label">SOBRE MÍ</span>
