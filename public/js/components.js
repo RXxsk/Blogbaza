@@ -135,12 +135,13 @@
                 <span class="site-menu-account-copy"><strong>Inicia sesión</strong><small>Accede a tu cuenta de Blogbaza</small></span>
                 <i class="site-menu-chevron" data-lucide="chevron-right"></i>
               </a>
-              <div class="site-menu-account site-menu-account-user" id="siteMenuUser" hidden>
+              <a class="site-menu-account site-menu-account-user" id="siteMenuUser" href="profile.html" aria-label="Ver y editar tu perfil" hidden>
                 <img class="site-menu-avatar" id="siteMenuAvatar" alt="Avatar de tu cuenta" hidden>
                 <span class="site-menu-avatar-fallback" id="siteMenuAvatarFallback"><i data-lucide="user-round"></i></span>
                 <span class="site-menu-account-copy"><strong id="siteMenuDisplayName">Tu cuenta</strong><small id="siteMenuUsername"></small></span>
                 <span class="site-menu-profile-label">Perfil</span>
-              </div>
+                <i class="site-menu-chevron" data-lucide="chevron-right"></i>
+              </a>
             </section>
             <section class="site-menu-section" aria-labelledby="siteMenuAppearanceTitle">
               <h2 id="siteMenuAppearanceTitle">Apariencia</h2>
@@ -298,10 +299,11 @@
     function setAvatarImage(user) {
       const id = String(user.id || '');
       const hash = String(user.avatar || '');
-      let imageUrl = '';
-      if (/^\d{17,20}$/.test(id) && /^[a-f0-9]{20,40}$/i.test(hash)) {
+      let imageUrl = user.profile && /^https:\/\//i.test(String(user.profile.avatarUrl || ''))
+        ? String(user.profile.avatarUrl) : '';
+      if (!imageUrl && /^\d{17,20}$/.test(id) && /^[a-f0-9]{20,40}$/i.test(hash)) {
         imageUrl = 'https://cdn.discordapp.com/avatars/' + id + '/' + hash + '.png?size=128';
-      } else if (/^\d{17,20}$/.test(id)) {
+      } else if (!imageUrl && /^\d{17,20}$/.test(id)) {
         try { imageUrl = 'https://cdn.discordapp.com/embed/avatars/' + Number((BigInt(id) >> 22n) % 6n) + '.png'; } catch (_) {}
       }
       [avatar, menuAvatar, siteMenuAvatar].filter(Boolean).forEach(function (image) {
@@ -322,7 +324,7 @@
       if (!user || !user.id || !user.username) return;
       isAuthenticated = true;
       displayName.textContent = String(user.globalName || user.username).slice(0, 100);
-      username.textContent = '@' + String(user.username).slice(0, 100);
+      username.textContent = '@' + String(user.profile && user.profile.username || user.username).slice(0, 100);
       setAvatarImage(user);
       root.classList.add('is-authenticated');
       login.classList.add('hidden');
@@ -331,7 +333,7 @@
       if (siteMenuGuest) siteMenuGuest.hidden = true;
       if (siteMenuUser) siteMenuUser.hidden = false;
       if (siteMenuDisplayName) siteMenuDisplayName.textContent = String(user.globalName || user.username).slice(0, 100);
-      if (siteMenuUsername) siteMenuUsername.textContent = '@' + String(user.username).slice(0, 100);
+      if (siteMenuUsername) siteMenuUsername.textContent = '@' + String(user.profile && user.profile.username || user.username).slice(0, 100);
     }
 
     avatarButton.addEventListener('click', function (event) {
