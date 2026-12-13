@@ -751,8 +751,8 @@ async function ensureProfileCustomizationTable(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS profile_moderation_events (id TEXT PRIMARY KEY, discord_id TEXT NOT NULL, field_name TEXT NOT NULL, created_at TEXT NOT NULL, reason TEXT NOT NULL)').run();
 }
 function profileTextViolation(value) {
-  const normalized = String(value || "").normalize("NFKC").toLowerCase().replace(/[0-9@]/g, c => ({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a"}[c] || c)).replace(/[._-]+/g, " ");
-  const blocked = ["pornografia","pornografico","pornografica","porno","xxx","nudes","desnudo","desnuda","desnudos","desnudas","prostitucion","prostituta","prostituto","putas","puta","puto","pene","vagina","verga","chingar","follar","masturbacion","orgasmo","escort"];
+  const normalized = String(value || "").normalize("NFKC").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[0-9@]/g, c => ({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a"}[c] || c)).replace(/[._-]+/g, " ");
+  const blocked = ["pornografia","pornografico","pornografica","porn","porno","xxx","nsfw","nudes","desnudo","desnuda","desnudos","desnudas","desnudez","sexo","sexual","erotico","erotica","onlyfans","camgirl","prostitucion","prostituta","prostituto","putas","puta","puto","pene","vagina","verga","chingar","follar","masturbacion","orgasmo","escort"];
   return blocked.some(term => (" " + normalized.replace(/[^a-záéíóúñ]+/g, " ") + " ").includes(" " + term + " "));
 }
 function validateProfileSocials(value) {
