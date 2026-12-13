@@ -15,7 +15,11 @@
       <a href="https://youtube.com/@tiobaza" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="color: inherit; text-decoration: none;">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
       </a>
-    </div>`;
+    </div>
+    <section class="footer-discord-community" aria-label="Acerca de nuestra comunidad de Discord" style="margin:24px auto 8px;width:min(100%,300px);text-align:center;">
+      <h3 style="margin:0 0 12px;font-size:16px;font-weight:700;">Acerca de nuestra comunidad</h3>
+      <iframe title="Widget de la comunidad de Discord" src="https://discord.com/widget?id=891052967376080936&theme=dark" width="300" height="300" loading="lazy" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" style="display:block;width:100%;max-width:300px;margin:0 auto;border:0;border-radius:12px;"></iframe>
+    </section>`;
 
   async function loadMobileBottomNav() {
     const mount = document.querySelector('[data-blogbaza-component="mobile-bottom-nav"]');
