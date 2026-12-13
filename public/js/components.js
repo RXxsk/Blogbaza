@@ -322,7 +322,9 @@
       displayName.textContent = String(user.globalName || user.username).slice(0, 100);
       username.textContent = '@' + String(user.username).slice(0, 100);
       setAvatarImage(user);
+      root.classList.add('is-authenticated');
       login.classList.add('hidden');
+      login.setAttribute('aria-hidden', 'true');
       profile.classList.remove('hidden');
       if (siteMenuGuest) siteMenuGuest.hidden = true;
       if (siteMenuUser) siteMenuUser.hidden = false;
