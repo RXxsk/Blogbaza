@@ -1915,3 +1915,7 @@ body.site-menu-open { overflow: hidden !important; }
   background:#315f91;
   color:#fff;
 }
+
+
+/* Evita mostrar el texto alternativo cuando el avatar no tiene imagen. */
+.bb-profile-avatar img[hidden] { display: none !important; }
