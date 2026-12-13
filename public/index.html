@@ -929,13 +929,25 @@
       to { opacity:1; transform:translateY(0); }
     }
     .home-welcome-copy h2 {
-      margin:0 0 12px; color:#fff; font-size:clamp(1.9rem,5vw,3.25rem);
-      line-height:1.08; letter-spacing:-.04em; text-shadow:0 3px 22px rgba(0,0,0,.38);
+      max-width:620px; margin:0 0 14px; color:rgba(255,255,255,.9);
+      font-size:clamp(1.8rem,4.5vw,2.85rem); line-height:1.12;
+      letter-spacing:-.035em; font-weight:760;
+      text-shadow:0 2px 10px rgba(0,0,0,.2);
+      animation:welcomeHeadingIn .75s cubic-bezier(.2,.75,.25,1) 1.2s both;
+    }
+    @keyframes welcomeHeadingIn {
+      from { opacity:0; transform:translateY(18px); }
+      to { opacity:1; transform:translateY(0); }
     }
     .home-welcome-copy p {
-      max-width:590px; margin:0; color:rgba(255,255,255,.86);
-      font-size:clamp(.96rem,2vw,1.08rem); line-height:1.7;
-      text-shadow:0 2px 12px rgba(0,0,0,.42);
+      max-width:550px; margin:0; color:rgba(255,255,255,.68);
+      font-size:clamp(.9rem,1.8vw,1rem); line-height:1.75;
+      letter-spacing:.005em; text-shadow:0 1px 6px rgba(0,0,0,.16);
+      animation:welcomeDescriptionIn .8s cubic-bezier(.2,.75,.25,1) 1.48s both;
+    }
+    @keyframes welcomeDescriptionIn {
+      from { opacity:0; transform:translateY(16px); }
+      to { opacity:1; transform:translateY(0); }
     }
     .home-welcome-copy .home-featured-actions {
       margin-top:clamp(82px,9vw,104px);
@@ -972,6 +984,10 @@
     @media (prefers-reduced-motion: reduce) {
       .home-welcome-copy .home-primary-cta { transition:none; }
       .home-welcome-copy .home-featured-actions {
+        animation:none; opacity:1; transform:none;
+      }
+      .home-welcome-copy h2,
+      .home-welcome-copy p {
         animation:none; opacity:1; transform:none;
       }
       .home-welcome-copy .welcome-battery,
