@@ -1255,3 +1255,91 @@ body.site-menu-open { overflow: hidden !important; }
   background: #eaf1fa;
   border-color: #cbd9eb;
 }
+
+/* Blogbaza: paleta clara exclusiva del menú desplegable global del encabezado. */
+:root[data-theme="light"] .site-menu-overlay {
+  background: #f5f8fc;
+  color: #172b45;
+}
+:root[data-theme="light"] .site-menu-shell {
+  background: #f5f8fc;
+}
+:root[data-theme="light"] .site-menu-close {
+  border-color: #d5dfeb;
+  background: #ffffff;
+  color: #315f91;
+  box-shadow: 0 3px 12px rgba(31,53,82,.08);
+}
+:root[data-theme="light"] .site-menu-close:hover {
+  border-color: #9eb7d7;
+  background: #eaf1fa;
+  color: #234b7c;
+}
+:root[data-theme="light"] .site-menu-account {
+  border-color: #d5dfeb;
+  background: linear-gradient(145deg, #ffffff, #edf3fa);
+  color: #172b45;
+  box-shadow: 0 8px 24px rgba(31,53,82,.055);
+}
+:root[data-theme="light"] .site-menu-account-guest:hover {
+  border-color: #b9cce4;
+  background: #edf3fb;
+}
+:root[data-theme="light"] .site-menu-account-icon,
+:root[data-theme="light"] .site-menu-avatar-fallback {
+  border-color: #d5dfeb;
+  background: #eaf1fa;
+  color: #315f91;
+}
+:root[data-theme="light"] .site-menu-account-copy strong {
+  color: #172b45;
+}
+:root[data-theme="light"] .site-menu-account-copy small {
+  color: #617188;
+}
+:root[data-theme="light"] .site-menu-chevron {
+  color: #71839a;
+}
+:root[data-theme="light"] .site-menu-profile-label {
+  border-color: #cbd9eb;
+  background: #eaf1fa;
+  color: #315f91;
+}
+:root[data-theme="light"] .site-menu-section h2 {
+  color: #687a91;
+}
+:root[data-theme="light"] .site-menu-theme-option {
+  border-color: #d5dfeb;
+  background: #ffffff;
+  color: #42566f;
+}
+:root[data-theme="light"] .site-menu-theme-option:hover {
+  border-color: #9eb7d7;
+  background: #edf3fb;
+  color: #234b7c;
+}
+:root[data-theme="light"] .site-menu-theme-option[aria-pressed="true"] {
+  border-color: #9eb7d7;
+  background: #e4edf9;
+  color: #234b7c;
+  box-shadow: inset 0 0 0 1px rgba(49,95,145,.08);
+}
+:root[data-theme="light"] .site-menu-links {
+  border-top-color: #d5dfeb;
+}
+:root[data-theme="light"] .site-menu-links a {
+  color: #314760;
+}
+:root[data-theme="light"] .site-menu-links a:hover {
+  background: #eaf1fa;
+  color: #234b7c;
+}
+:root[data-theme="light"] .site-menu-links a > svg:first-child {
+  color: #587493;
+}
+:root[data-theme="light"] .site-menu-footer {
+  color: #718198;
+}
+:root[data-theme="light"] .site-menu-footer span {
+  color: #a2afbf;
+}
