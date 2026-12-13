@@ -956,6 +956,9 @@ async function handleDiscordAuth(request, env, path) {
       try { const drawing = typeof body?.bannerDrawing === "string" ? JSON.parse(body.bannerDrawing || "[]") : (body?.bannerDrawing || []); if (!Array.isArray(drawing) || drawing.length > 80 || JSON.stringify(drawing).length > 24000) throw new Error("El dibujo del banner es demasiado grande."); bannerDrawing = JSON.stringify(drawing); }
       catch(error) { return json({success:false,error:error.message || "El dibujo del banner no es válido."},400); }
       await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
+      const duplicateUsername = await env.DB.prepare("SELECT discord_id FROM discord_profiles WHERE lower(profile_username)=lower(?) AND discord_id<>? LIMIT 1")
+        .bind(profileUsername,String(session.sub)).first();
+      if (duplicateUsername) return json({success:false,error:"Ese nombre de usuario ya está en uso. Prueba con otro."},409);
       const now = new Date().toISOString();
       try {
         await env.DB.prepare(`INSERT INTO discord_profiles (discord_id, profile_username, avatar_url, banner_url, created_at, updated_at)
