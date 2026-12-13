@@ -1021,11 +1021,11 @@ async function handleDiscordAuth(request, env, path) {
         .bind(profileUsername,String(session.sub)).first();
       if (duplicateUsername) return json({success:false,error:"Ese nombre de usuario ya está en uso. Prueba con otro."},409);
       const now = new Date().toISOString();
-      try {
-        const enabledProfile = await env.DB.prepare("SELECT id FROM discord_profiles WHERE discord_id=? LIMIT 1").bind(String(session.sub)).first();
+      const enabledProfile = await env.DB.prepare("SELECT id FROM discord_profiles WHERE discord_id=? LIMIT 1").bind(String(session.sub)).first();
       if (!enabledProfile) return json({success:false,error:"Primero habilita tu perfil para poder guardar los cambios."},409);
-      await env.DB.prepare("UPDATE discord_profiles SET profile_username=?,avatar_url=?,banner_url=?,updated_at=? WHERE discord_id=?")
-        .bind(profileUsername,avatarUrl || null,bannerUrl || null,now,String(session.sub)).run();
+      try {
+        await env.DB.prepare("UPDATE discord_profiles SET profile_username=?,avatar_url=?,banner_url=?,updated_at=? WHERE discord_id=?")
+          .bind(profileUsername,avatarUrl || null,bannerUrl || null,now,String(session.sub)).run();
       } catch (error) {
         const message = String(error?.message || "");
         if (/unique|constraint/i.test(message)) return json({ success: false, error: "Ese nombre de usuario ya está en uso. Prueba con otro." }, 409);
