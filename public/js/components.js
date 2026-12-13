@@ -293,6 +293,7 @@
 
     function closeMenu() {
       profileMenu.classList.remove('is-open');
+      avatarButton.classList.remove('is-animating');
       profileMenu.setAttribute('aria-hidden', 'true');
       avatarButton.setAttribute('aria-expanded', 'false');
     }
@@ -340,6 +341,7 @@
       event.stopPropagation();
       const open = !profileMenu.classList.contains('is-open');
       profileMenu.classList.toggle('is-open', open);
+      avatarButton.classList.toggle('is-animating', open);
       profileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
       avatarButton.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
