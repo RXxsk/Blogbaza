@@ -1406,3 +1406,5 @@ body.site-menu-open { overflow: hidden !important; }
 .bb-public-socials a{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-main);color:var(--text-primary);text-decoration:none;font-size:.85rem;font-weight:700}
 .bb-public-socials a:hover{border-color:var(--primary-green);color:var(--primary-green)}.bb-public-page .bb-profile-card{max-width:900px;margin:auto}
 @media(max-width:700px){.bb-public-body{padding:0 16px 22px}}
+
+.bb-profile-preview-status{color:var(--bb-profile-accent,var(--primary-green))!important}.bb-public-socials a:hover{border-color:var(--bb-profile-accent,var(--primary-green));color:var(--bb-profile-accent,var(--primary-green))}
