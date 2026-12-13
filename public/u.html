@@ -13,15 +13,6 @@
       <div class="bb-profile-banner" id="bbPublicBanner">
         <img id="bbPublicBannerImage" alt="Banner" hidden>
         <canvas id="bbPublicDrawing"></canvas>
-        <div class="bb-public-adult-overlay" id="bbPublicAdultOverlay" hidden>
-          <div class="bb-public-adult-dialog" role="dialog" aria-modal="true" aria-labelledby="bbPublicAdultTitle">
-            <i data-lucide="shield-alert"></i>
-            <h2 id="bbPublicAdultTitle">Contenido +18</h2>
-            <p>Este banner está marcado como contenido para adultos y puede mostrar imágenes sensibles.</p>
-            <button type="button" class="bb-public-adult-continue" id="bbPublicAdultContinue">Continuar con precaución</button>
-            <button type="button" class="bb-public-adult-dismiss" id="bbPublicAdultDismiss">No volverme a preguntar</button>
-          </div>
-        </div>
       </div>
       <div class="bb-profile-identity">
         <div class="bb-profile-avatar">
@@ -55,6 +46,15 @@
       <a href="/">Volver al inicio</a>
     </section>
   </main>
+        <div class="bb-public-adult-overlay" id="bbPublicAdultOverlay" hidden>
+          <div class="bb-public-adult-dialog" role="dialog" aria-modal="true" aria-labelledby="bbPublicAdultTitle">
+            <i data-lucide="shield-alert"></i>
+            <h2 id="bbPublicAdultTitle">Contenido +18</h2>
+            <p>Este banner está marcado como contenido para adultos y puede mostrar imágenes sensibles.</p>
+            <button type="button" class="bb-public-adult-continue" id="bbPublicAdultContinue">Continuar con precaución</button>
+            <button type="button" class="bb-public-adult-dismiss" id="bbPublicAdultDismiss">No volverme a preguntar</button>
+          </div>
+        </div>
   <script src="/js/public-profile.js"></script>
 </body>
 </html>
