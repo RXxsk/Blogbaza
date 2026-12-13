@@ -1955,3 +1955,14 @@ body.site-menu-open { overflow: hidden !important; }
   }
   .bb-public-page .bb-profile-status-bubble::after{left:12px;bottom:-6px;}
 }
+
+
+/* En el diseño de escritorio compacto (421–700 px), alinear la punta con el centro del avatar reducido. */
+@media(min-width:421px) and (max-width:700px){
+  .bb-public-page .bb-profile-status-bubble{
+    left:39px;
+    top:-15px;
+    max-width:calc(100vw - 115px);
+  }
+  .bb-public-page .bb-profile-status-bubble::after{left:12px;bottom:-6px;}
+}
