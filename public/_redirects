@@ -1,0 +1,2 @@
+# Perfiles públicos: sirve la vista dedicada sin cambiar la URL /profile/usuario.
+/profile/* /u.html 200
