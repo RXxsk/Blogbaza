@@ -901,7 +901,33 @@
     }
     .home-welcome-inner { width:min(100%,1120px); margin:0 auto; }
     .home-welcome-copy { max-width:650px; }
-    .home-welcome-copy .tag { display:inline-flex; margin-bottom:12px; }
+    .home-welcome-copy .tag {
+      display:inline-flex; align-items:center; gap:9px; margin-bottom:12px;
+    }
+    .home-welcome-copy .welcome-battery {
+      display:inline-flex; flex:0 0 auto; width:25px; height:16px;
+      filter:drop-shadow(0 0 5px rgba(91,235,137,.45));
+      animation:welcomeBatteryPulse .9s ease-out both;
+    }
+    .home-welcome-copy .welcome-battery-fill {
+      width:0; animation:welcomeBatteryCharge .85s cubic-bezier(.2,.8,.25,1) .12s forwards;
+    }
+    .home-welcome-copy .welcome-tag-text {
+      display:inline-block; opacity:0; transform:translateY(7px);
+      animation:welcomeTagTextIn .55s cubic-bezier(.2,.75,.25,1) 1s forwards;
+    }
+    @keyframes welcomeBatteryCharge {
+      from { width:0; }
+      to { width:14px; }
+    }
+    @keyframes welcomeBatteryPulse {
+      0% { filter:drop-shadow(0 0 0 rgba(91,235,137,0)); transform:scale(.88); }
+      65% { filter:drop-shadow(0 0 9px rgba(91,235,137,.9)); transform:scale(1.08); }
+      100% { filter:drop-shadow(0 0 5px rgba(91,235,137,.45)); transform:scale(1); }
+    }
+    @keyframes welcomeTagTextIn {
+      to { opacity:1; transform:translateY(0); }
+    }
     .home-welcome-copy h2 {
       margin:0 0 12px; color:#fff; font-size:clamp(1.9rem,5vw,3.25rem);
       line-height:1.08; letter-spacing:-.04em; text-shadow:0 3px 22px rgba(0,0,0,.38);
@@ -938,6 +964,12 @@
     .home-welcome-copy .home-primary-cta:active { transform:translateY(0); }
     @media (prefers-reduced-motion: reduce) {
       .home-welcome-copy .home-primary-cta { transition:none; }
+      .home-welcome-copy .welcome-battery,
+      .home-welcome-copy .welcome-battery-fill,
+      .home-welcome-copy .welcome-tag-text {
+        animation:none; opacity:1; transform:none; filter:none;
+      }
+      .home-welcome-copy .welcome-battery-fill { width:14px; }
     }
     .home-page main.content-section { position:relative; z-index:1; padding-top:28px; }
     .home-page .hero-container { width: min(100%, 1120px); }
@@ -1390,7 +1422,14 @@ body.news-preview-open { overflow:hidden; }
     </div>
     <div class="home-welcome-inner">
       <div class="home-welcome-copy">
-        <span class="tag">Recarga Tus Baterías</span>
+        <span class="tag">
+          <svg class="welcome-battery" viewBox="0 0 28 18" aria-hidden="true" focusable="false">
+            <rect x="1" y="2" width="22" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <rect x="24" y="6" width="3" height="6" rx="1" fill="currentColor"/>
+            <rect class="welcome-battery-fill" x="4" y="5" height="8" rx="1.5" fill="#65ed91"/>
+          </svg>
+          <span class="welcome-tag-text">Recarga Tus Baterías</span>
+        </span>
         <h2>Bienvenidos al Baza Blog</h2>
         <p>Explora nuestros artículos técnicos, guías, preservación, emulación, noticias recientes y videos exclusivos.</p>
         <div class="home-featured-actions">
