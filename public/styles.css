@@ -1821,3 +1821,52 @@ body.site-menu-open { overflow: hidden !important; }
 }
 
 
+
+
+/* Burbuja de mensaje de estado junto al avatar: estilos limitados a perfiles. */
+.bb-profile-status-bubble{
+  position:absolute;
+  z-index:3;
+  left:74px;
+  top:-13px;
+  display:block;
+  width:max-content;
+  max-width:min(230px,calc(100vw - 150px));
+  padding:7px 11px;
+  border:1px solid var(--border-color);
+  border-radius:13px;
+  background:var(--bg-surface);
+  color:var(--text-primary);
+  box-shadow:0 5px 18px rgba(0,0,0,.16);
+  font-size:.72rem;
+  font-weight:650;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.bb-profile-status-bubble::after{
+  content:"";
+  position:absolute;
+  left:12px;
+  bottom:-6px;
+  width:10px;
+  height:10px;
+  border-right:1px solid var(--border-color);
+  border-bottom:1px solid var(--border-color);
+  background:var(--bg-surface);
+  transform:rotate(45deg);
+}
+.bb-profile-status-bubble[hidden]{display:none!important}
+.bb-profile-editor-page .bb-profile-preview-identity{position:relative}
+.bb-public-page .bb-profile-identity{position:relative}
+.bb-profile-status-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:9px}
+.bb-profile-status-controls>label{grid-column:1/-1;color:var(--text-secondary);font-size:.72rem;font-weight:700}
+.bb-profile-status-controls select{min-width:0;width:100%;min-height:38px;padding:7px 10px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-main);color:var(--text-primary);font:inherit;font-size:.76rem}
+.bb-profile-status-delete{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 10px;border:1px solid rgba(210,75,75,.35);border-radius:8px;background:rgba(210,75,75,.08);color:#d66b6b;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+.bb-profile-status-delete:hover:not(:disabled){background:rgba(210,75,75,.15)}
+.bb-profile-status-delete:disabled{opacity:.5;cursor:wait}
+.bb-profile-status-delete svg{width:14px;height:14px}
+@media(max-width:420px){
+  .bb-profile-status-bubble{left:69px;max-width:calc(100vw - 135px);font-size:.67rem}
+  .bb-profile-status-controls{grid-template-columns:1fr}
+}
