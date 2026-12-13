@@ -911,7 +911,34 @@
       font-size:clamp(.96rem,2vw,1.08rem); line-height:1.7;
       text-shadow:0 2px 12px rgba(0,0,0,.42);
     }
-    .home-welcome-copy .home-featured-actions { margin-top:32px; }
+    .home-welcome-copy .home-featured-actions { margin-top:42px; }
+    .home-welcome-copy .home-primary-cta {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:48px;
+      padding:0 22px;
+      color:#f5f7fa;
+      background:linear-gradient(145deg,#171b22 0%,#080a0e 100%);
+      border:1px solid rgba(255,255,255,.2);
+      border-radius:12px;
+      box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07);
+      font-weight:800;
+      letter-spacing:.01em;
+      text-decoration:none;
+      transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+    }
+    .home-welcome-copy .home-primary-cta:hover {
+      color:#fff;
+      background:linear-gradient(145deg,#222a33 0%,#0c1118 100%);
+      border-color:rgba(111,220,145,.55);
+      box-shadow:0 11px 28px rgba(0,0,0,.52),0 0 0 3px rgba(76,175,112,.1);
+      transform:translateY(-2px);
+    }
+    .home-welcome-copy .home-primary-cta:active { transform:translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .home-welcome-copy .home-primary-cta { transition:none; }
+    }
     .home-page main.content-section { position:relative; z-index:1; padding-top:28px; }
     .home-page .hero-container { width: min(100%, 1120px); }
     .home-page .hero-badge { margin-bottom: 14px; }
