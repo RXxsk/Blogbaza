@@ -1122,3 +1122,136 @@ body.site-menu-open { overflow: hidden !important; }
 :root[data-theme="light"] .meta-box {
   background: rgba(15,23,42,.025);
 }
+
+
+/* Blogbaza: correcciones de contraste exclusivas del modo claro en Inicio. */
+:root[data-theme="light"] #homeNewsSectionHeader,
+:root[data-theme="light"] #homeFeaturedSectionHeader,
+:root[data-theme="light"] #homeSourcesSectionHeader {
+  border-bottom-color: #dbe4ef;
+}
+:root[data-theme="light"] #homeNewsSectionHeader .home-news-heading,
+:root[data-theme="light"] #homeFeaturedSectionHeader .home-featured-heading,
+:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-heading {
+  color: #172b45;
+}
+:root[data-theme="light"] #homeNewsSectionHeader .home-news-icon,
+:root[data-theme="light"] #homeFeaturedSectionHeader .home-featured-icon,
+:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-icon {
+  color: #315f9b;
+  background: linear-gradient(145deg, #e8f0fb, #f3f7fc);
+  border-color: #c9d8eb;
+}
+:root[data-theme="light"] #homeNewsSectionHeader .home-news-link,
+:root[data-theme="light"] #homeFeaturedSectionHeader .home-featured-link,
+:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-link {
+  color: #315f91;
+  background: #edf3fb;
+  border-color: #cbd9eb;
+}
+:root[data-theme="light"] #homeNewsSectionHeader .home-news-link:hover,
+:root[data-theme="light"] #homeFeaturedSectionHeader .home-featured-link:hover,
+:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-link:hover {
+  color: #234b7c;
+  background: #e1ebf8;
+  border-color: #aebfda;
+}
+
+/* Últimas Noticias: tarjetas claras, títulos oscuros y etiquetas verdes sobrias. */
+:root[data-theme="light"] #homeNoticiasContainer .news-3d-card {
+  background: #ffffff;
+  border: 1px solid #d7e0eb;
+  box-shadow: 0 8px 22px rgba(31, 53, 82, .08), inset 0 1px 0 rgba(255,255,255,.9);
+}
+:root[data-theme="light"] #homeNoticiasContainer .news-3d-card:hover {
+  border-color: #9eb7d7;
+  box-shadow: 0 12px 28px rgba(31, 53, 82, .13);
+}
+:root[data-theme="light"] #homeNoticiasContainer .news-3d-content {
+  background: #ffffff;
+}
+:root[data-theme="light"] #homeNoticiasContainer .news-3d-content h3 {
+  color: #172b45 !important;
+}
+:root[data-theme="light"] #homeNoticiasContainer .news-3d-content p {
+  color: #53657b !important;
+}
+:root[data-theme="light"] #homeNoticiasContainer .news-3d-meta {
+  color: #68788d;
+}
+:root[data-theme="light"] #homeNoticiasContainer .news-3d-media > div > span {
+  background: #e8f1e9 !important;
+  color: #276342 !important;
+  border: 1px solid #c5ddcb;
+  backdrop-filter: none;
+}
+
+/* Destacado: posts/noticias y repositorios con superficies, texto y contornos legibles. */
+:root[data-theme="light"] #homeDestacadoContainer .home-featured-entry {
+  background: linear-gradient(135deg, #ffffff, #f2f6fb);
+  border-color: #d3deeb;
+  box-shadow: 0 8px 22px rgba(31, 53, 82, .08);
+}
+:root[data-theme="light"] #homeDestacadoContainer .home-featured-entry:hover {
+  border-color: #9eb7d7;
+  box-shadow: 0 13px 28px rgba(31, 53, 82, .13);
+}
+:root[data-theme="light"] #homeDestacadoContainer .home-featured-entry-tag {
+  color: #315f91;
+  background: #eaf1fa;
+  border-color: #cbd9eb;
+}
+:root[data-theme="light"] #homeDestacadoContainer .home-featured-entry-title {
+  color: #172b45;
+}
+:root[data-theme="light"] #homeDestacadoContainer .home-featured-entry-description {
+  color: #53657b;
+}
+:root[data-theme="light"] #homeDestacadoContainer .home-featured-empty {
+  color: #53657b;
+  border-color: #cbd9eb;
+}
+:root[data-theme="light"] #homePopularReposContainer .home-popular-repo {
+  background: #ffffff;
+  border-color: #d5dfeb;
+  box-shadow: 0 5px 16px rgba(31, 53, 82, .06);
+}
+:root[data-theme="light"] #homePopularReposContainer .home-popular-repo:hover {
+  border-color: #9eb7d7;
+}
+:root[data-theme="light"] #homePopularReposContainer .home-popular-repo strong {
+  color: #172b45;
+}
+:root[data-theme="light"] #homePopularReposContainer .home-popular-repo span {
+  color: #617188;
+}
+:root[data-theme="light"] #homePopularReposContainer .home-popular-repo img {
+  background: #edf2f8;
+}
+
+/* Fuentes Recomendadas: tarjetas claras y acentos azul pizarra + verde discreto. */
+:root[data-theme="light"] .home-page #homeReposContainer .source-app-card {
+  background: linear-gradient(155deg, #ffffff, #f2f6fb);
+  border-color: #d5dfeb;
+  box-shadow: 0 7px 18px rgba(31, 53, 82, .07);
+}
+:root[data-theme="light"] .home-page #homeReposContainer .source-app-card:hover {
+  border-color: #9eb7d7;
+  box-shadow: 0 11px 24px rgba(31, 53, 82, .11);
+}
+:root[data-theme="light"] .home-page #homeReposContainer .source-app-logo {
+  background: #eaf1fa;
+  border-color: #d5dfeb;
+}
+:root[data-theme="light"] .home-page #homeReposContainer .source-app-name {
+  color: #172b45 !important;
+}
+:root[data-theme="light"] .home-page #homeReposContainer .source-app-description {
+  color: #53657b;
+}
+:root[data-theme="light"] .home-page #homeReposContainer .source-app-version,
+:root[data-theme="light"] .home-page #homeReposContainer .source-app-card > span:last-child {
+  color: #315f91 !important;
+  background: #eaf1fa;
+  border-color: #cbd9eb;
+}
