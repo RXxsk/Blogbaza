@@ -745,6 +745,34 @@ async function ensureDiscordProfilesTable(db) {
   )`).run();
 }
 
+
+async function ensureProfileCustomizationTable(db) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS discord_profile_customizations (discord_id TEXT PRIMARY KEY, status_text TEXT NOT NULL DEFAULT "", bio TEXT NOT NULL DEFAULT "", banner_color TEXT NOT NULL DEFAULT "#315f91", banner_gradient TEXT NOT NULL DEFAULT "#6686aa", banner_drawing TEXT NOT NULL DEFAULT "[]", accent_color TEXT NOT NULL DEFAULT "#107c10", socials_json TEXT NOT NULL DEFAULT "{}", visibility TEXT NOT NULL DEFAULT "public", avatar_adult INTEGER NOT NULL DEFAULT 0, banner_adult INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS profile_moderation_events (id TEXT PRIMARY KEY, discord_id TEXT NOT NULL, field_name TEXT NOT NULL, created_at TEXT NOT NULL, reason TEXT NOT NULL)').run();
+}
+function profileTextViolation(value) {
+  const normalized = String(value || "").normalize("NFKC").toLowerCase().replace(/[0-9@]/g, c => ({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a"}[c] || c)).replace(/[._-]+/g, " ");
+  const blocked = ["pornografia","pornografico","pornografica","porno","xxx","nudes","desnudo","desnuda","desnudos","desnudas","prostitucion","prostituta","prostituto","putas","puta","puto","pene","vagina","verga","chingar","follar","masturbacion","orgasmo","escort"];
+  return blocked.some(term => (" " + normalized.replace(/[^a-záéíóúñ]+/g, " ") + " ").includes(" " + term + " "));
+}
+function validateProfileSocials(value) {
+  const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const allowed = {youtube:["youtube.com","youtu.be"],discord:["discord.com","discord.gg"],github:["github.com"],instagram:["instagram.com"],x:["x.com","twitter.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"],facebook:["facebook.com"]};
+  const result = {};
+  for (const key of Object.keys(allowed)) {
+    const raw = String(input[key] || "").trim(); if (!raw) continue;
+    if (raw.length > 300) throw new Error("Uno de los enlaces sociales es demasiado largo.");
+    let parsed; try { parsed = new URL(raw); } catch { throw new Error("Revisa los enlaces de tus redes sociales."); }
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || !allowed[key].some(domain => host === domain || host.endsWith("." + domain))) throw new Error("El enlace de " + key + " no pertenece a un dominio oficial permitido.");
+    result[key] = parsed.toString();
+  }
+  return result;
+}
+function validateProfileColor(value, fallback) {
+  const color = String(value || "").trim(); return /^#[0-9a-f]{6}$/i.test(color) ? color : fallback;
+}
+
 function validateProfileImageUrl(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -886,6 +914,16 @@ async function handleDiscordAuth(request, env, path) {
       avatar: session.avatar, provider: "discord", profile
     }});
   }
+  if (path.startsWith("/api/profiles/") && request.method === "GET") {
+    if (!env.DB) return json({ success:false, error:"La base de datos no está disponible." }, 503);
+    let username = ""; try { username = decodeURIComponent(path.slice("/api/profiles/".length)); } catch {}
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({ success:false, error:"Perfil no encontrado." }, 404);
+    await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
+    const row = await env.DB.prepare("SELECT p.profile_username,p.avatar_url,p.banner_url,c.status_text,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    if (!row || row.visibility === "private") return json({ success:false, error:"Este perfil no está disponible." }, 404);
+    let socials = {}; try { socials = JSON.parse(row.socials_json || "{}"); } catch {}
+    return json({ success:true, profile:{ username:row.profile_username, avatarUrl:Number(row.avatar_adult) ? "" : (row.avatar_url || ""), bannerUrl:Number(row.banner_adult) ? "" : (row.banner_url || ""), status:row.status_text || "", bio:row.bio || "", bannerColor:row.banner_color || "#315f91", bannerGradient:row.banner_gradient || "#6686aa", bannerDrawing:row.banner_drawing || "[]", accentColor:row.accent_color || "#107c10", socials, avatarAdult:Boolean(row.avatar_adult), bannerAdult:Boolean(row.banner_adult) } });
+  }
   if (path === "/api/auth/profile" && (request.method === "GET" || request.method === "PUT")) {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
     if (!session) return json({ success: false, authenticated: false, error: "Inicia sesión para acceder a tu perfil." }, 401);
@@ -898,14 +936,26 @@ async function handleDiscordAuth(request, env, path) {
       if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(profileUsername)) {
         return json({ success: false, error: "El nombre debe tener entre 3 y 32 caracteres y solo puede incluir letras, números, puntos, guiones y guiones bajos." }, 400);
       }
-      let avatarUrl = "", bannerUrl = "";
-      try {
-        avatarUrl = validateProfileImageUrl(body?.avatarUrl);
-        bannerUrl = validateProfileImageUrl(body?.bannerUrl);
-      } catch (error) {
-        return json({ success: false, error: error.message || "Uno de los enlaces de imagen no es válido." }, 400);
+      let avatarUrl = "", bannerUrl = "", socials = {};
+      try { avatarUrl = validateProfileImageUrl(body?.avatarUrl); bannerUrl = validateProfileImageUrl(body?.bannerUrl); socials = validateProfileSocials(body?.socials); }
+      catch (error) { return json({ success:false, error:error.message || "Uno de los enlaces no es válido." }, 400); }
+      const statusText = String(body?.status || "").trim().slice(0,80);
+      const bio = String(body?.bio || "").trim().slice(0,280);
+      const offendingField = profileTextViolation(statusText) ? "estado" : (profileTextViolation(bio) ? "biografía" : "");
+      if (offendingField) {
+        await ensureProfileCustomizationTable(env.DB);
+        await env.DB.prepare("INSERT INTO profile_moderation_events (id,discord_id,field_name,created_at,reason) VALUES (?,?,?,?,?)")
+          .bind(crypto.randomUUID(),String(session.sub),offendingField,new Date().toISOString(),"Contenido explícito o sexual bloqueado").run();
+        return json({success:false,moderation:true,error:"No se puede publicar ese texto. Las palabras sexuales, pornográficas u ofensivas están prohibidas. Si intentas evadir las reglas, podrías recibir sanciones o un baneo."},422);
       }
-      await ensureDiscordProfilesTable(env.DB);
+      const visibility = body?.visibility === "private" ? "private" : "public";
+      const bannerColor = validateProfileColor(body?.bannerColor,"#315f91");
+      const bannerGradient = validateProfileColor(body?.bannerGradient,"#6686aa");
+      const accentColor = validateProfileColor(body?.accentColor,"#107c10");
+      let bannerDrawing = "[]";
+      try { const drawing = typeof body?.bannerDrawing === "string" ? JSON.parse(body.bannerDrawing || "[]") : (body?.bannerDrawing || []); if (!Array.isArray(drawing) || drawing.length > 80 || JSON.stringify(drawing).length > 24000) throw new Error("El dibujo del banner es demasiado grande."); bannerDrawing = JSON.stringify(drawing); }
+      catch(error) { return json({success:false,error:error.message || "El dibujo del banner no es válido."},400); }
+      await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
       const now = new Date().toISOString();
       try {
         await env.DB.prepare(`INSERT INTO discord_profiles (discord_id, profile_username, avatar_url, banner_url, created_at, updated_at)
@@ -918,11 +968,15 @@ async function handleDiscordAuth(request, env, path) {
         if (/unique|constraint/i.test(message)) return json({ success: false, error: "Ese nombre de usuario ya está en uso. Prueba con otro." }, 409);
         throw error;
       }
-      return json({ success: true, profile: { username: profileUsername, avatarUrl, bannerUrl } });
+      await env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,bio,banner_color,banner_gradient,banner_drawing,accent_color,socials_json,visibility,avatar_adult,banner_adult,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET status_text=excluded.status_text,bio=excluded.bio,banner_color=excluded.banner_color,banner_gradient=excluded.banner_gradient,banner_drawing=excluded.banner_drawing,accent_color=excluded.accent_color,socials_json=excluded.socials_json,visibility=excluded.visibility,avatar_adult=excluded.avatar_adult,banner_adult=excluded.banner_adult,updated_at=excluded.updated_at")
+        .bind(String(session.sub),statusText,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,JSON.stringify(socials),visibility,body?.avatarAdult?1:0,body?.bannerAdult?1:0,now).run();
+      return json({success:true,profile:{username:profileUsername,avatarUrl,bannerUrl,status:statusText,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,socials,visibility,avatarAdult:Boolean(body?.avatarAdult),bannerAdult:Boolean(body?.bannerAdult)}});
     }
     await ensureDiscordProfilesTable(env.DB);
-    const row = await env.DB.prepare("SELECT profile_username, avatar_url, banner_url FROM discord_profiles WHERE discord_id = ?")
+    await ensureProfileCustomizationTable(env.DB);
+    const row = await env.DB.prepare("SELECT p.profile_username,p.avatar_url,p.banner_url,c.status_text,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE p.discord_id = ?")
       .bind(String(session.sub)).first();
+    let socials = {}; try { socials = JSON.parse(row?.socials_json || "{}"); } catch {}
     const discordAvatar = session.avatar
       ? "https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(session.sub)) + "/" + encodeURIComponent(String(session.avatar)) + ".png?size=256"
       : "https://cdn.discordapp.com/embed/avatars/0.png";
@@ -930,7 +984,12 @@ async function handleDiscordAuth(request, env, path) {
       username: row?.profile_username || session.username,
       avatarUrl: row?.avatar_url || "",
       bannerUrl: row?.banner_url || "",
-      defaultAvatarUrl: discordAvatar
+      defaultAvatarUrl: discordAvatar,
+      status:row?.status_text || "", bio:row?.bio || "",
+      bannerColor:row?.banner_color || "#315f91", bannerGradient:row?.banner_gradient || "#6686aa",
+      bannerDrawing:row?.banner_drawing || "[]", accentColor:row?.accent_color || "#107c10",
+      socials, visibility:row?.visibility || "public",
+      avatarAdult:Boolean(row?.avatar_adult), bannerAdult:Boolean(row?.banner_adult)
     }});
   }
 
@@ -1552,7 +1611,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    if (path.startsWith("/api/auth/discord") || path === "/api/auth/profile") {
+    if (path.startsWith("/api/auth/discord") || path === "/api/auth/profile" || path.startsWith("/api/profiles/")) {
       try {
         const authResponse = await handleDiscordAuth(request, env, path);
         if (authResponse) return authResponse;
