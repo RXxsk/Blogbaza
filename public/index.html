@@ -2579,7 +2579,13 @@ body.news-preview-open { overflow:hidden; }
       const date = dateValue ? (typeof dateValue === 'number' ? new Date(dateValue < 1e12 ? dateValue * 1000 : dateValue) : new Date(dateValue)).toLocaleDateString('es-MX') : 'Reciente';
       const image = post.coverUrl || post.cover || post.imagen || post.image || '';
       const content = post.content || post.contenido || post.descripcion || post.subtitulo || '<p>No hay detalles adicionales disponibles para esta publicación.</p>';
-      const safeButtons = Array.isArray(post.buttons) ? post.buttons.filter(button => button && button.label && button.url && /^https?:\\/\\//i.test(button.url)) : [];
+      const safeButtons = Array.isArray(post.buttons) ? post.buttons.filter(button => {
+        if (!button || !button.label) return false;
+        try {
+          const buttonUrl = new URL(String(button.url || '').trim());
+          return buttonUrl.protocol === 'https:' || buttonUrl.protocol === 'http:';
+        } catch { return false; }
+      }) : [];
       body.innerHTML = `
         <div class="modal-post-header-meta"><span class="post-compact-badge">${escapeHTML(category)}</span><span class="post-compact-meta-item"><i data-lucide="calendar" style="width:14px;height:14px"></i> ${escapeHTML(date)}</span></div>
         <h1 id="homeFeaturedPostTitle" class="modal-post-title">${escapeHTML(title)}</h1>
