@@ -12,6 +12,14 @@
 <div data-blogbaza-component="header" data-page="profile"></div>
 
 <main class="bb-profile-page bb-profile-editor-page">
+  <section class="bb-profile-login" id="bbProfileEnable" hidden>
+    <i data-lucide="user-round-plus"></i>
+    <h1>Tu perfil está desactivado</h1>
+    <p>Tu cuenta de Discord sigue conectada. Habilita tu perfil para crear su registro y comenzar a personalizarlo.</p>
+    <button type="button" class="bb-profile-save" id="bbProfileEnableButton"><i data-lucide="user-plus"></i> Habilitar perfil</button>
+    <p class="bb-profile-status" id="bbProfileEnableStatus" role="status" aria-live="polite"></p>
+  </section>
+
   <section class="bb-profile-card" id="bbProfileCard" hidden>
     <header class="bb-profile-editor-head">
       <div class="bb-profile-change-state" id="bbProfileChangeState" data-dirty="false">
@@ -142,6 +150,10 @@
 
                 <div class="bb-profile-form-actions">
           
+          <div class="bb-profile-delete-row">
+            <button class="bb-profile-cancel" id="bbProfileDelete" type="button"><i data-lucide="trash-2"></i> Eliminar perfil</button>
+            <span>Esto no desconectará tu cuenta de Discord.</span>
+          </div>
           <div class="bb-profile-action-buttons">
             <button class="bb-profile-cancel" id="bbProfileCancel" type="button" disabled><i data-lucide="rotate-ccw"></i> Descartar</button>
             <button class="bb-profile-save" id="bbProfileSave" type="submit" disabled><i data-lucide="save"></i><span>Guardar cambios</span></button>
