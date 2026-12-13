@@ -1461,8 +1461,7 @@ body.news-preview-open { overflow:hidden; }
   </style>
 
   <style id="homeRepoPreviewSharedStyles">
-#homeRepoModal /* Estilos para el Modal de Detalle de Repositorios */
-    .repo-modal-backdrop{
+#homeRepoModal{
 
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
@@ -1477,7 +1476,7 @@ body.news-preview-open { overflow:hidden; }
       transition: opacity 0.3s ease;
     
 }
-#homeRepoModal .repo-modal-backdrop.active{
+#homeRepoModal.active{
 
       opacity: 1;
       pointer-events: auto;
@@ -1555,8 +1554,7 @@ body.news-preview-open { overflow:hidden; }
       border: 1px solid var(--border-color, #333);
     
 }
-#homeRepoModal /* Botones de Acción Globales Estilizados */
-    .repo-action-btn{
+#homeRepoModal .repo-action-btn{
 
       display: inline-flex;
       align-items: center;
@@ -1584,8 +1582,7 @@ body.news-preview-open { overflow:hidden; }
       box-shadow: 0 4px 12px rgba(16, 124, 16, 0.3);
     
 }
-#homeRepoModal /* Menú desplegable de enlaces de descarga, #homeRepoModal aislado al modal de repositorios */
-    .repo-download-menu{
+#homeRepoModal .repo-download-menu{
 
       position: relative;
       display: inline-block;
@@ -1642,8 +1639,184 @@ body.news-preview-open { overflow:hidden; }
       background: var(--bg-surface, rgba(255,255,255,.08));
     
 }
-#homeRepoModal /* Interacciones de repositorios: estilos locales, #homeRepoModal sin alterar los botones existentes. */
-    .repo-interaction-actions{
+@media (max-width: 768px){
+#homeRepoModal .repo-modal-content{
+
+        width: calc(100% - 24px);
+        max-width: 560px;
+        max-height: 92dvh;
+        padding: 18px;
+        border-radius: 14px;
+        overscroll-behavior: contain;
+      
+}
+#homeRepoModal .repo-modal-banner{
+
+        height: clamp(88px, 19vh, 140px);
+        margin-bottom: 12px;
+        object-position: center;
+      
+}
+#homeRepoModal .repo-modal-header-flex{
+
+        gap: 10px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      
+}
+#homeRepoModal .repo-modal-header-flex > div:first-child{
+
+        flex: 1 1 190px;
+        min-width: 0;
+      
+}
+#homeRepoModal .repo-modal-logo{
+
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+      
+}
+#homeRepoModal .repo-modal-title{
+
+        overflow-wrap: anywhere;
+        font-size: 1.08rem !important;
+        line-height: 1.25;
+      
+}
+#homeRepoModal .repo-modal-share{
+
+        margin-left: auto;
+        padding: 7px 10px !important;
+      
+}
+#homeRepoModal .repo-modal-description{
+
+        max-height: 25dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        margin-bottom: 12px !important;
+        padding-right: 4px;
+        font-size: 0.9rem !important;
+        line-height: 1.5 !important;
+      
+}
+#homeRepoModal .repo-modal-meta{
+
+        gap: 6px !important;
+        margin-bottom: 12px !important;
+        padding: 10px !important;
+        font-size: 0.84rem;
+      
+}
+#homeRepoModal .repo-modal-actions{
+
+        position: sticky;
+        bottom: -18px;
+        z-index: 2;
+        margin: 0 -18px -18px;
+        padding: 12px 18px 18px !important;
+        background: var(--bg-card, #1e1e2f);
+        border-top: 1px solid var(--border-color, #333);
+        gap: 8px !important;
+      
+}
+#homeRepoModal .repo-modal-actions .repo-action-btn{
+
+        min-width: 0;
+        min-height: 42px;
+        padding: 10px 8px !important;
+        font-size: 0.82rem;
+      
+}
+
+}
+@media (max-width: 900px) and (orientation: landscape){
+#homeRepoModal .repo-modal-content{
+
+        width: min(94vw, 760px);
+        max-width: 760px;
+        max-height: 96dvh;
+        padding: 12px 16px;
+      
+}
+#homeRepoModal .repo-modal-banner{
+
+        height: 76px;
+        margin-bottom: 8px;
+      
+}
+#homeRepoModal .repo-modal-header-flex{
+
+        margin-bottom: 8px;
+      
+}
+#homeRepoModal .repo-modal-logo{
+
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+      
+}
+#homeRepoModal .repo-modal-description{
+
+        max-height: 18dvh;
+        margin-bottom: 8px !important;
+        font-size: 0.84rem !important;
+      
+}
+#homeRepoModal .repo-modal-meta{
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 8px !important;
+        padding: 8px !important;
+      
+}
+#homeRepoModal .repo-modal-actions{
+
+        bottom: -12px;
+        margin: 0 -16px -12px;
+        padding: 8px 16px 12px !important;
+      
+}
+
+}
+@media (max-width: 768px){
+#homeRepoModal .repos-grid-compact .repo-action-btn{
+
+        flex: 1;
+        padding: 9px 12px;
+        text-align: center;
+        justify-content: center;
+      
+}
+
+}
+@media (max-width: 768px){
+#homeRepoModal #reposContainer .repo-interaction-actions{
+
+        min-width: 0;
+        max-width: 100%;
+        flex: 0 1 auto;
+      
+}
+#homeRepoModal #reposContainer .repo-interaction-btn{
+
+        min-width: 0;
+        padding: 6px 8px;
+        white-space: nowrap;
+      
+}
+#homeRepoModal .repos-grid-compact .repo-action-btn{
+
+        min-width: 0;
+        overflow-wrap: anywhere;
+      
+}
+
+}
+#homeRepoModal .repo-interaction-actions{
  display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; 
 }
 #homeRepoModal .repo-interaction-actions.is-modal{
@@ -1953,8 +2126,7 @@ body.news-preview-open { overflow:hidden; }
 
 }
 @media (prefers-reduced-motion:reduce){
-#homeRepoModal .repo-modal-content, #homeRepoModal .repo-modal-skeleton *,
-      #homeRepoModal .repo-modal-skeleton{
+#homeRepoModal .repo-modal-content, #homeRepoModal .repo-modal-skeleton *, #homeRepoModal .repo-modal-skeleton{
  transition:none !important; animation:none !important; 
 }
 
