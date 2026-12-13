@@ -36,7 +36,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  }
  const name=$('bbPublicName'),handle=$('bbPublicHandle'),card=$('bbPublicCard');
  if(!name||!handle||!card)throw new Error('No se pudo mostrar el perfil. Inténtalo de nuevo.');
- name.textContent=p.username||username;
+ name.textContent=p.alias||p.username||username;
  handle.textContent='@'+(p.username||username);
  const statusBubble=$('bbPublicStatus');
  if(statusBubble){
@@ -61,6 +61,20 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  try{
   setImage($('bbPublicAvatar'),p.avatarUrl,$('bbPublicAvatarFallback'));
   setImage($('bbPublicBannerImage'),p.bannerUrl,null);
+  const adultOverlay=$('bbPublicAdultOverlay'),adultImage=$('bbPublicBannerImage');
+  if(adultImage)adultImage.style.filter=p.bannerAdult?'blur(10px)':'none';
+  if(adultOverlay&&p.bannerAdult){
+   const skipKey='bb-profile-adult-warning-dismissed';
+   let dismissed=false;try{dismissed=localStorage.getItem(skipKey)==='1';}catch(_){}
+   if(dismissed){if(adultImage)adultImage.style.filter='none';adultOverlay.hidden=true;}
+   else{
+    adultOverlay.hidden=false;
+    const reveal=()=>{if(adultImage)adultImage.style.filter='none';adultOverlay.hidden=true;};
+    const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
+    if(continueButton)continueButton.addEventListener('click',reveal,{once:true});
+    if(dismissButton)dismissButton.addEventListener('click',()=>{try{localStorage.setItem(skipKey,'1');}catch(_){}reveal();},{once:true});
+   }
+  }else if(adultOverlay)adultOverlay.hidden=true;
  }catch(_){}
  try{
   const canvas=$('bbPublicDrawing'),ctx=canvas&&canvas.getContext&&canvas.getContext('2d');
