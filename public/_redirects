@@ -1,5 +1,2 @@
-# API: todas las solicitudes se procesan en el Worker de Blogbaza.
-/api/* https://blogbaza-api.rxxsk8.workers.dev/api/:splat 200
-
 # Perfiles públicos: sirve la vista dedicada sin cambiar la URL /profile/usuario.
 /profile/* /u.html 200
