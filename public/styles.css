@@ -1408,3 +1408,63 @@ body.site-menu-open { overflow: hidden !important; }
 @media(max-width:700px){.bb-public-body{padding:0 16px 22px}}
 
 .bb-profile-preview-status{color:var(--bb-profile-accent,var(--primary-green))!important}.bb-public-socials a:hover{border-color:var(--bb-profile-accent,var(--primary-green));color:var(--bb-profile-accent,var(--primary-green))}
+
+/* Editor de perfil: layout, estados y previsualización aislados. */
+.bb-profile-editor-page{max-width:1120px}
+.bb-profile-editor-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:28px 30px 22px;border-bottom:1px solid var(--border-color)}
+.bb-profile-eyebrow{display:block;color:#6d9bc8;font-size:.68rem;font-weight:850;letter-spacing:.14em}
+.bb-profile-editor-head h1{margin-top:5px;font-size:clamp(1.45rem,3vw,2rem);line-height:1.15}
+.bb-profile-editor-head p,.bb-profile-section-title p{color:var(--text-secondary);font-size:.86rem;margin-top:5px}
+.bb-profile-change-state{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--text-secondary);font-size:.78rem}
+.bb-profile-state-dot,.bb-profile-live-pill span{width:8px;height:8px;border-radius:50%;background:#26965d}
+.bb-profile-change-state[data-dirty=true]{color:#d69a42}.bb-profile-change-state[data-dirty=true] .bb-profile-state-dot{background:#d69a42;box-shadow:0 0 0 4px rgba(214,154,66,.12)}
+.bb-profile-editor-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(310px,.82fr);align-items:start;gap:22px;padding:22px 26px 28px}
+.bb-profile-editor-form{min-width:0;display:grid;gap:16px}
+.bb-profile-editor-section{min-width:0;padding:20px;border:1px solid var(--border-color);border-radius:15px;background:var(--bg-main)}
+.bb-profile-section-title{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border-color);margin-bottom:14px}
+.bb-profile-section-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:11px;background:rgba(49,95,145,.15);color:#6d9bc8}
+.bb-profile-section-icon svg{width:19px;height:19px}.bb-profile-section-title h2{font-size:1rem}
+.bb-profile-field textarea{width:100%;min-height:90px;padding:11px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.9rem;resize:vertical}
+.bb-profile-colors label,.bb-profile-draw-tools label{display:grid;gap:5px;color:var(--text-secondary);font-size:.75rem;font-weight:650}
+.bb-profile-colors input[type=color],.bb-profile-draw-tools input[type=color]{width:52px;height:40px;padding:3px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-surface)}
+.bb-profile-draw-tools button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);cursor:pointer}
+.bb-profile-draw-tools button svg{width:15px;height:15px}
+.bb-profile-draw-tools input[type=range]{min-width:100px;max-width:180px}
+.bb-profile-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.bb-profile-social-grid input{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.78rem}
+.bb-profile-form-actions{position:sticky;bottom:12px;z-index:5;display:flex;justify-content:flex-end;gap:10px;padding:12px;border:1px solid var(--border-color);border-radius:13px;background:color-mix(in srgb,var(--bg-surface) 94%,transparent);backdrop-filter:blur(14px)}
+.bb-profile-save,.bb-profile-cancel{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;margin:0;padding:0 15px;border-radius:9px;font:inherit;font-size:.85rem;font-weight:750;cursor:pointer}
+.bb-profile-cancel{border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-primary)}
+.bb-profile-cancel:disabled{opacity:.42;cursor:not-allowed}
+.bb-profile-save:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.bb-profile-preview-column{min-width:0}
+.bb-profile-preview-sticky{position:sticky;top:90px}
+.bb-profile-preview-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.bb-profile-preview-top h2{font-size:1.1rem;margin-top:3px}
+.bb-profile-live-pill{display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(38,150,93,.25);border-radius:99px;color:#319b69;font-size:.64rem;font-weight:850;letter-spacing:.08em}
+.bb-profile-live-pill span{width:6px;height:6px;box-shadow:0 0 0 3px rgba(38,150,93,.12)}
+.bb-profile-preview-card{overflow:hidden;border:1px solid var(--border-color);border-radius:17px;background:var(--bg-surface);box-shadow:0 12px 32px rgba(0,0,0,.13)}
+.bb-profile-preview-banner{position:relative;height:clamp(112px,16vw,170px);overflow:hidden;background:linear-gradient(120deg,#315f91,#6686aa)}
+.bb-profile-preview-banner img{width:100%;height:100%;object-fit:cover}
+.bb-profile-preview-banner img[hidden]{display:none}
+#bbProfileBannerCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bb-profile-preview-identity{display:flex;align-items:flex-end;gap:12px;margin-top:-34px;padding:0 17px 12px;position:relative}
+.bb-profile-preview-avatar{width:72px;height:72px;flex:0 0 72px;overflow:hidden;border:4px solid var(--bg-surface);border-radius:50%;background:var(--bg-card);display:grid;place-items:center}
+.bb-profile-preview-avatar img{width:100%;height:100%;object-fit:cover}
+.bb-profile-preview-avatar img[hidden]{display:none}
+#bbProfileAvatarFallback{display:grid;place-items:center;color:var(--text-secondary)}
+#bbProfileAvatarFallback svg{width:30px;height:30px}
+.bb-profile-preview-heading{min-width:0;padding-bottom:3px}
+.bb-profile-preview-heading h3{font-size:1.08rem;line-height:1.2;overflow-wrap:anywhere}
+.bb-profile-preview-heading p{color:var(--text-secondary);font-size:.78rem;overflow-wrap:anywhere}
+.bb-profile-preview-heading .bb-profile-preview-status{color:var(--bb-profile-accent,var(--primary-green));font-weight:700}
+.bb-profile-preview-body{padding:2px 17px 18px}
+.bb-profile-preview-body>p{color:var(--text-secondary);font-size:.83rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.bb-profile-preview-socials{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.bb-profile-preview-socials a{padding:6px 9px;border:1px solid var(--border-color);border-radius:99px;color:var(--bb-profile-accent,var(--primary-green));font-size:.72rem;font-weight:750;text-decoration:none}
+.bb-profile-social-empty{color:var(--text-secondary);font-size:.72rem}
+.bb-profile-preview-note{display:flex;align-items:flex-start;gap:7px;margin-top:12px;color:var(--text-secondary);font-size:.75rem;line-height:1.45}
+.bb-profile-preview-note svg{width:15px;height:15px;flex:0 0 15px;margin-top:1px}
+@media(max-width:860px){.bb-profile-editor-layout{grid-template-columns:minmax(0,1fr) minmax(260px,.78fr);gap:14px;padding:17px}.bb-profile-editor-head{padding:23px 20px 18px}.bb-profile-editor-section{padding:16px}}
+@media(max-width:700px){.bb-profile-editor-layout{grid-template-columns:1fr;padding:13px}.bb-profile-preview-column{grid-row:1}.bb-profile-preview-sticky{position:static}.bb-profile-preview-banner{height:145px}.bb-profile-editor-head{align-items:flex-start;flex-direction:column;padding:20px 16px 16px}.bb-profile-editor-head h1{font-size:1.45rem}.bb-profile-editor-head p{max-width:36ch}.bb-profile-change-state{font-size:.74rem}.bb-profile-editor-form{gap:12px}.bb-profile-editor-section{padding:15px}.bb-profile-form-actions{bottom:76px;padding:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.bb-profile-save,.bb-profile-cancel{padding:0 8px;font-size:.78rem}.bb-profile-social-grid{grid-template-columns:1fr}}
+@media(max-width:380px){.bb-profile-editor-layout{padding:9px}.bb-profile-editor-head{padding:17px 13px 14px}.bb-profile-editor-section{padding:12px}.bb-profile-preview-identity{padding-left:12px;padding-right:12px}.bb-profile-preview-body{padding-left:12px;padding-right:12px}.bb-profile-form-actions{grid-template-columns:1fr}.bb-profile-save,.bb-profile-cancel{width:100%}}
