@@ -36,6 +36,11 @@
   
   <link rel="stylesheet" href="styles.css">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    if (new URLSearchParams(window.location.search).get('previewEmbed') === '1') {
+      document.documentElement.classList.add('repo-preview-embed');
+    }
+  </script>
   <style>
     /* Estilos para el Modal de Detalle de Repositorios */
     .repo-modal-backdrop {
@@ -736,6 +741,17 @@
       #repoModal .repo-modal-content, #repoModal .repo-modal-skeleton *,
       #repoModal .repo-modal-skeleton { transition:none !important; animation:none !important; }
     }
+
+    /* Modo incrustado: muestra el modal real de Repos sin el resto de la página. */
+    html.repo-preview-embed,
+    html.repo-preview-embed body {
+      width:100%; height:100%; min-height:100%; margin:0;
+      overflow:hidden !important; background:#080b10;
+    }
+    html.repo-preview-embed body > :not(#repoModal):not(#repoDiscordNotice) {
+      display:none !important;
+    }
+    html.repo-preview-embed #repoModal { z-index:999999; }
 </style>
 </head>
 <body>
@@ -1029,14 +1045,20 @@
 
         renderRepos();
         updateCounters();
-        loadRepoInteractions();
+        const interactionsReady = loadRepoInteractions();
 
-        // Verificar si la URL trae un ID para abrir la previsualización automáticamente
+        // Reutiliza el modal original al abrir un repositorio desde Inicio.
         const urlParams = new URLSearchParams(window.location.search);
         const repoIdFromUrl = urlParams.get('id');
-        if (repoIdFromUrl) {
-          const targetRepo = allRepos.find(r => String(r._id || r.id) === String(repoIdFromUrl));
+        const previewTitleFromUrl = urlParams.get('previewTitle');
+        const isRepoPreviewEmbed = urlParams.get('previewEmbed') === '1';
+        if (repoIdFromUrl || previewTitleFromUrl) {
+          const targetRepo = allRepos.find(r =>
+            (repoIdFromUrl && String(r._id || r.id || r.appId) === String(repoIdFromUrl)) ||
+            (previewTitleFromUrl && String(r.titulo || r.title || '').trim().toLocaleLowerCase() === previewTitleFromUrl.trim().toLocaleLowerCase())
+          );
           if (targetRepo) {
+            if (isRepoPreviewEmbed) await interactionsReady;
             openModal(targetRepo);
           }
         }
@@ -1299,6 +1321,9 @@
         repoModalReturnFocus.focus({ preventScroll: true });
       }
       repoModalReturnFocus = null;
+      if (new URLSearchParams(window.location.search).get('previewEmbed') === '1' && window.parent !== window) {
+        window.parent.postMessage({ type: 'blogbaza:repo-preview-close' }, window.location.origin);
+      }
     }
 
     function trapRepoModalFocus(event) {
