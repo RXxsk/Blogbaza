@@ -3,7 +3,8 @@
   "include": [
     "/api",
     "/api/*",
-    "/profile/*"
+    "/profile/*",
+    "/share/*"
   ],
   "exclude": []
 }
