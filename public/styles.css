@@ -1919,3 +1919,21 @@ body.site-menu-open { overflow: hidden !important; }
 
 /* Evita mostrar el texto alternativo cuando el avatar no tiene imagen. */
 .bb-profile-avatar img[hidden] { display: none !important; }
+
+
+/* Ajustes exclusivos de identidad y protección del banner en perfiles públicos. */
+.bb-public-page .bb-profile-status-bubble{left:66px;top:-17px;max-width:min(230px,calc(100vw - 138px));}
+.bb-public-page .bb-profile-status-bubble::after{left:15px;bottom:-6px;}
+.bb-profile-editor-page #bbProfileBannerImage{transition:filter .2s ease;}
+.bb-public-page .bb-profile-banner{position:relative;overflow:hidden;}
+.bb-public-page #bbPublicBannerImage{transition:filter .2s ease;}
+.bb-public-adult-overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:rgba(7,12,9,.42);backdrop-filter:blur(2px);}
+.bb-public-adult-overlay[hidden]{display:none!important;}
+.bb-public-adult-dialog{display:grid;justify-items:center;gap:8px;width:min(100%,390px);padding:18px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(15,22,18,.96);color:#f5f7f5;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.35);}
+.bb-public-adult-dialog>svg{width:25px;height:25px;color:#f0bd65;}
+.bb-public-adult-dialog h2{font-size:1.05rem;}
+.bb-public-adult-dialog p{font-size:.78rem;line-height:1.45;color:#d1d9d3;}
+.bb-public-adult-dialog button{width:100%;min-height:38px;padding:8px 12px;border-radius:8px;font:inherit;font-size:.76rem;font-weight:750;cursor:pointer;}
+.bb-public-adult-continue{border:1px solid #278a43;background:#167c35;color:#fff;}
+.bb-public-adult-dismiss{border:1px solid rgba(255,255,255,.22);background:transparent;color:#e8eee9;}
+@media(max-width:560px){.bb-public-page .bb-profile-status-bubble{left:61px;top:-15px;max-width:calc(100vw - 125px);}}
