@@ -1886,24 +1886,26 @@ export default {
           return json({ success: true, id });
         }
 
-        const featuredMatch = path.match(/^\/api\/admin\/set-featured\/([^/]+)$/);
+        const featuredMatch = path.match(/^\/api\/admin\/set-featured\/(?:(posts|noticias)\/)?([^/]+)$/);
         if (featuredMatch && request.method === "PUT") {
-          const id = decodeURIComponent(featuredMatch[1]);
-          const rows = await env.DB.prepare("SELECT id, payload_json FROM content WHERE type = 'post'").all();
-          let found = false;
+          const type = featuredMatch[1] === "noticias" ? "news" : "post";
+          const id = decodeURIComponent(featuredMatch[2]);
+          const rows = await env.DB.prepare("SELECT id, payload_json FROM content WHERE type = ?").bind(type).all();
+          const selectedRow = (rows.results || []).find(row => row.id === id);
+          if (!selectedRow) return json({ success: false, error: type === "news" ? "Noticia no encontrada" : "Post no encontrado" }, 404);
+          const selectedItem = JSON.parse(selectedRow.payload_json);
+          const nextFeaturedState = selectedItem.destacado !== true;
           for (const row of rows.results || []) {
             const item = JSON.parse(row.payload_json);
-            const featured = row.id === id;
-            if (featured) found = true;
+            const featured = nextFeaturedState && row.id === id;
             if (Boolean(item.destacado) !== featured) {
               item.destacado = featured;
               await env.DB.prepare(
-                "UPDATE content SET payload_json = ?, updated_at = ? WHERE id = ? AND type = 'post'"
-              ).bind(JSON.stringify(item), new Date().toISOString(), row.id).run();
+                "UPDATE content SET payload_json = ?, updated_at = ? WHERE id = ? AND type = ?"
+              ).bind(JSON.stringify(item), new Date().toISOString(), row.id, type).run();
             }
           }
-          if (!found) return json({ success: false, error: "Post no encontrado" }, 404);
-          return json({ success: true, id, destacado: true });
+          return json({ success: true, id, destacado: nextFeaturedState, type });
         }
 
         return json({ success: false, error: "Ruta administrativa no encontrada" }, 404);
