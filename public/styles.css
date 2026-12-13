@@ -13,6 +13,10 @@
   --text-primary: #f0fdf4;
   --text-secondary: #94a3b8;
   --border-color: #233529;
+  --text-main: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --bg-primary: var(--bg-main);
+  --card-bg: var(--bg-card);
 }
 
 :root[data-theme="light"] {
@@ -25,6 +29,10 @@
   --text-primary: #0f172a;        /* Texto oscuro con máxima legibilidad */
   --text-secondary: #475569;      /* Texto secundario de alta visibilidad */
   --border-color: #cbd5e1;
+  --text-main: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --bg-primary: var(--bg-main);
+  --card-bg: var(--bg-card);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1009,3 +1017,108 @@ body.site-menu-open { overflow: hidden !important; }
 
 /* El atributo hidden debe prevalecer sobre el display flex de las tarjetas de cuenta. */
 .site-menu-account[hidden] { display: none !important; }
+
+
+/* Estados de sesión del encabezado: nunca mostrar Login junto al perfil autenticado. */
+.discord-auth.is-authenticated #discordLoginBtn { display: none !important; }
+.discord-auth.is-authenticated #discordProfile { display: flex !important; }
+.discord-auth #discordLoginBtn[aria-hidden="true"] { display: none !important; }
+
+/* Compatibilidad de alias usados por páginas y componentes existentes. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Adaptación clara limitada a componentes que tenían una paleta dark propia. */
+:root[data-theme="light"] #repoModal,
+:root[data-theme="light"] #homeRepoModal {
+  --repo-panel: #ffffff;
+  --repo-panel-raised: #f1f5f9;
+  --repo-border: #d7dee8;
+  --repo-text: #172033;
+  --repo-muted: #5b6678;
+  --repo-accent: #176b35;
+  --repo-accent-strong: #14532d;
+}
+:root[data-theme="light"] #repoModal .repo-modal-author strong,
+:root[data-theme="light"] #homeRepoModal .repo-modal-author strong { color: #263449 !important; }
+:root[data-theme="light"] #repoModal .repo-modal-image-placeholder,
+:root[data-theme="light"] #homeRepoModal .repo-modal-image-placeholder {
+  background: linear-gradient(135deg, #e8edf3, #dce4ed);
+  color: #536174;
+}
+:root[data-theme="light"] #repoModal .repo-modal-logo,
+:root[data-theme="light"] #homeRepoModal .repo-modal-logo,
+:root[data-theme="light"] #repoModal .repo-modal-logo-placeholder,
+:root[data-theme="light"] #homeRepoModal .repo-modal-logo-placeholder {
+  background: #e8edf3;
+  border-color: #fff;
+}
+:root[data-theme="light"] .repo-discord-notice-card {
+  background: linear-gradient(155deg, #eef1ff 0%, #f8f9ff 42%, #fff 100%);
+  color: #202746;
+}
+:root[data-theme="light"] .repo-discord-notice-intro { color: #4b5575; }
+:root[data-theme="light"] .repo-discord-notice-list {
+  background: rgba(88,101,242,.045);
+  border-color: rgba(88,101,242,.18);
+}
+:root[data-theme="light"] .repo-discord-notice-list li { color: #303b59; }
+:root[data-theme="light"] .repo-discord-notice-foot { color: #65708d; }
+:root[data-theme="light"] .repo-discord-notice-dismiss {
+  background: #fff;
+  color: #3b4664;
+  border-color: #cbd2e4;
+}
+
+/* Previsualizador de Noticias y lectura ampliada en tema claro. */
+:root[data-theme="light"] #newsPreviewModal {
+  --news-panel: #ffffff;
+  --news-border: #d7dee8;
+  --news-text: #172033;
+  --news-muted: #5b6678;
+}
+:root[data-theme="light"] #newsPreviewModal .news-preview-author strong { color: #263449; }
+:root[data-theme="light"] #newsPreviewModal .news-preview-category {
+  border-color: #cbd5e1;
+  background: #edf2f7;
+  color: #334155;
+}
+:root[data-theme="light"] #newsPreviewModal .news-preview-category.is-xbox {
+  border-color: rgba(16,124,16,.3);
+  background: rgba(16,124,16,.09);
+  color: #176b35;
+}
+:root[data-theme="light"] #newsPreviewModal .news-preview-share,
+:root[data-theme="light"] #newsPreviewModal .news-preview-read-link,
+:root[data-theme="light"] #newsPreviewModal .news-full-share,
+:root[data-theme="light"] #newsPreviewModal .news-full-source,
+:root[data-theme="light"] #newsPreviewModal .news-full-back {
+  border-color: #cbd5e1;
+  background: #edf2f7;
+  color: #243247;
+}
+:root[data-theme="light"] #newsPreviewModal .news-preview-body,
+:root[data-theme="light"] #newsPreviewModal .news-full-body { color: #273449; }
+:root[data-theme="light"] #newsPreviewModal .news-preview-body a,
+:root[data-theme="light"] #newsPreviewModal .news-preview-read-more { color: #176b35; }
+:root[data-theme="light"] #newsPreviewModal .news-full-topbar {
+  border-bottom-color: #d7dee8;
+  background: rgba(255,255,255,.94);
+}
+:root[data-theme="light"] #newsPreviewModal .news-full-title { color: #172033; }
+:root[data-theme="light"] #newsPreviewModal .news-full-author { color: #536174; }
+:root[data-theme="light"] #newsPreviewModal .news-full-brand { color: #315b91; }
+:root[data-theme="light"] #newsPreviewModal .news-full-hero {
+  border-color: #d7dee8;
+  background: #edf2f7;
+}
+
+/* Componentes informativos de Acerca de conservan contraste en tema claro. */
+:root[data-theme="light"] .team-section-container {
+  background: rgba(15,23,42,.035);
+}
+:root[data-theme="light"] .branch-card,
+:root[data-theme="light"] .meta-box {
+  background: rgba(15,23,42,.025);
+}
