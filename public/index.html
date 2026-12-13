@@ -867,15 +867,34 @@
       position:relative; isolation:isolate; overflow:hidden;
       width:100%; min-height:clamp(320px, 42vw, 470px);
       display:flex; align-items:center; padding:clamp(48px,8vw,88px) 20px 76px;
-      background:
-        linear-gradient(90deg,rgba(7,14,10,.94) 0%,rgba(7,14,10,.78) 48%,rgba(7,14,10,.28) 100%),
-        linear-gradient(0deg,rgba(9,16,12,.98) 0%,rgba(9,16,12,.08) 48%,rgba(9,16,12,.18) 100%),
-        url('blogpre.jpg') center 46% / cover no-repeat;
+      background: transparent;
       border-top:1px solid rgba(255,255,255,.045);
       box-shadow:inset 0 18px 36px rgba(0,0,0,.16);
     }
+    .home-welcome-slideshow {
+      position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+    }
+    .home-welcome-slide {
+      position:absolute; inset:0; opacity:0;
+      background-position:center 46%; background-size:cover; background-repeat:no-repeat;
+      transition:opacity 1.5s ease-in-out;
+    }
+    .home-welcome-slide.is-active { opacity:1; }
+    .home-welcome-slide:first-child {
+      background-image:
+        linear-gradient(90deg,rgba(7,14,10,.94) 0%,rgba(7,14,10,.78) 48%,rgba(7,14,10,.28) 100%),
+        linear-gradient(0deg,rgba(9,16,12,.98) 0%,rgba(9,16,12,.08) 48%,rgba(9,16,12,.18) 100%),
+        url('https://images.steamusercontent.com/ugc/2056498090459736554/23B009784E5CB0646BA8D06CE0FE3F1376DCDACA/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true');
+    }
+    .home-welcome-slide:nth-child(2) {
+      background-image:
+        linear-gradient(90deg,rgba(7,14,10,.94) 0%,rgba(7,14,10,.78) 48%,rgba(7,14,10,.28) 100%),
+        linear-gradient(0deg,rgba(9,16,12,.98) 0%,rgba(9,16,12,.08) 48%,rgba(9,16,12,.18) 100%),
+        url('https://i.pinimg.com/originals/66/f7/e4/66f7e4551bbf844b4853824522ae2ca7.gif');
+    }
+    .home-welcome-inner { position:relative; z-index:1; }
     .home-welcome-backdrop:after {
-      content:""; position:absolute; z-index:-1; left:0; right:0; bottom:-1px; height:58px;
+      content:""; position:absolute; z-index:2; left:0; right:0; bottom:-1px; height:58px;
       background:linear-gradient(180deg,rgba(13,20,16,0),var(--bg-primary,#0b100d) 92%);
       clip-path:polygon(0 38%,18% 58%,38% 44%,60% 70%,80% 48%,100% 62%,100% 100%,0 100%);
       pointer-events:none;
@@ -1338,6 +1357,10 @@ body.news-preview-open { overflow:hidden; }
 
   <!-- BIENVENIDA PANORÁMICA: SECCIÓN INDEPENDIENTE DEL ENCABEZADO HOME -->
   <section class="home-welcome-backdrop" aria-label="Bienvenida al Baza Blog">
+    <div class="home-welcome-slideshow" aria-hidden="true">
+      <div class="home-welcome-slide is-active"></div>
+      <div class="home-welcome-slide"></div>
+    </div>
     <div class="home-welcome-inner">
       <div class="home-welcome-copy">
         <span class="tag">Recarga Tus Baterías</span>
@@ -1350,6 +1373,21 @@ body.news-preview-open { overflow:hidden; }
       </div>
     </div>
   </section>
+  <script>
+    // Presentación de fondo exclusiva de la bienvenida panorámica de Inicio.
+    (() => {
+      const section = document.querySelector('.home-welcome-backdrop');
+      if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const slides = section.querySelectorAll('.home-welcome-slide');
+      if (slides.length !== 2) return;
+      let activeIndex = 0;
+      window.setInterval(() => {
+        slides[activeIndex].classList.remove('is-active');
+        activeIndex = (activeIndex + 1) % slides.length;
+        slides[activeIndex].classList.add('is-active');
+      }, 7000);
+    })();
+  </script>
 
   <!-- ACCESOS DIRECTOS DE HOME -->
   <section class="hero-section home-intro-section">
