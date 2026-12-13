@@ -2290,6 +2290,14 @@ body.news-preview-open { overflow:hidden; }
 <script src="data-loader.js"></script>
 <script>window.BlogbazaHomeOwnsNews = true;</script>
 <script src="script.js"></script>
+  <!-- Previsualizador compartido de Repositorios: mismo modal y contenido que la sección Repos. -->
+  <div id="homeRepoModal" class="repo-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="repo-modal-content">
+      <button type="button" class="repo-modal-drag-handle" id="homeRepoModalDragHandle" aria-label="Mantén presionado y arrastra hacia abajo para cerrar el repositorio"><span class="repo-modal-drag-indicator" aria-hidden="true"></span></button>
+      <button type="button" id="homeCloseRepoModal" class="repo-modal-close" aria-label="Cerrar ventana"><i data-lucide="x"></i></button>
+      <div id="homeRepoModalBody"></div>
+    </div>
+
 <script>
 
     // Variable global segura para almacenar las noticias cargadas
@@ -3543,13 +3551,6 @@ body.news-preview-open { overflow:hidden; }
 </script>
   <script src="js/components.js"></script>
 
-  <!-- Previsualizador compartido de Repositorios: mismo modal y contenido que la sección Repos. -->
-  <div id="homeRepoModal" class="repo-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="repo-modal-content">
-      <button type="button" class="repo-modal-drag-handle" id="homeRepoModalDragHandle" aria-label="Mantén presionado y arrastra hacia abajo para cerrar el repositorio"><span class="repo-modal-drag-indicator" aria-hidden="true"></span></button>
-      <button type="button" id="homeCloseRepoModal" class="repo-modal-close" aria-label="Cerrar ventana"><i data-lucide="x"></i></button>
-      <div id="homeRepoModalBody"></div>
-    </div>
   </div>
 
 </body>
