@@ -1002,7 +1002,7 @@ async function handleDiscordAuth(request, env, path) {
     let username = ""; try { username = decodeURIComponent(path.slice("/api/profiles/".length)); } catch {}
     if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({ success:false, error:"Perfil no encontrado." }, 404);
     await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB); await ensureXboxProfileTable(env.DB);
-    const row = await env.DB.prepare("SELECT p.profile_username,p.avatar_url,p.banner_url,c.status_text,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,x.gamertag AS xbox_gamertag FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id LEFT JOIN discord_profile_xbox x ON x.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    const row = await env.DB.prepare("SELECT p.discord_id,p.profile_username,p.avatar_url,p.banner_url,c.status_text,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,x.gamertag AS xbox_gamertag FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id LEFT JOIN discord_profile_xbox x ON x.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
     if (!row || row.visibility === "private") return json({ success:false, error:"Este perfil no está disponible." }, 404);
     let socials = {}; try { socials = JSON.parse(row.socials_json || "{}"); } catch {}
     let xbox = null; if (row.xbox_gamertag) { try { xbox = await getXboxProfileForGamertag(env, env.DB, row.discord_id || "", row.xbox_gamertag); } catch (error) { xbox = { configured:Boolean(env.OPENXBL_API_KEY), gamertag:row.xbox_gamertag, gamerscore:null, achievements:[], error:String(error?.message || "No se pudieron consultar los datos de Xbox.") }; } } return json({ success:true, profile:{ username:row.profile_username, avatarUrl:Number(row.avatar_adult) ? "" : (row.avatar_url || ""), bannerUrl:Number(row.banner_adult) ? "" : (row.banner_url || ""), status:row.status_text || "", bio:row.bio || "", bannerColor:row.banner_color || "#315f91", bannerGradient:row.banner_gradient || "#6686aa", bannerDrawing:row.banner_drawing || "[]", accentColor:row.accent_color || "#107c10", socials, avatarAdult:Boolean(row.avatar_adult), bannerAdult:Boolean(row.banner_adult), xbox } });
@@ -1021,7 +1021,7 @@ async function handleDiscordAuth(request, env, path) {
       }
       let avatarUrl = "", bannerUrl = "", socials = {};
       const xboxGamertag = String(body?.xboxGamertag || "").trim();
-      if (xboxGamertag.length > 32 || (xboxGamertag && !/^[a-zA-Z0-9 ]{1,32}$/.test(xboxGamertag))) return json({success:false,error:"Introduce un gamertag de Xbox válido."},400);
+      if (xboxGamertag.length > 32 || (xboxGamertag && !/^[\\p{L}\\p{N} ._#-]{1,32}$/u.test(xboxGamertag))) return json({success:false,error:"Introduce un gamertag de Xbox válido."},400);
       try { avatarUrl = validateProfileImageUrl(body?.avatarUrl); bannerUrl = validateProfileImageUrl(body?.bannerUrl); socials = validateProfileSocials(body?.socials); }
       catch (error) { return json({ success:false, error:error.message || "Uno de los enlaces no es válido." }, 400); }
       const statusText = String(body?.status || "").trim().slice(0,80);
