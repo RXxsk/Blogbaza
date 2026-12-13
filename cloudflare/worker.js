@@ -930,7 +930,8 @@ async function handleDiscordAuth(request, env, path) {
     if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({ success:false, error:"Perfil no encontrado." }, 404);
     await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
     const row = await env.DB.prepare("SELECT p.discord_id,p.profile_username,p.avatar_url,p.banner_url,c.status_text,c.status_expires_at,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
-    if (!row || row.visibility === "private") return json({ success:false, error:"Este perfil no está disponible." }, 404);
+    if (!row) return json({ success:false, error:"Perfil no encontrado." }, 404);
+    if (row.visibility === "private") return json({ success:false, code:"PROFILE_PRIVATE", error:"Este perfil es privado." }, 403);
     const expired = row.status_expires_at && Date.parse(row.status_expires_at) <= Date.now();
     if (expired) await env.DB.prepare("UPDATE discord_profile_customizations SET status_text='',status_expires_at=NULL,status_duration='never' WHERE discord_id=?").bind(row.discord_id).run();
     let socials = {}; try { socials = JSON.parse(row.socials_json || "{}"); } catch {}
