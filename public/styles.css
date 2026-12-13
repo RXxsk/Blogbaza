@@ -1870,3 +1870,12 @@ body.site-menu-open { overflow: hidden !important; }
   .bb-profile-status-bubble{left:69px;max-width:calc(100vw - 135px);font-size:.67rem}
   .bb-profile-status-controls{grid-template-columns:1fr}
 }
+
+
+/* Activación y eliminación del perfil: estilos limitados al editor de perfil. */
+.bb-profile-editor-page #bbProfileEnable .bb-profile-save{margin:0 auto}
+.bb-profile-editor-page #bbProfileEnableStatus{margin-top:14px}
+.bb-profile-editor-page .bb-profile-delete-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+.bb-profile-editor-page .bb-profile-delete-row>span{color:var(--text-secondary);font-size:.72rem}
+.bb-profile-editor-page #bbProfileDelete{border-color:#a94444;color:#d66b6b}
+.bb-profile-editor-page #bbProfileDelete:hover:not(:disabled){border-color:#d66b6b;background:rgba(169,68,68,.08)}
