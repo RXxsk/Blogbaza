@@ -1636,7 +1636,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    if (path.startsWith("/api/auth/discord") || path === "/api/auth/profile" || path.startsWith("/api/profiles/")) {
+    if (path.startsWith("/api/auth/discord") || path.startsWith("/api/auth/profile") || path.startsWith("/api/profiles/")) {
       try {
         const authResponse = await handleDiscordAuth(request, env, path);
         if (authResponse) return authResponse;
