@@ -1459,6 +1459,29 @@ body.news-preview-open { overflow:hidden; }
 }
 
   </style>
+  <style>
+    /* Previsualizador Normal de Posts: aislado de los demás modales y secciones. */
+    #homeFeaturedPostPreviewModal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s ease}
+    #homeFeaturedPostPreviewModal.active{opacity:1;visibility:visible;pointer-events:auto}
+    #homeFeaturedPostPreviewModal .home-featured-post-modal-panel{position:relative;width:100%;max-width:800px;max-height:90vh;overflow-y:auto;border:1px solid var(--border-color,#333);border-radius:16px;background:var(--bg-surface,#1e1e1e);box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(20px);transition:transform .3s ease;display:flex;flex-direction:column}
+    #homeFeaturedPostPreviewModal.active .home-featured-post-modal-panel{transform:translateY(0)}
+    #homeFeaturedPostPreviewModal .home-featured-post-modal-close{position:sticky;top:16px;align-self:flex-end;margin:16px 16px -36px 0;z-index:2;width:36px;height:36px;border:1px solid var(--border-color,#444);border-radius:50%;background:rgba(0,0,0,.65);color:var(--text-primary,#fff);display:grid;place-items:center;cursor:pointer}
+    #homeFeaturedPostPreviewModal .home-featured-post-modal-close:hover{background:var(--primary-green,#107c10);color:#fff}
+    #homeFeaturedPostPreviewModal .home-featured-post-modal-body{padding:32px}
+    #homeFeaturedPostPreviewModal .modal-post-header-meta{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px 0 16px;font-size:.85rem;color:var(--text-secondary)}
+    #homeFeaturedPostPreviewModal .modal-post-title{font-size:1.8rem;font-weight:800;color:var(--text-primary);line-height:1.25;margin:0 0 20px;text-align:center}
+    #homeFeaturedPostPreviewModal .modal-post-author-box{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--border-color);margin-bottom:24px}
+    #homeFeaturedPostPreviewModal .modal-post-author-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--primary-green)}
+    #homeFeaturedPostPreviewModal .modal-post-author-details{display:flex;flex-direction:column;gap:2px}
+    #homeFeaturedPostPreviewModal .modal-post-featured-img{display:block;width:100%;max-height:380px;object-fit:cover;border-radius:12px;margin-bottom:24px;border:1px solid var(--border-color)}
+    #homeFeaturedPostPreviewModal .modal-post-content{font-size:1rem;color:var(--text-primary);line-height:1.8;word-break:break-word}
+    #homeFeaturedPostPreviewModal .modal-post-content p{margin-bottom:18px}
+    #homeFeaturedPostPreviewModal .modal-post-action-buttons{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
+    #homeFeaturedPostPreviewModal .modal-post-action-button{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;background:var(--primary-green);color:#07110a!important;font-weight:700;text-decoration:none!important;transition:transform .2s ease,filter .2s ease;overflow-wrap:anywhere}
+    #homeFeaturedPostPreviewModal .modal-post-action-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    @media(max-width:600px){#homeFeaturedPostPreviewModal{padding:12px}#homeFeaturedPostPreviewModal .home-featured-post-modal-body{padding:20px 16px}#homeFeaturedPostPreviewModal .modal-post-title{font-size:1.4rem}#homeFeaturedPostPreviewModal .modal-post-author-box{align-items:flex-start}}
+    @media(prefers-reduced-motion:reduce){#homeFeaturedPostPreviewModal,#homeFeaturedPostPreviewModal .home-featured-post-modal-panel{transition:none}}
+  </style>
 </head>
 <body class="home-page">
 
@@ -1595,6 +1618,14 @@ body.news-preview-open { overflow:hidden; }
     </div>
   </div>
 
+
+  <!-- Previsualizador Normal de Posts, exclusivo de Destacado en Inicio -->
+  <div id="homeFeaturedPostPreviewModal" class="home-featured-post-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="homeFeaturedPostTitle" onclick="closeHomeFeaturedPostPreviewOnOverlay(event)">
+    <div class="home-featured-post-modal-panel">
+      <button type="button" class="home-featured-post-modal-close" onclick="closeHomeFeaturedPostPreview()" aria-label="Cerrar vista previa"><i data-lucide="x"></i></button>
+      <div id="homeFeaturedPostModalBody" class="home-featured-post-modal-body"></div>
+    </div>
+  </div>
 
   <!-- Previsualizador Normal reutilizado para Últimas Noticias de Inicio -->
   <div id="newsPreviewModal" class="news-preview-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="newsPreviewTitle">
@@ -2206,8 +2237,7 @@ body.news-preview-open { overflow:hidden; }
                 '<h3 class="home-featured-entry-title">' + escapeHTML(title) + '</h3><p class="home-featured-entry-description">' + escapeHTML(summary || 'Contenido destacado de Blogbaza.') + '</p></div>';
               const open = () => {
                 if (type === 'post') {
-                  window.homeFeaturedButtons = Array.isArray(item.buttons) ? item.buttons : [];
-                  showPostModal(title, item.content || item.contenido || summary, cover, id);
+                  openHomeFeaturedPostPreview(item);
                 } else { openNewsModal(item, cover); }
               };
               card.addEventListener('click', open);
@@ -2535,18 +2565,57 @@ body.news-preview-open { overflow:hidden; }
       frame = requestAnimationFrame(animate);
     }
 
-    // Funciones de previsualización para el Modal
-    function showPostModal(title, content, cover, postId) {
-      const buttons = window.homeFeaturedButtons || [];
-      const html = `
-        ${cover ? `<img src="${cover}" style="width:100%; height:180px; object-fit:cover; border-radius:8px; margin-bottom:15px;">` : ''}
-        <h2 style="margin-top:0; color:#fff; font-size:1.3rem;">${title}</h2>
-        <div style="color: var(--text-secondary); font-size:0.95rem; line-height:1.6; max-height: 350px; overflow-y: auto;">
-          ${content}
+    function openHomeFeaturedPostPreview(post) {
+      if (!post || typeof post !== 'object') return;
+      const modal = document.getElementById('homeFeaturedPostPreviewModal');
+      const body = document.getElementById('homeFeaturedPostModalBody');
+      if (!modal || !body) return;
+      window.currentActivePost = post;
+      const title = post.titulo || post.title || 'Sin título';
+      const category = post.categoria || post.category || 'General';
+      const author = post.autor || post.author || 'El Tío Baza';
+      const avatar = post.authorAvatar || post.avatar || post.avatarUrl || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR5QBZS-JdOQ6BiXC_usrCPWQ04zwUEPCHS0oxcqKHcg&s=10';
+      const dateValue = post.fecha || post.date || post.createdAt || '';
+      const date = dateValue ? (typeof dateValue === 'number' ? new Date(dateValue < 1e12 ? dateValue * 1000 : dateValue) : new Date(dateValue)).toLocaleDateString('es-MX') : 'Reciente';
+      const image = post.coverUrl || post.cover || post.imagen || post.image || '';
+      const content = post.content || post.contenido || post.descripcion || post.subtitulo || '<p>No hay detalles adicionales disponibles para esta publicación.</p>';
+      const safeButtons = Array.isArray(post.buttons) ? post.buttons.filter(button => button && button.label && button.url && /^https?:\\/\\//i.test(button.url)) : [];
+      body.innerHTML = `
+        <div class="modal-post-header-meta"><span class="post-compact-badge">${escapeHTML(category)}</span><span class="post-compact-meta-item"><i data-lucide="calendar" style="width:14px;height:14px"></i> ${escapeHTML(date)}</span></div>
+        <h1 id="homeFeaturedPostTitle" class="modal-post-title">${escapeHTML(title)}</h1>
+        <div class="modal-post-author-box">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" class="modal-post-author-avatar"><div class="modal-post-author-details"><span class="post-compact-meta-author">${escapeHTML(author)}</span><span style="font-size:.8rem;color:var(--text-secondary)">Autor oficial</span></div></div>
+          <button type="button" onclick="shareHomeFeaturedPost()" style="color:#107C10;font-size:13px;font-weight:600;padding:8px 14px;border-radius:12px;background:rgba(16,124,16,.12);border:1px solid rgba(16,124,16,.25);cursor:pointer;flex-shrink:0">Compartir</button>
         </div>
-        ${renderHomeActionButtons(buttons)}
+        ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(title)}" class="modal-post-featured-img">` : ''}
+        <div class="modal-post-content">${content}</div>
+        ${safeButtons.length ? `<div class="modal-post-action-buttons">${safeButtons.map(button => `<a class="modal-post-action-button" href="${escapeHTML(button.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(button.label)}</a>`).join('')}</div>` : ''}
       `;
-      openUniversalModal(html);
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function shareHomeFeaturedPost() {
+      const post = window.currentActivePost || {};
+      const title = post.titulo || post.title || 'Publicación de Blogbaza';
+      const id = post._id || post.id || '';
+      const url = window.location.origin + '/posts.html' + (id ? '?id=' + encodeURIComponent(id) : '');
+      if (navigator.share) navigator.share({title,text:'Echa un vistazo a esta publicación: ' + title,url}).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => alert('Enlace de la publicación copiado.'));
+    }
+
+    function closeHomeFeaturedPostPreview() {
+      const modal = document.getElementById('homeFeaturedPostPreviewModal');
+      if (!modal) return;
+      modal.classList.remove('active');
+      modal.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+    }
+
+    function closeHomeFeaturedPostPreviewOnOverlay(event) {
+      if (event.target && event.target.id === 'homeFeaturedPostPreviewModal') closeHomeFeaturedPostPreview();
     }
 
     function showRepoModal(item) {
