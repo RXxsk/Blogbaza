@@ -1304,6 +1304,9 @@
         });
         if (window.lucide) lucide.createIcons();
         bindRepoInteractionButtons(modalBody);
+        if (new URLSearchParams(window.location.search).get('previewEmbed') === '1' && window.parent !== window) {
+          window.parent.postMessage({ type: 'blogbaza:repo-preview-ready' }, window.location.origin);
+        }
       });
       closeModalBtn.focus({ preventScroll: true });
     }
