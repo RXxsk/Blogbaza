@@ -1812,3 +1812,10 @@ body.site-menu-open { overflow: hidden !important; }
 .bb-profile-editor-page .bb-profile-editor-head{
   display:none!important;
 }
+
+
+/* Color negro exclusivo para la etiqueta Xbox Menber de la portada del perfil. */
+.bb-profile-editor-page .bb-profile-preview-cover-label{
+  color:#000!important;
+  text-shadow:none;
+}
