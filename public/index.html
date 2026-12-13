@@ -684,139 +684,31 @@
       padding: 20px;
     }
 
-    /* Destacado de Inicio: composición editorial aislada de las demás secciones. */
-    #homeDestacadoContainer .featured-diagonal-card {
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-      min-height: 340px;
-      border-radius: 20px;
-      border-color: rgba(91,211,128,.2);
-      background:
-        radial-gradient(ellipse at 100% 0%, rgba(31,125,66,.13), transparent 48%),
-        linear-gradient(145deg, #17231c 0%, #101813 100%);
-      box-shadow: 0 18px 42px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.035);
-      transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
-    }
-    #homeDestacadoContainer .featured-diagonal-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(91,211,128,.48);
-      box-shadow: 0 24px 50px rgba(0,0,0,.3), 0 0 0 1px rgba(91,211,128,.07);
-    }
-    #homeDestacadoContainer .diagonal-media-wrapper {
-      position: relative;
-      height: auto;
-      min-height: 340px;
-      background: #0b120e;
-    }
-    #homeDestacadoContainer .diagonal-media-wrapper::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent 55%, rgba(13,20,16,.42) 100%), linear-gradient(0deg, rgba(5,10,7,.22), transparent 48%);
-      pointer-events: none;
-    }
-    #homeDestacadoContainer .diagonal-media-wrapper img {
-      display: block;
-      mask-image: none;
-      -webkit-mask-image: none;
-      transition: transform .55s ease;
-    }
-    #homeDestacadoContainer .featured-diagonal-card:hover .diagonal-media-wrapper img {
-      transform: scale(1.035);
-    }
-    #homeDestacadoContainer .diagonal-content {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      gap: 15px;
-      padding: clamp(24px, 3.2vw, 42px);
-      min-width: 0;
-    }
-    #homeDestacadoContainer .diagonal-content > div:first-child {
-      gap: 12px;
-      width: 100%;
-    }
-    #homeDestacadoContainer .diagonal-content .tag {
-      display: inline-flex;
-      align-items: center;
-      min-height: 30px;
-      padding: 6px 12px !important;
-      border: 1px solid rgba(91,211,128,.28);
-      border-radius: 999px !important;
-      background: rgba(35,145,75,.14) !important;
-      color: #8be5a5 !important;
-      letter-spacing: .055em;
-      text-transform: uppercase;
-    }
-    #homeDestacadoContainer .share-btn-home {
-      min-height: 34px;
-      padding: 7px 11px !important;
-      color: #b8e9c5 !important;
-      background: rgba(255,255,255,.045) !important;
-      border: 1px solid rgba(255,255,255,.12) !important;
-      border-radius: 10px !important;
-      transition: background .2s ease, border-color .2s ease;
-    }
-    #homeDestacadoContainer .share-btn-home:hover {
-      background: rgba(35,145,75,.16) !important;
-      border-color: rgba(91,211,128,.38) !important;
-    }
-    #homeDestacadoContainer .share-btn-home svg {
-      stroke: currentColor !important;
-    }
-    #homeDestacadoContainer .diagonal-content .home-featured-title {
-      margin: 2px 0 0 !important;
-      max-width: 620px;
-      color: #f4fbf6 !important;
-      font-size: clamp(1.55rem, 2.7vw, 2.25rem) !important;
-      line-height: 1.13;
-      letter-spacing: -.035em;
-      font-weight: 820;
-      text-wrap: balance;
-    }
-    #homeDestacadoContainer .diagonal-content .home-featured-description {
-      margin: 0 !important;
-      max-width: 580px;
-      color: rgba(224,238,228,.72) !important;
-      font-size: clamp(.92rem, 1.25vw, 1.02rem) !important;
-      line-height: 1.75 !important;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 4;
-      overflow: hidden;
-    }
-    @media (max-width: 700px) {
-      #homeDestacadoContainer .featured-diagonal-card {
-        grid-template-columns: minmax(0, 1fr);
-        min-height: 0;
-      }
-      #homeDestacadoContainer .diagonal-media-wrapper {
-        min-height: 0;
-        height: clamp(210px, 58vw, 300px);
-      }
-      #homeDestacadoContainer .diagonal-media-wrapper::after {
-        background: linear-gradient(0deg, rgba(13,20,16,.28), transparent 55%);
-      }
-      #homeDestacadoContainer .diagonal-content {
-        gap: 13px;
-        padding: 22px;
-      }
-      #homeDestacadoContainer .diagonal-content .home-featured-title {
-        font-size: clamp(1.4rem, 6vw, 1.85rem) !important;
-      }
-      #homeDestacadoContainer .diagonal-content .home-featured-description {
-        -webkit-line-clamp: 5;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #homeDestacadoContainer .featured-diagonal-card,
-      #homeDestacadoContainer .diagonal-media-wrapper img,
-      #homeDestacadoContainer .share-btn-home {
-        transition: none;
-      }
-    }
-
+    /* Destacado: tarjetas compactas y animación aislada. */
+    #homeDestacadoContainer .home-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    #homeDestacadoContainer .home-featured-entry{display:grid;grid-template-columns:minmax(112px,38%) minmax(0,1fr);min-height:150px;overflow:hidden;border:1px solid rgba(91,211,128,.18);border-radius:15px;background:linear-gradient(145deg,#19271e,#0f1712);box-shadow:0 9px 24px rgba(0,0,0,.18);cursor:pointer;animation:homeFeaturedRise .55s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--featured-delay,0ms);transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+    #homeDestacadoContainer .home-featured-entry:hover{transform:translateY(-4px);border-color:rgba(91,211,128,.48);box-shadow:0 15px 30px rgba(0,0,0,.28)}
+    #homeDestacadoContainer .home-featured-entry-media{min-height:150px;overflow:hidden;background:#0b120e}
+    #homeDestacadoContainer .home-featured-entry-media img{display:block;width:100%;height:100%;min-height:150px;object-fit:cover;transition:transform .55s ease,filter .35s ease}
+    #homeDestacadoContainer .home-featured-entry:hover .home-featured-entry-media img{transform:scale(1.07);filter:saturate(1.12)}
+    #homeDestacadoContainer .home-featured-entry-content{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding:14px;gap:7px}
+    #homeDestacadoContainer .home-featured-entry-tag{padding:4px 9px;border:1px solid rgba(91,211,128,.22);border-radius:999px;background:rgba(35,145,75,.12);color:#8be5a5;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    #homeDestacadoContainer .home-featured-entry-title{margin:0;color:#f3faf5;font-size:1.05rem;line-height:1.28;font-weight:780;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+    #homeDestacadoContainer .home-featured-entry-description{margin:0;color:rgba(224,238,228,.68);font-size:.78rem;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+    #homeDestacadoContainer .home-featured-empty{grid-column:1/-1;padding:16px;border:1px dashed rgba(91,211,128,.2);border-radius:13px;color:var(--text-secondary);font-size:.87rem}
+    #homePopularReposContainer{margin-top:20px}
+    #homePopularReposContainer .home-popular-heading{display:flex;align-items:center;gap:9px;margin:0 0 11px;color:var(--text-primary);font-size:1rem;font-weight:800}
+    #homePopularReposContainer .home-popular-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+    #homePopularReposContainer .home-popular-repo{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid rgba(255,255,255,.075);border-radius:13px;background:rgba(255,255,255,.025);cursor:pointer;animation:homeFeaturedRise .5s ease both;animation-delay:var(--featured-delay,0ms);transition:transform .22s ease,border-color .22s ease}
+    #homePopularReposContainer .home-popular-repo:hover{transform:translateY(-3px);border-color:rgba(91,211,128,.38)}
+    #homePopularReposContainer .home-popular-repo img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:10px;background:#111a14}
+    #homePopularReposContainer .home-popular-repo-info{min-width:0}
+    #homePopularReposContainer .home-popular-repo strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#edf7ef;font-size:.82rem}
+    #homePopularReposContainer .home-popular-repo span{display:block;margin-top:4px;color:rgba(224,238,228,.58);font-size:.7rem}
+    @keyframes homeFeaturedRise{from{opacity:0;transform:translateY(13px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:760px){#homeDestacadoContainer .home-featured-grid{grid-template-columns:1fr;gap:10px}#homeDestacadoContainer .home-featured-entry{min-height:128px;grid-template-columns:108px minmax(0,1fr)}#homeDestacadoContainer .home-featured-entry-media,#homeDestacadoContainer .home-featured-entry-media img{min-height:128px}#homeDestacadoContainer .home-featured-entry-content{padding:10px;gap:6px}#homeDestacadoContainer .home-featured-entry-description{font-size:.73rem}#homePopularReposContainer .home-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:390px){#homePopularReposContainer .home-popular-grid{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){#homeDestacadoContainer .home-featured-entry,#homeDestacadoContainer .home-featured-entry-media img,#homePopularReposContainer .home-popular-repo{animation:none;transition:none}}
     /* Fuentes Recomendadas - Scroll horizontal fluido tipo app */
     .sources-scroll-container {
       display: flex;
@@ -1658,6 +1550,7 @@ body.news-preview-open { overflow:hidden; }
       <div id="homeDestacadoContainer">
         <p style="color: var(--text-secondary);">Cargando post destacado...</p>
       </div>
+      <div id="homePopularReposContainer" aria-live="polite"></div>
     </section>
 
     <!-- SECCIÓN FUENTES RECOMENDADAS (REPOSITORIOS CON SCROLL HORIZONTAL TIPO APP) -->
@@ -1726,6 +1619,7 @@ body.news-preview-open { overflow:hidden; }
 
     // Variable global segura para almacenar las noticias cargadas
     let globalNoticiasList = [];
+    let globalHomeFeaturedNews = [];
     let homeNewsRotationTimer = null;
     let homeNewsRotationIndex = 0;
 
@@ -2257,6 +2151,7 @@ body.news-preview-open { overflow:hidden; }
             
             // Guardamos en la variable global de forma segura
             globalNoticiasList = noticiasList;
+            globalHomeFeaturedNews = noticiasList.filter(item => item && item.destacado === true);
             if (homeNewsRotationTimer) {
               clearInterval(homeNewsRotationTimer);
               homeNewsRotationTimer = null;
