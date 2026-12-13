@@ -2192,7 +2192,7 @@ body.news-preview-open { overflow:hidden; }
               const title = String(item.titulo || item.title || 'Contenido destacado');
               const rawSummary = item.subtitulo || item.descripcion || item.excerpt || 'Contenido destacado de Blogbaza.';
               const parser = new DOMParser();
-              const summary = (parser.parseFromString(String(rawSummary), 'text/html').body.textContent || '').replace(/\\s+/g, ' ').trim();
+              const summary = (parser.parseFromString(String(rawSummary), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
               const cover = String(item.coverUrl || item.banner || item.image || item.imagen || 'blogpre.jpg');
               const id = String(item._id || item.id || '');
               const card = document.createElement('article');
