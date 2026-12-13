@@ -901,12 +901,13 @@ async function handleDiscordAuth(request, env, path) {
     let profile = null;
     if (env.DB) {
       await ensureDiscordProfilesTable(env.DB);
-      const row = await env.DB.prepare("SELECT profile_username, avatar_url, banner_url FROM discord_profiles WHERE discord_id = ?")
+      await ensureProfileCustomizationTable(env.DB);
+      const row = await env.DB.prepare("SELECT p.profile_username,p.avatar_url,p.banner_url,c.avatar_adult,c.banner_adult FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE p.discord_id = ?")
         .bind(String(session.sub)).first();
       profile = {
         username: row?.profile_username || session.username,
-        avatarUrl: row?.avatar_url || "",
-        bannerUrl: row?.banner_url || ""
+        avatarUrl: Number(row?.avatar_adult) ? "" : (row?.avatar_url || ""),
+        bannerUrl: Number(row?.banner_adult) ? "" : (row?.banner_url || "")
       };
     }
     return json({ success: true, authenticated: true, user: {
