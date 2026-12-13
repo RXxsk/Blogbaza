@@ -1764,3 +1764,45 @@ body.site-menu-open { overflow: hidden !important; }
     gap:0;
   }
 }
+
+
+/* Ajuste aislado de la identidad en la tarjeta de vista previa del perfil. */
+.bb-profile-editor-page .bb-profile-preview-identity{
+  margin-top:0;
+  padding:16px 17px 12px;
+  align-items:center;
+  gap:13px;
+}
+.bb-profile-editor-page .bb-profile-preview-avatar{
+  margin-top:-48px;
+  position:relative;
+  z-index:1;
+}
+.bb-profile-editor-page .bb-profile-preview-heading{
+  min-width:0;
+  flex:1 1 auto;
+  padding:0;
+  overflow-wrap:anywhere;
+}
+.bb-profile-editor-page .bb-profile-preview-heading h3,
+.bb-profile-editor-page .bb-profile-preview-heading p{
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.bb-profile-editor-page .bb-profile-preview-heading .bb-profile-preview-status:empty{
+  display:none;
+}
+@media(max-width:560px){
+  .bb-profile-editor-page .bb-profile-preview-identity{
+    padding:15px 13px 11px;
+    gap:10px;
+  }
+  .bb-profile-editor-page .bb-profile-preview-avatar{
+    margin-top:-43px;
+    width:66px;
+    height:66px;
+    flex-basis:66px;
+  }
+  .bb-profile-editor-page .bb-profile-preview-heading h3{font-size:1rem}
+}
