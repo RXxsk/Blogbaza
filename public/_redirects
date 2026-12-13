@@ -1,2 +1,2 @@
-# Perfiles públicos: sirve la vista dedicada sin cambiar la URL /profile/usuario.
-/profile/* /u.html 200
+# Perfiles públicos: sirve la vista dedicada mediante URL limpia, conservando /profile/usuario.
+/profile/* /u 200
