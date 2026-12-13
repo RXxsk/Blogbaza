@@ -1343,3 +1343,52 @@ body.site-menu-open { overflow: hidden !important; }
 :root[data-theme="light"] .site-menu-footer span {
   color: #a2afbf;
 }
+
+
+/* Blogbaza: estilos aislados de la nueva página de perfil. */
+.bb-profile-page { width:min(100% - 32px, 980px); margin:34px auto 70px; color:var(--text-primary); }
+.bb-profile-card { overflow:hidden; border:1px solid var(--border-color); border-radius:22px; background:var(--bg-surface); box-shadow:0 18px 48px rgba(0,0,0,.12); }
+.bb-profile-banner { position:relative; height:clamp(170px, 28vw, 290px); overflow:hidden; background:linear-gradient(125deg,#172b45,#315f91 55%,#6686aa); }
+.bb-profile-banner img { width:100%; height:100%; display:block; object-fit:cover; }
+.bb-profile-banner img[hidden] { display:none; }
+.bb-profile-identity { position:relative; display:flex; align-items:flex-end; gap:20px; padding:0 30px 25px; margin-top:-52px; }
+.bb-profile-avatar { flex:0 0 112px; width:112px; height:112px; overflow:hidden; border:5px solid var(--bg-surface); border-radius:50%; background:var(--bg-card); box-shadow:0 6px 20px rgba(0,0,0,.18); }
+.bb-profile-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+.bb-profile-avatar-fallback { display:grid; width:100%; height:100%; place-items:center; color:var(--text-secondary); }
+.bb-profile-avatar-fallback svg { width:42px; height:42px; }
+.bb-profile-heading { min-width:0; flex:1; padding-bottom:5px; }
+.bb-profile-heading h1 { overflow-wrap:anywhere; color:var(--text-primary); font-size:clamp(1.35rem,3vw,1.9rem); line-height:1.2; }
+.bb-profile-heading p { color:var(--text-secondary); font-size:.94rem; margin-top:5px; }
+.bb-profile-content { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,.78fr); gap:22px; padding:0 30px 30px; }
+.bb-profile-panel { min-width:0; padding:22px; border:1px solid var(--border-color); border-radius:16px; background:var(--bg-main); }
+.bb-profile-panel h2 { margin:0 0 7px; color:var(--text-primary); font-size:1.08rem; }
+.bb-profile-panel > p { margin:0 0 18px; color:var(--text-secondary); font-size:.87rem; }
+.bb-profile-field { display:grid; gap:7px; margin-top:15px; }
+.bb-profile-field label { color:var(--text-primary); font-size:.86rem; font-weight:700; }
+.bb-profile-field input { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; outline:none; background:var(--bg-surface); color:var(--text-primary); font:inherit; font-size:.9rem; }
+.bb-profile-field input:focus { border-color:#4c80b9; box-shadow:0 0 0 3px rgba(76,128,185,.15); }
+.bb-profile-hint { color:var(--text-secondary); font-size:.76rem; line-height:1.45; }
+.bb-profile-save { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:46px; margin-top:20px; padding:0 19px; border:0; border-radius:11px; background:#315f91; color:#fff; font:inherit; font-weight:750; cursor:pointer; transition:background .18s ease,transform .18s ease; }
+.bb-profile-save:hover { background:#234b7c; transform:translateY(-1px); }
+.bb-profile-save:disabled { opacity:.6; cursor:wait; transform:none; }
+.bb-profile-status { min-height:22px; margin-top:12px; color:var(--text-secondary); font-size:.84rem; }
+.bb-profile-status[data-state="error"] { color:#dc5555; }
+.bb-profile-status[data-state="success"] { color:#238653; }
+.bb-profile-login { max-width:560px; margin:70px auto; padding:34px; border:1px solid var(--border-color); border-radius:20px; background:var(--bg-surface); text-align:center; }
+.bb-profile-login svg { width:38px; height:38px; color:#527eac; margin-bottom:12px; }
+.bb-profile-login h1 { color:var(--text-primary); margin-bottom:8px; }
+.bb-profile-login p { color:var(--text-secondary); margin-bottom:20px; }
+.bb-profile-login a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px; border-radius:10px; background:#315f91; color:#fff; text-decoration:none; font-weight:700; }
+@media(max-width:700px) {
+ .bb-profile-page { width:min(100% - 20px, 980px); margin:20px auto 48px; }
+ .bb-profile-content { grid-template-columns:1fr; padding:0 16px 18px; gap:14px; }
+ .bb-profile-identity { gap:13px; padding:0 16px 20px; margin-top:-42px; }
+ .bb-profile-avatar { flex-basis:86px; width:86px; height:86px; border-width:4px; }
+ .bb-profile-panel { padding:17px; }
+}
+@media(max-width:420px) {
+ .bb-profile-banner { height:150px; }
+ .bb-profile-identity { align-items:center; flex-direction:column; text-align:center; margin-top:-46px; }
+ .bb-profile-heading { width:100%; padding:0; }
+ .bb-profile-heading h1 { font-size:1.35rem; }
+}
