@@ -1392,3 +1392,17 @@ body.site-menu-open { overflow: hidden !important; }
  .bb-profile-heading { width:100%; padding:0; }
  .bb-profile-heading h1 { font-size:1.35rem; }
 }
+
+/* Blogbaza: extensiones aisladas del editor y la vista pública de perfiles. */
+.bb-profile-panel h2{display:flex;align-items:center;gap:8px}.bb-profile-panel h2 svg{width:19px;height:19px;color:#527eac}
+.bb-profile-field textarea,.bb-profile-field select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.9rem;resize:vertical}
+.bb-profile-inline{padding:12px;border:1px solid var(--border-color);border-radius:11px}.bb-profile-inline label{display:flex;align-items:center;gap:8px}.bb-profile-inline input{width:auto;min-height:0}
+.bb-profile-colors,.bb-profile-draw-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bb-profile-colors input[type=color],.bb-profile-draw-tools input[type=color]{width:48px;height:38px;padding:3px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-surface)}
+.bb-profile-draw-tools input[type=range]{flex:1;min-width:90px}.bb-profile-draw-tools button{padding:8px 12px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);cursor:pointer}
+#bbProfileDrawCanvas{display:block;width:100%;height:auto;aspect-ratio:24/7;margin-top:10px;border:1px dashed var(--border-color);border-radius:10px;background:linear-gradient(120deg,#172b45,#315f91 55%,#6686aa);touch-action:none;cursor:crosshair}
+#bbProfileBannerCanvas,#bbPublicDrawing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bb-profile-preview-status{min-height:1.3em;color:var(--primary-green)!important;font-weight:700}.bb-profile-preview-bio{color:var(--text-secondary);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.bb-profile-field>input[type=url]{margin-top:4px}.bb-public-body{padding:0 30px 30px}.bb-public-socials{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.bb-public-socials a{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-main);color:var(--text-primary);text-decoration:none;font-size:.85rem;font-weight:700}
+.bb-public-socials a:hover{border-color:var(--primary-green);color:var(--primary-green)}.bb-public-page .bb-profile-card{max-width:900px;margin:auto}
+@media(max-width:700px){.bb-public-body{padding:0 16px 22px}}
