@@ -1819,3 +1819,30 @@ body.site-menu-open { overflow: hidden !important; }
   color:#000!important;
   text-shadow:none;
 }
+
+
+/* Integración Xbox limitada a las tarjetas de perfil de Blogbaza. */
+.bb-public-xbox{
+  margin:0 18px 18px;
+  padding:17px;
+  border:1px solid var(--border-color);
+  border-radius:13px;
+  background:var(--bg-main);
+}
+.bb-public-xbox-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bb-public-xbox-heading h2{margin:3px 0;color:var(--text-primary);font-size:1.12rem;font-weight:800}
+.bb-public-xbox-heading p{margin:3px 0 0;color:var(--text-secondary);font-size:.78rem}
+.bb-public-xbox-score{display:grid;justify-items:end;gap:2px}
+.bb-public-xbox-score strong{color:var(--text-primary);font-size:1.45rem;font-weight:850;font-variant-numeric:tabular-nums}
+.bb-public-xbox-score span{color:var(--text-secondary);font-size:.56rem;font-weight:850;letter-spacing:.1em}
+.bb-public-xbox-badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+.bb-public-xbox-badge{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface)}
+.bb-public-xbox-badge img{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:7px}
+.bb-public-xbox-badge>div{min-width:0}
+.bb-public-xbox-badge strong{display:block;color:var(--text-primary);font-size:.72rem;line-height:1.35;overflow-wrap:anywhere}
+.bb-public-xbox-badge p{margin:4px 0 0;color:var(--text-secondary);font-size:.63rem;line-height:1.4;overflow-wrap:anywhere}
+.bb-public-xbox-message{margin:12px 0 0;color:var(--text-secondary);font-size:.7rem;line-height:1.5}
+@media(max-width:560px){
+ .bb-public-xbox{margin:0 10px 12px;padding:13px}
+ .bb-public-xbox-badges{grid-template-columns:minmax(0,1fr)}
+}
