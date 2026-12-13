@@ -26,6 +26,25 @@ async function readJson(url) {
   return response.json();
 }
 
+function hasUsableRepositoryImage(item) {
+  return [
+    item?.imageUrl,
+    item?.bannerUrl,
+    item?.coverUrl,
+    item?.logoUrl,
+    item?.avatar
+  ].some((value) => Boolean(usableImage(value)));
+}
+
+function mergeRepositoryImageData(item, fallbackItem) {
+  const merged = { ...fallbackItem, ...item };
+  for (const field of ["imageUrl", "bannerUrl", "coverUrl", "logoUrl", "avatar"]) {
+    merged[field] = usableImage(item?.[field]) || usableImage(fallbackItem?.[field]) ||
+      item?.[field] || fallbackItem?.[field] || "";
+  }
+  return merged;
+}
+
 async function findRepository(id) {
   const sources = [
     { primary: API_BASE + "/api/repos", fallback: REPO_FALLBACK },
@@ -44,7 +63,17 @@ async function findRepository(id) {
       }
     }
     const match = items.find((item) => String(item?._id ?? item?.id ?? "") === id);
-    if (match) return match;
+    if (!match) continue;
+    if (hasUsableRepositoryImage(match)) return match;
+
+    // Si la API dinámica no incluye una imagen, recupera únicamente los campos
+    // visuales del catálogo estático, sin reemplazar los datos actuales del elemento.
+    try {
+      const fallbackItems = getItems(await readJson(source.fallback));
+      const fallbackMatch = fallbackItems.find((item) => String(item?._id ?? item?.id ?? "") === id);
+      if (fallbackMatch) return mergeRepositoryImageData(match, fallbackMatch);
+    } catch {}
+    return match;
   }
   return null;
 }
