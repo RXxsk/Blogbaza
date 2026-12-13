@@ -12,22 +12,6 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  strokes.forEach(line=>{if(!line.points||!line.points.length)return;ctx.beginPath();ctx.strokeStyle=line.color;ctx.lineWidth=line.width;ctx.lineCap='round';ctx.lineJoin='round';line.points.forEach((pt,i)=>{const x=pt.x*canvas.width,y=pt.y*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});
  const labels={youtube:'YouTube',discord:'Discord',github:'GitHub',instagram:'Instagram',x:'X',tiktok:'TikTok',twitch:'Twitch',facebook:'Facebook'};
  Object.entries(p.socials||{}).forEach(([key,url])=>{if(!url||!labels[key])return;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=labels[key];$('bbPublicSocials').appendChild(a);});
- if(p.xbox&&p.xbox.gamertag){
-  const xboxRoot=$('bbPublicXbox');xboxRoot.hidden=false;
-  $('bbPublicXboxGamertag').textContent=p.xbox.gamertag;
-  $('bbPublicXboxGamerscore').textContent=Number.isFinite(Number(p.xbox.gamerscore))?Number(p.xbox.gamerscore).toLocaleString('es-MX'):'—';
-  const badges=$('bbPublicXboxBadges'),message=$('bbPublicXboxMessage');
-  const progress=p.xbox.achievementProgress||{};
-  $('bbPublicXboxPercentage').textContent=Number.isFinite(Number(progress.percentage))?Math.max(0,Math.min(100,Number(progress.percentage)))+'%':'—';
-  const achievements=Array.isArray(p.xbox.achievements)?p.xbox.achievements:[];
-  achievements.filter(item=>item.icon).forEach(item=>{
-   const badge=document.createElement('span');badge.className='bb-public-xbox-badge-icon';
-   const img=document.createElement('img');img.src=item.icon;img.alt=item.name||'Xbox Achievement';img.title=(item.name||'Xbox Achievement')+(item.description?' — '+item.description:'');img.loading='lazy';img.referrerPolicy='no-referrer';
-   img.onerror=()=>badge.remove();badge.appendChild(img);badges.appendChild(badge);
-  });
-  if(!achievements.some(item=>item.icon)){message.hidden=false;message.textContent=p.xbox.configured===false?'La conexión de Xbox todavía no está configurada.':'No hay insignias públicas disponibles para mostrar.';}
-  if(p.xbox.error){message.hidden=false;message.textContent='No se pudieron actualizar los datos de Xbox en este momento.';}
- }
  $('bbPublicCard').hidden=false;if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons();
 }).catch(e=>{$('bbPublicErrorText').textContent=e.message;$('bbPublicError').hidden=false;if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons();});
 })();
