@@ -2575,10 +2575,17 @@ body.news-preview-open { overflow:hidden; }
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
       overlay.setAttribute('aria-label', 'Vista previa del repositorio');
-      Object.assign(overlay.style, { position:'fixed', inset:'0', zIndex:'10050', width:'100%', height:'100%', background:'transparent', overflow:'hidden', opacity:'0', visibility:'hidden', transition:'opacity 180ms ease' });
+      Object.assign(overlay.style, { position:'fixed', inset:'0', zIndex:'10050', width:'100%', height:'100%', background:'#080b10', overflow:'hidden' });
+      overlay.innerHTML = '<div class="home-repo-preview-loading" role="status" aria-label="Cargando previsualizador"><span></span><p>Preparando repositorio...</p></div>';
+      const loadingStyle = document.createElement('style');
+      loadingStyle.textContent = '#homeRepoPreviewFrame .home-repo-preview-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#d7e0ea;font:500 14px system-ui,sans-serif;background:#080b10;z-index:1}#homeRepoPreviewFrame .home-repo-preview-loading span{width:34px;height:34px;border:3px solid rgba(255,255,255,.16);border-top-color:#d7e0ea;border-radius:50%;animation:homeRepoPreviewSpin .8s linear infinite}@keyframes homeRepoPreviewSpin{to{transform:rotate(360deg)}}'; 
+      overlay.appendChild(loadingStyle);
       const frame = document.createElement('iframe');
       frame.title = 'Previsualizador de Repositorios';
-      frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity 180ms ease;';
+      frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity 180ms ease;position:relative;z-index:2;';
+      frame.addEventListener('load', () => {
+        frame.contentWindow.postMessage({ type:'blogbaza:repo-preview-open', item }, window.location.origin);
+      });
       frame.referrerPolicy = 'same-origin';
       const params = new URLSearchParams({ previewEmbed:'1' });
       if (repoId) params.set('id', repoId);
@@ -2594,11 +2601,9 @@ body.news-preview-open { overflow:hidden; }
           const activeFrame = activeOverlay && activeOverlay.querySelector('iframe');
           if (!activeFrame || event.source !== activeFrame.contentWindow) return;
           if (event.data.type === 'blogbaza:repo-preview-ready') {
-            activeOverlay.style.visibility = 'visible';
-            requestAnimationFrame(() => {
-              activeOverlay.style.opacity = '1';
-              activeFrame.style.opacity = '1';
-            });
+            const loader = activeOverlay.querySelector('.home-repo-preview-loading');
+            if (loader) loader.remove();
+            activeFrame.style.opacity = '1';
           } else if (event.data.type === 'blogbaza:repo-preview-close') {
             activeOverlay.remove();
           }
