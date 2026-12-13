@@ -866,7 +866,7 @@
     .home-welcome-backdrop {
       position:relative; isolation:isolate; overflow:hidden;
       width:100%; min-height:clamp(320px, 42vw, 470px);
-      display:flex; align-items:center; padding:clamp(48px,8vw,88px) 20px 76px;
+      display:flex; align-items:center; padding:clamp(48px,8vw,88px) 20px 42px;
       background: transparent;
       border-top:1px solid rgba(255,255,255,.045);
       box-shadow:inset 0 18px 36px rgba(0,0,0,.16);
@@ -937,7 +937,14 @@
       font-size:clamp(.96rem,2vw,1.08rem); line-height:1.7;
       text-shadow:0 2px 12px rgba(0,0,0,.42);
     }
-    .home-welcome-copy .home-featured-actions { margin-top:62px; }
+    .home-welcome-copy .home-featured-actions {
+      margin-top:clamp(82px,9vw,104px);
+      animation:welcomeActionsRise .85s cubic-bezier(.2,.75,.25,1) 1.65s both;
+    }
+    @keyframes welcomeActionsRise {
+      from { opacity:0; transform:translateY(38px); }
+      to { opacity:1; transform:translateY(0); }
+    }
     .home-welcome-copy .home-primary-cta {
       display:inline-flex;
       align-items:center;
@@ -964,6 +971,9 @@
     .home-welcome-copy .home-primary-cta:active { transform:translateY(0); }
     @media (prefers-reduced-motion: reduce) {
       .home-welcome-copy .home-primary-cta { transition:none; }
+      .home-welcome-copy .home-featured-actions {
+        animation:none; opacity:1; transform:none;
+      }
       .home-welcome-copy .welcome-battery,
       .home-welcome-copy .welcome-battery-fill,
       .home-welcome-copy .welcome-tag-text {
