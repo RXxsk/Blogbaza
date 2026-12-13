@@ -41,14 +41,16 @@
             <span class="bb-profile-section-icon"><i data-lucide="user-round"></i></span>
             <div><h2>Identidad</h2><p>Define cómo te reconoce la comunidad.</p></div>
           </div>
-          <div class="bb-profile-field">
-            <label for="bbProfileUsername">Nombre de usuario</label>
-            <input id="bbProfileUsername" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username" required>
-            <span class="bb-profile-hint">De 3 a 32 caracteres. Puedes usar letras, números, puntos, guiones y guiones bajos.</span>
-          </div>
-          <div class="bb-profile-field">
-            <label for="bbProfileStatusInput">Mensaje de estado</label>
-            <input id="bbProfileStatusInput" maxlength="80" placeholder="¿Qué estás haciendo?">
+          <div class="bb-profile-identity-pair">
+            <div class="bb-profile-field">
+              <label for="bbProfileUsername">Nombre de usuario</label>
+              <input id="bbProfileUsername" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username" required>
+              <span class="bb-profile-hint">De 3 a 32 caracteres. Puedes usar letras, números, puntos, guiones y guiones bajos.</span>
+            </div>
+            <div class="bb-profile-field">
+              <label for="bbProfileStatusInput">Mensaje de estado</label>
+              <input id="bbProfileStatusInput" maxlength="80" placeholder="¿Qué estás haciendo?">
+            </div>
           </div>
           <div class="bb-profile-field">
             <label for="bbProfileBio">Biografía</label>
@@ -151,7 +153,7 @@
             <div class="bb-profile-preview-banner" id="bbProfileBanner">
               <img id="bbProfileBannerImage" alt="Portada del perfil" hidden>
               <canvas id="bbProfileBannerCanvas"></canvas>
-              <span class="bb-profile-preview-cover-label">BLOGBAZA MEMBER</span>
+              <span class="bb-profile-preview-cover-label">Xbox Menber</span>
             </div>
             <div class="bb-profile-preview-identity">
               <div class="bb-profile-preview-avatar"><img id="bbProfileAvatarImage" alt="Avatar" hidden><span id="bbProfileAvatarFallback"><i data-lucide="user-round"></i></span></div>
