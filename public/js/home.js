@@ -812,49 +812,130 @@
           if (reposContainer) reposContainer.innerHTML = '<p style="color: var(--text-secondary); padding: 10px;">No se pudieron cargar las fuentes. Inténtalo de nuevo más tarde.</p>';
         }
 
-        // 4. Cargar Videos para el Carrusel
+        // 4. Videos Destacados: reutiliza el endpoint de YouTube de la sección Videos.
         try {
-          const resVideos = await window.BlogbazaDataLoader.getContent('videos');
-          if (resVideos && Array.isArray(resVideos.items)) {
-            const videos = resVideos.items;
-            const videoContainer = document.getElementById('homeVideoCarousel');
+          await loadHomeYouTubeRecommendations();
+        } catch (youtubeError) {
+          console.error('No se pudieron cargar las recomendaciones recientes de YouTube:', youtubeError);
+          const videoContainer = document.getElementById('homeVideoCarousel');
+          if (videoContainer) videoContainer.innerHTML = '<p class="home-youtube-state">No se pudieron cargar los videos recientes. Inténtalo más tarde.</p>';
+        }
 
-            if (videos && videos.length > 0 && videoContainer) {
-              videoContainer.innerHTML = videos.map((vid, idx) => {
-                const ytId = vid.youtubeId || vid.id || '';
-                const title = vid.titulo || vid.title || 'Video de YouTube';
-                const desc = vid.descripcion || vid.desc || vid.excerpt || 'Video exclusivo del canal.';
-                const thumbUrl = vid.thumbnail || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : 'blogpre.jpg');
-                const ytLink = vid.youtubeUrl || vid.url || (ytId ? `https://www.youtube.com/watch?v=${ytId}` : '#');
-
-                return `
-                  <div class="video-carousel-slide ${idx === 0 ? 'active' : ''}" data-index="${idx}">
-                    <img src="${escapeHTML(thumbUrl)}" alt="${escapeHTML(title)}" class="video-carousel-thumb" loading="lazy" onerror="this.onerror=null;this.classList.add('is-broken');this.removeAttribute('src');">
-                    <div style="flex: 1;">
-                      <span style="font-size: 0.75rem; color: var(--primary-green); font-weight: 700;"><i data-lucide="youtube"></i> YouTube Video</span>
-                      <h3 style="margin: 6px 0; font-size: 1.1rem; color: #fff;">${title}</h3>
-                      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.4;">${desc}</p>
-                      <a href="${ytLink}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: #ef4444; color: #fff; padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: bold;">
-                        <i data-lucide="play"></i> Ver en YouTube
-                      </a>
-                    </div>
-                  </div>
-                `;
-              }).join('');
-
-              // Iniciar intervalo del carrusel cada 5 segundos
-              initVideoCarousel();
-            } else if (videoContainer) {
-              videoContainer.innerHTML = '<p style="color: var(--text-secondary); padding: 20px; text-align: center;">No hay videos disponibles.</p>';
-            }
-          }
-        } catch (err) {
-          console.error('Error al cargar videos para el carrusel:', err);
         }
 
       } catch (err) {
         console.error('Error general cargando elementos dinámicos en el Index:', err);
       }
+    }
+
+    // Recomendaciones de YouTube: comparte la misma API que public/js/videos.js.
+    function parseHomeYouTubePublishedDate(video) {
+      const raw = String(
+        video.publishedAt || video.published_at || video.fecha || video.date ||
+        video.published || video.publishedText || video.timeText || ''
+      ).trim();
+      if (!raw) return 0;
+
+      const relative = raw.match(/(?:hace\\s+)?(\\d+|un|una|one|a)\\s+(segundos?|seconds?|minutos?|minutes?|horas?|hours?|d[ií]as?|days?|semanas?|weeks?|meses?|months?)(?:\\s+ago)?/i);
+      if (relative) {
+        const amountText = relative[1].toLowerCase();
+        const amount = /^\\d+$/.test(amountText) ? Number(amountText) : 1;
+        const unit = relative[2].toLowerCase();
+        const unitMs = /segundo|second/.test(unit) ? 1000 :
+          /minuto|minute/.test(unit) ? 60000 :
+          /hora|hour/.test(unit) ? 3600000 :
+          /d[ií]a|day/.test(unit) ? 86400000 :
+          /semana|week/.test(unit) ? 604800000 :
+          2592000000;
+        return Date.now() - amount * unitMs;
+      }
+
+      const parsed = Date.parse(raw);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    async function loadHomeYouTubeRecommendations() {
+      const container = document.getElementById('homeVideoCarousel');
+      if (!container || !window.BlogbazaDataLoader) return;
+
+      const apiBase = window.BlogbazaDataLoader.apiBaseUrl;
+      if (!apiBase) throw new Error('No está disponible la configuración de la API compartida.');
+
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const recentVideos = [];
+      const seen = new Set();
+      let continuation = '';
+      let pageCount = 0;
+      const maxPages = 8;
+
+      do {
+        const endpoint = apiBase + '/api/youtube/videos' +
+          (continuation ? '?continuation=' + encodeURIComponent(continuation) : '');
+        const response = await fetch(endpoint, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('La API de YouTube respondió con HTTP ' + response.status + '.');
+
+        const payload = await response.json();
+        if (!payload.success || !Array.isArray(payload.items)) {
+          throw new Error(payload.error || 'La respuesta de YouTube no contiene videos válidos.');
+        }
+
+        let foundOlderVideo = false;
+        payload.items.forEach(video => {
+          const publishedAt = parseHomeYouTubePublishedDate(video);
+          if (!publishedAt) return;
+          if (publishedAt < cutoff) {
+            foundOlderVideo = true;
+            return;
+          }
+
+          const originalUrl = String(video.youtubeUrl || video.url || video.videoUrl || '');
+          const idFromUrl = originalUrl.match(/(?:youtu\\.be\\/|[?&]v=|\\/shorts\\/|\\/embed\\/)([A-Za-z0-9_-]{6,})/);
+          const videoId = String(video.youtubeId || video.id || (idFromUrl && idFromUrl[1]) || '');
+          if (!videoId || seen.has(videoId)) return;
+
+          seen.add(videoId);
+          recentVideos.push({ ...video, youtubeId: videoId, __publishedAt: publishedAt });
+        });
+
+        continuation = payload.continuation || '';
+        pageCount++;
+        if (foundOlderVideo || !continuation || pageCount >= maxPages) break;
+      } while (continuation);
+
+      recentVideos.sort((a, b) => b.__publishedAt - a.__publishedAt);
+      const selected = recentVideos.slice(0, 6);
+
+      if (!selected.length) {
+        container.innerHTML = '<p class="home-youtube-state">No hay videos publicados durante los últimos 7 días.</p>';
+        return;
+      }
+
+      container.innerHTML = selected.map(video => {
+        const videoId = video.youtubeId;
+        const title = String(video.titulo || video.title || 'Video de YouTube');
+        const thumbnail = String(
+          video.thumbnail || video.thumbnailUrl ||
+          (video.thumbnails && (video.thumbnails.high?.url || video.thumbnails.medium?.url || video.thumbnails.default?.url)) ||
+          'https://img.youtube.com/vi/' + encodeURIComponent(videoId) + '/hqdefault.jpg'
+        );
+        const videoUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId);
+        const publishedLabel = new Intl.DateTimeFormat('es-MX', {
+          day: 'numeric', month: 'short'
+        }).format(new Date(video.__publishedAt));
+
+        return '<a class="home-youtube-card" href="' + escapeHTML(videoUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Ver ' + escapeHTML(title) + ' en YouTube">' +
+          '<span class="home-youtube-media"><img src="' + escapeHTML(thumbnail) + '" alt="" loading="lazy" onerror="this.onerror=null;this.classList.add(\'is-broken\');this.removeAttribute(\'src\');"><span class="home-youtube-play" aria-hidden="true"><i data-lucide="play"></i></span></span>' +
+          '<span class="home-youtube-card-content"><span class="home-youtube-published"><i data-lucide="clock-3"></i> Publicado ' + escapeHTML(publishedLabel) + '</span>' +
+          '<strong class="home-youtube-title">' + escapeHTML(title) + '</strong>' +
+          '<span class="home-youtube-cta"><i data-lucide="youtube"></i> Ver en YouTube <i data-lucide="arrow-up-right"></i></span></span>' +
+          '</a>';
+      }).join('');
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     // Desplazamiento lento y continuo exclusivo de Fuentes Recomendadas.
