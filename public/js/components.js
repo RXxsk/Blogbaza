@@ -288,6 +288,7 @@
     const siteMenuAvatarFallback = document.getElementById('siteMenuAvatarFallback');
     const siteMenuDisplayName = document.getElementById('siteMenuDisplayName');
     const siteMenuUsername = document.getElementById('siteMenuUsername');
+    const menuWrapper = root.parentElement ? root.parentElement.querySelector('.dropdown-wrapper') : null;
     let isAuthenticated = false;
 
     function closeMenu() {
@@ -374,7 +375,12 @@
     }).catch(function (error) {
       console.warn('Blogbaza: no se pudo consultar la sesión de Discord.', error);
     }).finally(function () {
-      if (!isAuthenticated && siteMenuGuest) siteMenuGuest.hidden = false;
+      if (!isAuthenticated) {
+        if (siteMenuGuest) siteMenuGuest.hidden = false;
+        root.classList.add('is-guest');
+        if (menuWrapper) menuWrapper.classList.add('discord-login-arriving');
+      }
+      root.classList.add('is-ready');
       root.style.visibility = 'visible';
     });
   }
