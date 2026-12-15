@@ -2142,7 +2142,7 @@ body { top: 0 !important; }
 
 /* Aviso informativo reutilizado por el botón Login del encabezado. */
 /* Aviso Discord compartido del encabezado; estilos aislados del resto del sitio. */
-    .discord-login-notice { position:fixed; inset:auto 24px 24px auto; z-index:2147483000; display:block; width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
+    .discord-login-notice { position:fixed; inset:auto 32px 32px auto; z-index:2147483000; display:block; width:min(660px,calc(100vw - 64px)); max-height:calc(100dvh - 64px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
     .discord-login-notice.is-open { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
     /* Oculta la barra gris del aviso sin quitar el desplazamiento en pantallas pequeñas. */
     .discord-login-notice-card { scrollbar-width:none; -ms-overflow-style:none; }
@@ -2160,18 +2160,18 @@ body { top: 0 !important; }
       .discord-login-notice.is-intro .discord-login-notice-icon,
       .discord-login-notice-card > :not(.discord-login-notice-icon) { transition:none; }
     }
-    .discord-login-notice-card { position:relative; width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:27px 25px 23px; border:1px solid rgba(88,101,242,.55); border-radius:18px; background:linear-gradient(155deg,#22264b 0%,#1b1d32 38%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 16px 48px rgba(0,0,0,.42),0 0 0 1px rgba(88,101,242,.12); pointer-events:auto; }
+    .discord-login-notice-card { position:relative; width:100%; max-height:calc(100dvh - 80px); overflow:auto; padding:34px 36px 30px; border:1px solid rgba(88,101,242,.55); border-radius:18px; background:linear-gradient(155deg,#22264b 0%,#1b1d32 38%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 16px 48px rgba(0,0,0,.42),0 0 0 1px rgba(88,101,242,.12); pointer-events:auto; }
     .discord-login-notice-card::before { content:""; position:absolute; inset:0 0 auto; height:5px; border-radius:18px 18px 0 0; background:linear-gradient(90deg,#5865f2,#7289da,#8b9bff); }
-    .discord-login-notice-icon { width:54px; height:54px; display:grid; place-items:center; margin:0 auto 14px; border-radius:16px; background:#5865f2; color:#fff; box-shadow:0 7px 22px rgba(88,101,242,.3); }
-    .discord-login-notice-icon svg { width:32px; height:32px; }
-    .discord-login-notice h2 { margin:0 0 9px; text-align:center; font-size:1.28rem; line-height:1.25; letter-spacing:-.02em; }
-    .discord-login-notice-intro { margin:0 0 17px; color:#c9ccef; text-align:center; line-height:1.5; font-size:.9rem; }
-    .discord-login-notice-list { display:grid; gap:10px; margin:0 0 16px; padding:14px; list-style:none; border:1px solid rgba(148,163,255,.2); border-radius:12px; background:rgba(9,12,32,.32); }
-    .discord-login-notice-list li { display:flex; align-items:flex-start; gap:9px; color:#e0e2f5; font-size:.84rem; line-height:1.42; }
-    .discord-login-notice-list svg { width:17px; height:17px; flex:0 0 17px; margin-top:1px; color:#7ee0b2; }
-    .discord-login-notice-foot { margin:0 0 17px; color:#aeb4d8; font-size:.77rem; line-height:1.45; text-align:center; }
+    .discord-login-notice-icon { width:62px; height:62px; display:grid; place-items:center; margin:0 auto 18px; border-radius:16px; background:#5865f2; color:#fff; box-shadow:0 7px 22px rgba(88,101,242,.3); }
+    .discord-login-notice-icon svg { width:36px; height:36px; }
+    .discord-login-notice h2 { margin:0 0 12px; text-align:center; font-size:1.55rem; line-height:1.25; letter-spacing:-.02em; }
+    .discord-login-notice-intro { margin:0 0 21px; color:#c9ccef; text-align:center; line-height:1.55; font-size:1rem; }
+    .discord-login-notice-list { display:grid; gap:13px; margin:0 0 19px; padding:18px; list-style:none; border:1px solid rgba(148,163,255,.2); border-radius:12px; background:rgba(9,12,32,.32); }
+    .discord-login-notice-list li { display:flex; align-items:flex-start; gap:11px; color:#e0e2f5; font-size:.96rem; line-height:1.5; }
+    .discord-login-notice-list svg { width:19px; height:19px; flex:0 0 19px; margin-top:1px; color:#7ee0b2; }
+    .discord-login-notice-foot { margin:0 0 20px; color:#aeb4d8; font-size:.88rem; line-height:1.5; text-align:center; }
     .discord-login-notice-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .discord-login-notice-actions button { min-width:0; min-height:43px; border-radius:10px; padding:10px 13px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; transition:filter .18s ease,transform .18s ease,background .18s ease; }
+    .discord-login-notice-actions button { min-width:0; min-height:48px; border-radius:10px; padding:10px 13px; font:inherit; font-size:.95rem; font-weight:700; cursor:pointer; transition:filter .18s ease,transform .18s ease,background .18s ease; }
     .discord-login-notice-login { border:1px solid #5865f2; background:#5865f2; color:#fff; box-shadow:0 5px 14px rgba(88,101,242,.22); }
     .discord-login-notice-dismiss { border:1px solid rgba(174,180,216,.35); background:rgba(255,255,255,.045); color:#e6e8fa; }
     .discord-login-notice-actions button:hover { filter:brightness(1.1); transform:translateY(-1px); }
