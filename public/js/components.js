@@ -110,69 +110,61 @@
 
   const HEADER_CONFIG = {"index":{"active":"index","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["noticias","newspaper","Ver Noticias"],["repos","database","Recursos"]]},"noticias":{"active":"noticias","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["noticias","newspaper","Ver Noticias"],["divider"],["#","folder-down","Descargas & Scripts"]]},"posts":{"active":"posts","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["posts","file-text","Ver Todos los Posts"],["noticias","newspaper","Ver Noticias"],["divider"],["#","folder-down","Descargas & Scripts"]]},"repos":{"active":"repos","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["index","home","Ir a Inicio"],["posts","file-text","Ver Posts"]]},"videos":{"active":"videos","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["posts","file-text","Ver Todos los Posts"],["noticias","newspaper","Ver Noticias"],["#","folder-down","Descargas & Scripts"]]},"about":{"active":"about","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorio"],["about","Acerca de"]],"menu":[["index","home","Ir a Inicio"],["about","info","Acerca de"]],"theme":false},"profile":{"active":"profile","nav":[["index","Inicio"],["noticias","Noticias"],["posts","Posts"],["videos","Videos"],["repos","Repositorios"],["about","Acerca"]],"menu":[["noticias","newspaper","Ver Noticias"],["repos","database","Recursos"]]},"admin":{"active":"admin","admin":true,"nav":[["index","Ir a la Web","house"],["posts","Posts"],["noticias","Noticias"],["repos","Repositorio"]]}};
   function pageHref(key) { return key === 'index' ? 'index.html' : key + '.html'; }
-  function buildHeader(page) {
+  async function buildHeader(page) {
     const cfg = HEADER_CONFIG[page];
     if (!cfg) return null;
+
+    async function loadTemplate(path) {
+      const response = await fetch(path, {
+        method: 'GET',
+        headers: { Accept: 'text/html' },
+        cache: 'no-cache'
+      });
+      if (!response.ok) throw new Error('No se pudo cargar el componente ' + path + ' (' + response.status + ')');
+      return response.text();
+    }
+
+    const templates = await Promise.all([
+      loadTemplate('/components/header.html'),
+      cfg.admin ? Promise.resolve('') : loadTemplate('/components/sidebar.html')
+    ]);
+    const headerTemplate = templates[0];
+    const sidebarTemplate = templates[1];
+
     const links = cfg.nav.map(function (item) {
       const key = item[0], label = item[1], icon = item[2];
       const active = key === cfg.active;
       const iconMarkup = icon ? '<i class="fa-solid fa-' + icon + '"></i> ' : '';
       return '<a href="' + pageHref(key) + '" class="nav-link' + (active ? ' active' : '') + '">' + iconMarkup + label + '</a>';
     }).join('');
+
     let actions = '';
     if (cfg.admin) {
       actions = '<div style="display:flex;align-items:center;gap:10px;"><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a></div>';
-    } else {
-      if (cfg.menu) {
-        actions += '<div class="dropdown-wrapper"><button id="kebabBtn" class="icon-btn" type="button" aria-label="Abrir menú" aria-controls="siteMenu" aria-expanded="false"><i data-lucide="menu"></i></button></div>';
-        actions += '<div class="discord-auth" id="discordAuth" style="visibility:hidden"><a class="discord-login-btn" id="discordLoginBtn" href="/api/auth/discord/start" aria-label="Iniciar sesión con Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Login</span></a><div class="discord-profile hidden" id="discordProfile"><button class="discord-avatar-btn" id="discordAvatarBtn" type="button" aria-label="Abrir menú de usuario" aria-expanded="false"><img id="discordAvatar" alt="Avatar de Discord"><span class="discord-avatar-fallback" id="discordAvatarFallback"></span><span class="discord-online-dot"></span></button><div class="discord-profile-menu" id="discordProfileMenu" aria-hidden="true"><div class="discord-profile-summary"><img id="discordMenuAvatar" alt=""><div><strong id="discordDisplayName"></strong><span id="discordUsername"></span></div></div><div class="discord-profile-divider"></div><button class="discord-logout-btn" id="discordLogoutBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Cerrar sesión</span></button></div></div></div>';
-      }
+    } else if (cfg.menu) {
+      actions += '<div class="dropdown-wrapper"><button id="kebabBtn" class="icon-btn" type="button" aria-label="Abrir menú" aria-controls="siteMenu" aria-expanded="false"><i data-lucide="menu"></i></button></div>';
+      actions += '<div class="discord-auth" id="discordAuth" style="visibility:hidden"><a class="discord-login-btn" id="discordLoginBtn" href="/api/auth/discord/start" aria-label="Iniciar sesión con Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079-.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 0-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Login</span></a><div class="discord-profile hidden" id="discordProfile"><button class="discord-avatar-btn" id="discordAvatarBtn" type="button" aria-label="Abrir menú de usuario" aria-expanded="false"><img id="discordAvatar" alt="Avatar de Discord"><span class="discord-avatar-fallback" id="discordAvatarFallback"></span><span class="discord-online-dot"></span></button><div class="discord-profile-menu" id="discordProfileMenu" aria-hidden="true"><div class="discord-profile-summary"><img id="discordMenuAvatar" alt=""><div><strong id="discordDisplayName"></strong><span id="discordUsername"></span></div></div><div class="discord-profile-divider"></div><button class="discord-logout-btn" id="discordLogoutBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Cerrar sesión</span></button></div></div></div>';
     }
-    const siteMenu = cfg.admin ? '' : `
-      <div class="site-menu-overlay" id="siteMenu" aria-hidden="true">
-        <div class="site-menu-shell">
-          <div class="site-menu-topbar">
-            <button class="site-menu-close" id="siteMenuClose" type="button" aria-label="Cerrar menú"><i data-lucide="x"></i></button>
-          </div>
-          <main class="site-menu-content">
-            <section class="site-menu-account-section" aria-label="Cuenta">
-              <a class="site-menu-account site-menu-account-guest" id="siteMenuGuest" href="/api/auth/discord/start" hidden>
-                <span class="site-menu-account-icon"><i data-lucide="user-round"></i></span>
-                <span class="site-menu-account-copy"><strong>Inicia sesión</strong><small>Accede a tu cuenta de Blogbaza</small></span>
-                <i class="site-menu-chevron" data-lucide="chevron-right"></i>
-              </a>
-              <a class="site-menu-account site-menu-account-user" id="siteMenuUser" href="profile.html" aria-label="Ver y editar tu perfil" hidden>
-                <img class="site-menu-avatar" id="siteMenuAvatar" alt="Avatar de tu cuenta" hidden>
-                <span class="site-menu-avatar-fallback" id="siteMenuAvatarFallback"><i data-lucide="user-round"></i></span>
-                <span class="site-menu-account-copy"><strong id="siteMenuDisplayName">Tu cuenta</strong><small id="siteMenuUsername"></small></span>
-                <span class="site-menu-profile-label">Perfil</span>
-                <i class="site-menu-chevron" data-lucide="chevron-right"></i>
-              </a>
-            </section>
-            <section class="site-menu-section" aria-labelledby="siteMenuAppearanceTitle">
-              <h2 id="siteMenuAppearanceTitle">Apariencia</h2>
-              <div class="site-menu-theme-options" role="group" aria-label="Elegir apariencia">
-                <button class="site-menu-theme-option" type="button" data-theme-choice="dark" aria-pressed="true"><i data-lucide="moon"></i><span>Oscuro</span></button>
-                <button class="site-menu-theme-option" type="button" data-theme-choice="light" aria-pressed="false"><i data-lucide="sun"></i><span>Claro</span></button>
-                <button class="site-menu-theme-option" type="button" data-theme-choice="auto" aria-pressed="false"><i data-lucide="monitor"></i><span>Automático</span></button>
-              </div>
-            </section>
-            <section class="site-menu-section site-menu-links" aria-label="Información">
-              <a href="/politica-de-privacidad.html"><i data-lucide="shield-check"></i><span>Política de Privacidad</span><i class="site-menu-chevron" data-lucide="chevron-right"></i></a>
-            </section>
-          </main>
-        </div>
-      </div>`;
+
     const brand = '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
     const brandName = cfg.admin ? 'Admin' : 'Blog';
-    return '<header class="navbar"><div class="nav-container"><a href="index.html" class="nav-logo"><div class="avatar-badge">' + brand + '</div><span>El Tio Baza <span class="logo-accent">' + brandName + '</span></span></a><nav class="nav-sections desktop-only">' + links + '</nav><div class="nav-actions">' + actions + '</div></div></header>' + siteMenu;
+    const header = headerTemplate
+      .replace('{{BRAND_IMAGE}}', brand)
+      .replace('{{BRAND_NAME}}', brandName)
+      .replace('{{NAV_LINKS}}', links)
+      .replace('{{ACTIONS}}', actions);
+
+    if (header === headerTemplate || header.includes('{{')) {
+      throw new Error('La plantilla del encabezado contiene marcadores sin resolver.');
+    }
+    return header + sidebarTemplate;
   }
   async function loadHeader() {
     const mount = document.querySelector('[data-blogbaza-component="header"]');
     if (!mount) return;
     try {
       const page = mount.getAttribute('data-page') || 'index';
-      const header = buildHeader(page);
+      const header = await buildHeader(page);
       if (!header) throw new Error('Configuración de encabezado no encontrada: ' + page);
       mount.outerHTML = header;
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
