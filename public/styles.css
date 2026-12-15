@@ -932,6 +932,27 @@ body::-webkit-scrollbar {
 .discord-login-btn:hover { background:#4752C4; border-color:#4752C4; color:#fff; transform:translateY(-1px); box-shadow:0 5px 15px rgba(88,101,242,.3); }
 .discord-login-btn svg { width:19px; height:19px; flex:0 0 19px; }
 .discord-profile { position:relative; display:flex; align-items:center; }
+/* Entrada del avatar cuando la comprobación confirma una sesión activa. */
+.discord-auth.is-authenticated.is-ready #discordProfile {
+  transform-origin: center right;
+  will-change: opacity, transform, filter;
+  animation: discordAvatarProfileReveal .72s cubic-bezier(.16,1,.3,1) both;
+}
+.discord-auth.is-authenticated.is-ready .discord-avatar-btn {
+  will-change: transform, box-shadow, border-color;
+  animation: discordAvatarButtonReveal .82s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes discordAvatarProfileReveal {
+  0% { opacity: 0; transform: translate3d(16px,-4px,0) scale(.86); filter: blur(5px); }
+  65% { opacity: 1; transform: translate3d(-1px,1px,0) scale(1.035); filter: blur(0); }
+  84% { transform: translate3d(1px,0,0) scale(.99); }
+  100% { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+}
+@keyframes discordAvatarButtonReveal {
+  0% { box-shadow: 0 0 0 0 rgba(114,137,255,0); border-color: rgba(88,101,242,.25); }
+  48% { box-shadow: 0 0 0 5px rgba(114,137,255,.18), 0 0 22px rgba(88,101,242,.3); border-color: #8b9aff; }
+  100% { box-shadow: 0 0 0 0 rgba(114,137,255,0); border-color: rgba(88,101,242,.75); }
+}
 .discord-avatar-btn { position:relative; width:38px; height:38px; padding:0; border:2px solid rgba(88,101,242,.75); border-radius:50%; background:var(--bg-card); cursor:pointer; overflow:visible; display:grid; place-items:center; transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
 .discord-avatar-btn:hover { transform:translateY(-1px); border-color:#7289ff; box-shadow:0 0 0 3px rgba(88,101,242,.16); }
 .discord-avatar-btn img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
