@@ -1,0 +1,859 @@
+
+    /* Estilos para el Modal de Detalle de Repositorios */
+    .repo-modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .repo-modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .repo-modal-content {
+      background: var(--bg-card, #1e1e2f);
+      border: 1px solid var(--border-color, #2a2a3c);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      transform: translateY(20px);
+      transition: transform 0.3s ease;
+    }
+    .repo-modal-backdrop.active .repo-modal-content {
+      transform: translateY(0);
+    }
+    .repo-modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color, #333);
+      color: var(--text-muted, #aaa);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+    .repo-modal-close:hover {
+      background: rgba(255,255,255,0.15);
+      color: var(--text-main, #fff);
+      border-color: var(--primary-green, #107c10);
+    }
+    .repo-modal-banner {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .repo-modal-header-flex {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .repo-modal-logo {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border-color, #333);
+    }
+    .clickable-card {
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .clickable-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      border-color: var(--primary-green, #107c10);
+    }
+
+    /* Toolbar de Selector de Estilos (Apps / Compacto Moderno) */
+    .view-styles-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: var(--bg-surface, #161622);
+      border: 1px solid var(--border-color, #2a2a3c);
+      padding: 6px;
+      border-radius: 14px;
+      width: fit-content;
+    }
+    .view-style-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary, #aaa);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .view-style-btn:hover {
+      color: var(--text-primary, #fff);
+    }
+    .view-style-btn.active {
+      background: var(--primary-green, #107c10);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(16, 124, 16, 0.4);
+    }
+
+    /* Estilo 1: Cuadrícula de Apps */
+    .repos-grid-apps {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .repos-grid-apps .post-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      background: var(--bg-card, #1e1e2f);
+      border-radius: 16px;
+      border: 1px solid var(--border-color, #2a2a3c);
+    }
+    .repos-grid-apps .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-color, #2a2a3c);
+      padding-top: 14px;
+      margin-top: 16px;
+    }
+
+    /* Estilo 2: Compacto Moderno */
+    .repos-grid-compact {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .repos-grid-compact .post-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      gap: 20px;
+      border-radius: 12px;
+      background: var(--bg-card, #1e1e2f);
+      border: 1px solid var(--border-color, #2a2a3c);
+    }
+    .repos-grid-compact .post-card > div:first-child {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 0;
+    }
+    .repos-grid-compact .post-title {
+      font-size: 1rem;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+    }
+    .repos-grid-compact .post-excerpt {
+      display: none;
+    }
+    .repos-grid-compact .post-footer {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Botones de Acción Globales Estilizados */
+    .repo-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-download {
+      background: var(--primary-green, #107c10);
+      color: #fff;
+      border: 1px solid var(--primary-green, #107c10);
+    }
+    .btn-download:hover {
+      background: #0e6b0e;
+      box-shadow: 0 4px 12px rgba(16, 124, 16, 0.3);
+    }
+
+    /* Menú desplegable de enlaces de descarga, aislado al modal de repositorios */
+    .repo-download-menu {
+      position: relative;
+      display: inline-block;
+      flex: 1;
+      min-width: 150px;
+    }
+    .repo-download-menu > summary {
+      cursor: pointer;
+      user-select: none;
+    }
+    .repo-download-menu > summary::-webkit-details-marker {
+      display: none;
+    }
+    .repo-download-options {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 8px);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 100%;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+      border: 1px solid var(--border-color, #333);
+      border-radius: 10px;
+      background: var(--bg-card, #1e1e2f);
+      box-shadow: 0 10px 28px rgba(0,0,0,.35);
+    }
+    .repo-download-option {
+      display: block;
+      padding: 9px 10px;
+      border-radius: 7px;
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      font-size: .85rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      transition: background .2s ease;
+    }
+    .repo-download-option:hover {
+      background: var(--bg-surface, rgba(255,255,255,.08));
+    }
+    .btn-official {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main, #fff);
+      border: 1px solid var(--border-color, #333);
+    }
+    .btn-official:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--text-secondary, #aaa);
+    }
+
+    /* Ajustes aislados para la previsualización móvil de Repositorios */
+    @media (max-width: 768px) {
+      .repo-modal-content {
+        width: calc(100% - 24px);
+        max-width: 560px;
+        max-height: 92dvh;
+        padding: 18px;
+        border-radius: 14px;
+        overscroll-behavior: contain;
+      }
+      .repo-modal-banner {
+        height: clamp(88px, 19vh, 140px);
+        margin-bottom: 12px;
+        object-position: center;
+      }
+      .repo-modal-header-flex {
+        gap: 10px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .repo-modal-header-flex > div:first-child {
+        flex: 1 1 190px;
+        min-width: 0;
+      }
+      .repo-modal-logo {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+      }
+      .repo-modal-title {
+        overflow-wrap: anywhere;
+        font-size: 1.08rem !important;
+        line-height: 1.25;
+      }
+      .repo-modal-share {
+        margin-left: auto;
+        padding: 7px 10px !important;
+      }
+      .repo-modal-description {
+        max-height: 25dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        margin-bottom: 12px !important;
+        padding-right: 4px;
+        font-size: 0.9rem !important;
+        line-height: 1.5 !important;
+      }
+      .repo-modal-meta {
+        gap: 6px !important;
+        margin-bottom: 12px !important;
+        padding: 10px !important;
+        font-size: 0.84rem;
+      }
+      .repo-modal-actions {
+        position: sticky;
+        bottom: -18px;
+        z-index: 2;
+        margin: 0 -18px -18px;
+        padding: 12px 18px 18px !important;
+        background: var(--bg-card, #1e1e2f);
+        border-top: 1px solid var(--border-color, #333);
+        gap: 8px !important;
+      }
+      .repo-modal-actions .repo-action-btn {
+        min-width: 0;
+        min-height: 42px;
+        padding: 10px 8px !important;
+        font-size: 0.82rem;
+      }
+    }
+
+    /* Pantallas móviles horizontales: priorizar botones y reducir el alto visual */
+    @media (max-width: 900px) and (orientation: landscape) {
+      .repo-modal-content {
+        width: min(94vw, 760px);
+        max-width: 760px;
+        max-height: 96dvh;
+        padding: 12px 16px;
+      }
+      .repo-modal-banner {
+        height: 76px;
+        margin-bottom: 8px;
+      }
+      .repo-modal-header-flex {
+        margin-bottom: 8px;
+      }
+      .repo-modal-logo {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+      }
+      .repo-modal-description {
+        max-height: 18dvh;
+        margin-bottom: 8px !important;
+        font-size: 0.84rem !important;
+      }
+      .repo-modal-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 8px !important;
+        padding: 8px !important;
+      }
+      .repo-modal-actions {
+        bottom: -12px;
+        margin: 0 -16px -12px;
+        padding: 8px 16px 12px !important;
+      }
+    }
+
+    /* MEDIA QUERY RESPONSIVE PARA MÓVILES EN MODO COMPACTO */
+    @media (max-width: 768px) {
+      .view-styles-toolbar {
+        width: 100%;
+        justify-content: center;
+      }
+      .view-style-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .repos-grid-compact .post-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+        gap: 14px;
+      }
+      .repos-grid-compact .post-card > div:first-child {
+        width: 100%;
+      }
+      .repos-grid-compact .post-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        font-size: 1.05rem;
+      }
+      .repos-grid-compact .post-footer {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        border-top: 1px solid var(--border-color, #2a2a3c);
+        padding-top: 12px;
+        margin-top: 4px;
+      }
+      .repos-grid-compact .repo-action-btn {
+        flex: 1;
+        padding: 9px 12px;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+
+    /* Correcciones de desbordamiento: exclusivas de la página Repositorios. */
+    @media (max-width: 768px) {
+      /* Los filtros se acomodan en dos columnas sin ensanchar el viewport. */
+      #filterBar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        gap: 8px;
+      }
+      #filterBar .filter-btn {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+        padding: 9px 7px;
+        gap: 5px;
+        font-size: .78rem;
+        line-height: 1.2;
+      }
+      #filterBar .filter-btn i,
+      #filterBar .filter-btn svg,
+      #filterBar .filter-count {
+        flex: 0 0 auto;
+      }
+      #filterBar .filter-count {
+        padding: 2px 5px;
+      }
+
+      /* Evita que corazones, votos y enlaces ensanchen las tarjetas. */
+      #reposContainer,
+      #reposContainer .post-card,
+      #reposContainer .post-footer {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      #reposContainer .post-footer {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        row-gap: 10px;
+      }
+      #reposContainer .repo-interaction-actions {
+        min-width: 0;
+        max-width: 100%;
+        flex: 0 1 auto;
+      }
+      #reposContainer .repo-interaction-btn {
+        min-width: 0;
+        padding: 6px 8px;
+        white-space: nowrap;
+      }
+      .repos-grid-compact .post-footer {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .repos-grid-compact .post-footer > div:last-child {
+        min-width: 0;
+        max-width: 100%;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+      }
+      .repos-grid-compact .repo-action-btn {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      /* Barra inferior: centrada y limitada al ancho real del móvil.
+         Esta regla solo afecta a la navegación de esta página. */
+      body:has(#reposContainer) .mobile-bottom-nav {
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        transform: none !important;
+        padding-left: 6px;
+        padding-right: 6px;
+        gap: 0;
+        overflow: hidden;
+      }
+      body:has(#reposContainer) .mobile-bottom-nav .mobile-nav-item {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        font-size: clamp(.58rem, 2.5vw, .68rem);
+      }
+      body:has(#reposContainer) .mobile-bottom-nav .mobile-nav-item span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* Interacciones de repositorios: estilos locales, sin alterar los botones existentes. */
+    .repo-interaction-actions { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .repo-interaction-actions.is-modal { display:flex; width:100%; margin:0 0 16px; }
+    .repo-interaction-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:6px 10px; border:1px solid var(--border-color,#333); border-radius:9px; background:var(--bg-surface,rgba(255,255,255,.04)); color:var(--text-secondary,#aaa); font:inherit; font-size:.78rem; font-weight:600; cursor:pointer; transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease; }
+    .repo-interaction-btn svg { width:15px; height:15px; }
+    .repo-interaction-btn:hover:not(:disabled) { transform:translateY(-1px); border-color:var(--primary-green,#107c10); color:var(--text-main,#fff); }
+    .repo-heart-btn.is-active { color:#ef476f; border-color:rgba(239,71,111,.45); background:rgba(239,71,111,.09); }
+    .repo-heart-btn.is-active svg { fill:currentColor; }
+    .repo-vote-btn.is-active { color:var(--primary-green,#107c10); }
+    .repo-interaction-btn:disabled { opacity:.7; cursor:default; }
+    .repo-interaction-btn b { font-size:.75rem; }
+    .repo-interaction-actions.is-modal .repo-interaction-btn { min-height:38px; padding:8px 13px; }
+
+    /* Aviso Discord flotante: no bloquea ni oscurece el contenido de la página. */
+    .repo-discord-notice { position:fixed; inset:auto 24px 24px auto; z-index:10020; display:block; width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
+    .repo-discord-notice.is-open { opacity:1; visibility:visible; pointer-events:none; transform:translateY(0) scale(1); }
+    /* Oculta la barra gris del aviso sin quitar el desplazamiento en pantallas pequeñas. */
+    .repo-discord-notice-card { scrollbar-width:none; -ms-overflow-style:none; }
+    .repo-discord-notice-card::-webkit-scrollbar { display:none; width:0; height:0; }
+    .repo-discord-notice.is-intro .repo-discord-notice-card > :not(.repo-discord-notice-icon) { opacity:0; visibility:hidden; }
+    .repo-discord-notice-card > :not(.repo-discord-notice-icon) { transition:opacity .22s ease; }
+    .repo-discord-notice.is-intro .repo-discord-notice-icon { animation:repoDiscordLogoIntro .68s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes repoDiscordLogoIntro {
+      0% { opacity:0; transform:translateY(10px) scale(.45) rotate(-18deg); filter:blur(5px); }
+      55% { opacity:1; transform:translateY(-3px) scale(1.12) rotate(5deg); filter:blur(0); }
+      78% { transform:translateY(1px) scale(.96) rotate(-2deg); }
+      100% { opacity:1; transform:translateY(0) scale(1) rotate(0); }
+    }
+    .repo-interaction-btn.is-loading { pointer-events:none; animation:repoActionPulse .85s ease-in-out infinite alternate; }
+    .repo-interaction-btn.is-loading svg { animation:repoActionIcon .65s ease-in-out infinite alternate; }
+    .repo-heart-btn.is-loading svg { color:#ef476f; }
+    .repo-vote-btn.is-loading svg { color:#7289ff; }
+    .repo-interaction-btn.is-confirmed { animation:repoActionPop .34s ease-out; }
+    @keyframes repoActionPulse { from { box-shadow:0 0 0 0 rgba(114,137,218,0); } to { box-shadow:0 0 0 4px rgba(114,137,218,.16); } }
+    @keyframes repoActionIcon { from { transform:scale(.88); } to { transform:scale(1.18); } }
+    @keyframes repoActionPop { 0% { transform:scale(.88); } 65% { transform:scale(1.12); } 100% { transform:scale(1); } }
+    @media (prefers-reduced-motion:reduce) {
+      .repo-discord-notice.is-intro .repo-discord-notice-icon,
+      .repo-interaction-btn.is-loading,
+      .repo-interaction-btn.is-loading svg,
+      .repo-interaction-btn.is-confirmed { animation:none !important; }
+      .repo-discord-notice-card > :not(.repo-discord-notice-icon) { transition:none; }
+    }
+    .repo-discord-notice-card { position:relative; width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:27px 25px 23px; border:1px solid rgba(88,101,242,.55); border-radius:18px; background:linear-gradient(155deg,#22264b 0%,#1b1d32 38%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 16px 48px rgba(0,0,0,.42),0 0 0 1px rgba(88,101,242,.12); pointer-events:auto; }
+    .repo-discord-notice-card::before { content:""; position:absolute; inset:0 0 auto; height:5px; border-radius:18px 18px 0 0; background:linear-gradient(90deg,#5865f2,#7289da,#8b9bff); }
+    .repo-discord-notice-icon { width:54px; height:54px; display:grid; place-items:center; margin:0 auto 14px; border-radius:16px; background:#5865f2; color:#fff; box-shadow:0 7px 22px rgba(88,101,242,.3); }
+    .repo-discord-notice-icon svg { width:32px; height:32px; }
+    .repo-discord-notice h2 { margin:0 0 9px; text-align:center; font-size:1.28rem; line-height:1.25; letter-spacing:-.02em; }
+    .repo-discord-notice-intro { margin:0 0 17px; color:#c9ccef; text-align:center; line-height:1.5; font-size:.9rem; }
+    .repo-discord-notice-list { display:grid; gap:10px; margin:0 0 16px; padding:14px; list-style:none; border:1px solid rgba(148,163,255,.2); border-radius:12px; background:rgba(9,12,32,.32); }
+    .repo-discord-notice-list li { display:flex; align-items:flex-start; gap:9px; color:#e0e2f5; font-size:.84rem; line-height:1.42; }
+    .repo-discord-notice-list svg { width:17px; height:17px; flex:0 0 17px; margin-top:1px; color:#7ee0b2; }
+    .repo-discord-notice-foot { margin:0 0 17px; color:#aeb4d8; font-size:.77rem; line-height:1.45; text-align:center; }
+    .repo-discord-notice-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .repo-discord-notice-actions button { min-width:0; min-height:43px; border-radius:10px; padding:10px 13px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; transition:filter .18s ease,transform .18s ease,background .18s ease; }
+    .repo-discord-notice-login { border:1px solid #5865f2; background:#5865f2; color:#fff; box-shadow:0 5px 14px rgba(88,101,242,.22); }
+    .repo-discord-notice-dismiss { border:1px solid rgba(174,180,216,.35); background:rgba(255,255,255,.045); color:#e6e8fa; }
+    .repo-discord-notice-actions button:hover { filter:brightness(1.1); transform:translateY(-1px); }
+    @media (max-width:600px) {
+      .repo-discord-notice { inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px; width:auto; max-height:calc(100dvh - 24px); }
+      .repo-discord-notice-card { max-height:calc(100dvh - 24px - env(safe-area-inset-bottom)); padding:23px 17px 17px; border-radius:16px; }
+      .repo-discord-notice-card::before { border-radius:16px 16px 0 0; }
+      .repo-discord-notice-icon { width:46px; height:46px; margin-bottom:11px; border-radius:14px; }
+      .repo-discord-notice-icon svg { width:28px; height:28px; }
+      .repo-discord-notice h2 { font-size:1.12rem; }
+      .repo-discord-notice-intro { font-size:.84rem; margin-bottom:13px; }
+      .repo-discord-notice-list { gap:8px; padding:11px; margin-bottom:12px; }
+      .repo-discord-notice-list li { font-size:.78rem; gap:8px; }
+      .repo-discord-notice-foot { font-size:.73rem; margin-bottom:13px; }
+      .repo-discord-notice-actions { grid-template-columns:1fr 1fr; gap:8px; }
+      .repo-discord-notice-actions button { min-height:42px; padding:9px 8px; font-size:.82rem; }
+    }
+    @media (max-width:360px) {
+      .repo-discord-notice { inset-inline:8px; }
+      .repo-discord-notice-card { padding-inline:13px; }
+      .repo-discord-notice-actions { grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .repo-discord-notice,.repo-discord-notice-card,.repo-discord-notice-actions button { transition:none; }
+    }
+      
+    /* Rediseño local del previsualizador de Repositorios. */
+    #repoModal { --repo-accent:#78a9ff; --repo-accent-strong:#a8c8ff; --repo-panel:#171b22; --repo-panel-raised:#202630; --repo-border:#343d49; --repo-text:#f2f5f9; --repo-muted:#b4bfcd; }
+    #repoModal .repo-modal-content { width:min(480px,calc(100vw - 32px)); max-width:480px; max-height:min(90dvh,900px); padding:0; overflow-x:hidden; overflow-y:auto; border:1px solid var(--repo-border); border-radius:20px; background:var(--repo-panel); color:var(--repo-text); box-shadow:0 24px 72px rgba(0,0,0,.55); scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; transform:translateY(16px) scale(.985); transition:transform .24s ease; }
+    #repoModal.active .repo-modal-content { transform:translateY(0) scale(1); }
+    #repoModal .repo-modal-content::-webkit-scrollbar { display:none; width:0; height:0; }
+    #repoModal .repo-modal-content.is-dragging { transition:none !important; transform:translateY(var(--repo-drag-y,0px)) !important; }
+    #repoModal .repo-modal-close { z-index:8; top:16px; right:16px; width:44px; height:44px; border:1px solid rgba(255,255,255,.28); background:rgba(12,16,22,.72); color:#fff; backdrop-filter:blur(12px); box-shadow:0 4px 16px rgba(0,0,0,.28); }
+    #repoModal .repo-modal-close:hover { background:rgba(35,43,55,.94); border-color:var(--repo-accent); color:#fff; }
+    #repoModal .repo-modal-close svg { width:20px; height:20px; }
+    #repoModal .repo-modal-hero { height:156px; position:relative; overflow:hidden; background:#242c37; }
+    #repoModal .repo-modal-banner { display:block; width:100%; height:100%; margin:0; border:0; border-radius:0; object-fit:cover; }
+    #repoModal .repo-modal-hero-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(15,19,25,.02) 15%,rgba(23,27,34,.28) 58%,var(--repo-panel) 100%); }
+    #repoModal .repo-modal-image-placeholder { width:100%; height:100%; display:grid; place-items:center; background:linear-gradient(135deg,#293340,#1b222c); color:#b4bfcd; font-size:.82rem; }
+    #repoModal .repo-modal-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 24px; margin:-8px 0 14px; position:relative; z-index:1; }
+    #repoModal .repo-modal-identity { display:flex; align-items:center; gap:12px; min-width:0; }
+    #repoModal .repo-modal-logo, #repoModal .repo-modal-logo-placeholder { flex:0 0 56px; width:56px; height:56px; border:2px solid var(--repo-panel); border-radius:14px; object-fit:cover; background:#303b49; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+    #repoModal .repo-modal-logo-placeholder { display:block; }
+    #repoModal .repo-modal-title-wrap { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; }
+    #repoModal .repo-modal-title { width:100%; margin:0; color:var(--repo-text); font-size:1.42rem; font-weight:760; line-height:1.18; letter-spacing:-.025em; overflow-wrap:anywhere; }
+    #repoModal .repo-modal-author { margin:0; color:var(--repo-muted); font-size:.8rem; line-height:1.35; }
+    #repoModal .repo-modal-author strong { color:#e1e7ef; font-weight:600; }
+    #repoModal .repo-modal-version { display:inline-flex; align-items:center; min-height:22px; padding:2px 8px; border:1px solid #43516a; border-radius:6px; background:#273449; color:#d4e3ff; font-size:.7rem; font-weight:700; line-height:1; }
+    #repoModal .repo-modal-share { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 12px; border:1px solid #46566c; border-radius:10px; background:#263345; color:#e5efff; font-family:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
+    #repoModal .repo-modal-share svg { width:17px; height:17px; }
+    #repoModal .repo-modal-share:hover { background:#30445e; border-color:var(--repo-accent); }
+    #repoModal .repo-interaction-actions.is-modal { display:flex; gap:8px; padding:0 24px 16px; margin:0; }
+    #repoModal .repo-interaction-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:44px; padding:8px 13px; border:1px solid #46515f; border-radius:10px; background:#242c37; color:#e3e9f1; font-size:.84rem; font-weight:650; }
+    #repoModal .repo-interaction-btn svg { width:17px; height:17px; }
+    #repoModal .repo-interaction-btn:hover:not(:disabled) { border-color:var(--repo-accent); color:#fff; background:#2b3746; }
+    #repoModal .repo-heart-btn.is-active { color:#ff9caf; border-color:#a64c64; background:#392630; }
+    #repoModal .repo-heart-btn.is-active svg { fill:currentColor; }
+    #repoModal .repo-vote-btn.is-active { color:#d7e6ff; border-color:#617da7; background:#29384d; }
+    #repoModal .repo-interaction-btn:disabled { opacity:1; cursor:default; }
+    #repoModal .repo-vote-btn:disabled:not(.is-active) { opacity:.72; }
+    #repoModal .repo-modal-description { max-height:none !important; overflow:visible !important; margin:0 24px 16px !important; color:#d4dce6 !important; font-size:.9rem !important; line-height:1.55 !important; }
+    #repoModal .repo-description-copy.is-collapsed { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
+    #repoModal .repo-read-more { min-height:36px; margin-top:5px; padding:4px 0; border:0; background:transparent; color:var(--repo-accent-strong); font-family:inherit; font-size:.82rem; font-weight:650; cursor:pointer; }
+    #repoModal .repo-modal-meta { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px !important; margin:0 24px 18px !important; padding:14px !important; border:1px solid var(--repo-border) !important; border-radius:12px !important; background:#1d242d !important; }
+    #repoModal .repo-meta-item { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+    #repoModal .repo-meta-label { color:#aebac8; font-size:.65rem; font-weight:750; letter-spacing:.075em; line-height:1.3; text-transform:uppercase; }
+    #repoModal .repo-meta-value { color:#edf2f8; font-size:.82rem; line-height:1.4; overflow-wrap:anywhere; }
+    #repoModal .repo-developer-chip, #repoModal .repo-compat-chip { display:inline-flex; align-items:center; min-height:22px; padding:2px 7px; border:1px solid #4c5a6b; border-radius:6px; background:#2a3542; color:#dce7f5; font-size:.68rem; font-weight:700; letter-spacing:.025em; }
+    #repoModal .repo-modal-actions { position:sticky; bottom:0; z-index:5; display:flex; flex-direction:column; gap:8px !important; margin:0 !important; padding:14px 24px max(16px,env(safe-area-inset-bottom)) !important; border-top:1px solid var(--repo-border) !important; background:rgba(23,27,34,.97); backdrop-filter:blur(14px); }
+    #repoModal .repo-modal-actions .repo-action-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:44px; padding:10px 12px !important; border-radius:10px; white-space:nowrap; overflow-wrap:normal; font-size:.82rem; line-height:1.15; }
+    #repoModal .repo-modal-actions .repo-action-btn svg { width:17px; height:17px; flex:0 0 17px; }
+    #repoModal .repo-modal-actions .btn-download { width:100%; border:1px solid #4e80c4; background:#356ba9; color:#fff; box-shadow:0 4px 14px rgba(53,107,169,.18); }
+    #repoModal .repo-modal-actions .btn-download:hover { background:#407bbd; }
+    #repoModal .repo-modal-secondary-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #repoModal .repo-modal-secondary-actions .repo-action-btn { width:100%; border:1px solid #46515f; background:#252e39; color:#e5ebf3; }
+    #repoModal .repo-modal-secondary-actions .repo-action-btn:hover { border-color:var(--repo-accent); background:#2d3947; }
+    #repoModal .repo-download-menu { width:100%; min-width:0; }
+    #repoModal .repo-download-menu > summary { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; list-style:none; }
+    #repoModal .repo-download-menu > summary::-webkit-details-marker { display:none; }
+    #repoModal .repo-modal-skeleton { padding:0 24px 24px; }
+    #repoModal .repo-skeleton-banner { height:130px; margin:0 -24px 18px; background:linear-gradient(90deg,#252e39,#303b49,#252e39); background-size:200% 100%; animation:repoSkeletonShimmer 1.2s ease-in-out infinite; }
+    #repoModal .repo-skeleton-heading, #repoModal .repo-skeleton-line, #repoModal .repo-skeleton-meta { border-radius:8px; background:#2b3541; animation:repoSkeletonShimmer 1.2s ease-in-out infinite; }
+    #repoModal .repo-skeleton-heading { height:24px; width:75%; margin-bottom:14px; }
+    #repoModal .repo-skeleton-heading span { display:block; }
+    #repoModal .repo-skeleton-line { height:12px; width:100%; margin:10px 0; }
+    #repoModal .repo-skeleton-line.short { width:58%; }
+    #repoModal .repo-skeleton-meta { height:78px; margin-top:20px; }
+    @keyframes repoSkeletonShimmer { to { background-position:-200% 0; } }
+    body.repo-modal-open { overflow:hidden; }
+    @media (max-width:600px) {
+      #repoModal { align-items:flex-end; padding:0; }
+      #repoModal .repo-modal-content { width:100%; max-width:none; max-height:min(92dvh,900px); border-radius:20px 20px 0 0; padding-bottom:0; border-bottom:0; transform:translateY(32px); }
+      #repoModal.active .repo-modal-content { transform:translateY(0); }
+      #repoModal .repo-modal-drag-handle { display:flex; align-items:center; justify-content:center; width:100%; height:30px; margin:0; padding:0; border:0; border-radius:0; background:transparent; cursor:grab; touch-action:none; -webkit-tap-highlight-color:transparent; }
+      #repoModal .repo-modal-drag-handle:active { cursor:grabbing; }
+      #repoModal .repo-modal-drag-indicator { display:block; width:38px; height:4px; border-radius:4px; background:#697789; }
+      #repoModal .repo-modal-hero { height:clamp(104px,22vw,148px); }
+      #repoModal .repo-modal-heading { padding:0 16px; gap:8px; align-items:flex-start; margin-bottom:12px; }
+      #repoModal .repo-modal-logo, #repoModal .repo-modal-logo-placeholder { flex-basis:48px; width:48px; height:48px; border-radius:12px; }
+      #repoModal .repo-modal-title { font-size:1.22rem; }
+      #repoModal .repo-modal-share { width:44px; min-width:44px; padding:0; }
+      #repoModal .repo-modal-share span { display:none; }
+      #repoModal .repo-interaction-actions.is-modal { padding:0 16px 12px; }
+      #repoModal .repo-modal-description { margin:0 16px 12px !important; }
+      #repoModal .repo-modal-meta { margin:0 16px 14px !important; padding:12px !important; gap:10px 12px !important; }
+      #repoModal .repo-modal-actions { padding:12px 16px max(14px,env(safe-area-inset-bottom)) !important; }
+      #repoModal .repo-modal-actions .repo-modal-download-primary { min-height:48px; }
+    }
+    @media (max-width:360px) {
+      #repoModal .repo-modal-heading { padding:0 12px; }
+      #repoModal .repo-interaction-actions.is-modal { padding-right:12px; padding-left:12px; }
+      #repoModal .repo-modal-description { margin-right:12px !important; margin-left:12px !important; }
+      #repoModal .repo-modal-meta { margin-right:12px !important; margin-left:12px !important; }
+      #repoModal .repo-modal-actions { padding-right:12px !important; padding-left:12px !important; }
+      #repoModal .repo-modal-title { font-size:1.1rem; }
+      #repoModal .repo-modal-secondary-actions .repo-action-btn { font-size:.74rem; gap:5px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      #repoModal .repo-modal-content, #repoModal .repo-modal-skeleton *,
+      #repoModal .repo-modal-skeleton { transition:none !important; animation:none !important; }
+    }
+
+    /* Blogbaza: paleta clara exclusiva del previsualizador compartido de repositorios. */
+    :root[data-theme="light"] #repoModal {
+      --repo-panel: #ffffff;
+      --repo-panel-raised: #f2f6fb;
+      --repo-border: #d5dfeb;
+      --repo-text: #172b45;
+      --repo-muted: #5b6b80;
+      --repo-accent: #315f91;
+      --repo-accent-strong: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-content {
+      background: var(--repo-panel);
+      color: var(--repo-text);
+      border-color: var(--repo-border);
+      box-shadow: 0 24px 72px rgba(31,53,82,.2);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-close {
+      border-color: #cbd9eb;
+      background: rgba(242,246,251,.96);
+      color: #315f91;
+      box-shadow: 0 3px 12px rgba(31,53,82,.12);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-close:hover {
+      background: #e7eff9;
+      border-color: #9eb7d7;
+      color: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-hero {
+      background: #e8eef6;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-hero-shade {
+      background: linear-gradient(180deg, rgba(255,255,255,0) 12%, rgba(255,255,255,.12) 55%, var(--repo-panel) 100%);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-image-placeholder {
+      background: linear-gradient(135deg, #edf2f8, #dce6f2);
+      color: #53657b;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-logo,
+    :root[data-theme="light"] #repoModal .repo-modal-logo-placeholder {
+      background: #edf2f8;
+      border-color: #ffffff;
+      box-shadow: 0 2px 12px rgba(31,53,82,.12);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-title {
+      color: #172b45;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-author {
+      color: #617188;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-author strong {
+      color: #315f91 !important;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-version {
+      border-color: #cbd9eb;
+      background: #eaf1fa;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-share {
+      border-color: #cbd9eb;
+      background: #edf3fb;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-share:hover {
+      border-color: #9eb7d7;
+      background: #e1ebf8;
+    }
+    :root[data-theme="light"] #repoModal .repo-interaction-btn {
+      border-color: #d1dce9;
+      background: #f2f6fb;
+      color: #42566f;
+    }
+    :root[data-theme="light"] #repoModal .repo-interaction-btn:hover:not(:disabled) {
+      border-color: #9eb7d7;
+      background: #e8f0fa;
+      color: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-heart-btn.is-active {
+      color: #d9365b;
+      border-color: rgba(217,54,91,.35);
+      background: #fff0f3;
+    }
+    :root[data-theme="light"] #repoModal .repo-vote-btn.is-active {
+      color: #315f91;
+      border-color: #b9cce4;
+      background: #eaf1fa;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-description {
+      color: #42546b !important;
+    }
+    :root[data-theme="light"] #repoModal .repo-read-more {
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-meta {
+      border-color: #d5dfeb !important;
+      background: #f2f6fb !important;
+    }
+    :root[data-theme="light"] #repoModal .repo-meta-label {
+      color: #687a91;
+    }
+    :root[data-theme="light"] #repoModal .repo-meta-value {
+      color: #263b55;
+    }
+    :root[data-theme="light"] #repoModal .repo-developer-chip,
+    :root[data-theme="light"] #repoModal .repo-compat-chip {
+      border-color: #cbd9eb;
+      background: #eaf1fa;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions {
+      border-top-color: #d5dfeb !important;
+      background: rgba(255,255,255,.97);
+      box-shadow: 0 -8px 20px rgba(31,53,82,.045);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .btn-download {
+      border-color: #315f91;
+      background: #315f91;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(49,95,145,.18);
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .btn-download:hover {
+      background: #234b7c;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .repo-action-btn:not(.btn-download) {
+      border-color: #cbd9eb;
+      background: #edf3fb;
+      color: #315f91;
+    }
+    :root[data-theme="light"] #repoModal .repo-modal-actions .repo-action-btn:not(.btn-download):hover {
+      border-color: #9eb7d7;
+      background: #e1ebf8;
+    }
+    :root[data-theme="light"] #repoModal .repo-download-options {
+      border-color: #d5dfeb;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(31,53,82,.14);
+    }
+    :root[data-theme="light"] #repoModal .repo-download-option {
+      color: #263b55;
+    }
+    :root[data-theme="light"] #repoModal .repo-download-option:hover {
+      background: #edf3fb;
+    }
+    :root[data-theme="light"] #repoModal .repo-skeleton-heading,
+    :root[data-theme="light"] #repoModal .repo-skeleton-line,
+    :root[data-theme="light"] #repoModal .repo-skeleton-meta {
+      background: linear-gradient(90deg, #e8eef6 25%, #d9e4f1 50%, #e8eef6 75%);
+    }
+
+    /* Modo incrustado: muestra el modal real de Repos sin el resto de la página. */
+    html.repo-preview-embed,
+    html.repo-preview-embed body {
+      width:100%; height:100%; min-height:100%; margin:0;
+      overflow:hidden !important; background:#080b10;
+    }
+    html.repo-preview-embed body > :not(#repoModal):not(#repoDiscordNotice) {
+      display:none !important;
+    }
+    html.repo-preview-embed #repoModal { z-index:999999; }
