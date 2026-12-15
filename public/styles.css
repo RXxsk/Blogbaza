@@ -869,6 +869,41 @@ body::-webkit-scrollbar {
 
 /* Acceso y perfil de Discord: estilos aislados del encabezado público */
 .discord-auth { display: flex; align-items: center; position: relative; }
+/* El acceso de Discord aparece únicamente después de comprobar la sesión. */
+.discord-auth {
+  flex: 0 0 auto;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition: max-width .42s cubic-bezier(.2,.8,.2,1), opacity .24s ease;
+}
+.discord-auth.is-ready {
+  max-width: 170px;
+  opacity: 1;
+  overflow: visible;
+  visibility: visible;
+  pointer-events: auto;
+}
+.discord-auth.is-guest #discordLoginBtn {
+  animation: discordLoginReveal .42s cubic-bezier(.2,.8,.2,1) both;
+}
+.dropdown-wrapper.discord-login-arriving {
+  animation: discordMenuShift .42s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes discordLoginReveal {
+  from { opacity: 0; transform: translateX(12px) scale(.97); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes discordMenuShift {
+  from { transform: translateX(12px); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discord-auth, .discord-auth.is-guest #discordLoginBtn,
+  .dropdown-wrapper.discord-login-arriving { animation: none !important; transition: none !important; }
+}
 .discord-login-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:0 13px; border-radius:9px; background:#5865F2; border:1px solid #5865F2; color:#fff; font-size:.9rem; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(88,101,242,.2); transition:background .2s ease,transform .2s ease,box-shadow .2s ease; }
 .discord-login-btn:hover { background:#4752C4; border-color:#4752C4; color:#fff; transform:translateY(-1px); box-shadow:0 5px 15px rgba(88,101,242,.3); }
 .discord-login-btn svg { width:19px; height:19px; flex:0 0 19px; }
