@@ -378,6 +378,66 @@
     });
   }
 
+  function initializeLanguageTranslator() {
+    const selector = document.getElementById('siteMenuLanguageSelector');
+    if (!selector) return;
+
+    let translateTarget = document.getElementById('google_translate_element');
+    if (!translateTarget) {
+      translateTarget = document.createElement('div');
+      translateTarget.id = 'google_translate_element';
+      translateTarget.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(translateTarget);
+    }
+
+    function syncLanguageSelector() {
+      const match = document.cookie.match(/(?:^|;) *googtrans=([^;]*)/);
+      if (!match || !match[1]) return;
+      const language = match[1].split('/').pop();
+      if (language && selector.querySelector('option[value="' + language + '"]')) {
+        selector.value = language;
+      }
+    }
+
+    window.googleTranslateElementInit = function () {
+      if (!window.google || !window.google.translate || !window.google.translate.TranslateElement) return;
+      new window.google.translate.TranslateElement({
+        pageLanguage: 'es',
+        autoDisplay: false
+      }, 'google_translate_element');
+      syncLanguageSelector();
+    };
+
+    if (!document.getElementById('blogbaza-google-translate-script')) {
+      const script = document.createElement('script');
+      script.id = 'blogbaza-google-translate-script';
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      document.head.appendChild(script);
+    }
+
+    if (!selector.dataset.blogbazaBound) {
+      selector.dataset.blogbazaBound = 'true';
+      selector.addEventListener('change', function () {
+        const language = selector.value;
+        const domain = window.location.hostname;
+        document.cookie = 'googtrans=/es/' + language + '; path=/;';
+        if (domain) {
+          document.cookie = 'googtrans=/es/' + language + '; path=/; domain=' + domain + ';';
+        }
+        const googleSelector = document.querySelector('.goog-te-combo');
+        if (googleSelector) {
+          googleSelector.value = language;
+          googleSelector.dispatchEvent(new Event('change'));
+        } else {
+          window.location.reload();
+        }
+      });
+    }
+    syncLanguageSelector();
+  }
+
   function initializeAppearance() {
     const root = document.documentElement;
     const storageKey = 'blogbaza-appearance';
@@ -418,6 +478,7 @@
   function initializeComponents() {
     loadHeader();
     initializeAppearance();
+    initializeLanguageTranslator();
     loadMobileBottomNav();
     loadFooter();
   }
