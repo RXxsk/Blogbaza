@@ -230,7 +230,7 @@
     return '';
   }
 
-  function openNewsModal(item, displayedImageUrl = '') {
+  function openNewsModalAdvanced(item, displayedImageUrl = '') {
     if (!item) return;
     window.currentActiveNews = item;
     const fullView = document.getElementById('newsFullArticle');
@@ -293,6 +293,48 @@
     });
     bindNewsMediaGalleries(content);
     if (window.lucide) lucide.createIcons();
+  }
+
+  // Punto único y tolerante a errores para abrir las tres variantes de contenido de Inicio.
+  function openNewsModal(item, displayedImageUrl = '') {
+    if (!item || typeof item !== 'object') return;
+    try {
+      openNewsModalAdvanced(item, displayedImageUrl);
+      const openedModal = document.getElementById('newsPreviewModal');
+      if (openedModal && openedModal.classList.contains('is-open')) return;
+    } catch (error) {
+      console.error('Falló el render avanzado de la previsualización de Inicio; se abrirá la vista segura:', error);
+    }
+    // Respaldo: datos auxiliares defectuosos no deben impedir abrir el modal.
+    const modal = document.getElementById('newsPreviewModal');
+    const content = document.getElementById('newsPreviewContent');
+    const full = document.getElementById('newsFullArticle');
+    if (!modal || !content) {
+      console.error('Falta el contenedor de la previsualización de Inicio.');
+      return;
+    }
+    content.replaceChildren();
+    const heading = document.createElement('h2');
+    heading.className = 'news-preview-title';
+    heading.textContent = String(item.title || item.titulo || 'Publicación');
+    const byline = document.createElement('p');
+    byline.className = 'news-preview-author';
+    byline.textContent = 'Por ' + String(item.author || item.autor || 'El Tío Baza');
+    const summary = String(item.subtitulo || item.descripcion || item.excerpt || item.summary || '');
+    content.append(heading, byline);
+    if (summary) {
+      const description = document.createElement('p');
+      description.className = 'news-preview-fallback-description';
+      description.textContent = summary;
+      content.appendChild(description);
+    }
+    if (full) { full.hidden = true; full.setAttribute('aria-hidden', 'true'); }
+    content.hidden = false;
+    modal.classList.remove('is-expanded');
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('news-preview-open');
+    if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
   }
 
   function getFullNewsDescription(item, title) {
@@ -522,8 +564,7 @@
       if (!item) return;
       const displayedCard = document.querySelector('#homeNoticiasContainer .news-3d-card[onclick="openNewsByIndex(' + Number(index) + ')"] .news-3d-media img');
       const displayedImage = displayedCard ? (displayedCard.currentSrc || displayedCard.src || displayedCard.getAttribute('src') || '') : '';
-      openNewsModal(item, displayedImage);
-    }
+      openNewsModal(item, displayedImage);\n    }\n    window.openNewsByIndex = openNewsByIndex;
 
     // Formato relativo exclusivo de las fechas de las tarjetas de Últimas Noticias.
     function getHomeNewsPublishedDate(value) {
