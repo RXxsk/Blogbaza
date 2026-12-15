@@ -159,6 +159,7 @@
       const header = await buildHeader(page);
       if (!header) throw new Error('Configuración de encabezado no encontrada: ' + page);
       mount.outerHTML = header;
+      initializeLanguageTranslator();
       let appearancePreference = 'dark';
       try {
         const savedAppearance = window.localStorage.getItem('blogbaza-appearance');
@@ -478,7 +479,6 @@
   function initializeComponents() {
     loadHeader();
     initializeAppearance();
-    initializeLanguageTranslator();
     loadMobileBottomNav();
     loadFooter();
   }
