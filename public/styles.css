@@ -984,6 +984,42 @@ body.site-menu-open { overflow: hidden !important; }
 .site-menu-theme-option:hover { background: #202630; border-color: rgba(255,255,255,.22); }
 .site-menu-theme-option[aria-pressed="true"] { border-color: rgba(120,169,255,.65); background: rgba(83,125,190,.16); color: #d8e6ff; }
 .site-menu-theme-option svg { width: 18px; height: 18px; }
+.site-menu-language-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 13px;
+  background: #15191f;
+  color: #e4e8ee;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22), inset 0 1px 1px rgba(255,255,255,.05);
+  transition: border-color .18s ease, background .18s ease;
+}
+.site-menu-language-control:focus-within { border-color: rgba(26,252,26,.45); background: #1a2027; }
+.site-menu-language-icon { width: 21px; height: 21px; flex: 0 0 21px; color: #aeb8c6; }
+.site-menu-language-control select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  color: #f4f5f7;
+  font: inherit;
+  font-size: .96rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.site-menu-language-control select option { background: #15191f; color: #fff; }
+.site-menu-language-arrow { color: #8993a2; font-size: .65rem; pointer-events: none; }
+#google_translate_element { position: absolute !important; top: -9999px !important; left: -9999px !important; visibility: hidden !important; }
+.goog-te-banner-frame, .goog-te-balloon-frame { display: none !important; }
+body { top: 0 !important; }
 .site-menu-links { border-top: 1px solid rgba(255,255,255,.09); padding-top: 18px; }
 .site-menu-links a { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 10px 12px; border-radius: 12px; color: #e4e8ee; text-decoration: none; font-size: .96rem; font-weight: 650; transition: background .18s ease, color .18s ease; }
 .site-menu-links a:hover { background: #171c23; color: #fff; }
