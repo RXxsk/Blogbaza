@@ -695,11 +695,12 @@ body::-webkit-scrollbar {
   /* Navegación inferior móvil: barra flotante integrada al tema Blogbaza */
   .mobile-bottom-nav {
     position: fixed;
-    left: 50%;
+    left: 14px;
+    right: 14px;
     bottom: max(12px, env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    width: calc(100% - 28px);
+    width: auto;
     max-width: 520px;
+    margin-inline: auto;
     min-height: 82px;
     box-sizing: border-box;
     display: flex;
@@ -785,8 +786,8 @@ body::-webkit-scrollbar {
   }
 
   @keyframes mobileNavEnter {
-    from { opacity: 0; transform: translate(-50%, 14px) scale(.97); }
-    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    from { opacity: 0; transform: translateY(14px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes mobileNavIconPop {
     0% { transform: translateY(2px) scale(.88); }
