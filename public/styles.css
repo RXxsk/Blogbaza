@@ -2156,19 +2156,8 @@ body { top: 0 !important; }
       78% { transform:translateY(1px) scale(.96) rotate(-2deg); }
       100% { opacity:1; transform:translateY(0) scale(1) rotate(0); }
     }
-    .repo-interaction-btn.is-loading { pointer-events:none; animation:repoActionPulse .85s ease-in-out infinite alternate; }
-    .repo-interaction-btn.is-loading svg { animation:repoActionIcon .65s ease-in-out infinite alternate; }
-    .repo-heart-btn.is-loading svg { color:#ef476f; }
-    .repo-vote-btn.is-loading svg { color:#7289ff; }
-    .repo-interaction-btn.is-confirmed { animation:repoActionPop .34s ease-out; }
-    @keyframes repoActionPulse { from { box-shadow:0 0 0 0 rgba(114,137,218,0); } to { box-shadow:0 0 0 4px rgba(114,137,218,.16); } }
-    @keyframes repoActionIcon { from { transform:scale(.88); } to { transform:scale(1.18); } }
-    @keyframes repoActionPop { 0% { transform:scale(.88); } 65% { transform:scale(1.12); } 100% { transform:scale(1); } }
     @media (prefers-reduced-motion:reduce) {
       .discord-login-notice.is-intro .discord-login-notice-icon,
-      .repo-interaction-btn.is-loading,
-      .repo-interaction-btn.is-loading svg,
-      .repo-interaction-btn.is-confirmed { animation:none !important; }
       .discord-login-notice-card > :not(.discord-login-notice-icon) { transition:none; }
     }
     .discord-login-notice-card { position:relative; width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:27px 25px 23px; border:1px solid rgba(88,101,242,.55); border-radius:18px; background:linear-gradient(155deg,#22264b 0%,#1b1d32 38%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 16px 48px rgba(0,0,0,.42),0 0 0 1px rgba(88,101,242,.12); pointer-events:auto; }
