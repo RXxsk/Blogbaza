@@ -2200,3 +2200,125 @@ body { top: 0 !important; }
     @media (prefers-reduced-motion:reduce) {
       .discord-login-notice,.discord-login-notice-card,.discord-login-notice-actions button { transition:none; }
     }
+
+
+/* Pantalla de transición OAuth: aislada y activada solo al confirmar el login desde el aviso. */
+.discord-redirect-overlay{
+  position:fixed;
+  inset:0;
+  z-index:2147483646;
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  padding:24px;
+  background:rgba(7,9,20,.88);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  color:#fff;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .28s ease,visibility .28s ease;
+}
+.discord-redirect-overlay.is-active{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+.discord-redirect-content{
+  display:grid;
+  justify-items:center;
+  width:min(100%,420px);
+  text-align:center;
+  animation:discordRedirectContentIn .65s cubic-bezier(.2,.8,.2,1) both;
+}
+.discord-redirect-logo{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:104px;
+  height:104px;
+  margin-bottom:27px;
+  border:1px solid rgba(164,174,255,.45);
+  border-radius:30px;
+  background:linear-gradient(145deg,#7280ff 0%,#5865f2 55%,#414bc4 100%);
+  color:#fff;
+  box-shadow:0 14px 44px rgba(88,101,242,.35),0 0 0 10px rgba(88,101,242,.08);
+  animation:discordRedirectLogoFloat 2s ease-in-out infinite,discordRedirectLogoGlow 2s ease-in-out infinite;
+}
+.discord-redirect-logo::before{
+  content:"";
+  position:absolute;
+  inset:-10px;
+  border:1px solid rgba(135,148,255,.32);
+  border-radius:36px;
+  animation:discordRedirectHalo 2.2s ease-out infinite;
+}
+.discord-redirect-logo svg{width:59px;height:59px}
+.discord-redirect-content h2{
+  margin:0 0 10px;
+  color:#fff;
+  font-size:clamp(1.35rem,4vw,1.75rem);
+  font-weight:800;
+  letter-spacing:-.035em;
+}
+.discord-redirect-content p{
+  margin:0;
+  color:#c9ccef;
+  font-size:.96rem;
+  line-height:1.55;
+}
+.discord-redirect-progress{
+  display:block;
+  width:min(230px,70vw);
+  height:4px;
+  margin:27px 0 13px;
+  overflow:hidden;
+  border-radius:99px;
+  background:rgba(255,255,255,.13);
+}
+.discord-redirect-progress span{
+  display:block;
+  width:38%;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#7280ff,#b5bcff);
+  box-shadow:0 0 13px rgba(114,128,255,.75);
+  animation:discordRedirectProgress 1.15s ease-in-out infinite;
+}
+.discord-redirect-caption{
+  color:#929acb;
+  font-size:.76rem;
+  letter-spacing:.025em;
+}
+@keyframes discordRedirectContentIn{
+  from{opacity:0;transform:translateY(14px) scale(.97);filter:blur(5px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes discordRedirectLogoFloat{
+  0%,100%{transform:translateY(0) rotate(0) scale(1)}
+  50%{transform:translateY(-7px) rotate(1.5deg) scale(1.025)}
+}
+@keyframes discordRedirectLogoGlow{
+  0%,100%{box-shadow:0 14px 44px rgba(88,101,242,.32),0 0 0 10px rgba(88,101,242,.07)}
+  50%{box-shadow:0 18px 58px rgba(88,101,242,.52),0 0 0 15px rgba(88,101,242,.1)}
+}
+@keyframes discordRedirectHalo{
+  0%{opacity:.75;transform:scale(.94)}
+  100%{opacity:0;transform:scale(1.2)}
+}
+@keyframes discordRedirectProgress{
+  0%{transform:translateX(-115%)}
+  100%{transform:translateX(280%)}
+}
+@media(max-width:600px){
+  .discord-redirect-logo{width:88px;height:88px;margin-bottom:23px;border-radius:26px}
+  .discord-redirect-logo::before{border-radius:32px}
+  .discord-redirect-logo svg{width:50px;height:50px}
+  .discord-redirect-content p{font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .discord-redirect-overlay,.discord-redirect-content{transition:none;animation:none}
+  .discord-redirect-logo,.discord-redirect-logo::before,.discord-redirect-progress span{animation:none}
+  .discord-redirect-logo{box-shadow:0 14px 44px rgba(88,101,242,.35)}
+}
