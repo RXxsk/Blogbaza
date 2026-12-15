@@ -1,0 +1,918 @@
+
+    // Inicialización de iconos Lucide
+    const API_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
+    if (window.lucide) lucide.createIcons();
+
+    let authToken = localStorage.getItem('adminToken');
+    let loadedItemsMap = {}; // Caché local para edición rápida
+
+    // Helper sanitizador contra XSS
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Mapeo automático de Autor -> Avatar por defecto
+    const DEFAULT_AVATARS = {
+      'RXx8': 'Avatar RXx8',
+      'El Tio Baza': 'Avatar Baza',
+      'Mannuee': 'Avatar Mannuee'
+    };
+
+    function updateDefaultAvatar(selectedAuthor) {
+      const avatarSelect = document.getElementById('itemAvatar');
+      if (avatarSelect && DEFAULT_AVATARS[selectedAuthor]) {
+        avatarSelect.value = DEFAULT_AVATARS[selectedAuthor];
+      }
+    }
+
+    // Referencias DOM
+    const loginSection = document.getElementById('loginSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const contentType = document.getElementById('contentType');
+    const newsSubTagSelect = document.getElementById('newsSubTagSelect');
+    const submitBtn = document.getElementById('submitBtn');
+
+
+    // Herramientas profesionales del editor: formato, contador, vista previa y medios.
+    function refreshAdminIcons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function updateContentPreview() {
+      const field=document.getElementById('itemContent');
+      const count=document.getElementById('contentCharCount');
+      if(!field || !count) return;
+      count.textContent=field.value.length.toLocaleString('es-MX')+' caracteres';
+      updateAdminPublicationPreview();
+    }
+    function insertEditorFormat(type) {
+      const field=document.getElementById('itemContent');
+      if(!field) return;
+      const start=field.selectionStart,end=field.selectionEnd,selected=field.value.slice(start,end);
+      const formats={bold:['<strong>','</strong>'],italic:['<em>','</em>'],heading:['<h2>','</h2>'],link:['<a href="https://">','</a>'],list:['<ul>\n  <li>','</li>\n</ul>'],quote:['<blockquote>','</blockquote>']};
+      const pair=formats[type]; if(!pair) return;
+      const value=pair[0]+(selected || 'texto')+pair[1];
+      field.setRangeText(value,start,end,'select'); field.focus(); updateContentPreview();
+    }
+    document.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>insertEditorFormat(button.dataset.format)));
+    document.getElementById('itemContent')?.addEventListener('input',updateContentPreview);
+    const postButtonsList=document.getElementById('postButtonsList');let postButtonDrafts=[];
+    function validAdminLink(value){try{const u=new URL(String(value||'').trim());return(u.protocol==='http:'||u.protocol==='https:')?u.href:'';}catch{return'';}}
+    function renderPostButtonFields(){if(!postButtonsList)return;postButtonsList.innerHTML=postButtonDrafts.map((item,index)=>'<div class="admin-link-button-row" data-button-index="'+index+'"><input class="form-input admin-link-button-label" type="text" maxlength="40" placeholder="Texto del botón" aria-label="Texto del botón" value="'+escapeHtml(item.label||'')+'"><input class="form-input admin-link-button-url" type="url" placeholder="https://ejemplo.com" aria-label="Enlace del botón" value="'+escapeHtml(item.url||'')+'"><button type="button" class="admin-link-button-remove" data-remove-button="'+index+'" aria-label="Eliminar botón"><i data-lucide="trash-2"></i></button></div>').join('');refreshAdminIcons();updateAdminPublicationPreview();}
+    function addPostButtonFields(item){if(postButtonDrafts.length>=8){alert('Puedes agregar hasta 8 botones por publicación.');return;}postButtonDrafts.push({label:item?.label||'',url:item?.url||''});renderPostButtonFields();}
+    function collectPostButtons(){return postButtonDrafts.map(x=>({label:String(x.label||'').trim(),url:validAdminLink(x.url)})).filter(x=>x.label&&x.url);}
+    function setPostButtons(items){postButtonDrafts=Array.isArray(items)?items.slice(0,8).map(x=>({label:x.label||x.text||'',url:x.url||x.href||''})):[];renderPostButtonFields();}
+    function updateAdminPublicationPreview(){const get=id=>document.getElementById(id),type=get('contentType')?.value||'posts';const title=get('itemTitle')?.value.trim()||'Título de tu publicación';const subtitle=get('itemSubtitle')?.value.trim()||'';const category=type==='repos'?(get('repoCategory')?.selectedOptions[0]?.textContent||'Repositorio'):(get('itemCategory')?.value.trim()||(type==='noticias'?'📌 Aviso':'General'));const cover=get('itemCoverUrl')?.value.trim()||'',image=get('adminPreviewCover');if(image){if(cover.startsWith('http://')||cover.startsWith('https://')){image.src=cover;image.hidden=false;}else{image.removeAttribute('src');image.hidden=true;}}get('adminPreviewTitle').textContent=title;get('adminPreviewCategory').textContent=category;get('adminPreviewDate').textContent=new Date().toLocaleDateString('es-MX');const sub=get('adminPreviewSubtitle');sub.textContent=subtitle;sub.hidden=!subtitle;const raw=type==='videos'?get('videoDesc')?.value:(type==='repos'?get('repoExtendedDesc')?.value:get('itemContent')?.value);get('adminPreviewContent').innerHTML=raw&&raw.trim()?raw:'El contenido de tu publicación aparecerá aquí.';const buttons=get('adminPreviewButtons');buttons.innerHTML=(type==='posts'||type==='noticias')?collectPostButtons().map(b=>'<a class="admin-preview-button" href="'+escapeHtml(b.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(b.label)+'</a>').join(''):'';}
+    document.getElementById('addPostButton')?.addEventListener('click',()=>addPostButtonFields());postButtonsList?.addEventListener('input',event=>{const row=event.target.closest('[data-button-index]');if(!row)return;const item=postButtonDrafts[Number(row.dataset.buttonIndex)];if(!item)return;if(event.target.classList.contains('admin-link-button-label'))item.label=event.target.value;if(event.target.classList.contains('admin-link-button-url'))item.url=event.target.value;updateAdminPublicationPreview();});postButtonsList?.addEventListener('click',event=>{const btn=event.target.closest('[data-remove-button]');if(!btn)return;postButtonDrafts.splice(Number(btn.dataset.removeButton),1);renderPostButtonFields();});document.getElementById('createForm')?.querySelectorAll('input,textarea,select').forEach(field=>field.addEventListener('input',updateAdminPublicationPreview));document.getElementById('createForm')?.addEventListener('change',updateAdminPublicationPreview);setPostButtons([]);updateAdminPublicationPreview();
+
+    function bindImagePreview(inputId,boxId,imageId) {
+      const input=document.getElementById(inputId),box=document.getElementById(boxId),img=document.getElementById(imageId);
+      if(!input||!box||!img) return;
+      const update=()=>{const url=input.value.trim();if(/^https?:\/\//i.test(url)){img.src=url;box.classList.add('is-visible');}else{img.removeAttribute('src');box.classList.remove('is-visible');}};
+      input.addEventListener('input',update); input.addEventListener('change',update);
+      img.addEventListener('error',()=>box.classList.remove('is-visible')); update();
+    }
+    bindImagePreview('itemCoverUrl','coverPreview','coverPreviewImage');
+    document.getElementById('coverPreviewRemove').addEventListener('click', () => {
+      clearCoverUrl();
+      setCoverExtractStatus('Imagen seleccionada quitada.', 'success');
+    });
+
+    // Extractor universal: muestra las imágenes detectadas para elegir la portada.
+    const coverInput = document.getElementById('itemCoverUrl');
+    const coverExtractStatus = document.getElementById('coverExtractStatus');
+    const coverExtractResults = document.getElementById('coverExtractResults');
+    let coverExtractTimer = null;
+    let coverExtractRequest = 0;
+    let applyingExtractedCover = false;
+    const coverPasteButton = document.getElementById('coverPasteButton');
+    const coverClearUrlButton = document.getElementById('coverClearUrlButton');
+
+    function syncCoverUrlControls() {
+      const hasUrl = Boolean(coverInput.value.trim());
+      coverPasteButton.hidden = hasUrl;
+      coverClearUrlButton.hidden = !hasUrl;
+    }
+
+    function clearCoverUrl() {
+      clearTimeout(coverExtractTimer);
+      coverExtractRequest++;
+      applyingExtractedCover = true;
+      coverInput.value = '';
+      coverInput.dispatchEvent(new Event('input', { bubbles: true }));
+      applyingExtractedCover = false;
+      document.getElementById('coverPreviewImage').removeAttribute('src');
+      document.getElementById('coverPreview').classList.remove('is-visible');
+      clearCoverExtractResults();
+      setCoverExtractStatus('', '');
+      syncCoverUrlControls();
+      coverInput.focus();
+    }
+
+    coverPasteButton.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+          throw new Error('Tu navegador no permite leer el portapapeles. Pega el enlace manualmente.');
+        }
+        const clipboardText = (await navigator.clipboard.readText()).trim();
+        if (!clipboardText) {
+          setCoverExtractStatus('Tu portapapeles está vacío.', 'error');
+          return;
+        }
+        let parsed;
+        try {
+          parsed = new URL(clipboardText);
+          if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+        } catch {
+          setCoverExtractStatus('El portapapeles no contiene un enlace HTTP o HTTPS válido.', 'error');
+          return;
+        }
+        coverInput.value = parsed.toString();
+        syncCoverUrlControls();
+        coverInput.dispatchEvent(new Event('input', { bubbles: true }));
+        setCoverExtractStatus('Enlace pegado. Buscando imágenes…', 'loading');
+      } catch (error) {
+        setCoverExtractStatus(error.message || 'No se pudo leer el portapapeles.', 'error');
+      }
+    });
+
+    coverClearUrlButton.addEventListener('click', clearCoverUrl);
+
+    function setCoverExtractStatus(message, state) {
+      coverExtractStatus.textContent = message;
+      coverExtractStatus.className = 'admin-cover-extract-status' + (state ? ' is-' + state : '');
+    }
+
+    function clearCoverExtractResults() {
+      coverExtractResults.replaceChildren();
+      coverExtractResults.classList.remove('is-visible');
+    }
+
+    function selectCoverImage(imageUrl, button) {
+      applyingExtractedCover = true;
+      coverInput.value = imageUrl;
+      coverInput.dispatchEvent(new Event('input', { bubbles: true }));
+      applyingExtractedCover = false;
+      coverExtractResults.querySelectorAll('.admin-cover-choice').forEach((item) => item.classList.remove('is-selected'));
+      button.classList.add('is-selected');
+      setCoverExtractStatus('Imagen seleccionada y aplicada.', 'success');
+    }
+
+    function renderCoverImageChoices(images) {
+      clearCoverExtractResults();
+      const validImages = Array.isArray(images) ? images.filter((item) =>
+        item && typeof item.url === 'string' && /^https?:\/\//i.test(item.url)
+      ) : [];
+      if (!validImages.length) {
+        setCoverExtractStatus('No se encontraron imágenes en esa página.', 'error');
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      validImages.forEach((item, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'admin-cover-choice';
+        button.title = item.alt || item.source || 'Imagen encontrada';
+
+        const image = document.createElement('img');
+        image.src = item.url;
+        image.alt = item.alt || 'Imagen extraída';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => button.remove(), { once: true });
+
+        const caption = document.createElement('span');
+        caption.textContent = (item.source || 'Imagen') + ' · ' + (index + 1);
+
+        button.append(image, caption);
+        button.addEventListener('click', () => selectCoverImage(item.url, button));
+        fragment.append(button);
+      });
+
+      coverExtractResults.append(fragment);
+      coverExtractResults.classList.add('is-visible');
+      setCoverExtractStatus(validImages.length + ' imágenes encontradas. Selecciona la que quieras usar.', 'success');
+    }
+
+    async function extractCoverImagesFromPage() {
+      const sourceUrl = coverInput.value.trim();
+      if (!sourceUrl) return;
+      let parsed;
+      try {
+        parsed = new URL(sourceUrl);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+      } catch {
+        setCoverExtractStatus('Introduce un enlace válido.', 'error');
+        return;
+      }
+
+      const requestId = ++coverExtractRequest;
+      clearCoverExtractResults();
+      setCoverExtractStatus('Buscando imágenes en la página…', 'loading');
+      try {
+        const response = await fetch(`${API_URL}/api/admin/extract-image`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ url: sourceUrl })
+        });
+        if (response.status === 401) {
+          alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
+          handleLogout();
+          return;
+        }
+        const result = await response.json();
+        if (!response.ok || !result.success || !Array.isArray(result.images)) {
+          throw new Error(result.error || 'No se encontraron imágenes en ese enlace.');
+        }
+        if (requestId !== coverExtractRequest || coverInput.value.trim() !== sourceUrl) return;
+        renderCoverImageChoices(result.images);
+      } catch (error) {
+        if (requestId === coverExtractRequest && coverInput.value.trim() === sourceUrl) {
+          setCoverExtractStatus(error.message || 'No se pudieron extraer las imágenes.', 'error');
+        }
+      }
+    }
+
+    function scheduleCoverImageExtraction(delay) {
+      if (applyingExtractedCover) return;
+      clearTimeout(coverExtractTimer);
+      coverExtractRequest++;
+      if (!coverInput.value.trim()) {
+        clearCoverExtractResults();
+        setCoverExtractStatus('', '');
+        return;
+      }
+      coverExtractTimer = setTimeout(extractCoverImagesFromPage, delay);
+    }
+
+    coverInput.addEventListener('input', () => {
+      syncCoverUrlControls();
+      scheduleCoverImageExtraction(900);
+    });
+    coverInput.addEventListener('blur', () => scheduleCoverImageExtraction(0));
+    syncCoverUrlControls();
+    bindImagePreview('repoLogoUrl','repoLogoPreview','repoLogoPreviewImage');
+    bindImagePreview('repoBannerUrl','repoBannerPreview','repoBannerPreviewImage');
+    refreshAdminIcons();
+
+    // Comprobar estado de sesión
+    if (authToken) {
+      showDashboard();
+    }
+
+    // Manejador de Login
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+      
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const loginBtn = document.getElementById('loginBtn');
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<i data-lucide="loader-circle"></i> Autenticando...';
+
+      try {
+        const res = await fetch(`${API_URL}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          authToken = data.token;
+          localStorage.setItem('adminToken', authToken);
+          showDashboard();
+        } else {
+          loginError.textContent = data.error || 'Credenciales incorrectas';
+          loginError.classList.remove('hidden');
+        }
+      } catch (err) {
+        loginError.textContent = 'Error de conexión con el servidor backend';
+        loginError.classList.remove('hidden');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i data-lucide="log-in"></i> Iniciar Sesión';
+      }
+    });
+
+    // Cerrar Sesión
+    logoutBtn.addEventListener('click', handleLogout);
+
+    function handleLogout() {
+      localStorage.removeItem('adminToken');
+      authToken = null;
+      dashboardSection.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+      loginForm.reset();
+    }
+
+    function showDashboard() {
+      loginSection.classList.add('hidden');
+      dashboardSection.classList.remove('hidden');
+      loadManageItems(document.getElementById('manageTypeSelect').value || 'posts');
+    }
+
+    // Manejo de Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const tab = btn.getAttribute('data-tab');
+        document.getElementById('tabCreate').classList.toggle('hidden', tab !== 'create');
+        document.getElementById('tabManage').classList.toggle('hidden', tab !== 'manage');
+        document.getElementById('tabSources').classList.toggle('hidden', tab !== 'sources');
+        if (tab === 'sources') loadNewsSources();
+      });
+    });
+
+    // Gestor aislado de fuentes de noticias
+    const newsSourcesList = document.getElementById('newsSourcesList');
+    const newsSourcesStatus = document.getElementById('newsSourcesStatus');
+    const addNewsSourceForm = document.getElementById('addNewsSourceForm');
+    const syncNewsSourcesBtn = document.getElementById('syncNewsSourcesBtn');
+
+    async function loadNewsSources() {
+      if (!newsSourcesList) return;
+      newsSourcesStatus.textContent = 'Consultando fuentes registradas…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/news-sources`, {
+          headers: { 'Accept':'application/json', 'Authorization': `Bearer ${authToken}` }
+        });
+        if (response.status === 401) { handleLogout(); return; }
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'No se pudieron cargar las fuentes.');
+        const items = Array.isArray(data.items) ? data.items : [];
+        newsSourcesStatus.textContent = items.length + ' fuente(s) registradas.';
+        newsSourcesList.innerHTML = items.map(source => {
+          const isRss = String(source.platform || '').toLowerCase() === 'rss';
+          const handle = escapeHtml(isRss ? 'RSS Feed' : '@' + source.handle);
+          const feedUrlLabel = isRss ? escapeHtml(source.feed_url || '') : '';
+          const name = escapeHtml(source.display_name || source.handle);
+          const active = Number(source.active) === 1;
+          const last = source.last_synced_at ? new Date(source.last_synced_at).toLocaleString('es-MX') : 'Pendiente';
+          const error = source.last_error ? `<p style="margin:8px 0 0;color:#fca5a5;font-size:.82rem;">${escapeHtml(source.last_error)}</p>` : '';
+          return `<article style="padding:16px;border:1px solid rgba(148,163,184,.18);border-radius:14px;background:rgba(15,23,42,.55);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+              <div><strong style="display:block;color:#f8fafc;">${name}</strong><span style="color:#94a3b8;font-size:.85rem;">${handle} · ${isRss ? "RSS Feed" : "X / Twitter"}</span>${isRss ? `<span style="display:block;margin-top:4px;color:#64748b;font-size:.78rem;overflow-wrap:anywhere;">${feedUrlLabel}</span>` : ''}</div>
+              <span style="font-size:.78rem;color:${active?'#4ade80':'#94a3b8'};">${active?'● Activa':'● Pausada'}</span>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#94a3b8;font-size:.82rem;">
+              <span>Importadas: ${Number(source.imported_count)||0}</span><span>Eliminadas en última limpieza: ${Number(source.last_deleted_count)||0}</span><span>Última sincronización: ${escapeHtml(last)}</span>${source.last_deleted_at ? `<span>Última eliminación: ${escapeHtml(new Date(source.last_deleted_at).toLocaleString('es-MX'))}</span>` : ''}
+            </div>${error}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <button type="button" class="btn-action" data-source-toggle="${escapeHtml(source.id)}" data-active="${active?'1':'0'}">${active?'Pausar':'Activar'}</button>
+              <button type="button" class="btn-action" data-source-backfill="${escapeHtml(source.id)}">Publicar noticias anteriores</button>
+              <button type="button" class="btn-action delete" data-source-delete="${escapeHtml(source.id)}">Eliminar fuente</button>
+            </div>
+          </article>`;
+        }).join('') || '<p class="admin-helper">Todavía no hay fuentes registradas.</p>';
+        newsSourcesList.querySelectorAll('[data-source-toggle]').forEach(button => button.addEventListener('click', async () => {
+          const id = button.dataset.sourceToggle;
+          const active = button.dataset.active !== '1';
+          button.disabled = true;
+          try {
+            const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(id)}`, {
+              method:'PUT', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+              body:JSON.stringify({active})
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo actualizar la fuente.');
+            await loadNewsSources();
+          } catch(error) { newsSourcesStatus.textContent = error.message; button.disabled = false; }
+        }));
+        newsSourcesList.querySelectorAll('[data-source-backfill]').forEach(button => button.addEventListener('click', async () => {
+          const id = button.dataset.sourceBackfill;
+          if (!confirm('¿Buscar e importar publicaciones anteriores disponibles de esta fuente? Las noticias que ya existen se omitirán.')) return;
+          button.disabled = true;
+          const originalText = button.textContent;
+          button.textContent = 'Buscando anteriores…';
+          newsSourcesStatus.textContent = 'Recuperando publicaciones anteriores de la fuente seleccionada…';
+          try {
+            const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(id)}/backfill`, {
+              method:'POST', headers:{'Authorization':`Bearer ${authToken}`}
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'No se pudieron importar las publicaciones anteriores.');
+            const item = result.outcome || {};
+            newsSourcesStatus.textContent = '@'+(item.handle || 'fuente')+': '+(item.imported||0)+' noticias anteriores nuevas de '+(item.fetched||0)+' detectadas; '+(item.skipped||0)+' ya existentes. Vínculos antiguos liberados: '+(item.orphanMappingsRemoved||0)+'. Total actualmente registradas: '+(item.importedCount ?? 'no disponible')+'.'
+            await loadNewsSources();
+          } catch(error) {
+            newsSourcesStatus.textContent = error.message || 'Error al recuperar publicaciones anteriores.';
+          } finally {
+            button.disabled = false;
+            button.textContent = originalText;
+          }
+        }));
+        newsSourcesList.querySelectorAll('[data-source-delete]').forEach(button => button.addEventListener('click', async () => {
+          if (!confirm('¿Eliminar esta fuente? Las noticias ya publicadas se conservarán.')) return;
+          button.disabled = true;
+          try {
+            const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(button.dataset.sourceDelete)}`, {
+              method:'DELETE', headers:{'Authorization':`Bearer ${authToken}`}
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo eliminar la fuente.');
+            await loadNewsSources();
+          } catch(error) { newsSourcesStatus.textContent = error.message; button.disabled = false; }
+        }));
+        refreshAdminIcons();
+      } catch(error) { newsSourcesStatus.textContent = error.message || 'Error al consultar fuentes.'; }
+    }
+
+    document.getElementById('addRssSourceForm')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form=event.currentTarget,nameInput=document.getElementById('rssSourceName'),urlInput=document.getElementById('rssSourceUrl'),submit=form.querySelector('button[type="submit"]');
+      submit.disabled=true;newsSourcesStatus.textContent='Validando y registrando el feed RSS…';
+      try {
+        const response=await fetch(`${API_URL}/api/admin/news-sources`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},body:JSON.stringify({platform:'rss',displayName:nameInput.value.trim(),feedUrl:urlInput.value.trim()})});
+        const result=await response.json();
+        if(!response.ok||!result.success)throw new Error(result.error||'No se pudo agregar el RSS.');
+        form.reset();await loadNewsSources();
+      } catch(error){newsSourcesStatus.textContent=error.message||'Error al agregar el RSS.';}
+      finally{submit.disabled=false;}
+    });
+
+    addNewsSourceForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const input = document.getElementById('newsSourceHandle');
+      const handle = input.value.trim().replace(/^@/, '');
+      if (!handle) return;
+      const submit = addNewsSourceForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const response = await fetch(`${API_URL}/api/admin/news-sources`, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+          body:JSON.stringify({handle})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo agregar la fuente.');
+        input.value = '';
+        await loadNewsSources();
+      } catch(error) { newsSourcesStatus.textContent = error.message; }
+      finally { submit.disabled = false; }
+    });
+
+    syncNewsSourcesBtn?.addEventListener('click', async () => {
+      syncNewsSourcesBtn.disabled = true;
+      newsSourcesStatus.textContent = 'Sincronizando publicaciones…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/news-sources/sync`, {
+          method:'POST', headers:{'Authorization':`Bearer ${authToken}`}
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo sincronizar.');
+        const summary = (result.outcomes || []).map(item => item.success
+          ? '@'+item.handle+': '+item.imported+' nuevas de '+item.fetched+' detectadas ('+(item.provider || 'fuente externa')+'), '+item.skipped+' ya existentes'
+          : '@'+item.handle+': '+item.error).join(' · ');
+        newsSourcesStatus.textContent = summary || 'No hay fuentes activas.';
+        await loadNewsSources();
+      } catch(error) { newsSourcesStatus.textContent = error.message || 'Error de sincronización.'; }
+      finally { syncNewsSourcesBtn.disabled = false; }
+    });
+
+    // Control de campos condicionales según el tipo seleccionado
+    contentType.addEventListener('change', () => {
+      const type = contentType.value;
+      const categoryLabel = document.getElementById('categoryLabel');
+      const coverUrlBox = document.getElementById('coverUrlBox');
+      const coverUrlLabel = document.getElementById('coverUrlLabel');
+      const contentBox = document.getElementById('contentBox');
+      const contentLabel = document.getElementById('contentLabel');
+      const itemCategory = document.getElementById('itemCategory');
+      document.getElementById('postButtonsEditor').classList.toggle('hidden',type!=='posts'&&type!=='noticias');updateAdminPublicationPreview();
+
+      if (type === 'videos') {
+        document.getElementById('postFields').classList.add('hidden');
+        document.getElementById('videoFields').classList.remove('hidden');
+        document.getElementById('reposFields').classList.add('hidden');
+      } else if (type === 'repos') { 
+        document.getElementById('postFields').classList.add('hidden');
+        document.getElementById('videoFields').classList.add('hidden');
+        document.getElementById('reposFields').classList.remove('hidden');
+      } else if (type === 'noticias') {
+        document.getElementById('postFields').classList.remove('hidden');
+        document.getElementById('videoFields').classList.add('hidden');
+        document.getElementById('reposFields').classList.add('hidden');
+        
+        categoryLabel.textContent = 'Sub-Tag / Etiqueta de Noticia';
+        newsSubTagSelect.classList.remove('hidden');
+        
+        // Habilitar campos de imagen y contenido opcional para noticias
+        coverUrlBox.classList.remove('hidden');
+        coverUrlLabel.innerHTML = '<i data-lucide="image"></i> URL de Imagen / Twitter (Opcional)';
+        contentBox.classList.remove('hidden');
+        contentLabel.innerHTML = '<i data-lucide="code"></i> Texto Adicional o Código Twitter (Opcional)';
+
+        if (!itemCategory.value) {
+          itemCategory.value = newsSubTagSelect.value !== 'custom' ? newsSubTagSelect.value : '';
+        }
+      } else { // posts
+        document.getElementById('postFields').classList.remove('hidden');
+        document.getElementById('videoFields').classList.add('hidden');
+        document.getElementById('reposFields').classList.add('hidden');
+        
+        categoryLabel.textContent = 'Categoría';
+        newsSubTagSelect.classList.add('hidden');
+        coverUrlBox.classList.remove('hidden');
+        coverUrlLabel.innerHTML = '<i data-lucide="image"></i> URL de Imagen de Portada';
+        contentBox.classList.remove('hidden');
+        contentLabel.innerHTML = '<i data-lucide="code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)';
+      }
+    });
+
+    // Sincronización del desplegable de Sub-Tag
+    newsSubTagSelect.addEventListener('change', () => {
+      const itemCategory = document.getElementById('itemCategory');
+      if (newsSubTagSelect.value !== 'custom') {
+        itemCategory.value = newsSubTagSelect.value;
+      } else {
+        itemCategory.value = '';
+        itemCategory.focus();
+      }
+    });
+
+    // Crear o Editar Publicación
+   document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = contentType.value;
+      const editingId = document.getElementById('editingItemId').value;
+      const isEditing = Boolean(editingId);
+
+      const existingItem = isEditing ? loadedItemsMap[editingId] : null;
+      const createdDateISO = existingItem ? (existingItem.createdAt || existingItem.timestamp || new Date().toISOString()) : new Date().toISOString();
+
+      let payload = {
+        titulo: document.getElementById('itemTitle').value.trim(),
+        autor: document.getElementById('itemAuthor').value,
+        author: document.getElementById('itemAuthor').value,
+        avatar: document.getElementById('itemAvatar').value,
+        authorAvatar: document.getElementById('itemAvatar').value,
+        createdAt: createdDateISO,
+        timestamp: createdDateISO
+      };
+
+      if (type === 'posts') {
+        payload.subtitulo = document.getElementById('itemSubtitle').value.trim();
+        payload.categoria = document.getElementById('itemCategory').value.trim() || 'General';
+        payload.coverUrl = document.getElementById('itemCoverUrl').value.trim();
+        payload.content = document.getElementById('itemContent').value;
+        payload.buttons = collectPostButtons();
+      } else if (type === 'videos') {
+        payload.youtubeId = document.getElementById('youtubeId').value.trim();
+        payload.descripcion = document.getElementById('videoDesc').value.trim();
+        payload.badgeText = 'Video';
+      } else if (type === 'noticias') {
+        payload.subtitulo = document.getElementById('itemSubtitle').value.trim();
+        payload.categoria = document.getElementById('itemCategory').value.trim() || '📌 Aviso';
+        payload.coverUrl = document.getElementById('itemCoverUrl').value.trim();
+        payload.content = document.getElementById('itemContent').value;
+        payload.buttons = collectPostButtons();
+        payload.badgeColor = 'green';
+      } else if (type === 'repos') {
+        payload.categoria = document.getElementById('repoCategory').value;
+        payload.category = document.getElementById('repoCategory').value;
+        payload.version = document.getElementById('repoVersion').value.trim();
+        payload.size = document.getElementById('repoSize').value.trim() || 'Open Source';
+        payload.downloadUrl = document.getElementById('repoDownloadUrl').value.trim();
+        payload.logoUrl = document.getElementById('repoLogoUrl').value.trim();
+        payload.bannerUrl = document.getElementById('repoBannerUrl').value.trim();
+        payload.webUrl = document.getElementById('repoWebUrl').value.trim();
+        payload.descripcion = document.getElementById('repoDesc').value.trim();
+        payload.extendedDesc = document.getElementById('repoExtendedDesc').value.trim();
+      }
+
+      const endpoint = isEditing ? `${API_URL}/api/admin/update/${type}/${editingId}` : `${API_URL}/api/admin/create`;
+      const method = isEditing ? 'PUT' : 'POST';
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i data-lucide="loader-circle"></i> ${isEditing ? 'Guardando...' : 'Publicando...'}`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify(isEditing ? { payload } : { type, payload })
+        });
+
+        if (res.status === 401) {
+          alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
+          handleLogout();
+          return;
+        }
+
+        if (res.ok) {
+          alert(isEditing ? '¡Publicación actualizada con éxito!' : '¡Publicación creada exitosamente!');
+          resetFormState();
+          loadManageItems(type);
+        } else {
+          const errData = await res.json();
+          alert(`Error: ${errData.error || 'No se pudo procesar la solicitud'}`);
+        }
+      } catch (err) {
+        alert('Error de red al conectar con el backend.');
+      } finally {
+        submitBtn.disabled = false;
+        if (!document.getElementById('editingItemId').value) {
+          submitBtn.innerHTML = `<i data-lucide="cloud-upload"></i> Publicar Ahora`;
+        } else {
+          submitBtn.innerHTML = `<i data-lucide="save"></i> Guardar Cambios`;
+        }
+      }
+    });
+
+
+    const manageSearch=document.getElementById('manageSearch');
+    const manageSort=document.getElementById('manageSort');
+    function filterManageRows() {
+      const container=document.getElementById('itemsContainer');
+      const query=(manageSearch?.value || '').trim().toLocaleLowerCase('es-MX');
+      const rows=Array.from(container.querySelectorAll('.item-list-row'));
+      rows.forEach(row=>{row.hidden=!!query && !row.textContent.toLocaleLowerCase('es-MX').includes(query);});
+      const visible=rows.filter(row=>!row.hidden).length;
+      const count=document.getElementById('manageResultsCount');
+      if(count) count.textContent=visible+' de '+rows.length+' publicaciones';
+    }
+    manageSearch?.addEventListener('input',filterManageRows);
+    manageSort?.addEventListener('change',()=>{
+      const container=document.getElementById('itemsContainer');
+      const rows=Array.from(container.querySelectorAll('.item-list-row'));
+      rows.sort((a,b)=>{
+        if(manageSort.value==='title') return a.querySelector('h4').textContent.localeCompare(b.querySelector('h4').textContent,'es');
+        const da=Date.parse(a.dataset.sortDate||'')||0,db=Date.parse(b.dataset.sortDate||'')||0;
+        return manageSort.value==='oldest'?da-db:db-da;
+      }).forEach(row=>container.appendChild(row));
+      filterManageRows();
+    });
+
+    // Gestor de Contenidos Registrados
+    const manageTypeSelect = document.getElementById('manageTypeSelect');
+    manageTypeSelect.addEventListener('change', () => loadManageItems(manageTypeSelect.value));
+
+    async function loadManageItems(type) {
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = '<p style="color: var(--text-muted)">Cargando contenido...</p>'; if(manageSearch) manageSearch.value='';
+
+      try {
+        if (type === 'emuladores') {
+          const res = await fetch(`${API_URL}/api/admin/emulators`, {
+            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${authToken}` }
+          });
+          if (res.status === 401) {
+            alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
+            handleLogout();
+            return;
+          }
+          if (!res.ok) throw new Error('No se pudo consultar el catálogo de emuladores');
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          const statPosts=document.getElementById('statPosts'); if(statPosts) statPosts.textContent=items.length.toLocaleString('es-MX');
+          loadedItemsMap = {};
+          if (!items.length) {
+            container.innerHTML = '<p style="color: var(--text-muted)">La API no devolvió emuladores.</p>';
+            return;
+          }
+          container.innerHTML = items.map(item => {
+            loadedItemsMap[item.id] = item;
+            const title = escapeHtml(item.titulo || item.title || 'Sin título');
+            const idArg = encodeURIComponent(String(item.id));
+            const visible = item.visible !== false;
+            return `
+              <div class="item-list-row">
+                <div class="item-info">
+                  <h4>${title}</h4>
+                  <span>Origen: <strong>Emulation Revival</strong> | ID: <code>${escapeHtml(item.id)}</code> | Versión: <strong>${escapeHtml(item.version || 'N/D')}</strong></span>
+                  <span style="color:${visible ? '#10ff75' : '#f87171'}; margin-top:5px;">Estado: <strong>${visible ? 'Visible en Repositorios' : 'Oculto en Repositorios'}</strong></span>
+                </div>
+                <div class="item-actions">
+                  <button class="btn-action ${visible ? 'delete' : 'edit'}" onclick="setEmulatorVisibility(decodeURIComponent('${idArg}'), ${!visible})" title="${visible ? 'Ocultar emulador' : 'Mostrar emulador'}">
+                    <i data-lucide="${visible ? 'eye-off' : 'eye'}"></i> ${visible ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          refreshAdminIcons();
+          return;
+        }
+
+        const res = await fetch(`${API_URL}/api/${type}`);
+        if (!res.ok) throw new Error('Error al consultar servidor');
+
+        const items = await res.json();
+        const statPosts=document.getElementById('statPosts'); if(statPosts) statPosts.textContent=Array.isArray(items)?items.length.toLocaleString('es-MX'):'0';
+        loadedItemsMap = {};
+
+        if (!items || items.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-muted)">No hay contenido registrado en esta sección.</p>';
+          return;
+        }
+
+        container.innerHTML = items.map(item => {
+          loadedItemsMap[item.id] = item;
+
+          const title = escapeHtml(item.titulo || item.title || 'Sin Título');
+          const author = escapeHtml(item.autor || item.author || 'N/A');
+          const category = escapeHtml(item.categoria || item.category || 'N/A');
+          const rawDate=item.createdAt || item.timestamp || '';
+          const dateStr = rawDate ? new Date(rawDate).toLocaleDateString() : 'Sin fecha';
+
+          return `
+            <div class="item-list-row" data-sort-date="${escapeHtml(rawDate)}">
+              <div class="item-info">
+                <h4>${title}</h4>
+                <span>ID: <code>${escapeHtml(item.id)}</code> | Autor: <strong>${author}</strong> | Cat: <strong>${category}</strong> | Fecha: <strong>${dateStr}</strong></span>
+              </div>
+              <div class="item-actions">
+                ${(type === 'posts' || type === 'noticias') ? `
+                  <button class="btn-action star ${item.destacado ? 'active' : ''}" onclick="setFeatured('${item.id}', '${type}')" title="Destacar en Inicio">
+                    <i data-lucide="star"></i> ${item.destacado ? 'Destacado' : 'Destacar'}
+                  </button>
+                ` : ''}
+                <button class="btn-action edit" onclick="startEditingItem('${type}', '${item.id}')" title="Editar contenido">
+                  <i data-lucide="pencil"></i> Editar
+                </button>
+                <button class="btn-action delete" onclick="deleteItem('${type}', '${item.id}')" title="Eliminar contenido">
+                  <i data-lucide="trash-2"></i> Eliminar
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        filterManageRows();
+        refreshAdminIcons();
+
+      } catch (err) {
+        container.innerHTML = '<p style="color: #ef4444"><i data-lucide="alert-triangle"></i> Error al cargar datos del servidor.</p>';
+      }
+    }
+
+    async function setEmulatorVisibility(id, visible) {
+      try {
+        const res = await fetch(`${API_URL}/api/admin/emulators/${encodeURIComponent(id)}/visibility`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ visible })
+        });
+        if (res.status === 401) {
+          alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
+          handleLogout();
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'No se pudo actualizar la visibilidad');
+        await loadManageItems('emuladores');
+      } catch (err) {
+        alert(err.message || 'Error al guardar la visibilidad del emulador.');
+      }
+    }
+
+    // Cargar datos en el formulario para iniciar edición
+    function startEditingItem(type, id) {
+      const item = loadedItemsMap[id];
+      if (!item) return;
+
+      document.getElementById('editingItemId').value = id;
+      contentType.value = type;
+      contentType.dispatchEvent(new Event('change'));
+
+      document.getElementById('itemTitle').value = item.titulo || item.title || '';
+      updateContentPreview();
+      document.getElementById('itemAuthor').value = item.autor || item.author || 'El Tio Baza';
+      
+      let avatarVal = item.avatar || item.authorAvatar || 'Avatar Baza';
+      if (avatarVal === 'roxi' || avatarVal === 'rxx8' || avatarVal === 'Avatar Roxi') avatarVal = 'Avatar RXx8';
+      document.getElementById('itemAvatar').value = avatarVal;
+
+      if (type === 'posts') {
+        document.getElementById('itemSubtitle').value = item.subtitulo || '';
+        document.getElementById('itemCategory').value = item.categoria || 'General';
+        document.getElementById('itemCoverUrl').value = item.coverUrl || '';
+        document.getElementById('itemContent').value = item.content || '';
+        setPostButtons(item.buttons || []);
+      } else if (type === 'noticias') {
+        document.getElementById('itemSubtitle').value = item.subtitulo || '';
+        document.getElementById('itemCoverUrl').value = item.coverUrl || '';
+        document.getElementById('itemContent').value = item.content || '';
+        setPostButtons(item.buttons || []);
+        const cat = item.categoria || item.category || '📌 Aviso';
+        document.getElementById('itemCategory').value = cat;
+
+        const matchingOption = Array.from(newsSubTagSelect.options).find(opt => opt.value === cat);
+        if (matchingOption) {
+          newsSubTagSelect.value = matchingOption.value;
+        } else {
+          newsSubTagSelect.value = 'custom';
+        }
+      } else if (type === 'videos') {
+        document.getElementById('youtubeId').value = item.youtubeId || '';
+        document.getElementById('videoDesc').value = item.descripcion || '';
+      } else if (type === 'repos') { 
+        document.getElementById('repoCategory').value = item.categoria || item.category || 'xbox';
+        document.getElementById('repoVersion').value = item.version || '';
+        document.getElementById('repoSize').value = item.size || '';
+        document.getElementById('repoDownloadUrl').value = item.downloadUrl || '';
+        document.getElementById('repoLogoUrl').value = item.logoUrl || '';
+        document.getElementById('repoBannerUrl').value = item.bannerUrl || '';
+        document.getElementById('repoWebUrl').value = item.webUrl || '';
+        document.getElementById('repoDesc').value = item.descripcion || '';
+        document.getElementById('repoExtendedDesc').value = item.extendedDesc || '';
+      }
+
+      document.getElementById('formCardTitle').innerHTML = `<i data-lucide="pencil"></i> Editando Publicación`;
+      submitBtn.innerHTML = `<i data-lucide="save"></i> Guardar Cambios`;
+      document.getElementById('tabCreateText').textContent = 'Editando Publicación';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      document.getElementById('tabBtnCreate').click();
+    }
+
+    // Resetear formulario a modo creación
+    function resetFormState() {
+      document.getElementById('createForm').reset();
+      document.getElementById('editingItemId').value = '';
+      updateDefaultAvatar('El Tio Baza');
+
+      document.getElementById('formCardTitle').innerHTML = `<i data-lucide="square-pen"></i> Crear Nueva Publicación`;
+      submitBtn.innerHTML = `<i data-lucide="cloud-upload"></i> Publicar Ahora`;
+      document.getElementById('tabCreateText').textContent = 'Publicar Nuevo';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+
+      contentType.value = 'posts';
+      contentType.dispatchEvent(new Event('change'));
+      setPostButtons([]);
+      updateContentPreview();updateAdminPublicationPreview();
+      ['itemCoverUrl','repoLogoUrl','repoBannerUrl'].forEach(id=>document.getElementById(id)?.dispatchEvent(new Event('input')));
+    }
+
+    // Eliminar Ítem
+    async function deleteItem(type, id) {
+      if (!confirm('¿Seguro que deseas eliminar este contenido permanentemente?')) return;
+
+      try {
+        const res = await fetch(`${API_URL}/api/admin/delete/${type}/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+
+        if (res.status === 401) {
+          alert('Sesión expirada.');
+          handleLogout();
+          return;
+        }
+
+        if (res.ok) {
+          loadManageItems(type);
+        } else {
+          alert('No se pudo eliminar el elemento.');
+        }
+      } catch (err) {
+        alert('Error de red al intentar eliminar.');
+      }
+    }
+
+    // Cambiar estado destacado por separado para Posts y Noticias.
+    async function setFeatured(id, type = 'posts') {
+      try {
+        const safeType = type === 'noticias' ? 'noticias' : 'posts';
+        const res = await fetch(`${API_URL}/api/admin/set-featured/${safeType}/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+
+        if (res.status === 401) {
+          alert('Sesión expirada.');
+          handleLogout();
+          return;
+        }
+
+        if (res.ok) {
+          loadManageItems(safeType);
+        } else {
+          alert('No se pudo actualizar el estado de destacado.');
+        }
+      } catch (err) {
+        alert('Error al conectar con el servidor.');
+      }
+    }
+  
