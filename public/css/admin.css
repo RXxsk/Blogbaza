@@ -1,0 +1,531 @@
+
+    /* ==========================================================
+       ESTILOS IPHONE GLASS 3D & XBOX NEON - ULTRA FLUIDO 60FPS
+       (Animaciones sutiles, ligeras, frescas y de alto rendimiento)
+       ========================================================== */
+    :root {
+      --admin-bg-deep: #030712;
+      --admin-glass: rgba(13, 20, 36, 0.72);
+      --admin-glass-hover: rgba(20, 32, 56, 0.88);
+      --admin-glass-card: rgba(8, 14, 28, 0.78);
+      --admin-border: rgba(0, 255, 102, 0.22);
+      --admin-border-glow: rgba(0, 255, 102, 0.55);
+      --admin-neon: #10ff75;
+      --admin-neon-glow: rgba(16, 255, 117, 0.28);
+      --admin-accent-cyan: #22d3ee;
+      --admin-accent-purple: #c084fc;
+      --admin-shadow-3d: 0 14px 35px -8px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      --iphone-radius: 26px;
+    }
+
+    /* Scrollbar súper fluido y personalizado */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(3, 7, 18, 0.95);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(16, 255, 117, 0.25);
+      border-radius: 10px;
+      border: 2px solid rgba(3, 7, 18, 0.95);
+      transition: background 0.2s ease;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--admin-neon);
+      box-shadow: 0 0 10px var(--admin-neon);
+    }
+
+    body {
+      background-color: var(--admin-bg-deep);
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(16, 255, 117, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(34, 211, 238, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.03) 0%, transparent 60%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      /* Optimizaciones de hardware para 60fps reales */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .admin-wrapper {
+      max-width: 1280px;
+      margin: 25px auto 120px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: smoothReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes smoothReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================
+       PANTALLA DE LOGIN - ESTILO IPHONE GLASS 3D COMPACTO
+       ========================================================== */
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      margin: 70px auto;
+      background: var(--admin-glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--iphone-radius);
+      padding: 38px 30px;
+      box-shadow: var(--admin-shadow-3d), 0 0 25px rgba(16, 255, 117, 0.08);
+      text-align: center;
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .login-box:hover {
+      border-color: var(--admin-border-glow);
+      box-shadow: var(--admin-shadow-3d), 0 0 35px var(--admin-neon-glow);
+    }
+
+    .login-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--admin-neon), transparent);
+      animation: neonScan 4s linear infinite;
+    }
+
+    @keyframes neonScan {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .login-box h2 {
+      font-family: 'Comfortaa', cursive;
+      color: var(--admin-neon);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 1.6rem;
+      text-shadow: 0 0 14px var(--admin-neon-glow);
+    }
+
+    /* CAMPOS Y FORMULARIOS COMPACTOS Y DETALLADOS */
+    .form-group {
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 13px 16px;
+      background: rgba(5, 10, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      color: #fff;
+      font-family: 'Afacad Flux', sans-serif;
+      font-size: 1rem;
+      box-sizing: border-box;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .form-input:hover, .form-select:hover, .form-textarea:hover {
+      border-color: rgba(16, 255, 117, 0.3);
+      background: rgba(8, 14, 28, 0.95);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--admin-neon);
+      box-shadow: 0 0 15px var(--admin-neon-glow), inset 0 0 6px rgba(16, 255, 117, 0.15);
+      background: rgba(3, 7, 15, 0.98);
+    }
+
+    /* ==========================================================
+       ZONA DE ESCRITURA EXTENDIDA, CÓMODA Y FLUIDA
+       ========================================================== */
+    .form-textarea {
+      min-height: 200px;
+      resize: vertical;
+      line-height: 1.6;
+      font-size: 1.05rem;
+      font-family: 'Share Tech Mono', monospace;
+      background: rgba(3, 6, 14, 0.92);
+      border: 1px solid rgba(16, 255, 117, 0.2);
+    }
+
+    .form-textarea:focus {
+      border-color: var(--admin-neon);
+      box-shadow: 0 0 20px rgba(16, 255, 117, 0.25), inset 0 0 10px rgba(16, 255, 117, 0.1);
+    }
+
+    #repoExtendedDesc {
+      min-height: 260px;
+    }
+
+    /* GRID DE AUTOR Y AVATAR COMPACTO 3D */
+    .author-avatar-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      background: rgba(4, 8, 18, 0.65);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(16, 255, 117, 0.18);
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 3px rgba(255,255,255,0.05);
+    }
+
+    @media (max-width: 768px) {
+      .author-avatar-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* BOTONES ESTILO NEÓN 3D XBOX */
+    .btn-admin {
+      width: 100%;
+      background: linear-gradient(135deg, #10ff75 0%, #059669 100%);
+      background-size: 200% auto;
+      color: #030712;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 6px 20px rgba(16, 255, 117, 0.25);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .btn-admin:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(16, 255, 117, 0.4);
+    }
+
+    .btn-admin:active {
+      transform: translateY(0);
+    }
+
+    .btn-cancel {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f87171;
+      margin-top: 10px;
+      box-shadow: none;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .btn-cancel:hover {
+      background: rgba(248, 113, 113, 0.2);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(248, 113, 113, 0.2);
+    }
+
+    /* DASHBOARD Y HEADER */
+    #dashboardSection {
+      width: 100%;
+    }
+
+    .admin-header-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      padding: 20px 28px;
+      background: var(--admin-glass);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--iphone-radius);
+      backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: var(--admin-shadow-3d);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* TABS SUPERIORES CENTRADAS Y ESTILIZADAS */
+    .admin-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--admin-glass);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      padding: 12px 26px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: var(--admin-glass-hover);
+      border-color: rgba(16, 255, 117, 0.35);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(16, 255, 117, 0.22) 0%, rgba(5, 150, 105, 0.3) 100%);
+      color: var(--admin-neon);
+      border-color: var(--admin-neon);
+      box-shadow: 0 4px 15px var(--admin-neon-glow);
+      font-weight: bold;
+    }
+
+    /* TARJETA PRINCIPAL DEL FORMULARIO 3D IPHONE */
+    .admin-card {
+      background: var(--admin-glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--iphone-radius);
+      padding: 38px 42px;
+      margin-bottom: 25px;
+      box-shadow: var(--admin-shadow-3d);
+    }
+
+    /* ==========================================================
+       CONTROLADORES DE EDICIÓN Y GESTIÓN - ULTRA DETALLADOS Y COMPACTOS
+       ========================================================== */
+    .item-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      background: var(--admin-glass-card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      margin-bottom: 14px;
+      gap: 20px;
+      flex-wrap: wrap;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.03), 0 3px 12px rgba(0,0,0,0.25);
+    }
+
+    .item-list-row:hover {
+      border-color: var(--admin-border-glow);
+      transform: translateY(-1px);
+      background: rgba(14, 24, 44, 0.92);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(16, 255, 117, 0.1);
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .item-info h4 {
+      margin: 0 0 6px 0;
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-info span {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      display: block;
+      line-height: 1.45;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* BOTONES DE ACCIÓN EN CONTROLADORES DETALLADOS */
+    .btn-action {
+      background: rgba(10, 16, 32, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-action:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-action.star { color: #facc15; border-color: rgba(250, 204, 21, 0.4); }
+    .btn-action.star:hover { background: rgba(250, 204, 21, 0.2); box-shadow: 0 0 12px rgba(250, 204, 21, 0.3); }
+    .btn-action.star.active { background: #facc15; color: #030712; font-weight: bold; border-color: #facc15; box-shadow: 0 0 15px rgba(250, 204, 21, 0.5); }
+    
+    .btn-action.edit { color: var(--admin-accent-cyan); border-color: rgba(34, 211, 238, 0.4); }
+    .btn-action.edit:hover { background: rgba(34, 211, 238, 0.2); color: #fff; box-shadow: 0 0 15px rgba(34, 211, 238, 0.3); }
+    
+    .btn-action.delete { color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+    .btn-action.delete:hover { background: rgba(248, 113, 113, 0.2); color: #fff; box-shadow: 0 0 15px rgba(248, 113, 113, 0.3); }
+
+    .hidden { display: none !important; }
+
+    /* ==========================================================
+       RESPONSIVO PERFECTO Y ADAPTABLE MÓVIL / ESCRITORIO
+       ========================================================== */
+    @media (max-width: 768px) {
+      .admin-wrapper {
+        padding: 0 12px;
+        margin: 15px auto 110px auto;
+      }
+      .login-box {
+        margin: 30px 10px;
+        padding: 28px 18px;
+        border-radius: 22px;
+      }
+      .admin-card {
+        padding: 24px 16px;
+        border-radius: 22px;
+      }
+      .admin-header-panel {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        padding: 18px 16px;
+        border-radius: 22px;
+      }
+      .item-list-row {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        padding: 16px;
+      }
+      .item-actions {
+        justify-content: center;
+      }
+      .tab-btn {
+        padding: 10px 18px;
+        font-size: 0.85rem;
+      }
+    }
+  
+    /* ==========================================================
+       ADMIN TEAM — CAPA PROFESIONAL AISLADA
+       ========================================================== */
+    .admin-wrapper { max-width: 1440px; align-items: stretch; }
+    #dashboardSection { display: grid; gap: 20px; }
+    .admin-header-panel { border-radius: 18px; padding: 22px 26px; }
+    .admin-tabs { justify-content: flex-start; gap: 8px; padding: 7px; background: rgba(7,13,26,.72); border: 1px solid rgba(148,163,184,.13); border-radius: 16px; }
+    .tab-btn { border-radius: 11px; padding: 12px 18px; }
+    .admin-card { border-radius: 18px; padding: 28px; }
+    .admin-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .admin-stat { padding:18px 20px; border:1px solid rgba(148,163,184,.15); border-radius:15px; background:linear-gradient(145deg,rgba(15,23,42,.9),rgba(7,13,26,.8)); display:flex; align-items:center; gap:14px; min-width:0; }
+    .admin-stat-icon { width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(16,255,117,.1);color:var(--admin-neon);flex:none; }
+    .admin-stat-icon svg,.admin-tool-btn svg,.admin-section-heading svg,.admin-status svg { width:19px;height:19px;stroke:currentColor; }
+    .admin-stat strong { display:block;color:#fff;font-size:1.45rem;line-height:1.2; }
+    .admin-stat span { color:#94a3b8;font-size:.82rem; }
+    .admin-section-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 22px; }
+    .admin-section-heading h3 { margin:0;color:#f8fafc;font-size:1.18rem; }
+    .admin-editor-toolbar { display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(3,7,18,.7);border:1px solid rgba(148,163,184,.16);border-bottom:0;border-radius:12px 12px 0 0; }
+    .admin-tool-btn { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 10px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:rgba(15,23,42,.8);color:#cbd5e1;cursor:pointer;font-size:.82rem; }
+    .admin-tool-btn:hover { border-color:var(--admin-neon);color:var(--admin-neon); }
+    .admin-editor-toolbar + textarea { border-top-left-radius:0;border-top-right-radius:0; }
+    .admin-field-meta { display:flex;justify-content:space-between;gap:10px;color:#94a3b8;font-size:.78rem;margin-top:6px; }
+    .admin-cover-extract-status { text-align:right; }
+    .admin-cover-extract-status.is-loading { color:#22d3ee; }
+    .admin-cover-extract-status.is-success { color:#10ff75; }
+    .admin-cover-extract-status.is-error { color:#f87171; }
+    .admin-cover-extract-results { display:none;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px; }
+    .admin-cover-extract-results.is-visible { display:grid; }
+    .admin-cover-choice { min-width:0;padding:7px;border:1px solid rgba(148,163,184,.2);border-radius:10px;background:rgba(15,23,42,.75);color:#cbd5e1;text-align:left;cursor:pointer;transition:border-color .15s,background .15s; }
+    .admin-cover-choice:hover,.admin-cover-choice:focus-visible { border-color:var(--admin-neon);background:rgba(34,211,238,.08);outline:none; }
+    .admin-cover-choice img { display:block;width:100%;height:88px;object-fit:contain;border-radius:6px;background:#020617; }
+    .admin-cover-choice span { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;font-size:.72rem;color:#94a3b8; }
+    .admin-cover-choice.is-selected { border-color:var(--admin-neon);box-shadow:0 0 0 1px var(--admin-neon); }
+    .admin-media-preview { display:none;position:relative;margin-top:12px;padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(3,7,18,.55); }
+    .admin-media-preview.is-visible { display:block; }
+    .admin-cover-preview-remove { position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(248,113,113,.55);border-radius:50%;background:#7f1d1d;color:#fff;cursor:pointer; }
+    .admin-cover-preview-remove:hover,.admin-cover-preview-remove:focus-visible { background:#b91c1c;outline:2px solid rgba(248,113,113,.45);outline-offset:2px; }
+    .admin-cover-preview-remove svg { width:16px;height:16px; }
+    .admin-cover-url-controls { display:flex;gap:8px;align-items:stretch;margin-top:8px; }
+    .admin-cover-url-controls .form-input { flex:1;min-width:0; }
+    .admin-cover-url-action { display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:0 13px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.8);color:#e2e8f0;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s; }
+    .admin-cover-url-action:hover,.admin-cover-url-action:focus-visible { border-color:var(--admin-neon);background:rgba(34,211,238,.1);outline:none; }
+    .admin-cover-url-action svg { width:16px;height:16px; }
+    .admin-cover-url-action.is-clear { width:42px;padding:0;border-color:rgba(248,113,113,.45);color:#fecaca; }
+    .admin-cover-url-action.is-clear:hover { background:rgba(127,29,29,.55);border-color:#f87171; }
+    @media(max-width:560px) { .admin-cover-url-controls { flex-wrap:wrap; } .admin-cover-url-controls .form-input { flex-basis:100%; } .admin-cover-url-action:not(.is-clear) { flex:1;min-height:42px; } .admin-cover-url-action.is-clear { min-height:42px; } }
+    .admin-media-preview img { display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:auto; }
+    .admin-manage-tools { display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:12px;margin:0 0 18px; }
+    .admin-search-wrap { position:relative; }
+    .admin-search-wrap svg { position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#94a3b8;pointer-events:none; }
+    .admin-search-wrap input { padding-left:40px; }
+    .admin-list-summary { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;color:#94a3b8;font-size:.84rem; }
+    .admin-status { display:inline-flex;align-items:center;gap:6px;color:#86efac;font-size:.78rem; }
+    .admin-preview-box { margin-top:18px;padding:16px;border:1px solid rgba(148,163,184,.17);border-radius:13px;background:rgba(3,7,18,.55); }
+    .admin-preview-box h4 { margin:0 0 8px;color:#fff; }
+    .admin-preview-box p { margin:0;color:#94a3b8;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .admin-helper { color:#94a3b8;font-size:.82rem;line-height:1.5;margin:-8px 0 18px; }
+    .admin-card .form-group label { font-family:'Afacad Flux',sans-serif;letter-spacing:.35px;text-transform:none;font-size:.9rem;color:#cbd5e1; }
+    .admin-card .form-input,.admin-card .form-select,.admin-card .form-textarea { border-radius:10px; }
+    .item-list-row { border-radius:13px;padding:16px 18px; }
+    .item-info h4 { font-size:1.05rem; }
+    .btn-action { border-radius:9px; }
+    .btn-admin { border-radius:11px; }
+    @media(max-width:768px) {
+      .admin-overview { grid-template-columns:1fr;gap:9px; }
+      .admin-manage-tools { grid-template-columns:1fr; }
+      .admin-card { padding:20px 15px; }
+      .admin-tabs { display:grid;grid-template-columns:1fr 1fr; }
+      .tab-btn { justify-content:center;padding:11px 8px; }
+    }
+
+  .admin-publisher-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.82fr);gap:22px;align-items:start}.admin-live-preview{position:sticky;top:18px;min-width:0;border:1px solid rgba(148,163,184,.18);border-radius:18px;background:linear-gradient(160deg,rgba(15,23,42,.96),rgba(5,10,20,.98));padding:18px;box-shadow:0 18px 45px rgba(0,0,0,.24)}.admin-live-preview h3{margin:0 0 5px;color:var(--admin-neon);font:600 1rem 'Comfortaa',cursive}.admin-live-preview-note{font-size:.78rem;color:#94a3b8;margin:0 0 14px}.admin-preview-post{overflow:hidden;border:1px solid rgba(148,163,184,.16);border-radius:14px;background:#080f1d;color:#e5e7eb}.admin-preview-post-cover{display:block;width:100%;max-height:230px;object-fit:cover;background:#111827}.admin-preview-post-inner{padding:17px}.admin-preview-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#94a3b8;font-size:.75rem;margin-bottom:12px}.admin-preview-category{border:1px solid rgba(16,255,117,.25);background:rgba(16,255,117,.08);color:#10ff75;padding:4px 9px;border-radius:99px}.admin-preview-post h2{font:700 1.35rem/1.25 'Comfortaa',cursive;color:#fff;margin:0 0 9px;overflow-wrap:anywhere}.admin-preview-subtitle{color:#aebbd0;font-size:.92rem;line-height:1.5;margin:0 0 14px}.admin-preview-content{font-size:.92rem;line-height:1.7;color:#d5deeb;overflow-wrap:anywhere;word-break:break-word}.admin-preview-content img{max-width:100%;height:auto;border-radius:10px}.admin-preview-content a{color:#55d98a}.admin-preview-buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.admin-preview-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:10px;background:#107c10;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:.85rem;border:1px solid rgba(16,255,117,.28);overflow-wrap:anywhere}.admin-link-button-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid rgba(148,163,184,.15);border-radius:12px;background:rgba(5,10,20,.48);margin-top:9px}.admin-link-button-row .form-input{min-width:0;padding:10px 11px;font-size:.9rem}.admin-link-button-remove{width:38px;height:38px;border-radius:10px;border:1px solid rgba(248,113,113,.28);background:rgba(248,113,113,.1);color:#f87171;cursor:pointer}.admin-link-buttons-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.admin-link-buttons-add{border:1px solid rgba(16,255,117,.28);background:rgba(16,255,117,.09);color:#10ff75;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}@media(max-width:980px){.admin-publisher-grid{grid-template-columns:1fr}.admin-live-preview{position:static}}@media(max-width:560px){.admin-link-button-row{grid-template-columns:1fr auto}.admin-link-button-row .admin-link-button-label,.admin-link-button-row .admin-link-button-url{grid-column:1}.admin-link-button-remove{grid-column:2;grid-row:1/3;height:100%}}
+    /* Ajuste exclusivo: reducir el tamaño de los títulos sin ocultarlos ni alterar el diseño de las filas. */
+    #tabManage .item-info h4 {
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+    @media (max-width: 768px) {
+      #tabManage .item-info h4 {
+        font-size: 0.88rem;
+      }
+    }
+
+  
