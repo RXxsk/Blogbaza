@@ -8,7 +8,6 @@ const componentsDir = path.join(publicDir, 'components');
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'component-config.json'), 'utf8'));
 const headerTemplate = fs.readFileSync(path.join(componentsDir, 'header.html'), 'utf8').trim();
 const sidebarTemplate = fs.readFileSync(path.join(componentsDir, 'sidebar.html'), 'utf8').trim();
-const mobileTemplate = fs.readFileSync(path.join(componentsDir, 'mobile-bottom-nav.html'), 'utf8').trim();
 const actionsTemplate = fs.readFileSync(path.join(componentsDir, 'header-actions.html'), 'utf8').trim();
 
 function replaceMount(html, component, replacement) {
@@ -33,16 +32,6 @@ function renderHeader(page) {
   if (header.includes('{{')) throw new Error('Quedaron marcadores sin resolver en el encabezado de ' + page);
   return header + (pageConfig.admin ? '' : '\n' + sidebarTemplate);
 }
-function renderMobileNav(page) {
-  const pageKey = page === 'index' || page === '' ? 'home' : page;
-  let markup = mobileTemplate.replace('<nav ', '<nav data-page="' + page + '" ');
-  markup = markup.replace(/<a\b[^>]*data-nav-key="([^"]+)"[^>]*>/g, (tag, key) => {
-    if (key !== pageKey) return tag;
-    return tag.replace('class="mobile-nav-item"', 'class="mobile-nav-item active"').replace('>', ' aria-current="page">');
-  });
-  if (page === 'admin') markup = markup.replace(/(<a\\b[^>]*data-nav-hide-on-admin[^>]*)(>)/g, '$1 hidden$2');
-  return markup;
-}
 function processHtmlFile(filePath) {
   let html = fs.readFileSync(filePath, 'utf8');
   const headerMount = html.match(/<div\b[^>]*data-blogbaza-component="header"[^>]*>/);
@@ -50,7 +39,6 @@ function processHtmlFile(filePath) {
   const page = (headerMount[0].match(/data-page="([^"]+)"/) || [])[1];
   if (!page) throw new Error('El punto de montaje del encabezado no tiene data-page: ' + filePath);
   html = replaceMount(html, 'header', renderHeader(page));
-  html = replaceMount(html, 'mobile-bottom-nav', renderMobileNav(page));
   fs.writeFileSync(filePath, html, 'utf8');
   return true;
 }
@@ -61,5 +49,5 @@ for (const name of fs.readdirSync(outputDir).filter(name => name.endsWith('.html
   if (processHtmlFile(path.join(outputDir, name))) processed++;
 }
 if (!processed) throw new Error('No se encontró ninguna página con componentes compartidos para generar.');
-console.log('Blogbaza: ' + processed + ' páginas generadas con encabezado, menú lateral y navegación móvil estáticos.');
+console.log('Blogbaza: ' + processed + ' páginas generadas con encabezado y menú lateral estáticos; navegación móvil cargada dinámicamente.');
 console.log('Salida de Cloudflare Pages: dist/');
