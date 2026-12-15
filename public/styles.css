@@ -714,7 +714,7 @@ body::-webkit-scrollbar {
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
     z-index: 1000;
-    animation: none; /* Evita el destello de entrada que parece una segunda carga. */
+    animation: mobileNavEnter 420ms cubic-bezier(.2,.8,.2,1) both;
   }
   .mobile-nav-item {
     position: relative;
