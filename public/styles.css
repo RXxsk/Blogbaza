@@ -73,7 +73,7 @@ body::-webkit-scrollbar {
 }
 
 .nav-logo {
-  display: flex; align-items: center; gap: 0.6rem;
+  display: flex; align-items: center; gap: 0.45rem;
   flex: 0 0 auto;
   white-space: nowrap;
   font-family: 'Afacad Flux', sans-serif;
@@ -142,7 +142,7 @@ body::-webkit-scrollbar {
   transform: scale(1.1);
 }
 
-.nav-actions { display: flex; align-items: center; gap: 0.8rem; flex: 0 0 auto; }
+.nav-actions { display: flex; align-items: center; gap: 0.8rem; flex: 0 0 auto; margin-left: 1.25rem; }
 .icon-btn {
   background: transparent; border: none;
   color: var(--text-primary); cursor: pointer;
