@@ -90,7 +90,7 @@
     const seen = new Set();
     const imageKeys = ["url","media_url_https","media_url","mediaUrl","image_url","imageUrl","src","secure_url","original","large","full","thumbnail_url","thumbnailUrl","image","photo","thumbnail","preview_image","previewImage"];
     const normalizeMediaUrl = value => {
-      let raw = String(value ?? "").trim().replace(/&amp;/gi, "&").replace(/\\\//g, "/");
+      let raw = String(value ?? "").trim().replace(/&amp;/gi, "&").replace(/\\//g, "/");
       if (raw.startsWith("//")) raw = "https:" + raw;
       try {
         const parsed = new URL(raw);
@@ -504,7 +504,7 @@
     // Formato relativo exclusivo de las fechas de las tarjetas de Últimas Noticias.
     function getHomeNewsPublishedDate(value) {
       if (value === null || value === undefined || value === '') return null;
-      if (typeof value === 'number' || (typeof value === 'string' && /^\\d+(?:\\.\\d+)?$/.test(value.trim()))) {
+      if (typeof value === 'number' || (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim()))) {
         const numericValue = Number(value);
         const parsed = new Date(numericValue < 1e12 ? numericValue * 1000 : numericValue);
         return Number.isNaN(parsed.getTime()) ? null : parsed;
@@ -821,7 +821,6 @@
           if (videoContainer) videoContainer.innerHTML = '<p class="home-youtube-state">No se pudieron cargar los videos recientes. Inténtalo más tarde.</p>';
         }
 
-        }
 
       } catch (err) {
         console.error('Error general cargando elementos dinámicos en el Index:', err);
@@ -836,10 +835,10 @@
       ).trim();
       if (!raw) return 0;
 
-      const relative = raw.match(/(?:hace\\s+)?(\\d+|un|una|one|a)\\s+(segundos?|seconds?|minutos?|minutes?|horas?|hours?|d[ií]as?|days?|semanas?|weeks?|meses?|months?)(?:\\s+ago)?/i);
+      const relative = raw.match(/(?:hace\s+)?(\d+|un|una|one|a)\s+(segundos?|seconds?|minutos?|minutes?|horas?|hours?|d[ií]as?|days?|semanas?|weeks?|meses?|months?)(?:\s+ago)?/i);
       if (relative) {
         const amountText = relative[1].toLowerCase();
-        const amount = /^\\d+$/.test(amountText) ? Number(amountText) : 1;
+        const amount = /^\d+$/.test(amountText) ? Number(amountText) : 1;
         const unit = relative[2].toLowerCase();
         const unitMs = /segundo|second/.test(unit) ? 1000 :
           /minuto|minute/.test(unit) ? 60000 :
@@ -893,7 +892,7 @@
           }
 
           const originalUrl = String(video.youtubeUrl || video.url || video.videoUrl || '');
-          const idFromUrl = originalUrl.match(/(?:youtu\\.be\\/|[?&]v=|\\/shorts\\/|\\/embed\\/)([A-Za-z0-9_-]{6,})/);
+          const idFromUrl = originalUrl.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{6,})/);
           const videoId = String(video.youtubeId || video.id || (idFromUrl && idFromUrl[1]) || '');
           if (!videoId || seen.has(videoId)) return;
 
