@@ -714,7 +714,7 @@ body::-webkit-scrollbar {
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
     z-index: 1000;
-    animation: mobileNavEnter 420ms cubic-bezier(.2,.8,.2,1) both;
+    animation: none; /* Evita el destello de entrada que parece una segunda carga. */
   }
   .mobile-nav-item {
     position: relative;
@@ -2142,8 +2142,8 @@ body { top: 0 !important; }
 
 /* Aviso informativo reutilizado por el botón Login del encabezado. */
 /* Aviso Discord compartido del encabezado; estilos aislados del resto del sitio. */
-    .discord-login-notice { position:fixed; inset:auto 24px 24px auto; z-index:10020; display:block; width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
-    .discord-login-notice.is-open { opacity:1; visibility:visible; pointer-events:none; transform:translateY(0) scale(1); }
+    .discord-login-notice { position:fixed; inset:auto 24px 24px auto; z-index:2147483000; display:block; width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
+    .discord-login-notice.is-open { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
     /* Oculta la barra gris del aviso sin quitar el desplazamiento en pantallas pequeñas. */
     .discord-login-notice-card { scrollbar-width:none; -ms-overflow-style:none; }
     .discord-login-notice-card::-webkit-scrollbar { display:none; width:0; height:0; }
