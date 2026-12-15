@@ -159,6 +159,14 @@
       const header = await buildHeader(page);
       if (!header) throw new Error('Configuración de encabezado no encontrada: ' + page);
       mount.outerHTML = header;
+      let appearancePreference = 'dark';
+      try {
+        const savedAppearance = window.localStorage.getItem('blogbaza-appearance');
+        if (['dark', 'light', 'auto'].includes(savedAppearance)) appearancePreference = savedAppearance;
+      } catch (appearanceError) {}
+      document.querySelectorAll('[data-theme-choice]').forEach(function (button) {
+        button.setAttribute('aria-pressed', button.getAttribute('data-theme-choice') === appearancePreference ? 'true' : 'false');
+      });
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
       const desktopNav = document.querySelector('.nav-sections');
       if (desktopNav && !desktopNav.dataset.blogbazaDragBound) {
