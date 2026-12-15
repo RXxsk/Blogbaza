@@ -565,7 +565,8 @@
       const displayedCard = document.querySelector('#homeNoticiasContainer .news-3d-card[onclick="openNewsByIndex(' + Number(index) + ')"] .news-3d-media img');
       const displayedImage = displayedCard ? (displayedCard.currentSrc || displayedCard.src || displayedCard.getAttribute('src') || '') : '';
       openNewsModal(item, displayedImage);
-    }\n    window.openNewsByIndex = openNewsByIndex;
+    }
+    window.openNewsByIndex = openNewsByIndex;
 
     // Formato relativo exclusivo de las fechas de las tarjetas de Últimas Noticias.
     function getHomeNewsPublishedDate(value) {
