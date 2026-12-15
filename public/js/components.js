@@ -186,6 +186,45 @@
     if (!root || root.dataset.initialized === 'true') return;
     root.dataset.initialized = 'true';
     const login = document.getElementById('discordLoginBtn');
+    const loginNotice = document.getElementById('discordLoginNotice');
+    const loginNoticeButton = document.getElementById('discordLoginNoticeLogin');
+    const loginNoticeDismiss = document.getElementById('discordLoginNoticeDismiss');
+    let loginNoticeIntroTimer = null;
+
+    function closeLoginNotice() {
+      if (!loginNotice) return;
+      loginNotice.classList.remove('is-open', 'is-intro');
+      if (loginNoticeIntroTimer) { clearTimeout(loginNoticeIntroTimer); loginNoticeIntroTimer = null; }
+      loginNotice.setAttribute('aria-hidden', 'true');
+    }
+    function openLoginNotice() {
+      if (!loginNotice || isAuthenticated) return;
+      if (loginNoticeIntroTimer) clearTimeout(loginNoticeIntroTimer);
+      loginNotice.classList.add('is-open', 'is-intro');
+      loginNotice.setAttribute('aria-hidden', 'false');
+      loginNoticeIntroTimer = setTimeout(function () {
+        loginNotice.classList.remove('is-intro');
+        loginNoticeIntroTimer = null;
+        if (loginNoticeDismiss) loginNoticeDismiss.focus();
+      }, 720);
+    }
+    if (login) login.addEventListener('click', function (event) {
+      if (isAuthenticated || !loginNotice) return;
+      event.preventDefault();
+      openLoginNotice();
+    });
+    if (loginNoticeButton) loginNoticeButton.addEventListener('click', function () {
+      window.location.href = '/api/auth/discord/start';
+    });
+    if (loginNoticeDismiss) loginNoticeDismiss.addEventListener('click', closeLoginNotice);
+    if (loginNotice) {
+      loginNotice.addEventListener('click', function (event) {
+        if (event.target === loginNotice) closeLoginNotice();
+      });
+    }
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && loginNotice && loginNotice.classList.contains('is-open')) closeLoginNotice();
+    });
     const profile = document.getElementById('discordProfile');
     const avatarButton = document.getElementById('discordAvatarBtn');
     const profileMenu = document.getElementById('discordProfileMenu');
