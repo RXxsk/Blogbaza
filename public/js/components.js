@@ -242,8 +242,25 @@
       event.preventDefault();
       openLoginNotice();
     });
+    let discordRedirectStarted = false;
+    const redirectOverlay = document.getElementById('discordRedirectOverlay');
+
     if (loginNoticeButton) loginNoticeButton.addEventListener('click', function () {
-      window.location.href = '/api/auth/discord/start';
+      if (discordRedirectStarted) return;
+      discordRedirectStarted = true;
+      loginNoticeButton.disabled = true;
+      if (loginNoticeDismiss) loginNoticeDismiss.disabled = true;
+      closeLoginNotice();
+
+      if (redirectOverlay) {
+        redirectOverlay.classList.add('is-active');
+        redirectOverlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('discord-redirecting');
+      }
+
+      window.setTimeout(function () {
+        window.location.assign('/api/auth/discord/start');
+      }, 1350);
     });
     if (loginNoticeDismiss) loginNoticeDismiss.addEventListener('click', closeLoginNotice);
     if (loginNotice) {
