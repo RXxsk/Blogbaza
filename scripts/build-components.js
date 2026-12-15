@@ -31,12 +31,12 @@ function renderHeader(page) {
   const brand = '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
   const header = headerTemplate.replace('{{BRAND_IMAGE}}', brand).replace('{{BRAND_NAME}}', pageConfig.admin ? 'Admin' : 'Blog').replace('{{NAV_LINKS}}', links).replace('{{ACTIONS}}', actions);
   if (header.includes('{{')) throw new Error('Quedaron marcadores sin resolver en el encabezado de ' + page);
-  return header + (pageConfig.admin ? '' : '\\n' + sidebarTemplate);
+  return header + (pageConfig.admin ? '' : '\n' + sidebarTemplate);
 }
 function renderMobileNav(page) {
   const pageKey = page === 'index' || page === '' ? 'home' : page;
   let markup = mobileTemplate.replace('<nav ', '<nav data-page="' + page + '" ');
-  markup = markup.replace(/<a\\b[^>]*data-nav-key="([^"]+)"[^>]*>/g, (tag, key) => {
+  markup = markup.replace(/<a\b[^>]*data-nav-key="([^"]+)"[^>]*>/g, (tag, key) => {
     if (key !== pageKey) return tag;
     return tag.replace('class="mobile-nav-item"', 'class="mobile-nav-item active"').replace('>', ' aria-current="page">');
   });
@@ -45,7 +45,7 @@ function renderMobileNav(page) {
 }
 function processHtmlFile(filePath) {
   let html = fs.readFileSync(filePath, 'utf8');
-  const headerMount = html.match(/<div\\b[^>]*data-blogbaza-component="header"[^>]*>/);
+  const headerMount = html.match(/<div\b[^>]*data-blogbaza-component="header"[^>]*>/);
   if (!headerMount) return false;
   const page = (headerMount[0].match(/data-page="([^"]+)"/) || [])[1];
   if (!page) throw new Error('El punto de montaje del encabezado no tiene data-page: ' + filePath);
