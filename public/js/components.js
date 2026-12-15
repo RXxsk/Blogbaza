@@ -3,12 +3,36 @@
 
 
 
-  function loadMobileBottomNav() {
-    const nav = document.querySelector('.mobile-bottom-nav');
-    if (!nav) return;
+  async function loadMobileBottomNav() {
+    const mount = document.querySelector('[data-blogbaza-component="mobile-bottom-nav"]');
+    if (!mount || mount.dataset.loading === 'true') return;
+    mount.dataset.loading = 'true';
 
-    if (!nav.dataset.blogbazaMotionBound) {
-      nav.dataset.blogbazaMotionBound = 'true';
+    try {
+      const response = await fetch('/components/mobile-bottom-nav.html', {
+        method: 'GET',
+        headers: { Accept: 'text/html' },
+        cache: 'no-cache'
+      });
+      if (!response.ok) throw new Error('No se pudo cargar la navegación móvil (' + response.status + ')');
+
+      const markup = await response.text();
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = markup;
+      const nav = wrapper.querySelector('.mobile-bottom-nav');
+      if (!nav) throw new Error('La plantilla de navegación móvil no es válida');
+
+      const page = mount.getAttribute('data-page') || '';
+      nav.setAttribute('data-page', page);
+      nav.querySelectorAll('a.mobile-nav-item').forEach(function (link) {
+        const active = link.getAttribute('data-nav-key') === page;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+        if (page === 'admin' && link.hasAttribute('data-nav-hide-on-admin')) link.hidden = true;
+      });
+
+      mount.replaceWith(nav);
       nav.addEventListener('click', function (event) {
         const link = event.target.closest('a.mobile-nav-item');
         if (!link || event.defaultPrevented || event.button !== 0 ||
@@ -25,8 +49,11 @@
           window.location.assign(destination);
         }, 130);
       });
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    } catch (error) {
+      console.error('Blogbaza: error al cargar la navegación móvil compartida.', error);
+      mount.removeAttribute('data-loading');
     }
-    if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
   }
 
   async function loadFooter() {
