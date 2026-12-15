@@ -31,10 +31,40 @@
     const key = (authorName || '').toLowerCase().trim();
     return AVATAR_FRONTEND_MAP[key] || AVATAR_FRONTEND_MAP['el tío baza'];
   }
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide) lucide.createIcons();
+    const searchInput = document.getElementById('newsSearchInput');
+    const clearBtn = document.getElementById('clearNewsSearchBtn');
+    
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        renderFilteredNews();
+        if (clearBtn) clearBtn.classList.toggle('hidden', searchInput.value.trim() === '');
+      });
+    }
 
-  let newsPreviewReturnFocus = null;
-  let newsPreviewScrollY = 0;
-  
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderFilteredNews();
+      });
+    }
+
+    fetchAndRenderNoticias().then(() => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const newsIdFromUrl = urlParams.get('id');
+      if (newsIdFromUrl && allNewsData.length > 0) {
+        const target = allNewsData.find(n => String(n._id || n.id) === String(newsIdFromUrl));
+        if (target) {
+          window.BlogbazaNewsPreview.open(target);
+          // Los enlaces compartidos abren directamente la lectura completa.
+          document.getElementById('newsPreviewExpand')?.click();
+        }
+      }
+    });
+  });
+
   async function fetchAndRenderNoticias() {
     const container = document.getElementById('noticiasGridContainer');
 
