@@ -9,6 +9,8 @@ const AVATAR_FRONTEND_MAP = {
   'mannuee': 'https://yt3.googleusercontent.com/7LBoB1HAKUQRANtVR5btTczpra-1vNCbgeHnfl4b6PUviP4LWqxD9Ez6kLyL1GvoRSk0vB1Vdg=s160-c-k-c0x00ffffff-no-rj'
 };
 const VANDAL_RSS_AVATAR = 'https://pbcdn1.podbean.com/imglogo/image-logo/3136932/podcast.png';
+let newsPreviewReturnFocus = null;
+let newsPreviewScrollY = 0;
 
 function isVandalRssNews(item) {
     if (!item || String(item.sourcePlatform || item.platform || '').toLowerCase() !== 'rss') return false;
