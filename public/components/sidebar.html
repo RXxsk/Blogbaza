@@ -1,0 +1,34 @@
+<div class="site-menu-overlay" id="siteMenu" aria-hidden="true">
+  <div class="site-menu-shell">
+    <div class="site-menu-topbar">
+      <button class="site-menu-close" id="siteMenuClose" type="button" aria-label="Cerrar menú"><i data-lucide="x"></i></button>
+    </div>
+    <main class="site-menu-content">
+      <section class="site-menu-account-section" aria-label="Cuenta">
+        <a class="site-menu-account site-menu-account-guest" id="siteMenuGuest" href="/api/auth/discord/start" hidden>
+          <span class="site-menu-account-icon"><i data-lucide="user-round"></i></span>
+          <span class="site-menu-account-copy"><strong>Inicia sesión</strong><small>Accede a tu cuenta de Blogbaza</small></span>
+          <i class="site-menu-chevron" data-lucide="chevron-right"></i>
+        </a>
+        <a class="site-menu-account site-menu-account-user" id="siteMenuUser" href="profile.html" aria-label="Ver y editar tu perfil" hidden>
+          <img class="site-menu-avatar" id="siteMenuAvatar" alt="Avatar de tu cuenta" hidden>
+          <span class="site-menu-avatar-fallback" id="siteMenuAvatarFallback"><i data-lucide="user-round"></i></span>
+          <span class="site-menu-account-copy"><strong id="siteMenuDisplayName">Tu cuenta</strong><small id="siteMenuUsername"></small></span>
+          <span class="site-menu-profile-label">Perfil</span>
+          <i class="site-menu-chevron" data-lucide="chevron-right"></i>
+        </a>
+      </section>
+      <section class="site-menu-section" aria-labelledby="siteMenuAppearanceTitle">
+        <h2 id="siteMenuAppearanceTitle">Apariencia</h2>
+        <div class="site-menu-theme-options" role="group" aria-label="Elegir apariencia">
+          <button class="site-menu-theme-option" type="button" data-theme-choice="dark" aria-pressed="true"><i data-lucide="moon"></i><span>Oscuro</span></button>
+          <button class="site-menu-theme-option" type="button" data-theme-choice="light" aria-pressed="false"><i data-lucide="sun"></i><span>Claro</span></button>
+          <button class="site-menu-theme-option" type="button" data-theme-choice="auto" aria-pressed="false"><i data-lucide="monitor"></i><span>Automático</span></button>
+        </div>
+      </section>
+      <section class="site-menu-section site-menu-links" aria-label="Información">
+        <a href="/politica-de-privacidad.html"><i data-lucide="shield-check"></i><span>Política de Privacidad</span><i class="site-menu-chevron" data-lucide="chevron-right"></i></a>
+      </section>
+    </main>
+  </div>
+</div>
