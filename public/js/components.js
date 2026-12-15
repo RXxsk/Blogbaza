@@ -40,6 +40,12 @@
       const pageKey = currentPage === 'index' || currentPage === '' ? 'home' : currentPage;
       const nav = document.querySelector('.mobile-bottom-nav');
       if (nav) {
+        nav.querySelectorAll('[data-nav-only]').forEach(function (link) {
+          link.hidden = link.getAttribute('data-nav-only') !== currentPage;
+        });
+        nav.querySelectorAll('[data-nav-hide-on-admin]').forEach(function (link) {
+          link.hidden = currentPage === 'admin';
+        });
         nav.querySelectorAll('[data-nav-key]').forEach(function (link) {
           const active = link.getAttribute('data-nav-key') === pageKey;
           link.classList.toggle('active', active);
