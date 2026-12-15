@@ -1,0 +1,386 @@
+
+    /* Estilos específicos para la vista Acerca de (Perfil Xbox / Archivero 📂 en Papel) */
+    .about-main-container {
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* Contenedor tipo Carpeta / Archivero con textura de Papel */
+    .xbox-dossier-card {
+      background: var(--bg-card, #1e1e2f);
+      border: 2px solid var(--border-color, #2a2a3c);
+      border-radius: 20px;
+      padding: 40px;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(16, 124, 16, 0.03);
+      overflow: hidden;
+      animation: dossierFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Pestaña superior estilo Archivero de papel/carpeta */
+    .xbox-dossier-card::before {
+      content: "About OFFICIAL // Blog";
+      position: absolute;
+      top: 0;
+      left: 40px;
+      background: var(--primary-green, #107c10);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      padding: 4px 16px;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 10px rgba(16, 124, 16, 0.3);
+    }
+
+    @keyframes dossierFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Cabecera del Perfil Principal */
+    .profile-hero {
+      text-align: center;
+      margin-top: 20px;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .profile-avatar-container {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 20px auto;
+    }
+
+    .profile-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary-green, #107c10);
+      box-shadow: 0 0 25px rgba(16, 124, 16, 0.4);
+      background: var(--bg-surface, #161622);
+      transition: transform 0.3s ease;
+    }
+
+    .profile-avatar:hover {
+      transform: scale(1.05) rotate(2deg);
+    }
+
+    /* Indicador de estado en línea estilo Xbox */
+    .xbox-status-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: #107c10;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 3px solid var(--bg-card, #1e1e2f);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 10px;
+      box-shadow: 0 0 10px #107c10;
+    }
+
+    .profile-name {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      margin: 0 0 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .profile-tagline {
+      font-size: 0.95rem;
+      color: var(--text-secondary, #aaa);
+      margin: 0;
+      font-weight: 500;
+    }
+
+    /* Redes Sociales con Íconos SVG Directos Estilizados */
+    .profile-social-grid {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      margin-bottom: 36px;
+    }
+
+    .social-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color, #333);
+      border-radius: 12px;
+      color: var(--text-main, #fff);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .social-pill-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .social-pill-btn:hover {
+      background: var(--primary-green, #107c10);
+      border-color: var(--primary-green, #107c10);
+      color: #fff;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(16, 124, 16, 0.35);
+    }
+
+    .social-pill-btn:hover svg {
+      transform: scale(1.1);
+    }
+
+    /* Línea de Separación Estilo Papel / Archivero */
+    .dossier-divider {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-color, #333), transparent);
+      margin: 40px 0;
+      position: relative;
+    }
+
+    .dossier-divider::after {
+      content: "✦ CREATED BY ✦";
+      position: center;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--bg-card, #1e1e2f);
+      padding: 0 16px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-green, #107c10);
+      letter-spacing: 2px;
+    }
+
+    /* SECCIÓN DE EQUIPO CONECTADO */
+    .team-section-container {
+      position: relative;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color, #2a2a3c);
+      padding: 30px 24px;
+      border-radius: 16px;
+    }
+
+    /* Fila de avatares vinculados con lazo */
+    .team-duo-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 24px;
+      gap: 30px;
+    }
+
+    .team-member-node {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .team-avatar {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-green, #107c10);
+      background: var(--bg-surface, #161622);
+      box-shadow: 0 0 15px rgba(16, 124, 16, 0.25);
+      margin-bottom: 8px;
+    }
+
+    .team-member-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main, #fff);
+      margin: 0;
+    }
+
+    /* Lazo / Línea de conexión central entre los dos perfiles */
+    .team-connection-rope {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 80px;
+      height: 2px;
+      background: var(--primary-green, #107c10);
+      box-shadow: 0 0 8px var(--primary-green, #107c10);
+    }
+
+    .rope-node-icon {
+      position: absolute;
+      background: var(--bg-card, #1e1e2f);
+      border: 2px solid var(--primary-green, #107c10);
+      color: var(--primary-green, #107c10);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    /* Enlaces minimalistas de Github de cada quien */
+    .member-github-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      color: var(--text-secondary, #aaa);
+      text-decoration: none;
+      margin-top: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .member-github-link svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    .member-github-link:hover {
+      color: var(--primary-green, #107c10);
+    }
+
+    /* Árbol de ramas inferior representando responsabilidades */
+    .team-branches-tree {
+      position: relative;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border-color, #333);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    /* Conector gráfico de rama superior */
+    .team-branches-tree::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 10px;
+      background: var(--primary-green, #107c10);
+    }
+
+    .branch-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color, #2a2a3c);
+      padding: 16px;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .branch-card::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      background: var(--primary-green, #107c10);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--primary-green, #107c10);
+    }
+
+    .branch-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary-green, #107c10);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .branch-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary, #aaa);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* Metadatos adicionales estilo consola / expediente */
+    .dossier-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .meta-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border-color, #333);
+      padding: 14px 18px;
+      border-radius: 10px;
+    }
+
+    .meta-title {
+      font-size: 0.75rem;
+      color: var(--text-muted, #888);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main, #fff);
+    }
+
+    /* Responsive para móviles */
+    @media (max-width: 768px) {
+      .xbox-dossier-card {
+        padding: 24px 16px;
+      }
+      .team-duo-wrapper {
+        flex-direction: column;
+        gap: 16px;
+      }
+      .team-connection-rope {
+        width: 2px;
+        height: 40px;
+      }
+      .team-branches-tree {
+        grid-template-columns: 1fr;
+      }
+    }
+  
