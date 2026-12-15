@@ -211,6 +211,25 @@
     const days = Math.floor(elapsedSeconds / 86400);
     return 'Hace ' + days + (days === 1 ? ' día' : ' días');
   }
+  // Resuelve la imagen principal con el mismo criterio que la sección Noticias.
+  // En Inicio no se carga news.js, por lo que esta utilidad debe existir aquí también.
+  function getNewsImageUrl(item) {
+    if (!item || typeof item !== 'object') return '';
+    const mediaImage = getNewsMedia(item).find(entry => entry.type === 'image' && entry.url);
+    if (mediaImage) return mediaImage.url;
+    const candidates = [item.coverUrl, item.cover_image, item.coverImage, item.imagen, item.image, item.imageUrl, item.image_url, item.thumbnail, item.thumbnail_url];
+    for (const candidate of candidates) {
+      const value = typeof candidate === 'string' ? candidate.trim().replace(/&amp;/gi, '&') : '';
+      if (!value) continue;
+      const normalized = value.startsWith('//') ? 'https:' + value : value;
+      try {
+        const parsed = new URL(normalized);
+        if (['http:', 'https:'].includes(parsed.protocol)) return parsed.href;
+      } catch {}
+    }
+    return '';
+  }
+
   function openNewsModal(item, displayedImageUrl = '') {
     if (!item) return;
     window.currentActiveNews = item;
@@ -235,6 +254,11 @@
     const newsId = item._id || item.id || '';
     const articleUrl = (() => { try { const parsed = new URL(String(item.url || '').trim(), window.location.href); return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : ''; } catch { return ''; } })();
     const content = document.getElementById('newsPreviewContent');
+    const modal = document.getElementById('newsPreviewModal');
+    if (!content || !modal) {
+      console.error('No se pudo abrir la previsualización de Inicio: falta el contenedor del modal.');
+      return;
+    }
     content.innerHTML = `
       <header class="news-preview-heading">
         <div class="news-preview-identity">
