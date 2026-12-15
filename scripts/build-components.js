@@ -29,7 +29,7 @@ function renderHeader(page) {
     ? '<div style="display:flex;align-items:center;gap:10px;"><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a></div>'
     : (pageConfig.menu ? actionsTemplate : '');
   const brand = '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
-  const header = headerTemplate.replace('{{BRAND_IMAGE}}', brand).replace('{{BRAND_NAME}}', pageConfig.admin ? 'Admin' : 'Blog').replace('{{NAV_LINKS}}', links).replace('{{ACTIONS}}', actions);
+  const header = headerTemplate.replace('{{BRAND_IMAGE}}', brand).replace('{{BRAND_NAME}}', pageConfig.admin ? 'Admin' : 'Blood').replace('{{NAV_LINKS}}', links).replace('{{ACTIONS}}', actions);
   if (header.includes('{{')) throw new Error('Quedaron marcadores sin resolver en el encabezado de ' + page);
   return header + (pageConfig.admin ? '' : '\n' + sidebarTemplate);
 }
