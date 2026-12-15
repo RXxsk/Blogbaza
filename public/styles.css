@@ -1019,6 +1019,7 @@ body.site-menu-open { overflow: hidden !important; }
 .site-menu-language-arrow { color: #8993a2; font-size: .65rem; pointer-events: none; }
 #google_translate_element { position: absolute !important; top: -9999px !important; left: -9999px !important; visibility: hidden !important; }
 .goog-te-banner-frame, .skiptranslate, .goog-te-balloon-frame { display: none !important; }
+.goog-te-gadget-icon, .goog-te-gadget-simple { display: none !important; }
 body { top: 0 !important; }
 .site-menu-links { border-top: 1px solid rgba(255,255,255,.09); padding-top: 18px; }
 .site-menu-links a { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 10px 12px; border-radius: 12px; color: #e4e8ee; text-decoration: none; font-size: .96rem; font-weight: 650; transition: background .18s ease, color .18s ease; }
