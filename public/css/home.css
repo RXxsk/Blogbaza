@@ -2260,3 +2260,150 @@ body.news-preview-open { overflow:hidden; }
   background: linear-gradient(90deg, #e8eef6 25%, #d9e4f1 50%, #e8eef6 75%);
 }
 
+
+
+/* Videos Destacados: galería reciente conectada a la API compartida de YouTube. */
+.home-youtube-discover-section {
+  width: 100%;
+  margin: clamp(28px, 4vw, 46px) 0 30px;
+}
+.home-youtube-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+  width: 100%;
+  align-items: stretch;
+}
+.home-youtube-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  text-decoration: none;
+  background: var(--bg-surface, rgba(20, 27, 38, .72));
+  border-radius: 15px;
+  transition: transform .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.home-youtube-card:hover {
+  color: var(--text-primary);
+  transform: translateY(-4px);
+  background: var(--bg-card, rgba(30, 41, 59, .9));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .22);
+}
+.home-youtube-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #111820;
+}
+.home-youtube-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.home-youtube-card:hover .home-youtube-media img { transform: scale(1.045); }
+.home-youtube-media img.is-broken { opacity: 0; }
+.home-youtube-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(0deg, rgba(0,0,0,.28), transparent 60%);
+}
+.home-youtube-play::before {
+  content: "";
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(220, 38, 38, .94);
+  box-shadow: 0 5px 18px rgba(0,0,0,.3);
+  transition: transform .2s ease, background .2s ease;
+}
+.home-youtube-play svg {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+.home-youtube-card:hover .home-youtube-play::before {
+  transform: scale(1.1);
+  background: #ef2424;
+}
+.home-youtube-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 16px 16px;
+}
+.home-youtube-published {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary-green, #72df91);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.home-youtube-published svg { width: 14px; height: 14px; }
+.home-youtube-title {
+  display: -webkit-box;
+  width: 100%;
+  min-height: 2.8em;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.home-youtube-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 5px;
+  color: #ff7777;
+  font-size: .84rem;
+  font-weight: 750;
+}
+.home-youtube-cta svg { width: 16px; height: 16px; }
+.home-youtube-state {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 26px 12px;
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: .92rem;
+}
+@media (max-width: 900px) {
+  .home-youtube-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .home-youtube-grid { grid-template-columns: 1fr; gap: 14px; }
+  .home-youtube-card { display: grid; grid-template-columns: minmax(112px, 40%) minmax(0, 1fr); border-radius: 12px; }
+  .home-youtube-media { height: 100%; min-height: 112px; aspect-ratio: auto; }
+  .home-youtube-play::before { width: 40px; height: 40px; }
+  .home-youtube-play svg { width: 17px; height: 17px; }
+  .home-youtube-card-content { justify-content: center; gap: 7px; padding: 10px 11px; }
+  .home-youtube-published { font-size: .68rem; }
+  .home-youtube-title { min-height: 0; font-size: .86rem; -webkit-line-clamp: 3; }
+  .home-youtube-cta { font-size: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-youtube-card,
+  .home-youtube-media img,
+  .home-youtube-play::before { transition: none; }
+}
