@@ -142,7 +142,16 @@ body::-webkit-scrollbar {
   transform: scale(1.1);
 }
 
-.nav-actions { display: flex; align-items: center; gap: 0.8rem; flex: 0 0 auto; margin-left: 1.25rem; }
+.nav-actions { display: flex; align-items: center; gap: 0.8rem; flex: 0 0 auto; }
+
+/* Mantiene la marca y las acciones del encabezado dentro del ancho disponible en móvil. */
+@media (max-width: 480px) {
+  .navbar { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .nav-container { gap: 0.5rem; min-width: 0; }
+  .nav-logo { flex: 1 1 auto; min-width: 0; font-size: 1rem; }
+  .nav-logo > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .nav-actions { flex: 0 0 auto; gap: 0.4rem; margin-left: 0; }
+}
 .icon-btn {
   background: transparent; border: none;
   color: var(--text-primary); cursor: pointer;
