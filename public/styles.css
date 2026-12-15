@@ -85,6 +85,15 @@ body::-webkit-scrollbar {
   display: flex; align-items: center; justify-content: center;
 }
 
+/* El logo del encabezado ocupa todo el distintivo, sin dejar visible el fondo verde alrededor. */
+.nav-logo .avatar-badge { overflow: hidden; padding: 0; }
+.nav-logo .avatar-badge .nav-brand-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: inherit !important;
+}
+
 .logo-accent { color: var(--primary-green); }
 
 .nav-sections { display: flex; gap: 1.5rem; }
