@@ -189,6 +189,8 @@
     const loginNotice = document.getElementById('discordLoginNotice');
     const loginNoticeButton = document.getElementById('discordLoginNoticeLogin');
     const loginNoticeDismiss = document.getElementById('discordLoginNoticeDismiss');
+    // El aviso debe vivir directamente en body para escapar del contexto de apilamiento del navbar.
+    if (loginNotice && loginNotice.parentElement !== document.body) document.body.appendChild(loginNotice);
     let loginNoticeIntroTimer = null;
 
     function closeLoginNotice() {
