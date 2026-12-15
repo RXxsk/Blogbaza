@@ -74,6 +74,8 @@ body::-webkit-scrollbar {
 
 .nav-logo {
   display: flex; align-items: center; gap: 0.6rem;
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-family: 'Afacad Flux', sans-serif;
   font-weight: 800; font-size: 1.2rem;
   color: var(--text-primary); text-decoration: none;
@@ -140,7 +142,7 @@ body::-webkit-scrollbar {
   transform: scale(1.1);
 }
 
-.nav-actions { display: flex; align-items: center; gap: 0.8rem; }
+.nav-actions { display: flex; align-items: center; gap: 0.8rem; flex: 0 0 auto; }
 .icon-btn {
   background: transparent; border: none;
   color: var(--text-primary); cursor: pointer;
@@ -928,7 +930,7 @@ body::-webkit-scrollbar {
   .discord-auth, .discord-auth.is-guest #discordLoginBtn,
   .dropdown-wrapper.discord-login-arriving { animation: none !important; transition: none !important; }
 }
-.discord-login-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:0 13px; border-radius:9px; background:#5865F2; border:1px solid #5865F2; color:#fff; font-size:.9rem; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(88,101,242,.2); transition:background .2s ease,transform .2s ease,box-shadow .2s ease; }
+.discord-login-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:0 10px; border-radius:9px; background:#5865F2; border:1px solid #5865F2; color:#fff; font-size:.9rem; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(88,101,242,.2); transition:background .2s ease,transform .2s ease,box-shadow .2s ease; }
 .discord-login-btn:hover { background:#4752C4; border-color:#4752C4; color:#fff; transform:translateY(-1px); box-shadow:0 5px 15px rgba(88,101,242,.3); }
 .discord-login-btn svg { width:19px; height:19px; flex:0 0 19px; }
 .discord-profile { position:relative; display:flex; align-items:center; }
