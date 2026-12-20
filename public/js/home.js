@@ -145,7 +145,7 @@ function openNewsByIndex(index) {
       try {
         // 1. Cargar Noticias para la sección "Últimas Noticias" (Efecto 3D Transparente)
         try {
-          const resNoticias = await window.BlogbazaDataLoader.getContent('noticias');
+          const resNoticias = await window.BlogbazaDataLoader.getContent('noticias', 500);
           if (resNoticias && Array.isArray(resNoticias.items)) {
             const noticiasList = resNoticias.items;
             const noticiasContainer = document.getElementById('homeNoticiasContainer');
