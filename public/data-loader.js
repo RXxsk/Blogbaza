@@ -46,13 +46,15 @@
     return null;
   }
 
-  async function getContent(type) {
+  async function getContent(type, limit) {
     const config = CONTENT_TYPES[type];
     if (!config) {
       throw new Error('Tipo de contenido no reconocido: ' + type);
     }
 
-    const response = await fetch(API_BASE_URL + config.endpoint, {
+    const requestedLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 500) : null;
+    const endpoint = config.endpoint + (requestedLimit ? '?limit=' + requestedLimit : '');
+    const response = await fetch(API_BASE_URL + endpoint, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       cache: 'no-store'
