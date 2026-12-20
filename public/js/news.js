@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         throw new Error('El cargador compartido no está disponible');
       }
 
-      const result = await window.BlogbazaDataLoader.getContent('noticias');
+      const result = await window.BlogbazaDataLoader.getContent('noticias', 500);
       allNewsData = result.items;
       renderFilteredNews();
 
