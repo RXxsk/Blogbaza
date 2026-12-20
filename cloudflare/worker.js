@@ -41,7 +41,7 @@ function parseContentRow(row) {
 }
 
 async function listContent(db, type, limit = 100) {
-  const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 200);
+  const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 500);
   // Los repositorios históricos pueden estar guardados con los alias
   // "repos" o "repo". La API pública los unifica con el tipo actual "resource".
   const result = type === "resource"
