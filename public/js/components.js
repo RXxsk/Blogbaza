@@ -50,7 +50,7 @@
         }, 130);
       });
       try {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons({ root: nav });
       } finally {
         // Mostrar la barra solo cuando el componente y sus iconos estén preparados.
         nav.classList.add('is-ready');
