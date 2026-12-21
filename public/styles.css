@@ -631,6 +631,12 @@ body::-webkit-scrollbar {
   .desktop-only { display: none !important; }
   .mobile-only { display: flex; }
 
+  /* Evita mostrar el contenedor vacío mientras se prepara la navegación compartida. */
+  .mobile-only[data-blogbaza-component="mobile-bottom-nav"] { display: none !important; }
+
+  /* La barra ya insertada permanece oculta hasta terminar su inicialización. */
+  .mobile-bottom-nav:not(.is-ready) { visibility: hidden; }
+
   /* En móvil, elimina únicamente la línea inferior de la navegación superior. */
   .navbar { border-bottom: 0; }
   
@@ -715,6 +721,10 @@ body::-webkit-scrollbar {
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
     z-index: 1000;
+    animation: none;
+  }
+  .mobile-bottom-nav.is-ready {
+    visibility: visible;
     animation: mobileNavEnter 420ms cubic-bezier(.2,.8,.2,1) both;
   }
   .mobile-nav-item {
