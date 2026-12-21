@@ -912,12 +912,14 @@ body::-webkit-scrollbar {
   visibility: visible;
   pointer-events: auto;
 }
-/* La animación queda limitada al botón de Discord; no mueve el menú hamburguesa. */
-.discord-auth.is-guest #discordLoginBtn {
-  transform-origin: center right;
-  will-change: opacity, transform, filter, box-shadow;
-  animation: discordLoginCinematicReveal .68s cubic-bezier(.16,1,.3,1) both,
-             discordLoginSoftGlow 1.15s ease-out .48s both;
+/* Prueba de aislamiento: el botón aparece sin animaciones de movimiento,
+   escala, desenfoque o brillo que puedan producir efectos visuales colaterales. */
+.discord-auth.is-guest #discordLoginBtn,
+.discord-auth.is-guest #discordLoginBtn:hover {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  will-change: auto;
 }
 .dropdown-wrapper.discord-login-arriving {
   animation: none;
