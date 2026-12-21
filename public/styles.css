@@ -927,6 +927,7 @@ body::-webkit-scrollbar {
   flex-basis: 72px;
   width: 72px;
   min-width: 72px;
+  padding-left: 8px;
 }
 /* Prueba de aislamiento: el botón aparece sin animaciones de movimiento,
    escala, desenfoque o brillo que puedan producir efectos visuales colaterales. */
