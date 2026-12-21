@@ -14,9 +14,9 @@ const GITHUB_OWNER = process.env.GITHUB_OWNER;
 const GITHUB_REPO = process.env.GITHUB_REPO;
 
 // Variables de seguridad obtenidas desde Render / .env
-const JWT_SECRET = process.env.JWT_SECRET || 'clave_secreta_super_segura_tio_baza_2026';
-const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASS = process.env.ADMIN_PASS || 'baza2026';
+const JWT_SECRET = process.env.JWT_SECRET;
+const ADMIN_USER = process.env.ADMIN_USER;
+const ADMIN_PASS = process.env.ADMIN_PASS;
 
 // Middlewares
 app.use(cors());
@@ -159,6 +159,9 @@ const sortByNewest = (items) => {
 // MIDDLEWARE DE AUTENTICACIÓN ADMIN (JWT)
 // ==========================================
 const authMiddleware = (req, res, next) => {
+  if (!JWT_SECRET) {
+    return res.status(503).json({ error: 'Autenticación no configurada en el servidor.' });
+  }
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Acceso no autorizado: Token faltante' });
@@ -178,7 +181,10 @@ const authMiddleware = (req, res, next) => {
 // RUTAS DE AUTENTICACIÓN (LOGIN ADMIN)
 // ==========================================
 app.post('/api/login', (req, res) => {
-  const { username, password } = req.body;
+  if (!JWT_SECRET || !ADMIN_USER || !ADMIN_PASS) {
+    return res.status(503).json({ success: false, error: 'Autenticación no configurada en el servidor.' });
+  }
+  const { username, password } = req.body || {};
 
   if (username === ADMIN_USER && password === ADMIN_PASS) {
     const token = jwt.sign({ username, role: 'admin' }, JWT_SECRET, { expiresIn: '12h' });
