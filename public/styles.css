@@ -725,7 +725,10 @@ body::-webkit-scrollbar {
   }
   .mobile-bottom-nav.is-ready {
     visibility: visible;
-    animation: mobileNavEnter 420ms cubic-bezier(.2,.8,.2,1) both;
+    /* Mantener la barra fija sin animaciones de entrada que alteren su escala o posición. */
+    animation: none;
+    transform: none;
+    opacity: 1;
   }
   .mobile-nav-item {
     position: relative;
