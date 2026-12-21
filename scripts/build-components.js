@@ -9,6 +9,7 @@ const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'component-config
 const headerTemplate = fs.readFileSync(path.join(componentsDir, 'header.html'), 'utf8').trim();
 const sidebarTemplate = fs.readFileSync(path.join(componentsDir, 'sidebar.html'), 'utf8').trim();
 const actionsTemplate = fs.readFileSync(path.join(componentsDir, 'header-actions.html'), 'utf8').trim();
+const mobileNavTemplate = fs.readFileSync(path.join(componentsDir, 'mobile-bottom-nav.html'), 'utf8').trim();
 
 function replaceMount(html, component, replacement) {
   const expression = new RegExp('<div\\b(?=[^>]*data-blogbaza-component="' + component + '")[^>]*>\\s*<\\/div>');
@@ -32,15 +33,40 @@ function renderHeader(page) {
   if (header.includes('{{')) throw new Error('Quedaron marcadores sin resolver en el encabezado de ' + page);
   return header + (pageConfig.admin ? '' : '\n' + sidebarTemplate);
 }
+function renderMobileNav(page) {
+  let nav = mobileNavTemplate.replace(
+    '<nav class="mobile-bottom-nav mobile-only"',
+    '<nav class="mobile-bottom-nav mobile-only is-ready" data-page="' + page + '"'
+  );
+  nav = nav.replace(/<a\\b([^>]*data-nav-key="([^"]+)"[^>]*)>/g, (match, attributes, key) => {
+    let next = attributes;
+    if (key === page) {
+      next = next.replace(/\\sclass="([^"]*)"/, (classMatch, classes) => ' class="' + classes + ' active"');
+      next += ' aria-current="page"';
+    }
+    if (page === 'admin' && /data-nav-hide-on-admin/.test(next)) next += ' hidden';
+    return '<a' + next + '>';
+  });
+  return nav;
+}
 function processHtmlFile(filePath) {
   let html = fs.readFileSync(filePath, 'utf8');
-  const headerMount = html.match(/<div\b[^>]*data-blogbaza-component="header"[^>]*>/);
-  if (!headerMount) return false;
-  const page = (headerMount[0].match(/data-page="([^"]+)"/) || [])[1];
-  if (!page) throw new Error('El punto de montaje del encabezado no tiene data-page: ' + filePath);
-  html = replaceMount(html, 'header', renderHeader(page));
-  fs.writeFileSync(filePath, html, 'utf8');
-  return true;
+  let processed = false;
+  const headerMount = html.match(/<div\\b[^>]*data-blogbaza-component="header"[^>]*>/);
+  if (headerMount) {
+    const page = (headerMount[0].match(/data-page="([^"]+)"/) || [])[1];
+    if (!page) throw new Error('El punto de montaje del encabezado no tiene data-page: ' + filePath);
+    html = replaceMount(html, 'header', renderHeader(page));
+    processed = true;
+  }
+  const mobileNavMount = html.match(/<div\\b[^>]*data-blogbaza-component="mobile-bottom-nav"[^>]*>/);
+  if (mobileNavMount) {
+    const page = (mobileNavMount[0].match(/data-page="([^"]+)"/) || [])[1] || '';
+    html = replaceMount(html, 'mobile-bottom-nav', renderMobileNav(page));
+    processed = true;
+  }
+  if (processed) fs.writeFileSync(filePath, html, 'utf8');
+  return processed;
 }
 fs.rmSync(outputDir, { recursive: true, force: true });
 fs.cpSync(publicDir, outputDir, { recursive: true });
@@ -49,5 +75,5 @@ for (const name of fs.readdirSync(outputDir).filter(name => name.endsWith('.html
   if (processHtmlFile(path.join(outputDir, name))) processed++;
 }
 if (!processed) throw new Error('No se encontró ninguna página con componentes compartidos para generar.');
-console.log('Blogbaza: ' + processed + ' páginas generadas con encabezado y menú lateral estáticos; navegación móvil cargada dinámicamente.');
+console.log('Blogbaza: ' + processed + ' páginas generadas con encabezado, menú lateral y navegación móvil estáticos.');
 console.log('Salida de Cloudflare Pages: dist/');
