@@ -897,7 +897,14 @@ body::-webkit-scrollbar {
 /* Discord reserva su espacio desde el primer render: la entrada visual no altera
    el ancho del encabezado ni desplaza los controles vecinos. */
 .discord-auth {
-  flex: 0 0 auto;
+  /* Ancho reservado y constante: evita que el botón hamburguesa cambie
+     de posición cuando termina la comprobación de sesión de Discord. */
+  flex: 0 0 84px;
+  width: 84px;
+  min-width: 84px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: flex-end;
   max-width: none;
   opacity: 0;
   overflow: visible;
