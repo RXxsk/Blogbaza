@@ -631,8 +631,11 @@ body::-webkit-scrollbar {
   .desktop-only { display: none !important; }
   .mobile-only { display: flex; }
 
-  /* La navegación móvil se entrega ya renderizada desde el HTML generado. */
+  /* Evita mostrar el contenedor vacío mientras se prepara la navegación compartida. */
   .mobile-only[data-blogbaza-component="mobile-bottom-nav"] { display: none !important; }
+
+  /* La barra ya insertada permanece oculta hasta terminar su inicialización. */
+  .mobile-bottom-nav:not(.is-ready) { visibility: hidden; }
 
   /* En móvil, elimina únicamente la línea inferior de la navegación superior. */
   .navbar { border-bottom: 0; }
@@ -767,7 +770,7 @@ body::-webkit-scrollbar {
   .mobile-nav-item.active svg {
     transform: translateY(-2px) scale(1.08);
     filter: drop-shadow(0 2px 7px rgba(0, 255, 102, 0.2));
-    animation: none;
+    animation: mobileNavIconPop 360ms cubic-bezier(.2,.8,.2,1) both;
   }
   .mobile-nav-item.active::after {
     content: "";
@@ -776,12 +779,12 @@ body::-webkit-scrollbar {
     height: 3px;
     left: 50%;
     bottom: 3px;
-    transform: translateX(-50%) scaleX(1);
+    transform: translateX(-50%) scaleX(0.4);
     transform-origin: center;
     border-radius: 99px;
     background: var(--primary-green);
     box-shadow: 0 0 9px rgba(0, 255, 102, 0.32);
-    animation: none;
+    animation: mobileNavIndicator 320ms cubic-bezier(.2,.8,.2,1) 80ms both;
   }
   /* La opción que se está abriendo recibe feedback neutro;
      el verde queda reservado exclusivamente a .active (página actual). */
