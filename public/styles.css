@@ -894,23 +894,25 @@ body::-webkit-scrollbar {
 
 /* Acceso y perfil de Discord: estilos aislados del encabezado público */
 .discord-auth { display: flex; align-items: center; position: relative; }
-/* El acceso de Discord aparece únicamente después de comprobar la sesión. */
+/* Discord reserva su espacio desde el primer render: la entrada visual no altera
+   el ancho del encabezado ni desplaza los controles vecinos. */
 .discord-auth {
   flex: 0 0 auto;
-  max-width: 0;
+  max-width: none;
   opacity: 0;
-  overflow: hidden;
+  overflow: visible;
   visibility: hidden;
   pointer-events: none;
-  transition: max-width .42s cubic-bezier(.2,.8,.2,1), opacity .24s ease;
+  transition: opacity .24s ease;
 }
 .discord-auth.is-ready {
-  max-width: 170px;
+  max-width: none;
   opacity: 1;
   overflow: visible;
   visibility: visible;
   pointer-events: auto;
 }
+/* La animación queda limitada al botón de Discord; no mueve el menú hamburguesa. */
 .discord-auth.is-guest #discordLoginBtn {
   transform-origin: center right;
   will-change: opacity, transform, filter, box-shadow;
@@ -918,8 +920,7 @@ body::-webkit-scrollbar {
              discordLoginSoftGlow 1.15s ease-out .48s both;
 }
 .dropdown-wrapper.discord-login-arriving {
-  will-change: transform;
-  animation: discordMenuElegantShift .58s cubic-bezier(.2,.85,.25,1) both;
+  animation: none;
 }
 @keyframes discordLoginCinematicReveal {
   0% {
