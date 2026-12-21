@@ -488,6 +488,7 @@
   function initializeComponents() {
     loadHeader();
     initializeAppearance();
+    loadMobileBottomNav();
     loadFooter();
   }
 
