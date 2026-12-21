@@ -49,7 +49,12 @@
           window.location.assign(destination);
         }, 130);
       });
-      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      } finally {
+        // Mostrar la barra solo cuando el componente y sus iconos estén preparados.
+        nav.classList.add('is-ready');
+      }
     } catch (error) {
       console.error('Blogbaza: error al cargar la navegación móvil compartida.', error);
       mount.removeAttribute('data-loading');
