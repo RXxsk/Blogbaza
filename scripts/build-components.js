@@ -11,7 +11,7 @@ const sidebarTemplate = fs.readFileSync(path.join(componentsDir, 'sidebar.html')
 const actionsTemplate = fs.readFileSync(path.join(componentsDir, 'header-actions.html'), 'utf8').trim();
 
 function replaceMount(html, component, replacement) {
-  const expression = new RegExp('<div\b(?=[^>]*data-blogbaza-component="' + component + '")[^>]*>\s*<\\/div>');
+  const expression = new RegExp('<div\\b(?=[^>]*data-blogbaza-component="' + component + '")[^>]*>\\s*</div>');
   if (!expression.test(html)) return html;
   return html.replace(expression, replacement);
 }
