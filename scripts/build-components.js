@@ -12,7 +12,7 @@ const actionsTemplate = fs.readFileSync(path.join(componentsDir, 'header-actions
 const mobileNavTemplate = fs.readFileSync(path.join(componentsDir, 'mobile-bottom-nav.html'), 'utf8').trim();
 
 function replaceMount(html, component, replacement) {
-  const expression = new RegExp('<div\\b(?=[^>]*data-blogbaza-component="' + component + '")[^>]*>\\s*<\\/div>');
+  const expression = new RegExp('<div\b(?=[^>]*data-blogbaza-component="' + component + '")[^>]*>\s*<\\/div>');
   if (!expression.test(html)) return html;
   return html.replace(expression, replacement);
 }
@@ -38,10 +38,10 @@ function renderMobileNav(page) {
     '<nav class="mobile-bottom-nav mobile-only"',
     '<nav class="mobile-bottom-nav mobile-only is-ready" data-page="' + page + '"'
   );
-  nav = nav.replace(/<a\\b([^>]*data-nav-key="([^"]+)"[^>]*)>/g, (match, attributes, key) => {
+  nav = nav.replace(/<a\b([^>]*data-nav-key="([^"]+)"[^>]*)>/g, (match, attributes, key) => {
     let next = attributes;
     if (key === page) {
-      next = next.replace(/\\sclass="([^"]*)"/, (classMatch, classes) => ' class="' + classes + ' active"');
+      next = next.replace(/\sclass="([^"]*)"/, (classMatch, classes) => ' class="' + classes + ' active"');
       next += ' aria-current="page"';
     }
     if (page === 'admin' && /data-nav-hide-on-admin/.test(next)) next += ' hidden';
@@ -52,14 +52,14 @@ function renderMobileNav(page) {
 function processHtmlFile(filePath) {
   let html = fs.readFileSync(filePath, 'utf8');
   let processed = false;
-  const headerMount = html.match(/<div\\b[^>]*data-blogbaza-component="header"[^>]*>/);
+  const headerMount = html.match(/<div\b[^>]*data-blogbaza-component="header"[^>]*>/);
   if (headerMount) {
     const page = (headerMount[0].match(/data-page="([^"]+)"/) || [])[1];
     if (!page) throw new Error('El punto de montaje del encabezado no tiene data-page: ' + filePath);
     html = replaceMount(html, 'header', renderHeader(page));
     processed = true;
   }
-  const mobileNavMount = html.match(/<div\\b[^>]*data-blogbaza-component="mobile-bottom-nav"[^>]*>/);
+  const mobileNavMount = html.match(/<div\b[^>]*data-blogbaza-component="mobile-bottom-nav"[^>]*>/);
   if (mobileNavMount) {
     const page = (mobileNavMount[0].match(/data-page="([^"]+)"/) || [])[1] || '';
     html = replaceMount(html, 'mobile-bottom-nav', renderMobileNav(page));
