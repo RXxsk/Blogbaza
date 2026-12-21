@@ -919,6 +919,15 @@ body::-webkit-scrollbar {
   visibility: visible;
   pointer-events: auto;
 }
+
+/* Con sesión iniciada, reduce el espacio reservado: acerca ligeramente
+   el avatar y el menú hamburguesa al borde derecho. El estado invitado
+   conserva los 84px originales del botón Login. */
+.discord-auth.is-authenticated {
+  flex-basis: 72px;
+  width: 72px;
+  min-width: 72px;
+}
 /* Prueba de aislamiento: el botón aparece sin animaciones de movimiento,
    escala, desenfoque o brillo que puedan producir efectos visuales colaterales. */
 .discord-auth.is-guest #discordLoginBtn,
