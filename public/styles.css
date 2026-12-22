@@ -3895,6 +3895,10 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 .bb-public-image-preview-actions #bbPublicImagePreviewClose svg *{color:#fff!important;stroke:#fff!important;opacity:1!important;}
 .bb-public-image-preview-actions button:hover{background:rgba(45,52,60,.92);}
 .bb-public-image-preview-actions button:disabled{opacity:.55;cursor:wait;}
+.bb-public-image-preview-actions #bbPublicImagePreviewDownload[aria-busy="true"]{position:relative;}
+.bb-public-image-preview-actions #bbPublicImagePreviewDownload[aria-busy="true"] svg{opacity:0;}
+.bb-public-download-spinner{position:absolute;width:19px;height:19px;border:2px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;animation:bb-public-download-spin .7s linear infinite;}
+@keyframes bb-public-download-spin{to{transform:rotate(360deg);}}
 .bb-public-image-preview-actions button svg{width:20px;height:20px;}
 
 .bb-public-image-preview-close svg{width:21px;height:21px;}
