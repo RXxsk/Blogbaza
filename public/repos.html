@@ -122,6 +122,32 @@
     </div>
   </div>
 
+  <!-- Formulario de reporte de Repositorios. -->
+  <div class="repo-report-dialog" id="repoReportDialog" aria-hidden="true">
+    <section class="repo-report-dialog-card" role="dialog" aria-modal="true" aria-labelledby="repoReportDialogTitle">
+      <button type="button" class="repo-report-dialog-close" id="repoReportClose" aria-label="Cerrar reporte"><i data-lucide="x"></i></button>
+      <span class="repo-report-dialog-kicker"><i data-lucide="flag"></i> AYÚDANOS A MEJORAR</span>
+      <h2 id="repoReportDialogTitle">Reportar repositorio</h2>
+      <p>Cuéntanos qué problema encontraste. El equipo revisará el aviso.</p>
+      <form id="repoReportForm">
+        <label for="repoReportReason">Motivo del reporte</label>
+        <select id="repoReportReason" required>
+          <option value="incorrect_info">Información incorrecta</option>
+          <option value="broken_link">Enlace roto</option>
+          <option value="security">Posible problema de seguridad</option>
+          <option value="other">Otro</option>
+        </select>
+        <label for="repoReportDetails">Descripción</label>
+        <textarea id="repoReportDetails" maxlength="1200" minlength="10" rows="5" required placeholder="Describe el error o indica qué enlace no funciona…"></textarea>
+        <p id="repoReportFeedback" class="repo-report-dialog-feedback" role="status" aria-live="polite"></p>
+        <div class="repo-report-dialog-actions">
+          <button type="button" id="repoReportCancel">Cancelar</button>
+          <button type="submit" id="repoReportSubmit"><i data-lucide="send"></i> Enviar reporte</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
   <!-- Aviso de inicio de sesión: solo se muestra al intentar una acción protegida. -->
   <div class="repo-discord-notice" id="repoDiscordNotice" role="dialog" aria-modal="false" aria-labelledby="repoDiscordNoticeTitle" aria-hidden="true">
     <div class="repo-discord-notice-card">
