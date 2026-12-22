@@ -731,3 +731,15 @@
 @media (max-width: 600px) {
   .repo-report-status-field { flex-basis: 100%; }
 }
+
+/* Acción de borrado aislada del gestor de reportes. */
+.repo-report-delete {
+  align-self: center;
+  border-color: rgba(239, 68, 68, .35);
+  color: #fca5a5;
+}
+.repo-report-delete:hover {
+  border-color: rgba(239, 68, 68, .65);
+  background: rgba(239, 68, 68, .1);
+}
+.repo-report-delete:disabled { opacity: .55; cursor: wait; }
