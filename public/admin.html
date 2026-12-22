@@ -80,6 +80,9 @@
         <button id="tabBtnReports" class="tab-btn" data-tab="reports">
           <i data-lucide="flag"></i> Reportes
         </button>
+        <button id="tabBtnMaintenance" class="tab-btn" data-tab="maintenance">
+          <i data-lucide="database-zap"></i> Mantenimiento
+        </button>
       </div>
 
       <!-- TAB 1: FORMULARIO DE CREACIÓN / EDICIÓN -->
@@ -321,6 +324,42 @@
           </div>
           <div id="repoReportsList" class="admin-taxonomy-list" aria-live="polite"></div>
           <p id="repoReportsStatusMessage" class="admin-helper" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div id="tabMaintenance" class="tab-content hidden">
+        <div class="admin-card">
+          <div class="admin-section-heading">
+            <h3 style="margin:0;color:#fff;font-family:'Comfortaa',cursive;font-size:1.2rem;display:flex;align-items:center;gap:9px;">
+              <i data-lucide="database-zap"></i> Mantenimiento y almacenamiento
+            </h3>
+            <button type="button" id="maintenanceRefresh" class="admin-tool-btn"><i data-lucide="refresh-cw"></i> Actualizar estado</button>
+          </div>
+          <p class="admin-helper">Consulta el tamaño real de la base de datos D1 y administra tareas de limpieza. Las operaciones destructivas requieren confirmación.</p>
+          <div class="admin-maintenance-grid">
+            <article class="admin-stat"><div class="admin-stat-icon"><i data-lucide="database"></i></div><div><strong id="maintenanceDbSize">—</strong><span>Almacenamiento D1</span></div></article>
+            <article class="admin-stat"><div class="admin-stat-icon"><i data-lucide="server"></i></div><div><strong id="maintenanceDbName">—</strong><span>Base de datos</span></div></article>
+            <article class="admin-stat"><div class="admin-stat-icon"><i data-lucide="clock"></i></div><div><strong id="maintenanceMeasuredAt">—</strong><span>Última consulta</span></div></article>
+          </div>
+          <p id="maintenanceStorageStatus" class="admin-helper" role="status" aria-live="polite"></p>
+          <div class="admin-maintenance-section">
+            <h4><i data-lucide="refresh-cw"></i> Caché del sitio (Cloudflare)</h4>
+            <p class="admin-helper">Solicita una purga completa de la caché CDN del sitio. No elimina publicaciones ni registros de D1.</p>
+            <button type="button" id="maintenancePurgeCache" class="admin-tool-btn admin-maintenance-danger"><i data-lucide="trash-2"></i> Purgar caché del sitio</button>
+          </div>
+          <div class="admin-maintenance-section">
+            <h4><i data-lucide="archive-x"></i> Limpieza de reportes antiguos</h4>
+            <p class="admin-helper">Elimina únicamente reportes resueltos o descartados que superen la antigüedad seleccionada. Los reportes pendientes y en revisión se conservan.</p>
+            <label class="admin-taxonomy-field">Antigüedad mínima
+              <select id="maintenanceReportAge" class="form-select">
+                <option value="30">30 días</option>
+                <option value="90" selected>90 días</option>
+                <option value="180">180 días</option>
+              </select>
+            </label>
+            <button type="button" id="maintenancePurgeReports" class="admin-tool-btn admin-maintenance-danger"><i data-lucide="trash-2"></i> Purgar reportes cerrados</button>
+          </div>
+          <p id="maintenanceActionStatus" class="admin-helper" role="status" aria-live="polite"></p>
         </div>
       </div>
 
