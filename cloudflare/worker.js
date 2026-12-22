@@ -678,8 +678,6 @@ async function requireAdmin(request, env) {
   // autorizar rutas administrativas.
   if (!session || session.role !== "admin" || session.provider === "discord") return null;
   await ensureAdminTokenRevocationsTable(env.DB);
-  const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("DELETE FROM admin_token_revocations WHERE expires_at <= ?").bind(now).run();
   const tokenHash = await hashAdminToken(token);
   const revoked = await env.DB.prepare("SELECT token_hash FROM admin_token_revocations WHERE token_hash=? LIMIT 1").bind(tokenHash).first();
   if (revoked) return null;
@@ -2172,8 +2170,10 @@ export default {
 
 
         if (path === "/api/admin/logout" && request.method === "POST") {
+          const now = Math.floor(Date.now() / 1000);
+          await env.DB.prepare("DELETE FROM admin_token_revocations WHERE expires_at <= ?").bind(now).run();
           await env.DB.prepare("INSERT OR REPLACE INTO admin_token_revocations (token_hash,expires_at,revoked_at) VALUES (?,?,?)")
-            .bind(admin.tokenHash,Number(admin.exp) || Math.floor(Date.now() / 1000),new Date().toISOString()).run();
+            .bind(admin.tokenHash,Number(admin.exp) || now,new Date().toISOString()).run();
           return json({ success: true });
         }
 
