@@ -60,22 +60,47 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  if(error)error.hidden=true;
  try{
   setImage($('bbPublicAvatar'),p.avatarUrl,$('bbPublicAvatarFallback'));
-  setImage($('bbPublicBannerImage'),p.bannerUrl,null);
   const adultOverlay=$('bbPublicAdultOverlay'),adultImage=$('bbPublicBannerImage');
   if(adultOverlay&&adultOverlay.parentElement!==document.body)document.body.appendChild(adultOverlay);
-  if(adultImage)adultImage.style.filter=p.bannerAdult?'blur(10px)':'none';
-  if(adultOverlay&&p.bannerAdult){
-   const skipKey='bb-profile-adult-warning-dismissed';
-   let dismissed=false;try{dismissed=localStorage.getItem(skipKey)==='1';}catch(_){}
-   if(dismissed){if(adultImage)adultImage.style.filter='none';adultOverlay.hidden=true;}
-   else{
-    adultOverlay.hidden=false;document.body.classList.add('bb-adult-warning-open');
-    const reveal=()=>{if(adultImage)adultImage.style.filter='none';adultOverlay.hidden=true;document.body.classList.remove('bb-adult-warning-open');};
-    const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
-    if(continueButton)continueButton.addEventListener('click',reveal,{once:true});
-    if(dismissButton)dismissButton.addEventListener('click',()=>{try{localStorage.setItem(skipKey,'1');}catch(_){}reveal();},{once:true});
+  if(adultImage)adultImage.style.filter='none';
+  const revealAdultBanner=async()=>{
+   const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
+   if(continueButton)continueButton.disabled=true;
+   if(dismissButton)dismissButton.disabled=true;
+   try{
+    const response=await fetch('/api/profiles/'+encodeURIComponent(username)+'/banner',{
+     method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+     body:JSON.stringify({consent:true}),cache:'no-store'
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success||!data.bannerUrl)throw new Error(data.error||'No se pudo cargar el banner.');
+    setImage(adultImage,data.bannerUrl,null);
+    if(adultImage)adultImage.style.filter='none';
+    if(adultOverlay)adultOverlay.hidden=true;
+    document.body.classList.remove('bb-adult-warning-open');
+    return true;
+   }catch(_){
+    if(continueButton)continueButton.disabled=false;
+    if(dismissButton)dismissButton.disabled=false;
+    return false;
    }
-  }else if(adultOverlay)adultOverlay.hidden=true;
+  };
+  if(p.bannerAdult){
+   if(adultOverlay){
+    adultOverlay.hidden=false;document.body.classList.add('bb-adult-warning-open');
+    const skipKey='bb-profile-adult-warning-dismissed';
+    let dismissed=false;try{dismissed=localStorage.getItem(skipKey)==='1';}catch(_){}
+    const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
+    if(continueButton)continueButton.addEventListener('click',()=>{revealAdultBanner();},{once:true});
+    if(dismissButton)dismissButton.addEventListener('click',async()=>{
+     if(await revealAdultBanner()){try{localStorage.setItem(skipKey,'1');}catch(_){}}
+    });
+    if(dismissed)revealAdultBanner();
+   }
+  }else{
+   setImage(adultImage,p.bannerUrl,null);
+   if(adultOverlay)adultOverlay.hidden=true;
+  }
  }catch(_){}
  try{
   const canvas=$('bbPublicDrawing'),ctx=canvas&&canvas.getContext&&canvas.getContext('2d');
