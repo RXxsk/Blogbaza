@@ -655,13 +655,35 @@ async function readBodyLimited(request, maxBytes) {
   } catch { return null; }
 }
 
+async function ensureAdminTokenRevocationsTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS admin_token_revocations (
+    token_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL,
+    revoked_at TEXT NOT NULL
+  )`).run();
+}
+
+async function hashAdminToken(token) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return bytesToBase64Url(new Uint8Array(digest));
+}
+
 async function requireAdmin(request, env) {
-  if (!env.AUTH_SECRET) return null;
+  if (!env.AUTH_SECRET || !env.DB) return null;
+  const authorization = request.headers.get("Authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  if (!token || token.length > 4096) return null;
   const session = await verifyToken(request, env.AUTH_SECRET);
   // Las sesiones de Discord también usan AUTH_SECRET, pero nunca deben
   // autorizar rutas administrativas.
   if (!session || session.role !== "admin" || session.provider === "discord") return null;
-  return session;
+  await ensureAdminTokenRevocationsTable(env.DB);
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("DELETE FROM admin_token_revocations WHERE expires_at <= ?").bind(now).run();
+  const tokenHash = await hashAdminToken(token);
+  const revoked = await env.DB.prepare("SELECT token_hash FROM admin_token_revocations WHERE token_hash=? LIMIT 1").bind(tokenHash).first();
+  if (revoked) return null;
+  return { ...session, tokenHash };
 }
 
 async function adminCount(db) {
@@ -2148,6 +2170,12 @@ export default {
         const admin = await requireAdmin(request, env);
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
 
+
+        if (path === "/api/admin/logout" && request.method === "POST") {
+          await env.DB.prepare("INSERT OR REPLACE INTO admin_token_revocations (token_hash,expires_at,revoked_at) VALUES (?,?,?)")
+            .bind(admin.tokenHash,Number(admin.exp) || Math.floor(Date.now() / 1000),new Date().toISOString()).run();
+          return json({ success: true });
+        }
 
         if (path === "/api/admin/repo-reports" && request.method === "GET") {
           await ensureRepoReportsTable(env.DB);
