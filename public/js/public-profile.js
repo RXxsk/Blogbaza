@@ -68,7 +68,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
   const applyAdultBlur=()=>{
    if(p.avatarAdult){
-    if(avatarImage){avatarImage.hidden=false;avatarImage.style.filter='blur(8px)';avatarImage.style.transform='scale(1.08)';}
+    if(avatarImage){avatarImage.hidden=false;avatarImage.style.filter='blur(8px)';avatarImage.style.transform='scale(1.08)';}const avatarFallback=$('bbPublicAvatarFallback');if(avatarFallback)avatarFallback.hidden=true;
     if(avatarTrigger)avatarTrigger.hidden=false;
    }else setImage(avatarImage,p.avatarUrl,$('bbPublicAvatarFallback'));
    if(p.bannerAdult){
