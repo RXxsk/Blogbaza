@@ -167,13 +167,15 @@
             <button class="bb-profile-cancel" id="bbProfileDelete" type="button"><i data-lucide="trash-2"></i> Eliminar perfil</button>
             <span>Esto no desconectará tu cuenta de Discord.</span>
           </div>
-          <div class="bb-profilreview-socials"><span class="bb-profile-social-empty">Tus redes aparecerán aquí.</span></div></div>
-            </div>
-            <div class="bb-profile-preview-footer"><i data-lucide="badge-check"></i> Perfil de Blogbaza</div>
-          </article>
-          <div class="bb-profile-preview-note"><i data-lucide="eye"></i><span>Esta vista refleja tus cambios al instante. Solo tú puedes verla hasta que guardes.</span></div>
+          <div class="bb-profile-action-buttons">
+            <button class="bb-profile-cancel" id="bbProfileCancel" type="button" disabled><i data-lucide="rotate-ccw"></i> Descartar</button>
+            <button class="bb-profile-save" id="bbProfileSave" type="submit" disabled><i data-lucide="save"></i><span>Guardar cambios</span></button>
+          </div>
         </div>
-      </aside>
+        <p class="bb-profile-status" id="bbProfileStatus" role="status" aria-live="polite"></p>
+      </form>
+
+aside>
     </div>
   </section>
 
@@ -195,6 +197,10 @@
       </div>
       <aside class="bb-profile-preview-column">
         <div class="bb-profile-preview-sticky">
+          <div class="bb-profile-preview-top">
+            <div><span class="bb-profile-eyebrow">PREVISUALIZACIÓN</span><h2>Tu perfil</h2></div>
+            
+          </div>
           <article class="bb-profile-preview-card" id="bbProfilePreviewCard">
             <div class="bb-profile-preview-banner" id="bbProfileBanner">
               <img id="bbProfileBannerImage" alt="Portada del perfil" hidden>
@@ -215,7 +221,7 @@
           </article>
           <div class="bb-profile-preview-note"><i data-lucide="eye"></i><span>Esta vista refleja tus cambios al instante. Solo tú puedes verla hasta que guardes.</span></div>
         </div>
-      </aside>
+      </
     </section>
   </div>
 </main>
