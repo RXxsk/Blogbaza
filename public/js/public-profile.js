@@ -66,14 +66,27 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   const adultKey='bb-profile-adult-warning-dismissed:'+String(p.username||username).toLowerCase();
   let remembered=false;try{remembered=localStorage.getItem(adultKey)==='1';}catch(_){}
   const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
-  const applyAdultBlur=()=>{
+  const applyAdultBlur=(showAdultPreview=true)=>{
    if(p.avatarAdult){
-    if(avatarImage){avatarImage.hidden=false;avatarImage.style.filter='blur(8px)';avatarImage.style.transform='scale(1.08)';}const avatarFallback=$('bbPublicAvatarFallback');if(avatarFallback)avatarFallback.hidden=true;
-    if(avatarTrigger)avatarTrigger.hidden=false;
+    const avatarFallback=$('bbPublicAvatarFallback');
+    if(showAdultPreview){
+     if(avatarImage){avatarImage.hidden=false;avatarImage.style.filter='blur(8px)';avatarImage.style.transform='scale(1.08)';}
+     if(avatarFallback)avatarFallback.hidden=true;
+     if(avatarTrigger)avatarTrigger.hidden=false;
+    }else{
+     if(avatarImage){avatarImage.hidden=true;avatarImage.removeAttribute('src');}
+     if(avatarFallback)avatarFallback.hidden=false;
+     if(avatarTrigger)avatarTrigger.hidden=true;
+    }
    }else setImage(avatarImage,p.avatarUrl,$('bbPublicAvatarFallback'));
    if(p.bannerAdult){
-    if(adultImage){adultImage.hidden=false;adultImage.style.filter='blur(3px)';setImage(adultImage,p.bannerPreviewUrl,null);}
-    if(bannerTrigger)bannerTrigger.hidden=false;
+    if(showAdultPreview){
+     if(adultImage){adultImage.hidden=false;adultImage.style.filter='blur(3px)';setImage(adultImage,p.bannerPreviewUrl,null);}
+     if(bannerTrigger)bannerTrigger.hidden=false;
+    }else{
+     if(adultImage){adultImage.hidden=true;adultImage.removeAttribute('src');}
+     if(bannerTrigger)bannerTrigger.hidden=true;
+    }
    }else setImage(adultImage,p.bannerUrl,null);
   };
   const openAdultWarning=()=>{
@@ -93,7 +106,9 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
     if(adultOverlay)adultOverlay.hidden=true;document.body.classList.remove('bb-adult-warning-open');
    }catch(_){if(continueButton)continueButton.disabled=false;if(dismissButton)dismissButton.disabled=false;}
   };
-  applyAdultBlur();
+  // Si la preferencia ya está guardada, no pintar primero la vista bloqueada:
+  // cargar directamente el contenido autorizado evita el destello del desenfoque.
+  applyAdultBlur(!remembered);
   if(adultNeeded){
    if(remembered)revealAdultContent(false);
    else{
