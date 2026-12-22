@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notificaciones y soporte — Blogbaza</title>
+  <link rel="icon" href="/img/logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/notifications.css">
+</head>
+<body>
+  <div data-blogbaza-component="header" data-page="notifications"></div>
+  <main class="content-section bb-notifications-page">
+    <header class="bb-notifications-heading">
+      <span class="bb-notifications-eyebrow">TU ESPACIO PERSONAL</span>
+      <h1>Notificaciones y soporte</h1>
+      <p>Consulta avisos de Blogbaza y continúa tus conversaciones privadas con el equipo.</p>
+    </header>
+    <section id="notificationsGuest" class="bb-notifications-empty" hidden>
+      <i data-lucide="user-round"></i>
+      <h2>Conecta tu cuenta de Discord</h2>
+      <p>Inicia sesión para consultar tus notificaciones y tickets privados.</p>
+      <a href="/api/auth/discord/start">Iniciar sesión con Discord</a>
+    </section>
+    <div id="notificationsApp" hidden>
+      <section class="bb-notification-section">
+        <div class="bb-notification-section-heading">
+          <div><span class="bb-notifications-eyebrow">ACTUALIZACIONES</span><h2>Notificaciones</h2></div>
+          <span id="notificationsCount" class="bb-notification-count">0 avisos</span>
+        </div>
+        <div id="notificationsList" class="bb-notifications-list" aria-live="polite"></div>
+      </section>
+      <section class="bb-notification-section">
+        <div class="bb-notification-section-heading">
+          <div><span class="bb-notifications-eyebrow">ATENCIÓN PERSONAL</span><h2>Mis tickets</h2></div>
+          <span id="ticketsCount" class="bb-notification-count">0 tickets</span>
+        </div>
+        <div id="ticketsList" class="bb-tickets-list" aria-live="polite"></div>
+      </section>
+      <section id="ticketPanel" class="bb-ticket-panel" hidden>
+        <div class="bb-ticket-panel-heading">
+          <div><span class="bb-notifications-eyebrow">CONVERSACIÓN PRIVADA</span><h2 id="ticketTitle">Ticket</h2><span id="ticketStatus" class="bb-ticket-status"></span></div>
+          <button type="button" id="ticketBack" class="bb-ticket-back"><i data-lucide="arrow-left"></i> Volver</button>
+        </div>
+        <div id="ticketMessages" class="bb-ticket-messages" aria-live="polite"></div>
+        <form id="ticketReplyForm" class="bb-ticket-reply">
+          <label for="ticketReply">Tu mensaje</label>
+          <textarea id="ticketReply" maxlength="2000" rows="3" placeholder="Escribe una respuesta o cuéntanos si el problema ya quedó solucionado…" required></textarea>
+          <div class="bb-ticket-reply-actions">
+            <button type="button" id="ticketResolvedText" class="bb-ticket-secondary">Indicar que quedó solucionado</button>
+            <button type="submit" id="ticketSend"><i data-lucide="send"></i> Enviar mensaje</button>
+          </div>
+          <p id="ticketFeedback" role="status" aria-live="polite"></p>
+        </form>
+        <p id="ticketClosedNotice" class="bb-ticket-closed" hidden>Este ticket está cerrado. La conversación se eliminó después del cierre y ya no admite respuestas.</p>
+      </section>
+    </div>
+  </main>
+  <div class="mobile-only" data-blogbaza-component="mobile-bottom-nav" data-page="notifications"></div>
+  <div data-blogbaza-component="footer" data-footer-copy="© 2026 El Tio Baza Blog. Notificaciones y soporte."></div>
+  <script src="/js/notifications.js"></script>
+  <script src="/js/components.js"></script>
+</body>
+</html>
