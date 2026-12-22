@@ -1882,6 +1882,63 @@ export default {
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
 
 
+        if (path === "/api/admin/taxonomy" && (request.method === "GET" || request.method === "POST")) {
+          await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy (
+            id TEXT PRIMARY KEY, section TEXT NOT NULL, kind TEXT NOT NULL,
+            name TEXT NOT NULL, slug TEXT NOT NULL, created_at TEXT NOT NULL,
+            UNIQUE(section, kind, slug)
+          )`).run();
+          if (request.method === "GET") {
+            const section = String(url.searchParams.get("section") || "").toLowerCase();
+            const kind = String(url.searchParams.get("kind") || "").toLowerCase();
+            if (section && !["noticias", "posts", "repos"].includes(section)) return json({success:false,error:"Sección no válida."},400);
+            if (kind && !["category", "tag"].includes(kind)) return json({success:false,error:"Tipo de etiqueta no válido."},400);
+            const result = await env.DB.prepare(
+              "SELECT id,section,kind,name,slug,created_at FROM content_taxonomy WHERE (?='' OR section=?) AND (?='' OR kind=?) ORDER BY section,kind,name COLLATE NOCASE"
+            ).bind(section,section,kind,kind).all();
+            return json({success:true,items:result.results || []});
+          }
+          const body = await readBody(request);
+          const section = String(body?.section || "").toLowerCase();
+          const kind = String(body?.kind || "").toLowerCase();
+          const name = String(body?.name || "").trim().replace(/\\s+/g," ").slice(0,60);
+          const slug = name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
+          if (!["noticias","posts","repos"].includes(section) || !["category","tag"].includes(kind) || name.length < 2 || !slug) {
+            return json({success:false,error:"Sección, tipo o nombre no válido."},400);
+          }
+          const id = crypto.randomUUID();
+          try {
+            await env.DB.prepare("INSERT INTO content_taxonomy (id,section,kind,name,slug,created_at) VALUES (?,?,?,?,?,?)")
+              .bind(id,section,kind,name,slug,new Date().toISOString()).run();
+          } catch {
+            return json({success:false,error:"Ya existe una categoría o etiqueta con ese nombre en esta sección."},409);
+          }
+          return json({success:true,item:{id,section,kind,name,slug}},201);
+        }
+        const taxonomyMatch = path.match(/^\\/api\\/admin\\/taxonomy\\/([^/]+)$/);
+        if (taxonomyMatch && (request.method === "PUT" || request.method === "DELETE")) {
+          await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy (
+            id TEXT PRIMARY KEY, section TEXT NOT NULL, kind TEXT NOT NULL,
+            name TEXT NOT NULL, slug TEXT NOT NULL, created_at TEXT NOT NULL,
+            UNIQUE(section, kind, slug)
+          )`).run();
+          const id = decodeURIComponent(taxonomyMatch[1]);
+          if (request.method === "DELETE") {
+            const result = await env.DB.prepare("DELETE FROM content_taxonomy WHERE id=?").bind(id).run();
+            return result.meta?.changes ? json({success:true,id}) : json({success:false,error:"Elemento no encontrado."},404);
+          }
+          const body = await readBody(request);
+          const name = String(body?.name || "").trim().replace(/\\s+/g," ").slice(0,60);
+          const slug = name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
+          if (name.length < 2 || !slug) return json({success:false,error:"Nombre no válido."},400);
+          try {
+            const result = await env.DB.prepare("UPDATE content_taxonomy SET name=?,slug=? WHERE id=?").bind(name,slug,id).run();
+            return result.meta?.changes ? json({success:true,id,name,slug}) : json({success:false,error:"Elemento no encontrado."},404);
+          } catch {
+            return json({success:false,error:"Ya existe otro elemento con ese nombre."},409);
+          }
+        }
+
         if (path === "/api/admin/news-sources" && request.method === "GET") {
           await ensureNewsSourceTables(env.DB);
           const result = await env.DB.prepare("SELECT * FROM news_sources ORDER BY created_at ASC").all();
