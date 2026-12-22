@@ -166,9 +166,9 @@
           if (livePayload.success && Array.isArray(livePayload.items)) emulatorItems = livePayload.items;
           allRepos = allRepos.concat(emulatorItems.map(item => ({
             ...item,
-            categoria: 'emuladores',
-            category: 'emuladores',
-            tipo: 'emulador'
+            categoria: item.categoria || item.categorySlug || 'emuladores',
+            category: item.categoria || item.categorySlug || 'emuladores',
+            tipo: item.tipo || (item.categorySlug === 'emulators' ? 'emulador' : item.categorySlug)
           })));
         } catch (emulatorError) {
           console.warn('No se pudo cargar el catálogo dinámico de emuladores:', emulatorError);
@@ -546,12 +546,17 @@
       document.getElementById('countEmulators').textContent = allRepos.filter(i => (i.categoria || i.category) === 'emuladores').length;
 
       const fixedCategories = ['xbox','emuladores','scripts','utilidades'];
-      const extraCategories = [...new Set(allRepos.map(item => String(item.categoria || item.category || '').trim().toLowerCase()).filter(value => value && !fixedCategories.includes(value)))].sort((a,b)=>a.localeCompare(b,'es'));
+      const extraCategoryMap = new Map();
+      allRepos.forEach(item => {
+        const value = String(item.categoria || item.category || '').trim().toLowerCase();
+        if (value && !fixedCategories.includes(value) && !extraCategoryMap.has(value)) extraCategoryMap.set(value, String(item.categoryLabel || value.replace(/[-_]+/g,' ')));
+      });
+      const extraCategories = [...extraCategoryMap.keys()].sort((a,b)=>a.localeCompare(b,'es'));
       const categoryBar = document.getElementById('repoDynamicCategoryFilters');
       if (categoryBar) {
         if (currentFilter !== 'all' && currentFilter !== 'popular' && !extraCategories.includes(currentFilter)) currentFilter = fixedCategories.includes(currentFilter) ? currentFilter : 'all';
         categoryBar.hidden = extraCategories.length === 0;
-        categoryBar.innerHTML = extraCategories.map(value => '<button type="button" class="filter-btn' + (currentFilter === value ? ' active' : '') + '" data-extra-category="' + escapeHTML(value) + '">' + escapeHTML(value.replace(/[-_]+/g,' ')) + '</button>').join('');
+        categoryBar.innerHTML = extraCategories.map(value => '<button type="button" class="filter-btn' + (currentFilter === value ? ' active' : '') + '" data-extra-category="' + escapeHTML(value) + '">' + escapeHTML(extraCategoryMap.get(value)) + '</button>').join('');
         categoryBar.querySelectorAll('[data-extra-category]').forEach(button => button.addEventListener('click', () => {
           currentFilter = button.dataset.extraCategory || 'all';
           filterBtns.forEach(item => item.classList.toggle('active', item.dataset.filter === currentFilter));
