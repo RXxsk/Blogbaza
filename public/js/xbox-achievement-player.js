@@ -2,7 +2,7 @@
   'use strict';
 
   // Reproductor visual reutilizable. No depende de Discord, OAuth ni localStorage.
-  function play(root, options) {
+  async function play(root, options) {
     if (!root || !root.matches || !root.matches('[data-xbox-achievement-component]')) {
       return Promise.reject(new Error('Se requiere el contenedor del componente Xbox Achievement.'));
     }
