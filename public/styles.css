@@ -4039,15 +4039,19 @@ body.bb-public-preview-open{overflow:hidden;}
   }
 }
 
-/* PC: conserva el espacio inferior previo; no desplaza el separador. */
+/* PC: amplía hacia arriba el área interna del banner sin mover su borde inferior
+   ni la separación con la identidad del perfil. */
 @media (min-width: 701px) {
   .bb-public-page .bb-profile-banner,
   .bb-profile-editor-page .bb-profile-preview-banner {
-    box-sizing: content-box;
-    padding-bottom: clamp(72px, 7vw, 112px);
+    box-sizing: border-box;
+    height: auto;
+    min-height: clamp(240px, 24vw, 340px);
+    padding-top: clamp(72px, 7vw, 112px);
+    padding-bottom: 0;
   }
-  .bb-public-page .bb-profile-identity,
-  .bb-profile-editor-page .bb-profile-preview-identity {
-    margin-top: 0;
+  .bb-public-page .bb-profile-banner img,
+  .bb-profile-editor-page .bb-profile-preview-banner img {
+    max-height: 100%;
   }
 }
