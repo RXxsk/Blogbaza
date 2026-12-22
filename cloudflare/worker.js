@@ -969,11 +969,10 @@ async function handleDiscordAuth(request, env, path) {
     const body = await readBody(request);
     if (body?.consent !== true) return json({success:false,error:"Debes confirmar que deseas ver el banner marcado como +18."},400);
     await ensureDiscordUsersTable(env.DB); await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
-    const row = await env.DB.prepare("SELECT p.banner_url,c.visibility,c.banner_adult,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    const row = await env.DB.prepare("SELECT p.banner_url,p.avatar_url,c.visibility,c.banner_adult,c.banner_visibility,c.avatar_adult,c.avatar_visibility FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
     if (!row || row.visibility === "private" || row.banner_visibility === "private") return json({success:false,error:"Perfil no disponible."},404);
-    if (!Number(row.banner_adult)) return json({success:false,error:"Este banner no requiere confirmación +18."},409);
-    if (!row.banner_url) return json({success:false,error:"Este perfil no tiene un banner disponible."},404);
-    return json({success:true,bannerUrl:row.banner_url});
+    if (!Number(row.banner_adult) && !Number(row.avatar_adult)) return json({success:false,error:"Este perfil no tiene contenido +18 disponible."},409);
+    return json({success:true,bannerUrl:Number(row.banner_adult) ? (row.banner_url || "") : "",avatarUrl:Number(row.avatar_adult) ? (row.avatar_url || "") : ""});
   }
   if (path.startsWith("/api/profiles/") && request.method === "GET") {
     if (!env.DB) return json({ success:false, error:"La base de datos no está disponible." }, 503);
