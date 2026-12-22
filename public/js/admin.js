@@ -336,9 +336,92 @@
         document.getElementById('tabCreate').classList.toggle('hidden', tab !== 'create');
         document.getElementById('tabManage').classList.toggle('hidden', tab !== 'manage');
         document.getElementById('tabSources').classList.toggle('hidden', tab !== 'sources');
+        document.getElementById('tabTaxonomy').classList.toggle('hidden', tab !== 'taxonomy');
         if (tab === 'sources') loadNewsSources();
+        if (tab === 'taxonomy') loadTaxonomy();
       });
     });
+
+    // Gestor de categorías y etiquetas editoriales (Cloudflare D1).
+    const taxonomyForm = document.getElementById('taxonomyForm');
+    const taxonomyList = document.getElementById('taxonomyList');
+    const taxonomyStatus = document.getElementById('taxonomyStatus');
+    const taxonomySection = document.getElementById('taxonomySection');
+    const taxonomyKind = document.getElementById('taxonomyKind');
+    const taxonomyName = document.getElementById('taxonomyName');
+    const taxonomyCount = document.getElementById('taxonomyCount');
+    async function loadTaxonomy() {
+      if (!taxonomyList) return;
+      taxonomyList.innerHTML = '<p class="admin-helper">Consultando catálogo…</p>';
+      try {
+        const params = new URLSearchParams({section:taxonomySection.value});
+        const response = await fetch(`${API_URL}/api/admin/taxonomy?${params}`, {headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        if (response.status === 401) { handleLogout(); return; }
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo cargar el catálogo.');
+        const items = Array.isArray(data.items) ? data.items : [];
+        taxonomyCount.textContent = items.length + ' elementos en ' + taxonomySection.selectedOptions[0].textContent;
+        const groups = ['category','tag'];
+        taxonomyList.innerHTML = groups.map(kind => {
+          const group = items.filter(item => item.kind === kind);
+          return `<section class="admin-taxonomy-group"><div class="admin-taxonomy-group-title"><strong>${kind === 'category' ? 'Categorías' : 'Etiquetas'}</strong><span>${group.length}</span></div><div class="admin-taxonomy-items">${group.length ? group.map(item => `
+            <div class="admin-taxonomy-item" data-taxonomy-id="${escapeHtml(item.id)}">
+              <span class="admin-taxonomy-item-name">${escapeHtml(item.name)}</span>
+              <code>${escapeHtml(item.slug)}</code>
+              <div class="admin-taxonomy-actions">
+                <button type="button" class="btn-action edit" data-taxonomy-edit="${escapeHtml(item.id)}" title="Renombrar"><i data-lucide="pencil"></i></button>
+                <button type="button" class="btn-action delete" data-taxonomy-delete="${escapeHtml(item.id)}" title="Eliminar"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>`).join('') : '<p class="admin-helper">Todavía no hay elementos de este tipo.</p>'}</div></section>`;
+        }).join('');
+        taxonomyList.querySelectorAll('[data-taxonomy-edit]').forEach(button => button.addEventListener('click', async () => {
+          const item = items.find(entry => entry.id === button.dataset.taxonomyEdit);
+          if (!item) return;
+          const nextName = prompt('Nuevo nombre:', item.name);
+          if (nextName === null || !nextName.trim() || nextName.trim() === item.name) return;
+          try {
+            const result = await fetch(`${API_URL}/api/admin/taxonomy/${encodeURIComponent(item.id)}`, {method:'PUT',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({name:nextName.trim()})});
+            const payload = await result.json();
+            if (!result.ok || !payload.success) throw new Error(payload.error || 'No se pudo renombrar.');
+            taxonomyStatus.textContent = 'Nombre actualizado. Las publicaciones existentes conservan sus valores originales.';
+            await loadTaxonomy();
+          } catch(error) { taxonomyStatus.textContent = error.message; }
+        }));
+        taxonomyList.querySelectorAll('[data-taxonomy-delete]').forEach(button => button.addEventListener('click', async () => {
+          const item = items.find(entry => entry.id === button.dataset.taxonomyDelete);
+          if (!item || !confirm('¿Eliminar "'+item.name+'" del catálogo? Las publicaciones existentes no se borrarán ni cambiarán.')) return;
+          try {
+            const result = await fetch(`${API_URL}/api/admin/taxonomy/${encodeURIComponent(item.id)}`, {method:'DELETE',headers:{Authorization:`Bearer ${authToken}`}});
+            const payload = await result.json();
+            if (!result.ok || !payload.success) throw new Error(payload.error || 'No se pudo eliminar.');
+            taxonomyStatus.textContent = 'Elemento eliminado del catálogo. Los registros históricos permanecen intactos.';
+            await loadTaxonomy();
+          } catch(error) { taxonomyStatus.textContent = error.message; }
+        }));
+        refreshAdminIcons();
+      } catch(error) {
+        taxonomyList.innerHTML = '<p class="admin-helper">No se pudo cargar el catálogo.</p>';
+        taxonomyStatus.textContent = error.message || 'Error al consultar categorías.';
+      }
+    }
+    taxonomyForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const submit = document.getElementById('taxonomySubmit');
+      if (!taxonomyName.value.trim()) return;
+      submit.disabled = true;
+      taxonomyStatus.textContent = 'Guardando elemento…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/taxonomy`, {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({section:taxonomySection.value,kind:taxonomyKind.value,name:taxonomyName.value.trim()})});
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo guardar.');
+        taxonomyName.value = '';
+        taxonomyStatus.textContent = 'Elemento agregado correctamente.';
+        await loadTaxonomy();
+      } catch(error) { taxonomyStatus.textContent = error.message || 'Error al guardar.'; }
+      finally { submit.disabled = false; }
+    });
+    taxonomySection?.addEventListener('change',loadTaxonomy);
+    document.getElementById('taxonomyRefresh')?.addEventListener('click',loadTaxonomy);
 
     // Gestor aislado de fuentes de noticias
     const newsSourcesList = document.getElementById('newsSourcesList');
