@@ -950,7 +950,7 @@ async function handleDiscordAuth(request, env, path) {
     const body = await readBody(request);
     if (body?.consent !== true) return json({success:false,error:"Debes confirmar que deseas ver el banner marcado como +18."},400);
     await ensureDiscordUsersTable(env.DB); await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
-    const row = await env.DB.prepare("SELECT p.banner_url,c.visibility,c.banner_adult FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    const row = await env.DB.prepare("SELECT p.banner_url,c.visibility,c.banner_adult,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
     if (!row || row.visibility === "private" || row.banner_visibility === "private") return json({success:false,error:"Perfil no disponible."},404);
     if (!Number(row.banner_adult)) return json({success:false,error:"Este banner no requiere confirmación +18."},409);
     if (!row.banner_url) return json({success:false,error:"Este perfil no tiene un banner disponible."},404);
@@ -961,7 +961,7 @@ async function handleDiscordAuth(request, env, path) {
     let username = ""; try { username = decodeURIComponent(path.slice("/api/profiles/".length)); } catch {}
     if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({ success:false, error:"Perfil no encontrado." }, 404);
     await ensureDiscordUsersTable(env.DB); await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
-    const row = await env.DB.prepare("SELECT p.discord_id,p.profile_username,p.avatar_url,p.banner_url,du.avatar AS discord_avatar,c.status_text,c.status_expires_at,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,c.alias,c.bio_visibility,c.status_visibility,c.socials_visibility,c.avatar_visibility,c.banner_visibility FROM discord_profiles p LEFT JOIN du ON du.discord_id=p.discord_id LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    const row = await env.DB.prepare("SELECT p.discord_id,p.profile_username,p.avatar_url,p.banner_url,du.avatar AS discord_avatar,c.status_text,c.status_expires_at,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,c.alias,c.bio_visibility,c.status_visibility,c.socials_visibility,c.avatar_visibility,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_users du ON du.discord_id=p.discord_id LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
     if (!row) return json({ success:false, error:"Perfil no encontrado." }, 404);
     if (row.visibility === "private") return json({ success:false, code:"PROFILE_PRIVATE", error:"Este perfil es privado." }, 403);
     const expired = row.status_expires_at && Date.parse(row.status_expires_at) <= Date.now();
