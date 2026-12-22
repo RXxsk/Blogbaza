@@ -70,7 +70,7 @@
     function addPostButtonFields(item){if(postButtonDrafts.length>=8){alert('Puedes agregar hasta 8 botones por publicación.');return;}postButtonDrafts.push({label:item?.label||'',url:item?.url||''});renderPostButtonFields();}
     function collectPostButtons(){return postButtonDrafts.map(x=>({label:String(x.label||'').trim(),url:validAdminLink(x.url)})).filter(x=>x.label&&x.url);}
     function setPostButtons(items){postButtonDrafts=Array.isArray(items)?items.slice(0,8).map(x=>({label:x.label||x.text||'',url:x.url||x.href||''})):[];renderPostButtonFields();}
-    function updateAdminPublicationPreview(){const get=id=>document.getElementById(id),type=get('contentType')?.value||'posts';const title=get('itemTitle')?.value.trim()||'Título de tu publicación';const subtitle=get('itemSubtitle')?.value.trim()||'';const category=type==='repos'?(get('repoCategory')?.selectedOptions[0]?.textContent||'Repositorio'):(get('itemCategory')?.value.trim()||(type==='noticias'?'📌 Aviso':'General'));const cover=get('itemCoverUrl')?.value.trim()||'',image=get('adminPreviewCover');if(image){if(cover.startsWith('http://')||cover.startsWith('https://')){image.src=cover;image.hidden=false;}else{image.removeAttribute('src');image.hidden=true;}}get('adminPreviewTitle').textContent=title;get('adminPreviewCategory').textContent=category;get('adminPreviewDate').textContent=new Date().toLocaleDateString('es-MX');const sub=get('adminPreviewSubtitle');sub.textContent=subtitle;sub.hidden=!subtitle;const raw=type==='videos'?get('videoDesc')?.value:(type==='repos'?get('repoExtendedDesc')?.value:get('itemContent')?.value);get('adminPreviewContent').innerHTML=raw&&raw.trim()?raw:'El contenido de tu publicación aparecerá aquí.';const buttons=get('adminPreviewButtons');buttons.innerHTML=(type==='posts'||type==='noticias')?collectPostButtons().map(b=>'<a class="admin-preview-button" href="'+escapeHtml(b.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(b.label)+'</a>').join(''):'';}
+    function updateAdminPublicationPreview(){const get=id=>document.getElementById(id),type=get('contentType')?.value||'posts';const title=get('itemTitle')?.value.trim()||'Título de tu publicación';const subtitle=get('itemSubtitle')?.value.trim()||'';const category=type==='repos'?(get('repoCategory')?.selectedOptions[0]?.textContent||'Repositorio'):(type==='posts'?(get('postCategorySelect')?.selectedOptions[0]?.textContent||'General'):(get('itemCategory')?.value.trim()||'📌 Aviso'));const cover=get('itemCoverUrl')?.value.trim()||'',image=get('adminPreviewCover');if(image){if(cover.startsWith('http://')||cover.startsWith('https://')){image.src=cover;image.hidden=false;}else{image.removeAttribute('src');image.hidden=true;}}get('adminPreviewTitle').textContent=title;get('adminPreviewCategory').textContent=category;get('adminPreviewDate').textContent=new Date().toLocaleDateString('es-MX');const sub=get('adminPreviewSubtitle');sub.textContent=subtitle;sub.hidden=!subtitle;const raw=type==='videos'?get('videoDesc')?.value:(type==='repos'?get('repoExtendedDesc')?.value:get('itemContent')?.value);get('adminPreviewContent').innerHTML=raw&&raw.trim()?raw:'El contenido de tu publicación aparecerá aquí.';const buttons=get('adminPreviewButtons');buttons.innerHTML=(type==='posts'||type==='noticias')?collectPostButtons().map(b=>'<a class="admin-preview-button" href="'+escapeHtml(b.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(b.label)+'</a>').join(''):'';}
     document.getElementById('addPostButton')?.addEventListener('click',()=>addPostButtonFields());postButtonsList?.addEventListener('input',event=>{const row=event.target.closest('[data-button-index]');if(!row)return;const item=postButtonDrafts[Number(row.dataset.buttonIndex)];if(!item)return;if(event.target.classList.contains('admin-link-button-label'))item.label=event.target.value;if(event.target.classList.contains('admin-link-button-url'))item.url=event.target.value;updateAdminPublicationPreview();});postButtonsList?.addEventListener('click',event=>{const btn=event.target.closest('[data-remove-button]');if(!btn)return;postButtonDrafts.splice(Number(btn.dataset.removeButton),1);renderPostButtonFields();});document.getElementById('createForm')?.querySelectorAll('input,textarea,select').forEach(field=>field.addEventListener('input',updateAdminPublicationPreview));document.getElementById('createForm')?.addEventListener('change',updateAdminPublicationPreview);setPostButtons([]);updateAdminPublicationPreview();
 
     function bindImagePreview(inputId,boxId,imageId) {
@@ -579,8 +579,16 @@
         if (!response.ok || !data.success) return;
         const items = Array.isArray(data.items) ? data.items : [];
         const datalist = document.getElementById('editorCategoryOptions');
-        if (datalist && (section === 'posts' || section === 'noticias')) {
+        if (datalist && section === 'noticias') {
           datalist.innerHTML = items.map(item => '<option value="' + escapeHtml(item.name) + '"></option>').join('');
+        }
+        if (section === 'posts') {
+          const select = document.getElementById('postCategorySelect');
+          const current = select.value;
+          const options = items.map(item => '<option value="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</option>');
+          if (!items.some(item => item.name.toLocaleLowerCase() === 'general')) options.unshift('<option value="General">General</option>');
+          select.innerHTML = options.join('');
+          if ([...select.options].some(option => option.value === current)) select.value = current;
         }
         if (section === 'repos') {
           const select = document.getElementById('repoCategory');
@@ -605,6 +613,9 @@
       const contentBox = document.getElementById('contentBox');
       const contentLabel = document.getElementById('contentLabel');
       const itemCategory = document.getElementById('itemCategory');
+      const postCategorySelect = document.getElementById('postCategorySelect');
+      itemCategory.classList.toggle('hidden', type === 'posts');
+      postCategorySelect.classList.toggle('hidden', type !== 'posts');
       document.getElementById('postButtonsEditor').classList.toggle('hidden',type!=='posts'&&type!=='noticias');updateAdminPublicationPreview();
 
       if (type === 'videos') {
@@ -679,7 +690,7 @@
 
       if (type === 'posts') {
         payload.subtitulo = document.getElementById('itemSubtitle').value.trim();
-        payload.categoria = document.getElementById('itemCategory').value.trim() || 'General';
+        payload.categoria = document.getElementById('postCategorySelect').value || 'General';
         payload.etiquetas = (document.getElementById('itemTags').value || '').split(',').map(tag=>tag.trim()).filter(Boolean).slice(0,20);
         payload.coverUrl = document.getElementById('itemCoverUrl').value.trim();
         payload.content = document.getElementById('itemContent').value;
@@ -935,7 +946,12 @@
 
       if (type === 'posts') {
         document.getElementById('itemSubtitle').value = item.subtitulo || '';
-        document.getElementById('itemCategory').value = item.categoria || 'General';
+        const postCategorySelect = document.getElementById('postCategorySelect');
+        const savedPostCategory = item.categoria || 'General';
+        if (![...postCategorySelect.options].some(option => option.value === savedPostCategory)) {
+          postCategorySelect.add(new Option(savedPostCategory, savedPostCategory));
+        }
+        postCategorySelect.value = savedPostCategory;
         document.getElementById('itemTags').value = Array.isArray(item.etiquetas) ? item.etiquetas.join(', ') : '';
         document.getElementById('itemCoverUrl').value = item.coverUrl || '';
         document.getElementById('itemContent').value = item.content || '';
