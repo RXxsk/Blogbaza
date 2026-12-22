@@ -1962,7 +1962,7 @@ export default {
 
         const attempt = await consumeAdminLoginAttempt(env.DB, request, username);
         if (attempt.attempts > 5) {
-          return json({ success: false, error: "Demasiados intentos. Inténtalo de nuevo más tarde." }, 429);
+          return json({ success: false, error: "Demasiados intentos. Inténtalo de nuevo más tarde.", retryAfterSeconds: attempt.retryAfter }, 429);
         }
 
         const user = await env.DB.prepare(
