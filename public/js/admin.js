@@ -493,7 +493,7 @@
         const items=Array.isArray(data.items)?data.items:[];
         list.innerHTML=items.length?items.map(item=>`
           <article class="admin-taxonomy-item admin-ticket-row">
-            <div><strong>${escapeHtml(item.subject||item.repo_title||'Ticket')}</strong><span class="repo-report-meta">${escapeHtml(item.repo_title||'Reporte eliminado')} · Discord: ${escapeHtml(item.discord_id)} · ${item.status==='open'?'Abierto':'Cerrado'}</span><p>${escapeHtml(item.last_message||'Conversación eliminada')}</p></div>
+            <div><strong>${escapeHtml(item.subject||item.repo_title||'Ticket')} ${item.status==='open'&&item.last_sender==='user'?'<span class="admin-ticket-new-message">Nuevo mensaje</span>':''}</strong><span class="repo-report-meta">${escapeHtml(item.repo_title||'Reporte eliminado')} · Discord: ${escapeHtml(item.discord_id)} · ${item.status==='open'?'Abierto':'Cerrado'}</span><p>${escapeHtml(item.last_message||'Conversación eliminada')}</p></div>
             <button type="button" class="admin-tool-btn" data-admin-ticket-open="${escapeHtml(item.id)}">Ver conversación</button>
           </article>`).join(''):'<p class="admin-helper">Todavía no hay tickets.</p>';
         list.querySelectorAll('[data-admin-ticket-open]').forEach(button=>button.addEventListener('click',()=>openAdminTicket(button.dataset.adminTicketOpen)));
