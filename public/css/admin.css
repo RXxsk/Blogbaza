@@ -687,3 +687,47 @@
   .admin-emulation-category-row { align-items:flex-start; }
   .admin-emulation-category-row .btn-action { max-width:48%; white-space:normal; }
 }
+
+
+/* Reportes de Repositorios: conserva la estructura visual del panel administrativo. */
+.repo-report-item {
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.repo-report-main {
+  display: grid;
+  gap: 7px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.repo-report-main > strong {
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+.repo-report-main p {
+  margin: 0;
+  color: var(--admin-text, #cbd5e1);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.repo-report-meta {
+  color: var(--admin-muted, #94a3b8);
+  font-size: .78rem;
+}
+.repo-report-main code {
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.repo-report-status-field {
+  display: grid;
+  gap: 6px;
+  flex: 0 1 170px;
+  color: var(--admin-muted, #94a3b8);
+  font-size: .78rem;
+}
+@media (max-width: 600px) {
+  .repo-report-status-field { flex-basis: 100%; }
+}
