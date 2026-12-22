@@ -2415,8 +2415,8 @@ export default {
           const allowed = new Set(["open", "reviewing", "resolved", "dismissed"]);
           if (status && !allowed.has(status)) return json({ success: false, error: "Estado no válido." }, 400);
           const query = status
-            ? env.DB.prepare("SELECT id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at FROM repo_reports WHERE status=? ORDER BY created_at DESC LIMIT 200").bind(status)
-            : env.DB.prepare("SELECT id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at FROM repo_reports ORDER BY created_at DESC LIMIT 200");
+            ? env.DB.prepare("SELECT r.id,r.repo_id,r.repo_title,r.discord_id,r.reason,r.details,r.status,r.created_at,r.updated_at,t.id AS ticket_id,t.status AS ticket_status FROM repo_reports r LEFT JOIN report_tickets t ON t.report_id=r.id WHERE r.status=? ORDER BY r.created_at DESC LIMIT 200").bind(status)
+            : env.DB.prepare("SELECT r.id,r.repo_id,r.repo_title,r.discord_id,r.reason,r.details,r.status,r.created_at,r.updated_at,t.id AS ticket_id,t.status AS ticket_status FROM repo_reports r LEFT JOIN report_tickets t ON t.report_id=r.id ORDER BY r.created_at DESC LIMIT 200");
           const result = await query.all();
           return json({ success: true, items: result.results || [] });
         }
