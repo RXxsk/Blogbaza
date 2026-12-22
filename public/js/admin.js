@@ -568,9 +568,37 @@
       finally { syncNewsSourcesBtn.disabled = false; }
     });
 
+    async function refreshEditorTaxonomy(section) {
+      if (!authToken) return;
+      try {
+        const response = await fetch(`${API_URL}/api/admin/taxonomy?section=${encodeURIComponent(section)}&kind=category`, {
+          headers: { 'Accept':'application/json', 'Authorization': `Bearer ${authToken}` }
+        });
+        if (response.status === 401) { handleLogout(); return; }
+        const data = await response.json();
+        if (!response.ok || !data.success) return;
+        const items = Array.isArray(data.items) ? data.items : [];
+        const datalist = document.getElementById('editorCategoryOptions');
+        if (datalist && (section === 'posts' || section === 'noticias')) {
+          datalist.innerHTML = items.map(item => '<option value="' + escapeHtml(item.name) + '"></option>').join('');
+        }
+        if (section === 'repos') {
+          const select = document.getElementById('repoCategory');
+          const current = select.value;
+          if (items.length) {
+            select.innerHTML = items.map(item => '<option value="' + escapeHtml(item.slug) + '">' + escapeHtml(item.name) + '</option>').join('');
+            if ([...select.options].some(option => option.value === current)) select.value = current;
+          }
+        }
+      } catch (error) {
+        console.warn('No se pudo cargar el catálogo editorial:', error);
+      }
+    }
+
     // Control de campos condicionales según el tipo seleccionado
     contentType.addEventListener('change', () => {
       const type = contentType.value;
+      refreshEditorTaxonomy(type);
       const categoryLabel = document.getElementById('categoryLabel');
       const coverUrlBox = document.getElementById('coverUrlBox');
       const coverUrlLabel = document.getElementById('coverUrlLabel');
