@@ -743,3 +743,50 @@
   background: rgba(239, 68, 68, .1);
 }
 .repo-report-delete:disabled { opacity: .55; cursor: wait; }
+
+/* Panel independiente de mantenimiento de almacenamiento y limpieza. */
+.admin-maintenance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 12px;
+}
+.admin-maintenance-grid .admin-stat { min-width: 0; }
+.admin-maintenance-grid .admin-stat strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+}
+.admin-maintenance-section {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid var(--admin-border, rgba(148,163,184,.18));
+  border-radius: 13px;
+  background: rgba(15,23,42,.24);
+}
+.admin-maintenance-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #fff;
+  font-size: .98rem;
+}
+.admin-maintenance-section .admin-helper { margin: 0; }
+.admin-maintenance-danger {
+  width: fit-content;
+  border-color: rgba(239,68,68,.4);
+  color: #fca5a5;
+}
+.admin-maintenance-danger:hover {
+  border-color: rgba(239,68,68,.7);
+  background: rgba(239,68,68,.1);
+}
+.admin-maintenance-danger:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 680px) {
+  .admin-maintenance-grid { grid-template-columns: 1fr; }
+  .admin-maintenance-section { padding: 14px; }
+  .admin-maintenance-danger { width: 100%; justify-content: center; }
+}
