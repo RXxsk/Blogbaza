@@ -1012,3 +1012,145 @@
   .repos-series-logo { width:65px; }
   .repos-one-logo { width:59px; }
 }
+
+
+/* Notificación de logro Xbox: aislada exclusivamente a la página Repos. */
+.xbox-achievement-toast{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  z-index:2147483001;
+  display:grid;
+  grid-template-columns:62px minmax(0,1fr) auto;
+  align-items:center;
+  gap:15px;
+  box-sizing:border-box;
+  width:min(410px,calc(100vw - 32px));
+  min-height:116px;
+  padding:17px 18px;
+  overflow:hidden;
+  border:1px solid rgba(129,196,55,.48);
+  border-radius:15px;
+  background:linear-gradient(135deg,#202a20 0%,#121a15 72%,#0c120e 100%);
+  color:#fff;
+  box-shadow:0 18px 55px rgba(0,0,0,.48),0 0 28px rgba(16,124,16,.18);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translate3d(28px,12px,0) scale(.96);
+}
+.xbox-achievement-toast.is-visible{
+  visibility:visible;
+  pointer-events:auto;
+  animation:xboxAchievementEnter .62s cubic-bezier(.18,.82,.24,1) both;
+}
+.xbox-achievement-toast.is-leaving{
+  animation:xboxAchievementLeave .38s ease-in both;
+}
+.xbox-achievement-icon{
+  display:grid;
+  place-items:center;
+  width:62px;
+  height:62px;
+  border:1px solid rgba(157,218,94,.65);
+  border-radius:13px;
+  background:linear-gradient(145deg,#278b20,#126313 68%,#0d4d12);
+  color:#fff;
+  box-shadow:0 7px 22px rgba(26,160,33,.28),inset 0 1px 0 rgba(255,255,255,.18);
+  animation:xboxAchievementIconIn .8s .12s cubic-bezier(.2,.8,.2,1) both;
+}
+.xbox-achievement-icon svg{width:43px;height:43px}
+.xbox-achievement-copy{display:grid;min-width:0;gap:4px}
+.xbox-achievement-kicker{
+  color:#9bdf6a;
+  font-size:.64rem;
+  font-weight:850;
+  letter-spacing:.14em;
+}
+.xbox-achievement-copy strong{
+  color:#fff;
+  font-size:1.12rem;
+  font-weight:850;
+  line-height:1.15;
+  letter-spacing:-.02em;
+}
+.xbox-achievement-subtitle{color:#b7c4b8;font-size:.72rem}
+.xbox-achievement-progress{
+  display:block;
+  width:100%;
+  height:3px;
+  margin-top:6px;
+  overflow:hidden;
+  border-radius:9px;
+  background:rgba(255,255,255,.13);
+}
+.xbox-achievement-progress>span{
+  display:block;
+  width:100%;
+  height:100%;
+  transform:scaleX(0);
+  transform-origin:left center;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#68bd35,#b5e77b);
+  box-shadow:0 0 9px rgba(142,220,80,.65);
+}
+.xbox-achievement-toast.is-visible .xbox-achievement-progress>span{
+  animation:xboxAchievementProgress 8s linear .35s both;
+}
+.xbox-achievement-check{
+  align-self:start;
+  color:#a4e36e;
+  font-size:1.1rem;
+  font-weight:900;
+}
+.xbox-achievement-audio{
+  justify-self:start;
+  margin-top:5px;
+  padding:5px 9px;
+  border:1px solid rgba(159,220,109,.55);
+  border-radius:7px;
+  background:rgba(39,139,32,.22);
+  color:#d9f5c5;
+  font:inherit;
+  font-size:.68rem;
+  font-weight:750;
+  cursor:pointer;
+}
+.xbox-achievement-audio[hidden]{display:none!important}
+@keyframes xboxAchievementEnter{
+  0%{opacity:0;transform:translate3d(28px,12px,0) scale(.96);filter:blur(5px)}
+  62%{opacity:1;transform:translate3d(-4px,0,0) scale(1.015);filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes xboxAchievementIconIn{
+  0%{opacity:0;transform:rotate(-18deg) scale(.55)}
+  65%{opacity:1;transform:rotate(5deg) scale(1.09)}
+  100%{opacity:1;transform:rotate(0) scale(1)}
+}
+@keyframes xboxAchievementProgress{to{transform:scaleX(1)}}
+@keyframes xboxAchievementLeave{
+  to{opacity:0;visibility:hidden;transform:translate3d(24px,8px,0) scale(.97)}
+}
+@media(max-width:560px){
+  .xbox-achievement-toast{
+    right:12px;
+    bottom:max(14px,env(safe-area-inset-bottom));
+    grid-template-columns:52px minmax(0,1fr) auto;
+    gap:11px;
+    min-height:98px;
+    padding:13px;
+    border-radius:13px;
+  }
+  .xbox-achievement-icon{width:52px;height:52px;border-radius:11px}
+  .xbox-achievement-icon svg{width:36px;height:36px}
+  .xbox-achievement-kicker{font-size:.57rem}
+  .xbox-achievement-copy strong{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .xbox-achievement-toast.is-visible,
+  .xbox-achievement-toast.is-leaving,
+  .xbox-achievement-icon,
+  .xbox-achievement-toast.is-visible .xbox-achievement-progress>span{animation:none!important}
+  .xbox-achievement-toast.is-visible{opacity:1;transform:none}
+  .xbox-achievement-toast.is-visible .xbox-achievement-progress>span{transform:scaleX(1)}
+}
