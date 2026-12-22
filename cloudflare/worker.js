@@ -1041,8 +1041,7 @@ async function handleDiscordAuth(request, env, path) {
   if (path === "/api/auth/profile" && request.method === "DELETE") {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
     if (!session) return json({success:false,authenticated:false,error:"Inicia sesión para eliminar tu perfil."},401);
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== BLOGBAZA_ORIGIN) return json({success:false,error:"Origen no permitido."},403);
+    if (!isTrustedProfileWrite(request)) return json({success:false,error:"Origen no permitido."},403);
     if (!env.DB) return json({success:false,error:"La base de datos no está disponible."},503);
     await ensureDiscordProfilesTable(env.DB);
     await ensureProfileCustomizationTable(env.DB);
