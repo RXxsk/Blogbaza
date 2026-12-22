@@ -960,6 +960,47 @@ async function ensureRepoReportsTable(db) {
     }
   }
 }
+
+async function ensureSupportTables(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS site_notifications (
+    id TEXT PRIMARY KEY, discord_id TEXT NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL,
+    message TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', ticket_id TEXT, notice_id TEXT,
+    read_at TEXT, created_at TEXT NOT NULL, expires_at TEXT
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS report_tickets (
+    id TEXT PRIMARY KEY, report_id TEXT NOT NULL UNIQUE, discord_id TEXT NOT NULL,
+    subject TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL, closed_at TEXT
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS report_ticket_messages (
+    id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL, sender_type TEXT NOT NULL,
+    sender_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS admin_notices (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, message TEXT NOT NULL, url TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL, expires_at TEXT NOT NULL
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_site_notifications_user_created ON site_notifications(discord_id,created_at DESC)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_site_notifications_ticket ON site_notifications(ticket_id)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket_created ON report_ticket_messages(ticket_id,created_at)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_report_tickets_user_status ON report_tickets(discord_id,status,updated_at DESC)").run();
+}
+async function createSiteNotification(db, v) {
+  await db.prepare(`INSERT INTO site_notifications
+    (id,discord_id,type,title,message,url,ticket_id,notice_id,created_at,expires_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(
+      crypto.randomUUID(),String(v.discordId),String(v.type),String(v.title).slice(0,120),
+      String(v.message).slice(0,1600),String(v.url||"").slice(0,500),
+      v.ticketId||null,v.noticeId||null,new Date().toISOString(),
+      v.expiresAt||new Date(Date.now()+90*86400000).toISOString()
+    ).run();
+}
+async function cleanupSupportData(db) {
+  const now=new Date().toISOString();
+  await db.prepare("DELETE FROM site_notifications WHERE expires_at IS NOT NULL AND expires_at<=?").bind(now).run();
+  await db.prepare("DELETE FROM admin_notices WHERE expires_at<=?").bind(now).run();
+}
+
 function validInteractionRepoId(value) {
   const id = String(value || "").trim();
   return id.length > 0 && id.length <= 180 && /^[a-zA-Z0-9._:-]+$/.test(id) ? id : "";
@@ -2165,6 +2206,60 @@ export default {
         return json({ success: true, reportId: id }, 201);
       }
 
+
+      if (path === "/api/notifications" && request.method === "GET") {
+        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
+        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord.",code:"AUTH_REQUIRED"},401);
+        await ensureSupportTables(env.DB); await cleanupSupportData(env.DB);
+        const [notices,tickets]=await Promise.all([
+          env.DB.prepare("SELECT id,type,title,message,url,ticket_id,read_at,created_at,expires_at FROM site_notifications WHERE discord_id=? ORDER BY created_at DESC LIMIT 100").bind(viewer.sub).all(),
+          env.DB.prepare(`SELECT t.id,t.report_id,t.subject,t.status,t.created_at,t.updated_at,
+            (SELECT m.body FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
+            (SELECT m.sender_type FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_sender
+            FROM report_tickets t WHERE t.discord_id=? ORDER BY t.updated_at DESC LIMIT 50`).bind(viewer.sub).all()
+        ]);
+        return json({success:true,notifications:notices.results||[],tickets:tickets.results||[]});
+      }
+      const notificationAction=path.match(/^\/api\/notifications\/([a-f0-9-]{36})\/(ack|read)$/i);
+      if(notificationAction && request.method==="POST") {
+        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
+        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
+        await ensureSupportTables(env.DB);
+        const result=notificationAction[2]==="ack"
+          ? await env.DB.prepare("DELETE FROM site_notifications WHERE id=? AND discord_id=?").bind(notificationAction[1],viewer.sub).run()
+          : await env.DB.prepare("UPDATE site_notifications SET read_at=? WHERE id=? AND discord_id=?").bind(new Date().toISOString(),notificationAction[1],viewer.sub).run();
+        return result.meta?.changes?json({success:true}):json({success:false,error:"Notificación no encontrada."},404);
+      }
+      const userTicket=path.match(/^\/api\/tickets\/([a-f0-9-]{36})$/i);
+      if(userTicket && request.method==="GET") {
+        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
+        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
+        await ensureSupportTables(env.DB);
+        const ticket=await env.DB.prepare("SELECT id,report_id,subject,status,created_at,updated_at,closed_at FROM report_tickets WHERE id=? AND discord_id=? LIMIT 1").bind(userTicket[1],viewer.sub).first();
+        if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
+        const messages=await env.DB.prepare("SELECT id,sender_type,body,created_at FROM report_ticket_messages WHERE ticket_id=? ORDER BY created_at ASC LIMIT 200").bind(ticket.id).all();
+        await env.DB.prepare("UPDATE site_notifications SET read_at=COALESCE(read_at,?) WHERE discord_id=? AND ticket_id=?").bind(new Date().toISOString(),viewer.sub,ticket.id).run();
+        return json({success:true,ticket,messages:messages.results||[]});
+      }
+      const userTicketMessages=path.match(/^\/api\/tickets\/([a-f0-9-]{36})\/messages$/i);
+      if(userTicketMessages && request.method==="POST") {
+        const origin=request.headers.get("Origin"); if(origin && origin!==BLOGBAZA_ORIGIN) return json({success:false,error:"Origen no permitido."},403);
+        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
+        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
+        await ensureSupportTables(env.DB);
+        const body=await readBodyLimited(request,4096); if(body?.__tooLarge) return json({success:false,error:"Mensaje demasiado grande."},413);
+        const message=String(body?.message||"").trim(); if(!message || message.length>2000) return json({success:false,error:"El mensaje debe tener entre 1 y 2000 caracteres."},400);
+        const ticket=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE id=? AND discord_id=? LIMIT 1").bind(userTicketMessages[1],viewer.sub).first();
+        if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
+        if(ticket.status!=="open") return json({success:false,error:"Este ticket está cerrado."},409);
+        const now=new Date().toISOString(),id=crypto.randomUUID();
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO report_ticket_messages (id,ticket_id,sender_type,sender_id,body,created_at) VALUES (?,?,'user',?,?,?)").bind(id,ticket.id,viewer.sub,message,now),
+          env.DB.prepare("UPDATE report_tickets SET updated_at=? WHERE id=?").bind(now,ticket.id)
+        ]);
+        return json({success:true,message:{id,sender_type:"user",body:message,created_at:now}},201);
+      }
+
       if (path === "/api/repos/interactions" && request.method === "GET") {
         await ensureRepoInteractionTables(env.DB);
         const ids = [...new Set((url.searchParams.get("ids") || "").split(",").map(validInteractionRepoId).filter(Boolean))].slice(0, 100);
@@ -2221,6 +2316,91 @@ export default {
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
 
 
+
+        await ensureSupportTables(env.DB);
+        await cleanupSupportData(env.DB);
+        if(path==="/api/admin/tickets" && request.method==="GET") {
+          const result=await env.DB.prepare(`SELECT t.id,t.report_id,t.discord_id,t.subject,t.status,t.created_at,t.updated_at,t.closed_at,
+            r.repo_title,r.repo_id,
+            (SELECT m.body FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
+            (SELECT m.sender_type FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_sender
+            FROM report_tickets t LEFT JOIN repo_reports r ON r.id=t.report_id
+            ORDER BY CASE WHEN t.status='open' THEN 0 ELSE 1 END,t.updated_at DESC LIMIT 200`).all();
+          return json({success:true,items:result.results||[]});
+        }
+        const adminTicket=path.match(/^\/api\/admin\/tickets\/([a-f0-9-]{36})$/i);
+        if(adminTicket && request.method==="GET") {
+          const ticket=await env.DB.prepare("SELECT t.*,r.repo_title,r.repo_id FROM report_tickets t LEFT JOIN repo_reports r ON r.id=t.report_id WHERE t.id=? LIMIT 1").bind(adminTicket[1]).first();
+          if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
+          const messages=await env.DB.prepare("SELECT id,sender_type,sender_id,body,created_at FROM report_ticket_messages WHERE ticket_id=? ORDER BY created_at ASC LIMIT 200").bind(ticket.id).all();
+          return json({success:true,ticket,messages:messages.results||[]});
+        }
+        const adminTicketMessages=path.match(/^\/api\/admin\/tickets\/([a-f0-9-]{36})\/messages$/i);
+        if(adminTicketMessages && request.method==="POST") {
+          const body=await readBodyLimited(request,4096); if(body?.__tooLarge) return json({success:false,error:"Mensaje demasiado grande."},413);
+          const message=String(body?.message||"").trim(); if(!message || message.length>2000) return json({success:false,error:"El mensaje debe tener entre 1 y 2000 caracteres."},400);
+          const ticket=await env.DB.prepare("SELECT id,discord_id,status,subject FROM report_tickets WHERE id=? LIMIT 1").bind(adminTicketMessages[1]).first();
+          if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
+          if(ticket.status!=="open") return json({success:false,error:"Este ticket está cerrado."},409);
+          const now=new Date().toISOString(),id=crypto.randomUUID();
+          await env.DB.batch([
+            env.DB.prepare("INSERT INTO report_ticket_messages (id,ticket_id,sender_type,sender_id,body,created_at) VALUES (?,?,'admin','admin',?,?)").bind(id,ticket.id,message,now),
+            env.DB.prepare("UPDATE report_tickets SET updated_at=? WHERE id=?").bind(now,ticket.id)
+          ]);
+          await createSiteNotification(env.DB,{discordId:ticket.discord_id,type:"ticket_reply",title:"Nueva respuesta de Blogbaza",message:"La administración respondió a tu ticket: "+ticket.subject,url:"/notifications.html?ticket="+ticket.id,ticketId:ticket.id});
+          return json({success:true,message:{id,sender_type:"admin",body:message,created_at:now}},201);
+        }
+        const closeTicket=path.match(/^\/api\/admin\/tickets\/([a-f0-9-]{36})\/close$/i);
+        if(closeTicket && request.method==="POST") {
+          const ticket=await env.DB.prepare("SELECT id FROM report_tickets WHERE id=? LIMIT 1").bind(closeTicket[1]).first();
+          if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
+          const now=new Date().toISOString();
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM report_ticket_messages WHERE ticket_id=?").bind(ticket.id),
+            env.DB.prepare("DELETE FROM site_notifications WHERE ticket_id=?").bind(ticket.id),
+            env.DB.prepare("UPDATE report_tickets SET status='closed',updated_at=?,closed_at=? WHERE id=?").bind(now,now,ticket.id)
+          ]);
+          return json({success:true,closed:true,conversationDeleted:true});
+        }
+        const openTicket=path.match(/^\/api\/admin\/repo-reports\/([a-f0-9-]{36})\/ticket$/i);
+        if(openTicket && request.method==="POST") {
+          await ensureRepoReportsTable(env.DB);
+          const body=await readBodyLimited(request,4096); if(body?.__tooLarge) return json({success:false,error:"Mensaje demasiado grande."},413);
+          const opening=String(body?.message||"").trim(); if(!opening || opening.length>2000) return json({success:false,error:"Escribe un mensaje inicial de hasta 2000 caracteres."},400);
+          const report=await env.DB.prepare("SELECT id,discord_id,repo_title FROM repo_reports WHERE id=? LIMIT 1").bind(openTicket[1]).first();
+          if(!report) return json({success:false,error:"Reporte no encontrado."},404);
+          const existing=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE report_id=? LIMIT 1").bind(report.id).first();
+          if(existing) return json({success:false,error:existing.status==="open"?"Este reporte ya tiene un ticket abierto.":"Este reporte ya tuvo un ticket cerrado.",ticketId:existing.id},409);
+          const id=crypto.randomUUID(),now=new Date().toISOString();
+          await env.DB.prepare("INSERT INTO report_tickets (id,report_id,discord_id,subject,status,created_at,updated_at) VALUES (?,?,?,?,'open',?,?)").bind(id,report.id,report.discord_id,"Seguimiento: "+report.repo_title,now,now).run();
+          await env.DB.prepare("INSERT INTO report_ticket_messages (id,ticket_id,sender_type,sender_id,body,created_at) VALUES (?,?,'admin','admin',?,?)").bind(crypto.randomUUID(),id,opening,now).run();
+          await createSiteNotification(env.DB,{discordId:report.discord_id,type:"ticket_opened",title:"La administración abrió un ticket",message:"Hay un mensaje nuevo sobre tu reporte de "+report.repo_title,url:"/notifications.html?ticket="+id,ticketId:id});
+          return json({success:true,ticketId:id},201);
+        }
+        if(path==="/api/admin/notices" && request.method==="GET") {
+          const result=await env.DB.prepare("SELECT id,title,message,url,created_at,expires_at FROM admin_notices ORDER BY created_at DESC LIMIT 100").all();
+          return json({success:true,items:result.results||[]});
+        }
+        if(path==="/api/admin/notices" && request.method==="POST") {
+          const body=await readBodyLimited(request,4096); if(body?.__tooLarge) return json({success:false,error:"Aviso demasiado grande."},413);
+          const title=String(body?.title||"").trim().slice(0,120),message=String(body?.message||"").trim().slice(0,1500),rawUrl=String(body?.url||"").trim();
+          let noticeUrl="";
+          if(rawUrl) { if(rawUrl.startsWith("/") && !rawUrl.startsWith("//")) noticeUrl=rawUrl.slice(0,500); else { try { const u=new URL(rawUrl); if(u.protocol!=="https:" || u.username || u.password) throw new Error(); noticeUrl=u.toString().slice(0,500); } catch { return json({success:false,error:"El enlace debe ser una ruta interna o URL HTTPS válida."},400); } } }
+          if(title.length<3 || message.length<3) return json({success:false,error:"El título y el mensaje deben tener al menos 3 caracteres."},400);
+          const days=Number(body?.expiresInDays||30); if(![7,30,90].includes(days)) return json({success:false,error:"La vigencia debe ser de 7, 30 o 90 días."},400);
+          const id=crypto.randomUUID(),now=new Date().toISOString(),expires=new Date(Date.now()+days*86400000).toISOString();
+          await env.DB.prepare("INSERT INTO admin_notices (id,title,message,url,created_at,expires_at) VALUES (?,?,?,?,?,?)").bind(id,title,message,noticeUrl,now,expires).run();
+          const users=await env.DB.prepare("SELECT discord_id FROM discord_users LIMIT 5000").all();
+          const statements=(users.results||[]).map(user=>env.DB.prepare("INSERT INTO site_notifications (id,discord_id,type,title,message,url,notice_id,created_at,expires_at) VALUES (?,?,'admin_notice',?,?,?,?,?,?)").bind(crypto.randomUUID(),user.discord_id,title,message,noticeUrl,id,now,expires));
+          for(let i=0;i<statements.length;i+=100) await env.DB.batch(statements.slice(i,i+100));
+          return json({success:true,id,recipients:statements.length},201);
+        }
+        const deleteNotice=path.match(/^\/api\/admin\/notices\/([a-f0-9-]{36})$/i);
+        if(deleteNotice && request.method==="DELETE") {
+          await env.DB.batch([env.DB.prepare("DELETE FROM site_notifications WHERE notice_id=?").bind(deleteNotice[1]),env.DB.prepare("DELETE FROM admin_notices WHERE id=?").bind(deleteNotice[1])]);
+          return json({success:true,deleted:true});
+        }
+
         if (path === "/api/admin/logout" && request.method === "POST") {
           const now = Math.floor(Date.now() / 1000);
           await env.DB.prepare("DELETE FROM admin_token_revocations WHERE expires_at <= ?").bind(now).run();
@@ -2246,6 +2426,12 @@ export default {
           await ensureRepoReportsTable(env.DB);
           const id = repoReportMatch[1];
           if (request.method === "DELETE") {
+            const ticket=await env.DB.prepare("SELECT id FROM report_tickets WHERE report_id=? LIMIT 1").bind(id).first();
+            if(ticket) await env.DB.batch([
+              env.DB.prepare("DELETE FROM report_ticket_messages WHERE ticket_id=?").bind(ticket.id),
+              env.DB.prepare("DELETE FROM site_notifications WHERE ticket_id=?").bind(ticket.id),
+              env.DB.prepare("DELETE FROM report_tickets WHERE id=?").bind(ticket.id)
+            ]);
             const result = await env.DB.prepare("DELETE FROM repo_reports WHERE id=?").bind(id).run();
             if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
             return json({ success: true, id, deleted: true });
@@ -2254,9 +2440,11 @@ export default {
           if (body?.__tooLarge) return json({ success: false, error: "Solicitud demasiado grande." }, 413);
           const status = String(body?.status || "").toLowerCase();
           if (!["open", "reviewing", "resolved", "dismissed"].includes(status)) return json({ success: false, error: "Estado no válido." }, 400);
+          const previous = await env.DB.prepare("SELECT discord_id,repo_title,status FROM repo_reports WHERE id=? LIMIT 1").bind(id).first();
           const result = await env.DB.prepare("UPDATE repo_reports SET status=?,updated_at=? WHERE id=?")
             .bind(status,new Date().toISOString(),id).run();
           if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
+          if(previous && ["resolved","dismissed"].includes(status) && previous.status!==status) await createSiteNotification(env.DB,{discordId:previous.discord_id,type:"report_status",title:status==="resolved"?"Tu reporte fue resuelto":"Tu reporte fue revisado",message:"El estado de tu reporte de "+previous.repo_title+" cambió a "+(status==="resolved"?"Resuelto":"Descartado")+".",url:"/notifications.html"});
           return json({ success: true, id, status });
         }
 
