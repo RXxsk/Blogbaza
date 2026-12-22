@@ -4063,3 +4063,59 @@ body.bb-public-preview-open{overflow:hidden;}
     padding-top: 0;
   }
 }
+
+/* Perfil público en PC: mejora la legibilidad de la identidad sin alterar el banner ni el móvil. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-identity {
+    gap: 20px;
+    padding: 22px 26px 18px;
+  }
+  .bb-public-page .bb-profile-avatar {
+    flex: 0 0 96px;
+    width: 96px;
+    height: 96px;
+  }
+  .bb-public-page .bb-profile-avatar-fallback svg {
+    width: 38px;
+    height: 38px;
+  }
+  .bb-public-page .bb-profile-heading h1 {
+    font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+    line-height: 1.2;
+  }
+  .bb-public-page .bb-profile-heading p {
+    margin-top: 4px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .bb-public-page .bb-profile-status-bubble {
+    left: 78px;
+    top: -9px;
+    max-width: calc(100% - 120px);
+    padding: 9px 13px;
+    font-size: .84rem;
+    line-height: 1.4;
+  }
+  .bb-public-page .bb-public-body {
+    padding: 4px 26px 26px;
+  }
+  .bb-public-page .bb-public-body .bb-profile-preview-bio {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .bb-public-page .bb-public-socials {
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .bb-public-page .bb-public-socials a {
+    gap: 9px;
+    padding: 8px 12px;
+    font-size: .88rem;
+  }
+  .bb-public-page .bb-public-social-icon {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+}
+
