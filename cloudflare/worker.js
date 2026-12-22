@@ -910,18 +910,36 @@ async function ensureRepoInteractionTables(db) {
 
 async function ensureRepoReportsTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS repo_reports (
-    id TEXT PRIMARY KEY,
-    repo_id TEXT NOT NULL,
-    repo_title TEXT NOT NULL,
-    discord_id TEXT NOT NULL,
-    reason TEXT NOT NULL,
-    details TEXT NOT NULL DEFAULT '',
-    status TEXT NOT NULL DEFAULT 'open',
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
-    UNIQUE(repo_id, discord_id)
+    id TEXT PRIMARY KEY, repo_id TEXT NOT NULL, repo_title TEXT NOT NULL,
+    discord_id TEXT NOT NULL, reason TEXT NOT NULL, details TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
   )`).run();
+  // Migra instalaciones antiguas cuya restricción impedía volver a reportar otro día.
+  const indexes = await db.prepare("PRAGMA index_list(repo_reports)").all();
+  let hasOldUniqueRule = false;
+  for (const index of indexes.results || []) {
+    if (!Number(index.unique)) continue;
+    const safeName = String(index.name || "").replace(/'/g, "''");
+    const columns = await db.prepare("PRAGMA index_info('" + safeName + "')").all();
+    const names = (columns.results || []).map(column => column.name);
+    if (names.length === 2 && names.includes("repo_id") && names.includes("discord_id")) { hasOldUniqueRule = true; break; }
+  }
+  if (hasOldUniqueRule) {
+    await db.batch([
+      db.prepare(`CREATE TABLE IF NOT EXISTS repo_reports_migration (
+        id TEXT PRIMARY KEY, repo_id TEXT NOT NULL, repo_title TEXT NOT NULL, discord_id TEXT NOT NULL,
+        reason TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open',
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      )`),
+      db.prepare(`INSERT OR IGNORE INTO repo_reports_migration
+        (id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at)
+        SELECT id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at FROM repo_reports`),
+      db.prepare("DROP TABLE repo_reports"),
+      db.prepare("ALTER TABLE repo_reports_migration RENAME TO repo_reports")
+    ]);
+  }
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_reports_status_created ON repo_reports(status, created_at DESC)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_reports_user_day ON repo_reports(discord_id, created_at)").run();
 }
 function validInteractionRepoId(value) {
   const id = String(value || "").trim();
@@ -2097,18 +2115,22 @@ export default {
         if (!repoId || !repoTitle || !allowedReasons.has(reason)) return json({ success: false, error: "Datos del reporte no válidos." }, 400);
         if (details.length < 10) return json({ success: false, error: "Describe el problema con al menos 10 caracteres." }, 400);
         await ensureRepoReportsTable(env.DB);
-        const recent = await env.DB.prepare("SELECT COUNT(*) AS total FROM repo_reports WHERE discord_id=? AND created_at >= ?")
-          .bind(viewer.sub, new Date(Date.now() - 60 * 60 * 1000).toISOString()).first();
-        if (Number(recent?.total || 0) >= 5) return json({ success: false, error: "Has alcanzado el límite de reportes por hora. Inténtalo más tarde." }, 429);
-        const now = new Date().toISOString();
+        const nowDate = new Date();
+        const now = nowDate.toISOString();
+        const dayStart = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate())).toISOString();
+        const dayEnd = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate() + 1)).toISOString();
         const id = crypto.randomUUID();
-        try {
-          await env.DB.prepare("INSERT INTO repo_reports (id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'open',?,?)")
-            .bind(id,repoId,repoTitle,viewer.sub,reason,details,now,now).run();
-        } catch (error) {
-          const existing = await env.DB.prepare("SELECT id FROM repo_reports WHERE repo_id=? AND discord_id=? LIMIT 1").bind(repoId,viewer.sub).first();
-          if (existing) return json({ success: false, error: "Ya enviaste un reporte para este repositorio. El equipo revisará el existente." }, 409);
-          throw error;
+        const inserted = await env.DB.prepare(`INSERT INTO repo_reports
+          (id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at)
+          SELECT ?,?,?,?,?,?,'open',?,?
+          WHERE (SELECT COUNT(*) FROM repo_reports WHERE discord_id=? AND created_at>=? AND created_at<?) < 2
+            AND NOT EXISTS (SELECT 1 FROM repo_reports WHERE repo_id=? AND discord_id=? AND created_at>=? AND created_at<?)`)
+          .bind(id,repoId,repoTitle,viewer.sub,reason,details,now,now,viewer.sub,dayStart,dayEnd,repoId,viewer.sub,dayStart,dayEnd).run();
+        if (!Number(inserted.meta?.changes || 0)) {
+          const sameRepo = await env.DB.prepare("SELECT id FROM repo_reports WHERE repo_id=? AND discord_id=? AND created_at>=? AND created_at<? LIMIT 1")
+            .bind(repoId,viewer.sub,dayStart,dayEnd).first();
+          if (sameRepo) return json({ success: false, error: "Ya reportaste este repositorio hoy. Podrás volver a reportarlo mañana." }, 409);
+          return json({ success: false, error: "Has alcanzado el límite de 2 reportes de hoy. Inténtalo mañana." }, 429);
         }
         return json({ success: true, reportId: id }, 201);
       }
@@ -2190,13 +2212,18 @@ export default {
         }
 
         const repoReportMatch = path.match(/^\/api\/admin\/repo-reports\/([a-f0-9-]{36})$/i);
-        if (repoReportMatch && request.method === "PATCH") {
+        if (repoReportMatch && (request.method === "PATCH" || request.method === "DELETE")) {
           await ensureRepoReportsTable(env.DB);
+          const id = repoReportMatch[1];
+          if (request.method === "DELETE") {
+            const result = await env.DB.prepare("DELETE FROM repo_reports WHERE id=?").bind(id).run();
+            if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
+            return json({ success: true, id, deleted: true });
+          }
           const body = await readBodyLimited(request, 2048);
           if (body?.__tooLarge) return json({ success: false, error: "Solicitud demasiado grande." }, 413);
           const status = String(body?.status || "").toLowerCase();
           if (!["open", "reviewing", "resolved", "dismissed"].includes(status)) return json({ success: false, error: "Estado no válido." }, 400);
-          const id = repoReportMatch[1];
           const result = await env.DB.prepare("UPDATE repo_reports SET status=?,updated_at=? WHERE id=?")
             .bind(status,new Date().toISOString(),id).run();
           if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
