@@ -74,6 +74,9 @@
         <button id="tabBtnSources" class="tab-btn" data-tab="sources">
           <i data-lucide="radio-tower"></i> Fuentes de Noticias
         </button>
+        <button id="tabBtnTaxonomy" class="tab-btn" data-tab="taxonomy">
+          <i data-lucide="tags"></i> Categorías y Etiquetas
+        </button>
       </div>
 
       <!-- TAB 1: FORMULARIO DE CREACIÓN / EDICIÓN -->
@@ -242,6 +245,43 @@
           </div>
         </div>
       </div>
+      <div id="tabTaxonomy" class="tab-content hidden">
+        <div class="admin-card">
+          <div class="admin-section-heading">
+            <h3 style="margin:0;color:#fff;font-family:'Comfortaa',cursive;font-size:1.2rem;display:flex;align-items:center;gap:9px;">
+              <i data-lucide="tags"></i> Catálogo editorial
+            </h3>
+            <span class="admin-status"><i data-lucide="database"></i> Guardado en Cloudflare D1</span>
+          </div>
+          <p class="admin-helper">Organiza categorías y etiquetas por sección. Los cambios en este catálogo no modifican publicaciones antiguas ni las etiquetas automáticas de RSS.</p>
+          <form id="taxonomyForm" class="admin-taxonomy-form">
+            <label class="admin-taxonomy-field">Sección
+              <select id="taxonomySection" class="form-select">
+                <option value="noticias">Noticias</option>
+                <option value="repos">Repositorios</option>
+                <option value="posts">Posts</option>
+              </select>
+            </label>
+            <label class="admin-taxonomy-field">Tipo
+              <select id="taxonomyKind" class="form-select">
+                <option value="category">Categoría</option>
+                <option value="tag">Etiqueta</option>
+              </select>
+            </label>
+            <label class="admin-taxonomy-field admin-taxonomy-name">Nombre
+              <input id="taxonomyName" class="form-input" type="text" maxlength="60" placeholder="Ej. Tutoriales, Xbox, Actualizaciones..." required>
+            </label>
+            <button id="taxonomySubmit" type="submit" class="btn-admin admin-taxonomy-submit"><i data-lucide="plus"></i> Agregar</button>
+          </form>
+          <div class="admin-taxonomy-toolbar">
+            <span id="taxonomyCount" class="admin-list-summary">Cargando catálogo…</span>
+            <button id="taxonomyRefresh" type="button" class="admin-tool-btn"><i data-lucide="refresh-cw"></i> Actualizar</button>
+          </div>
+          <div id="taxonomyList" class="admin-taxonomy-list" aria-live="polite"></div>
+          <p id="taxonomyStatus" class="admin-helper" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
       <div id="tabSources" class="tab-content hidden">
         <div class="admin-card">
           <div class="admin-section-heading">
