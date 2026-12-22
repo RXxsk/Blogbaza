@@ -3915,3 +3915,12 @@ body.bb-public-preview-open{overflow:hidden;}
 /* Mantiene los botones de acciones de la vista previa por encima del fondo interactivo. */
 .bb-public-image-preview-actions,
 .bb-public-image-preview-actions button{pointer-events:auto!important;}
+
+/* En escritorio se muestra el banner completo, sin recortar sus bordes. */
+@media (min-width: 701px) {
+  .bb-profile-banner img,
+  .bb-profile-preview-banner img {
+    object-fit: contain;
+    object-position: center;
+  }
+}
