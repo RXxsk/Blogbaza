@@ -946,8 +946,18 @@ async function ensureRepoReportsTable(db) {
     PRIMARY KEY (discord_id, report_day, repo_id)
   )`).run();
   if (!dailyLimitsTable) {
-    await db.prepare(`INSERT OR IGNORE INTO repo_report_daily_limits (discord_id,report_day,repo_id)
-      SELECT discord_id,substr(created_at,1,10),repo_id FROM repo_reports`).run();
+    const priorReports = await db.prepare("SELECT discord_id,repo_id,created_at FROM repo_reports").all();
+    const reservations = (priorReports.results || []).map(row => {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date(row.created_at));
+      const day = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return db.prepare("INSERT OR IGNORE INTO repo_report_daily_limits (discord_id,report_day,repo_id) VALUES (?,?,?)")
+        .bind(row.discord_id, day.year + "-" + day.month + "-" + day.day, row.repo_id);
+    });
+    for (let offset = 0; offset < reservations.length; offset += 100) {
+      await db.batch(reservations.slice(offset, offset + 100));
+    }
   }
 }
 function validInteractionRepoId(value) {
