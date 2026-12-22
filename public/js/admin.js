@@ -837,41 +837,36 @@
           if (!res.ok) throw new Error('No se pudo consultar el catálogo de emuladores');
           const data = await res.json();
           const items = Array.isArray(data.items) ? data.items : [];
-          const statPosts=document.getElementById('statPosts'); if(statPosts) statPosts.textContent=items.length.toLocaleString('es-MX');
+          const categories = Array.isArray(data.categories) ? data.categories : [];
+          const statPosts=document.getElementById('statPosts'); if(statPosts) statPosts.textContent=items.filter(item=>item.visible!==false && item.categoryVisible!==false).length.toLocaleString('es-MX');
           loadedItemsMap = {};
-          if (!items.length) {
-            container.innerHTML = '<p style="color: var(--text-muted)">La API no devolvió emuladores.</p>';
-            return;
-          }
-          if (manageCategoryFilter) {
-          const categories = [...new Set(items.map(item => String(item.categoria || item.category || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-          manageCategoryFilter.innerHTML = '<option value="">Todas las categorías</option>' + categories.map(value => '<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join('');
-        }
-        if (manageTagFilter) {
-          const tags = [...new Set(items.flatMap(item => Array.isArray(item.etiquetas) ? item.etiquetas : []).map(tag => String(tag || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-          manageTagFilter.innerHTML = '<option value="">Todas las etiquetas</option>' + tags.map(value => '<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join('');
-        }
-
-        container.innerHTML = items.map(item => {
+          if (manageCategoryFilter) manageCategoryFilter.innerHTML = '<option value="">Todas las categorías</option>' + categories.map(category => '<option value="'+escapeHtml(category.slug)+'">'+escapeHtml(category.name)+'</option>').join('');
+          if (manageTagFilter) manageTagFilter.innerHTML = '<option value="">Todas las etiquetas</option>';
+          const categoryControls = categories.map(category => {
+            const active = category.visible !== false;
+            return '<div class="admin-emulation-category-row"><div class="admin-emulation-category-info"><strong>'+escapeHtml(category.name)+'</strong><span>'+Number(category.total||0)+' proyectos en el catálogo</span></div><button type="button" class="btn-action '+(active?'edit':'delete')+'" data-emulation-category="'+escapeHtml(category.slug)+'" data-visible="'+(active?'1':'0')+'" aria-pressed="'+active+'"><i data-lucide="'+(active?'eye':'eye-off')+'"></i> '+(active?'Mostrar categoría':'Ocultar categoría')+'</button></div>';
+          }).join('');
+          const projectRows = items.map(item => {
             loadedItemsMap[item.id] = item;
             const title = escapeHtml(item.titulo || item.title || 'Sin título');
             const idArg = encodeURIComponent(String(item.id));
             const visible = item.visible !== false;
-            return `
-              <div class="item-list-row">
-                <div class="item-info">
-                  <h4>${title}</h4>
-                  <span>Origen: <strong>Emulation Revival</strong> | ID: <code>${escapeHtml(item.id)}</code> | Versión: <strong>${escapeHtml(item.version || 'N/D')}</strong></span>
-                  <span style="color:${visible ? '#10ff75' : '#f87171'}; margin-top:5px;">Estado: <strong>${visible ? 'Visible en Repositorios' : 'Oculto en Repositorios'}</strong></span>
-                </div>
-                <div class="item-actions">
-                  <button class="btn-action ${visible ? 'delete' : 'edit'}" onclick="setEmulatorVisibility(decodeURIComponent('${idArg}'), ${!visible})" title="${visible ? 'Ocultar emulador' : 'Mostrar emulador'}">
-                    <i data-lucide="${visible ? 'eye-off' : 'eye'}"></i> ${visible ? 'Ocultar' : 'Mostrar'}
-                  </button>
-                </div>
-              </div>
-            `;
+            const categoryVisible = item.categoryVisible !== false;
+            return '<div class="item-list-row" data-category="'+escapeHtml(item.categorySlug||'')+'" data-tags=""><div class="item-info"><h4>'+title+'</h4><span>Origen: <strong>Emulation Revival</strong> · Categoría: <strong>'+escapeHtml(item.categoryLabel||item.categorySlug||'')+'</strong> · ID: <code>'+escapeHtml(item.id)+'</code> · Versión: <strong>'+escapeHtml(item.version||'N/D')+'</strong></span><span class="admin-emulation-project-state">'+(!categoryVisible?'Categoría oculta':visible?'Visible en Repositorios':'Proyecto oculto individualmente')+'</span></div><div class="item-actions"><button class="btn-action '+(visible?'delete':'edit')+'" onclick="setEmulatorVisibility(decodeURIComponent(\''+idArg+'\'), '+(!visible)+')" title="'+(visible?'Ocultar proyecto':'Mostrar proyecto')+'" '+(!categoryVisible?'disabled':'')+'><i data-lucide="'+(visible?'eye-off':'eye')+'"></i> '+(visible?'Ocultar proyecto':'Mostrar proyecto')+'</button></div></div>';
           }).join('');
+          container.innerHTML = '<section class="admin-emulation-categories"><div class="admin-emulation-heading"><strong>Visibilidad por categoría</strong><span>Activa u oculta una categoría sin perder los estados individuales.</span></div>'+categoryControls+'</section><div class="admin-emulation-projects-heading"><strong>Proyectos individuales</strong><span>'+items.length+' proyectos detectados</span></div>'+(projectRows||'<p class="admin-helper">La API no devolvió proyectos en las categorías compatibles.</p>');
+          container.querySelectorAll('[data-emulation-category]').forEach(button => button.addEventListener('click', async () => {
+            const slug=button.dataset.emulationCategory, visible=button.dataset.visible!=='1';
+            button.disabled=true;
+            try {
+              const response=await fetch(API_URL+'/api/admin/emulator-categories/'+encodeURIComponent(slug)+'/visibility',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authToken},body:JSON.stringify({visible})});
+              if(response.status===401){handleLogout();return;}
+              const result=await response.json();
+              if(!response.ok||!result.success) throw new Error(result.error||'No se pudo actualizar la categoría.');
+              await loadManageItems('emuladores');
+            } catch(error){alert(error.message||'Error al guardar la categoría.');button.disabled=false;}
+          }));
+          filterManageRows();
           refreshAdminIcons();
           return;
         }
