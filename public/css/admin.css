@@ -815,3 +815,5 @@
 .admin-ticket-dialog-actions{display:flex;gap:10px;flex-wrap:wrap}
 .admin-ticket-dialog-actions>*{width:auto!important;margin:0}
 @media(max-width:600px){.admin-ticket-dialog-card{padding:14px}.admin-ticket-message{max-width:96%}.admin-ticket-dialog-actions>*{flex:1}}
+
+.admin-ticket-new-message{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:12px;background:rgba(59,130,246,.16);color:#93c5fd;font-size:.65rem;vertical-align:middle}
