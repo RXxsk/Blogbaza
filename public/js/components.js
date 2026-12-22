@@ -500,7 +500,17 @@
     applyAppearance();
   }
 
+  function loadInteractionProtection() {
+    if (document.getElementById('blogbaza-interaction-protection')) return;
+    const script = document.createElement('script');
+    script.id = 'blogbaza-interaction-protection';
+    script.src = '/js/interaction-protection.js';
+    script.defer = true;
+    document.head.appendChild(script);
+  }
+
   function initializeComponents() {
+    loadInteractionProtection();
     loadHeader();
     initializeAppearance();
     loadMobileBottomNav();
