@@ -254,8 +254,9 @@
 
       const filtered = allRepos.filter(item => {
         const rawCategory = String(item.categorySlug || item.categoria || item.category || 'xbox').toLowerCase();
-        // Emulation Revival usa "emuladores" en el dato interno, pero el filtro público usa "emulators".
-        const category = rawCategory === 'emuladores' ? 'emulators' : rawCategory;
+        // Unifica alias históricos y el slug oficial para que el filtro coincida en todos los registros.
+        const categoryAliases = { emuladores: 'emulators', emulator: 'emulators' };
+        const category = categoryAliases[rawCategory] || rawCategory;
         const title = (item.titulo || item.title || '').toLowerCase();
         const excerpt = (item.descripcion || item.excerpt || '').toLowerCase();
 
@@ -584,8 +585,12 @@
     function renderCategoryFilters() {
       if (!filterBar) return;
       const categories = new Map();
-      const normalizeSlug = value => String(value || '').trim().toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const normalizeSlug = value => {
+        const slug = String(value || '').trim().toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const aliases = { emuladores: 'emulators', emulator: 'emulators' };
+        return aliases[slug] || slug;
+      };
       const apiIcons = {
         apps: 'grid-2x2', emulators: 'gamepad-2', emuladores: 'gamepad-2',
         'experimental-apps': 'flask-conical', frontends: 'panels-top-left',
@@ -614,7 +619,7 @@
       }
 
       // Categorías del catálogo Emulation Revival: la API ya excluye las categorías ocultas.
-      allRepos.filter(item => item.source === 'Emulation Revival' || item.categorySlug).forEach(item => {
+      allRepos.filter(item => item.source === 'Emulation Revival').forEach(item => {
         const slug = normalizeSlug(item.categorySlug || item.categoria || item.category);
         if (!slug) return;
         const existing = categories.get(slug);
