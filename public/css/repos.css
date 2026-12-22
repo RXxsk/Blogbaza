@@ -859,7 +859,7 @@
     html.repo-preview-embed #repoModal { z-index:999999; }
 
 
-/* Identidad tipográfica compacta, exclusiva de la página Repos. */
+/* Identidad compacta Xbox, exclusiva de la página Repos. */
 .repos-section-mark {
   display:flex;
   align-items:center;
@@ -869,12 +869,46 @@
   padding:0 2px 0 12px;
   border-left:3px solid var(--primary-green);
 }
-.repos-section-kicker {
-  color:var(--text-secondary);
-  font-size:.64rem;
-  font-weight:750;
-  letter-spacing:.11em;
+.repos-section-platform {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:#fff;
   white-space:nowrap;
+}
+.repos-xbox-mark {
+  display:block;
+  width:17px;
+  height:17px;
+  flex:0 0 17px;
+  color:#fff;
+}
+.repos-xbox-word,
+.repos-series-word {
+  color:#fff;
+  font-size:.64rem;
+  font-weight:800;
+  letter-spacing:.075em;
+}
+.repos-edition {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:16px;
+  height:17px;
+  border-radius:3px;
+  font-size:.65rem;
+  font-weight:900;
+  line-height:1;
+}
+.repos-edition-s {
+  background:#fff;
+  color:#111;
+}
+.repos-edition-x {
+  background:#080808;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.9);
 }
 .repos-section-mark h1 {
   margin:0;
@@ -898,7 +932,11 @@
     margin-bottom:12px;
     padding-left:10px;
   }
-  .repos-section-kicker { font-size:.58rem; letter-spacing:.08em; }
+  .repos-section-platform { gap:4px; }
+  .repos-xbox-mark { width:15px; height:15px; flex-basis:15px; }
+  .repos-xbox-word,
+  .repos-series-word { font-size:.56rem; letter-spacing:.055em; }
+  .repos-edition { width:14px; height:15px; font-size:.58rem; }
   .repos-section-mark h1 { font-size:1.05rem; }
   .repos-section-caption { font-size:.55rem; }
 }
