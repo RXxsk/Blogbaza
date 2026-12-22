@@ -1938,8 +1938,8 @@ export default {
             }
             if (section && !["noticias", "posts", "repos"].includes(section)) return json({success:false,error:"Sección no válida."},400);
             if (kind && !["category", "tag", "api-category"].includes(kind)) return json({success:false,error:"Tipo de etiqueta no válido."},400);
-            if (kind === "api-category" && section !== "noticias") return json({success:false,error:"Las categorías de API solo están disponibles para Noticias."},400);
-            if (kind === "api-category") {
+            if (kind === "api-category" && !["noticias","repos"].includes(section)) return json({success:false,error:"Las categorías de API solo están disponibles para Noticias y Repositorios."},400);
+            if (kind === "api-category" && section === "noticias") {
               const newsRows = await env.DB.prepare("SELECT payload_json FROM content WHERE type='news'").all();
               const unique = new Map();
               for (const row of newsRows.results || []) {
@@ -1952,6 +1952,22 @@ export default {
                     if (name && slug && !unique.has(slug)) unique.set(slug,{id:"api-news-"+slug,section:"noticias",kind:"api-category",name,slug,created_at:""});
                   }
                 } catch {}
+              }
+              return json({success:true,items:[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,"es"))});
+            }
+            if (kind === "api-category" && section === "repos") {
+              const upstream = await fetch("https://emulationrevival.github.io/api/catalog.json", {
+                headers:{Accept:"application/json"},
+                cf:{cacheTtl:300,cacheEverything:true}
+              });
+              if (!upstream.ok) return json({success:false,error:"No se pudo consultar el catálogo API de Repositorios."},502);
+              const catalog = await upstream.json();
+              const unique = new Map();
+              for (const item of Array.isArray(catalog.items) ? catalog.items : []) {
+                const rawName = String(item.category || item.categorySlug || "").trim();
+                const name = rawName.replace(/\\s+/g," ").slice(0,60);
+                const slug = String(item.categorySlug || name).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
+                if (name && slug && !unique.has(slug)) unique.set(slug,{id:"api-repos-"+slug,section:"repos",kind:"api-category",name,slug,created_at:""});
               }
               return json({success:true,items:[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,"es"))});
             }
