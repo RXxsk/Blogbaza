@@ -114,11 +114,30 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  handle.textContent='@'+(p.username||username);
  const statusBubble=$('bbPublicStatus');
  if(statusBubble){
-  statusBubble.textContent=p.status||'';
-  statusBubble.hidden=!statusBubble.textContent;
+  const statusText=String(p.status||'');
+  if(statusBubble._bbTypingTimer){window.clearTimeout(statusBubble._bbTypingTimer);statusBubble._bbTypingTimer=null;}
+  statusBubble.textContent='';
+  statusBubble.setAttribute('aria-label',statusText);
+  statusBubble.hidden=!statusText;
+  if(statusText){
+   statusBubble.classList.remove('bb-status-typing');
+   void statusBubble.offsetWidth;
+   statusBubble.classList.add('bb-status-typing');
+   let typed=0;
+   const typeNext=()=>{
+    typed++;
+    statusBubble.textContent=statusText.slice(0,typed);
+    if(typed<statusText.length)statusBubble._bbTypingTimer=window.setTimeout(typeNext,24);
+    else statusBubble._bbTypingTimer=null;
+   };
+   statusBubble._bbTypingTimer=window.setTimeout(typeNext,35);
+  }else{
+   statusBubble.classList.remove('bb-status-typing');
+   statusBubble.removeAttribute('aria-label');
+  }
   if(p.statusExpiresAt){
    const remaining=Date.parse(p.statusExpiresAt)-Date.now();
-   if(remaining>0)window.setTimeout(()=>{statusBubble.hidden=true;},remaining);
+   if(remaining>0)window.setTimeout(()=>{if(statusBubble._bbTypingTimer)window.clearTimeout(statusBubble._bbTypingTimer);statusBubble._bbTypingTimer=null;statusBubble.hidden=true;},remaining);
   }
  }
  const bio=$('bbPublicBio');
