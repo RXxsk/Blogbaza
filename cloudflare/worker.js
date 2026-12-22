@@ -961,6 +961,69 @@ async function handleDiscordAuth(request, env, path) {
       avatar: session.avatar, provider: "discord", profile
     }});
   }
+  if (path.startsWith("/api/profiles/") && request.method === "POST" && path.endsWith("/image-download")) {
+    if (!env.DB) return json({success:false,error:"La base de datos no está disponible."},503);
+    let username = "";
+    try { username = decodeURIComponent(path.slice("/api/profiles/".length, -"/image-download".length)); } catch {}
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({success:false,error:"Perfil no encontrado."},404);
+    const body = await readBody(request);
+    const kind = body?.kind === "avatar" ? "avatar" : body?.kind === "banner" ? "banner" : "";
+    if (!kind) return json({success:false,error:"Tipo de imagen no válido."},400);
+    const row = await env.DB.prepare("SELECT p.discord_id,p.avatar_url,p.banner_url,u.avatar AS discord_avatar,c.visibility,c.avatar_adult,c.banner_adult,c.avatar_visibility,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_users u ON u.discord_id=p.discord_id LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    if (!row || row.visibility === "private") return json({success:false,error:"Perfil no disponible."},404);
+    const isAvatar = kind === "avatar";
+    const isAdult = Number(isAvatar ? row.avatar_adult : row.banner_adult) === 1;
+    const fieldVisibility = isAvatar ? row.avatar_visibility : row.banner_visibility;
+    if (fieldVisibility === "private") return json({success:false,error:"Esta imagen es privada."},403);
+    if (isAdult && body?.consent !== true) return json({success:false,error:"Debes confirmar que deseas acceder a esta imagen +18."},403);
+    const discordAvatarUrl = row.discord_avatar ? "https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(row.discord_id)) + "/" + encodeURIComponent(String(row.discord_avatar)) + (String(row.discord_avatar).startsWith("a_") ? ".gif" : ".png") + "?size=256" : "";
+    let imageUrl = isAvatar ? (row.avatar_url || discordAvatarUrl) : (row.banner_url || "");
+    try { imageUrl = validateProfileImageUrl(imageUrl); }
+    catch { return json({success:false,error:"El enlace de la imagen no es válido."},400); }
+    if (!imageUrl) return json({success:false,error:"No hay una imagen disponible para descargar."},404);
+    let upstream = null;
+    let targetUrl = imageUrl;
+    for (let redirectCount = 0; redirectCount <= 4; redirectCount++) {
+      upstream = await fetch(targetUrl,{headers:{Accept:"image/avif,image/webp,image/apng,image/svg+xml,image/*;q=0.8"},redirect:"manual"});
+      if (![301,302,303,307,308].includes(upstream.status)) break;
+      const location = upstream.headers.get("Location");
+      if (!location || redirectCount === 4) return json({success:false,error:"El servidor de imágenes devolvió una redirección no válida."},502);
+      try { targetUrl = validateProfileImageUrl(new URL(location,targetUrl).toString()); }
+      catch { return json({success:false,error:"La redirección de la imagen no es segura."},502); }
+    }
+    if (!upstream || !upstream.ok) return json({success:false,error:"El servidor de imágenes no permitió obtener el archivo."},502);
+    const contentType = String(upstream.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (!contentType.startsWith("image/")) return json({success:false,error:"El enlace no devolvió un archivo de imagen."},502);
+    const declaredLength = Number(upstream.headers.get("Content-Length") || 0);
+    const maxBytes = 15 * 1024 * 1024;
+    if (declaredLength > maxBytes) return json({success:false,error:"La imagen supera el límite de descarga de 15 MB."},413);
+    const reader = upstream.body?.getReader();
+    if (!reader) return json({success:false,error:"No se pudo leer el archivo de imagen."},502);
+    const chunks = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        totalBytes += part.value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel();
+          return json({success:false,error:"La imagen supera el límite de descarga de 15 MB."},413);
+        }
+        chunks.push(part.value);
+      }
+    } catch {
+      return json({success:false,error:"La descarga de la imagen se interrumpió."},502);
+    }
+    const extension = contentType.includes("png") ? "png" : contentType.includes("webp") ? "webp" : contentType.includes("gif") ? "gif" : contentType.includes("svg") ? "svg" : contentType.includes("avif") ? "avif" : contentType.includes("jpeg") ? "jpg" : "img";
+    const filename = "blogbaza-" + kind + "." + extension;
+    return new Response(new Blob(chunks,{type:contentType}),{status:200,headers:{
+      "Content-Type":contentType,
+      "Content-Disposition":'attachment; filename="' + filename + '"',
+      "Content-Length":String(totalBytes),
+      "Cache-Control":"no-store"
+    }});
+  }
   if (path.startsWith("/api/profiles/") && request.method === "POST" && path.endsWith("/banner")) {
     if (!env.DB) return json({success:false,error:"La base de datos no está disponible."},503);
     let username = "";
