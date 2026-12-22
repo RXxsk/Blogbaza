@@ -940,12 +940,15 @@ async function ensureRepoReportsTable(db) {
   }
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_reports_status_created ON repo_reports(status, created_at DESC)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_reports_user_day ON repo_reports(discord_id, created_at)").run();
+  const dailyLimitsTable = await db.prepare("SELECT 1 AS found FROM sqlite_master WHERE type='table' AND name='repo_report_daily_limits' LIMIT 1").first();
   await db.prepare(`CREATE TABLE IF NOT EXISTS repo_report_daily_limits (
     discord_id TEXT NOT NULL, report_day TEXT NOT NULL, repo_id TEXT NOT NULL,
     PRIMARY KEY (discord_id, report_day, repo_id)
   )`).run();
-  await db.prepare(`INSERT OR IGNORE INTO repo_report_daily_limits (discord_id,report_day,repo_id)
-    SELECT discord_id,substr(created_at,1,10),repo_id FROM repo_reports`).run();
+  if (!dailyLimitsTable) {
+    await db.prepare(`INSERT OR IGNORE INTO repo_report_daily_limits (discord_id,report_day,repo_id)
+      SELECT discord_id,substr(created_at,1,10),repo_id FROM repo_reports`).run();
+  }
 }
 function validInteractionRepoId(value) {
   const id = String(value || "").trim();
