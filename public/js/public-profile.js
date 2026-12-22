@@ -153,6 +153,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
     a.append(icon,label);
     socials.appendChild(a);
    });
+   socials.hidden=!socials.children.length;
   }
  }catch(_){}
  if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons();
