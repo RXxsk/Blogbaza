@@ -920,19 +920,14 @@ body::-webkit-scrollbar {
   pointer-events: auto;
 }
 
-/* Con sesión iniciada, reduce el espacio reservado: acerca ligeramente
-   el avatar y el menú hamburguesa al borde derecho. El estado invitado
-   conserva los 84px originales del botón Login. */
+/* El espacio del encabezado permanece idéntico con o sin sesión:
+   el avatar entra dentro del mismo espacio reservado y el menú de tres
+   líneas no cambia de posición durante su aparición. */
 .discord-auth.is-authenticated {
-  flex-basis: 72px;
-  width: 72px;
-  min-width: 72px;
+  flex-basis: 84px;
+  width: 84px;
+  min-width: 84px;
   padding-left: 12px;
-}
-/* En sesión, acerca ligeramente el menú hamburguesa al perfil sin mover
-   el resto del encabezado ni alterar el espacio del estado invitado. */
-.nav-actions:has(.discord-auth.is-authenticated) {
-  gap: 0.3rem;
 }
 /* Prueba de aislamiento: el botón aparece sin animaciones de movimiento,
    escala, desenfoque o brillo que puedan producir efectos visuales colaterales. */
