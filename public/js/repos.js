@@ -36,7 +36,7 @@
     }
 
     function sanitizeRepoHtml(value) {
-      const parsed = new DOMParser().parseFromString(String(value ?? '').replace(/\\n/g, '<br>'), 'text/html');
+      const parsed = new DOMParser().parseFromString(String(value ?? '').replace(/\n/g, '<br>'), 'text/html');
       const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'H4', 'A', 'IMG', 'CODE', 'PRE', 'HR', 'SPAN', 'DIV']);
       const blocked = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO', 'SOURCE', 'LINK', 'META', 'BASE']);
       const clean = node => [...node.childNodes].forEach(child => {
