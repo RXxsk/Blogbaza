@@ -4020,3 +4020,21 @@ body.bb-public-preview-open{overflow:hidden;}
     min-height: 210px;
   }
 }
+
+/* La altura del banner de la vista previa en PC sigue la proporción natural de su imagen. */
+@media (min-width: 701px) {
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+}
