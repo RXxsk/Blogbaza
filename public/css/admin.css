@@ -575,7 +575,7 @@
 #dashboardSection .form-input,
 #dashboardSection .form-select,
 #dashboardSection .form-textarea { padding:10px 12px; border-radius:9px; }
-#dashboardSection .admin-manage-tools { grid-template-columns:minmax(220px,1fr) minmax(150px,.55fr) minmax(150px,.55fr); gap:9px; }
+#dashboardSection .admin-manage-tools { grid-template-columns:minmax(220px,1fr) repeat(3,minmax(140px,.55fr)); gap:9px; }
 #dashboardSection .item-list-row { padding:12px 14px; border-radius:11px; }
 @media(max-width:768px) {
   #dashboardSection .admin-card { padding:17px 13px; }
