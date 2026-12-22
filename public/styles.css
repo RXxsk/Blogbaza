@@ -4055,3 +4055,11 @@ body.bb-public-preview-open{overflow:hidden;}
     max-height: 100%;
   }
 }
+
+/* Perfil público en PC: elimina únicamente la franja vacía sobre la imagen.
+   Se conserva el resto de dimensiones y reglas del banner. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-banner {
+    padding-top: 0;
+  }
+}
