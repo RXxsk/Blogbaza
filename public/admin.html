@@ -77,6 +77,9 @@
         <button id="tabBtnTaxonomy" class="tab-btn" data-tab="taxonomy">
           <i data-lucide="tags"></i> Categorías y Etiquetas
         </button>
+        <button id="tabBtnReports" class="tab-btn" data-tab="reports">
+          <i data-lucide="flag"></i> Reportes
+        </button>
       </div>
 
       <!-- TAB 1: FORMULARIO DE CREACIÓN / EDICIÓN -->
@@ -291,6 +294,33 @@
           </div>
           <div id="taxonomyList" class="admin-taxonomy-list" aria-live="polite"></div>
           <p id="taxonomyStatus" class="admin-helper" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div id="tabReports" class="tab-content hidden">
+        <div class="admin-card">
+          <div class="admin-section-heading">
+            <h3 style="margin:0;color:#fff;font-family:'Comfortaa',cursive;font-size:1.2rem;display:flex;align-items:center;gap:9px;">
+              <i data-lucide="flag"></i> Reportes de Repositorios
+            </h3>
+            <span class="admin-status"><i data-lucide="database"></i> Cloudflare D1</span>
+          </div>
+          <p class="admin-helper">Revisa avisos de información incorrecta, enlaces rotos y posibles problemas de seguridad enviados por la comunidad.</p>
+          <div class="admin-taxonomy-toolbar">
+            <label class="admin-taxonomy-field">Estado
+              <select id="repoReportsStatus" class="form-select">
+                <option value="">Todos</option>
+                <option value="open">Pendientes</option>
+                <option value="reviewing">En revisión</option>
+                <option value="resolved">Resueltos</option>
+                <option value="dismissed">Descartados</option>
+              </select>
+            </label>
+            <span id="repoReportsCount" class="admin-list-summary">Cargando reportes…</span>
+            <button type="button" id="repoReportsRefresh" class="admin-tool-btn"><i data-lucide="refresh-cw"></i> Actualizar</button>
+          </div>
+          <div id="repoReportsList" class="admin-taxonomy-list" aria-live="polite"></div>
+          <p id="repoReportsStatusMessage" class="admin-helper" role="status" aria-live="polite"></p>
         </div>
       </div>
 
