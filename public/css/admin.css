@@ -557,3 +557,29 @@
 .admin-taxonomy-actions .btn-action { min-height:32px; padding:5px 8px; }
 @media(max-width:850px) { .admin-taxonomy-form { grid-template-columns:1fr 1fr; } .admin-taxonomy-name { grid-column:1/-1; } .admin-taxonomy-submit { width:100%; } }
 @media(max-width:600px) { .admin-taxonomy-list { grid-template-columns:1fr; } .admin-taxonomy-form { grid-template-columns:1fr; } .admin-taxonomy-name { grid-column:auto; } .admin-taxonomy-item { grid-template-columns:minmax(0,1fr) auto; } .admin-taxonomy-item code { grid-column:1; grid-row:2; } .admin-taxonomy-actions { grid-column:2; grid-row:1/3; } }
+
+
+/* Refinamiento compacto del dashboard; limitado al panel de administración. */
+#dashboardSection { gap:14px; }
+#dashboardSection .admin-header-panel { padding:17px 21px; border-radius:15px; }
+#dashboardSection .admin-overview { gap:10px; }
+#dashboardSection .admin-stat { padding:13px 15px; border-radius:12px; }
+#dashboardSection .admin-stat-icon { width:36px; height:36px; border-radius:10px; }
+#dashboardSection .admin-stat strong { font-size:1.25rem; }
+#dashboardSection .admin-tabs { gap:6px; padding:5px; border-radius:13px; }
+#dashboardSection .tab-btn { padding:10px 14px; font-size:.9rem; }
+#dashboardSection .admin-card { padding:22px; border-radius:15px; }
+#dashboardSection .admin-section-heading { margin-bottom:15px; }
+#dashboardSection .admin-helper { margin-bottom:14px; }
+#dashboardSection .form-group { margin-bottom:13px; }
+#dashboardSection .form-input,
+#dashboardSection .form-select,
+#dashboardSection .form-textarea { padding:10px 12px; border-radius:9px; }
+#dashboardSection .admin-manage-tools { grid-template-columns:minmax(220px,1fr) minmax(150px,.55fr) minmax(150px,.55fr); gap:9px; }
+#dashboardSection .item-list-row { padding:12px 14px; border-radius:11px; }
+@media(max-width:768px) {
+  #dashboardSection .admin-card { padding:17px 13px; }
+  #dashboardSection .admin-manage-tools { grid-template-columns:1fr; }
+  #dashboardSection .admin-tabs { grid-template-columns:1fr 1fr; }
+  #dashboardSection .tab-btn { padding:10px 7px; font-size:.82rem; }
+}
