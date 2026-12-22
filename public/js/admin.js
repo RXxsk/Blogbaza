@@ -393,7 +393,32 @@
                 <option value="dismissed" ${item.status === 'dismissed' ? 'selected' : ''}>Descartado</option>
               </select>
             </label>
+            <button type="button" class="admin-tool-btn repo-report-delete" data-report-delete aria-label="Eliminar reporte">
+              <i data-lucide="trash-2" aria-hidden="true"></i> Eliminar
+            </button>
           </article>`).join('') : '<p class="admin-helper">No hay reportes en este filtro.</p>';
+        repoReportsList.querySelectorAll('[data-report-delete]').forEach(button => {
+          button.addEventListener('click', async () => {
+            const card = button.closest('[data-report-id]');
+            const reportId = card?.dataset.reportId;
+            if (!reportId || !window.confirm('¿Eliminar definitivamente este reporte? Esta acción no se puede deshacer.')) return;
+            button.disabled = true;
+            try {
+              const response = await fetch(`${API_URL}/api/admin/repo-reports/${encodeURIComponent(reportId)}`, {
+                method: 'DELETE',
+                headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+              });
+              const data = await response.json().catch(() => ({}));
+              if (response.status === 401) { handleLogout(); return; }
+              if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo eliminar el reporte.');
+              if (repoReportsMessage) repoReportsMessage.textContent = 'Reporte eliminado de la base de datos.';
+              await loadRepoReports();
+            } catch (error) {
+              if (repoReportsMessage) repoReportsMessage.textContent = error.message;
+              button.disabled = false;
+            }
+          });
+        });
         repoReportsList.querySelectorAll('[data-report-status]').forEach(select => {
           select.addEventListener('change', async () => {
             const item = items.find(entry => entry.id === select.closest('[data-report-id]')?.dataset.reportId);
