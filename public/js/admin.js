@@ -361,17 +361,19 @@
         if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo cargar el catálogo.');
         const items = Array.isArray(data.items) ? data.items : [];
         taxonomyCount.textContent = items.length + ' elementos en ' + taxonomySection.selectedOptions[0].textContent;
-        const groups = ['category','tag'];
+        const groups = taxonomyKind.value === 'api-category' ? ['api-category'] : ['category','tag'];
         taxonomyList.innerHTML = groups.map(kind => {
           const group = items.filter(item => item.kind === kind);
-          return `<section class="admin-taxonomy-group"><div class="admin-taxonomy-group-title"><strong>${kind === 'category' ? 'Categorías' : 'Etiquetas'}</strong><span>${group.length}</span></div><div class="admin-taxonomy-items">${group.length ? group.map(item => `
+          const isApiCategory = kind === 'api-category';
+          const title = kind === 'category' ? 'Categorías' : kind === 'tag' ? 'Etiquetas' : 'Categorías de API';
+          return `<section class="admin-taxonomy-group"><div class="admin-taxonomy-group-title"><strong>${title}</strong><span>${group.length}</span></div><div class="admin-taxonomy-items">${group.length ? group.map(item => `
             <div class="admin-taxonomy-item" data-taxonomy-id="${escapeHtml(item.id)}">
               <span class="admin-taxonomy-item-name">${escapeHtml(item.name)}</span>
               <code>${escapeHtml(item.slug)}</code>
-              <div class="admin-taxonomy-actions">
+              ${isApiCategory ? '<span class="admin-helper">Origen: API / RSS</span>' : `<div class="admin-taxonomy-actions">
                 <button type="button" class="btn-action edit" data-taxonomy-edit="${escapeHtml(item.id)}" title="Renombrar"><i data-lucide="pencil"></i></button>
                 <button type="button" class="btn-action delete" data-taxonomy-delete="${escapeHtml(item.id)}" title="Eliminar"><i data-lucide="trash-2"></i></button>
-              </div>
+              </div>`}
             </div>`).join('') : '<p class="admin-helper">Todavía no hay elementos de este tipo.</p>'}</div></section>`;
         }).join('');
         taxonomyList.querySelectorAll('[data-taxonomy-edit]').forEach(button => button.addEventListener('click', async () => {
@@ -407,7 +409,7 @@
     taxonomyForm?.addEventListener('submit', async event => {
       event.preventDefault();
       const submit = document.getElementById('taxonomySubmit');
-      if (!taxonomyName.value.trim()) return;
+      if (taxonomyKind.value === 'api-category' || !taxonomyName.value.trim()) return;
       submit.disabled = true;
       taxonomyStatus.textContent = 'Guardando elemento…';
       try {
@@ -420,7 +422,19 @@
       } catch(error) { taxonomyStatus.textContent = error.message || 'Error al guardar.'; }
       finally { submit.disabled = false; }
     });
-    taxonomySection?.addEventListener('change',loadTaxonomy);
+    function updateTaxonomyKindControls() {
+      const apiOption = [...taxonomyKind.options].find(option => option.value === 'api-category');
+      if (apiOption) apiOption.hidden = taxonomySection.value !== 'noticias';
+      if (taxonomyKind.value === 'api-category' && taxonomySection.value !== 'noticias') taxonomyKind.value = 'category';
+      const readOnlyApi = taxonomyKind.value === 'api-category';
+      taxonomyName.disabled = readOnlyApi;
+      document.getElementById('taxonomySubmit').disabled = readOnlyApi;
+      taxonomyName.placeholder = readOnlyApi ? 'Las categorías se obtienen automáticamente de la API / RSS' : 'Ej. Tutoriales, Xbox, Actualizaciones...';
+      if (readOnlyApi) taxonomyStatus.textContent = 'Estas categorías se detectan desde las noticias importadas y son de solo lectura.';
+    }
+    taxonomySection?.addEventListener('change',() => { updateTaxonomyKindControls(); loadTaxonomy(); });
+    taxonomyKind?.addEventListener('change',() => { updateTaxonomyKindControls(); loadTaxonomy(); });
+    updateTaxonomyKindControls();
     document.getElementById('taxonomyRefresh')?.addEventListener('click',loadTaxonomy);
 
     // Gestor aislado de fuentes de noticias
