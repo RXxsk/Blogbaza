@@ -4039,11 +4039,15 @@ body.bb-public-preview-open{overflow:hidden;}
   }
 }
 
-/* PC: baja físicamente el borde inferior del banner, sin cambiar su ancho ni estirar la imagen. */
+/* PC: aumenta la altura real del área del banner y evita que la identidad se superponga sobre su borde inferior. */
 @media (min-width: 701px) {
   .bb-public-page .bb-profile-banner,
   .bb-profile-editor-page .bb-profile-preview-banner {
-    box-sizing: border-box;
-    padding-bottom: clamp(56px, 5vw, 84px);
+    box-sizing: content-box;
+    padding-bottom: clamp(72px, 7vw, 112px);
+  }
+  .bb-public-page .bb-profile-identity,
+  .bb-profile-editor-page .bb-profile-preview-identity {
+    margin-top: 0;
   }
 }
