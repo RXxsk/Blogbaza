@@ -88,6 +88,8 @@
         if (discordNoticeDismiss) discordNoticeDismiss.focus();
       }, 720);
     }
+    // Expone el aviso al manejador global del botón del previsualizador.
+    window.openRepoDiscordNotice = openDiscordNotice;
     if (discordNoticeLogin) discordNoticeLogin.addEventListener('click', function () {
       try {
         window.localStorage.setItem('bbDiscordAchievementPending', String(Date.now()));
@@ -777,11 +779,13 @@
       });
       const authPayload = await authResponse.json().catch(() => ({}));
       if (!authResponse.ok || authPayload.authenticated !== true || authPayload.user?.provider !== 'discord') {
-        openDiscordNotice();
+        window.openRepoDiscordNotice?.();
         return;
       }
     } catch (error) {
-      alert('No pudimos verificar tu sesión de Discord. Inténtalo de nuevo.');
+      console.warn('No se pudo verificar la sesión de Discord antes del reporte:', error);
+      // Si la verificación falla, se muestra el aviso integrado; nunca el alert nativo.
+      window.openRepoDiscordNotice?.();
       return;
     }
 
