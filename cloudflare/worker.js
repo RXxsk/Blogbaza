@@ -960,9 +960,12 @@ async function handleDiscordAuth(request, env, path) {
     await ensureDiscordProfilesTable(env.DB);
     await ensureProfileCustomizationTable(env.DB);
     const discordId = String(session.sub);
-    await env.DB.prepare("DELETE FROM discord_profile_customizations WHERE discord_id=?").bind(discordId).run();
-    const result = await env.DB.prepare("DELETE FROM discord_profiles WHERE discord_id=?").bind(discordId).run();
-    return json({success:true,deleted:Number(result.meta?.changes || 0)>0,discordConnectionPreserved:true});
+    // D1 batch ejecuta ambas eliminaciones en una sola transacción.
+    const results = await env.DB.batch([
+      env.DB.prepare("DELETE FROM discord_profile_customizations WHERE discord_id=?").bind(discordId),
+      env.DB.prepare("DELETE FROM discord_profiles WHERE discord_id=?").bind(discordId)
+    ]);
+    return json({success:true,deleted:Number(results?.[1]?.meta?.changes || 0)>0,discordConnectionPreserved:true});
   }
   if (path === "/api/auth/profile" && (request.method === "GET" || request.method === "PUT")) {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
@@ -1005,15 +1008,19 @@ async function handleDiscordAuth(request, env, path) {
       const enabledProfile = await env.DB.prepare("SELECT id FROM discord_profiles WHERE discord_id=? LIMIT 1").bind(String(session.sub)).first();
       if (!enabledProfile) return json({success:false,error:"Primero habilita tu perfil para poder guardar los cambios."},409);
       try {
-        await env.DB.prepare("UPDATE discord_profiles SET profile_username=?,avatar_url=?,banner_url=?,updated_at=? WHERE discord_id=?")
-          .bind(profileUsername,avatarUrl || null,bannerUrl || null,now,String(session.sub)).run();
+        // El nombre/avatar/portada y las personalizaciones se guardan juntos:
+        // si cualquiera de las dos sentencias falla, D1 revierte el lote completo.
+        await env.DB.batch([
+          env.DB.prepare("UPDATE discord_profiles SET profile_username=?,avatar_url=?,banner_url=?,updated_at=? WHERE discord_id=?")
+            .bind(profileUsername,avatarUrl || null,bannerUrl || null,now,String(session.sub)),
+          env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,status_expires_at,status_duration,bio,banner_color,banner_gradient,banner_drawing,accent_color,socials_json,visibility,avatar_adult,banner_adult,alias,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET status_text=excluded.status_text,status_expires_at=excluded.status_expires_at,status_duration=excluded.status_duration,bio=excluded.bio,banner_color=excluded.banner_color,banner_gradient=excluded.banner_gradient,banner_drawing=excluded.banner_drawing,accent_color=excluded.accent_color,socials_json=excluded.socials_json,visibility=excluded.visibility,avatar_adult=excluded.avatar_adult,banner_adult=excluded.banner_adult,alias=excluded.alias,updated_at=excluded.updated_at")
+            .bind(String(session.sub),statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,JSON.stringify(socials),visibility,body?.avatarAdult?1:0,body?.bannerAdult?1:0,String(body?.alias||"").trim().slice(0,40),now)
+        ]);
       } catch (error) {
         const message = String(error?.message || "");
         if (/unique|constraint/i.test(message)) return json({ success: false, error: "Ese nombre de usuario ya está en uso. Prueba con otro." }, 409);
         throw error;
       }
-      await env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,status_expires_at,status_duration,bio,banner_color,banner_gradient,banner_drawing,accent_color,socials_json,visibility,avatar_adult,banner_adult,alias,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET status_text=excluded.status_text,status_expires_at=excluded.status_expires_at,status_duration=excluded.status_duration,bio=excluded.bio,banner_color=excluded.banner_color,banner_gradient=excluded.banner_gradient,banner_drawing=excluded.banner_drawing,accent_color=excluded.accent_color,socials_json=excluded.socials_json,visibility=excluded.visibility,avatar_adult=excluded.avatar_adult,banner_adult=excluded.banner_adult,alias=excluded.alias,updated_at=excluded.updated_at")
-        .bind(String(session.sub),statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,JSON.stringify(socials),visibility,body?.avatarAdult?1:0,body?.bannerAdult?1:0,String(body?.alias||"").trim().slice(0,40),now).run();
       return json({success:true,profile:{id:enabledProfile.id,username:profileUsername,alias:String(body?.alias||"").trim().slice(0,40),avatarUrl,bannerUrl,status:statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,socials,visibility,avatarAdult:Boolean(body?.avatarAdult),bannerAdult:Boolean(body?.bannerAdult)}});
     }
     await ensureDiscordProfilesTable(env.DB);
