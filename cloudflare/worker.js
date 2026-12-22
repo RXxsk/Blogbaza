@@ -969,10 +969,13 @@ async function handleDiscordAuth(request, env, path) {
     const body = await readBody(request);
     if (body?.consent !== true) return json({success:false,error:"Debes confirmar que deseas ver el banner marcado como +18."},400);
     await ensureDiscordUsersTable(env.DB); await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
-    const row = await env.DB.prepare("SELECT p.banner_url,p.avatar_url,c.visibility,c.banner_adult,c.banner_visibility,c.avatar_adult,c.avatar_visibility FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
-    if (!row || row.visibility === "private" || row.banner_visibility === "private") return json({success:false,error:"Perfil no disponible."},404);
-    if (!Number(row.banner_adult) && !Number(row.avatar_adult)) return json({success:false,error:"Este perfil no tiene contenido +18 disponible."},409);
-    return json({success:true,bannerUrl:Number(row.banner_adult) ? (row.banner_url || "") : "",avatarUrl:Number(row.avatar_adult) ? (row.avatar_url || "") : ""});
+    const row = await env.DB.prepare("SELECT p.discord_id,p.banner_url,p.avatar_url,u.avatar AS discord_avatar,c.visibility,c.banner_adult,c.banner_visibility,c.avatar_adult,c.avatar_visibility FROM discord_profiles p LEFT JOIN discord_users u ON u.discord_id=p.discord_id LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    if (!row || row.visibility === "private") return json({success:false,error:"Perfil no disponible."},404);
+    const showBanner = Number(row.banner_adult) && row.banner_visibility !== "private";
+    const showAvatar = Number(row.avatar_adult) && row.avatar_visibility !== "private";
+    if (!showBanner && !showAvatar) return json({success:false,error:"Este perfil no tiene contenido +18 disponible."},409);
+    const discordAvatarUrl = row.discord_avatar ? "https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(row.discord_id)) + "/" + encodeURIComponent(String(row.discord_avatar)) + (String(row.discord_avatar).startsWith("a_") ? ".gif" : ".png") + "?size=256" : "";
+    return json({success:true,bannerUrl:showBanner ? (row.banner_url || "") : "",avatarUrl:showAvatar ? (row.avatar_url || discordAvatarUrl) : ""});
   }
   if (path.startsWith("/api/profiles/") && request.method === "GET") {
     if (!env.DB) return json({ success:false, error:"La base de datos no está disponible." }, 503);
