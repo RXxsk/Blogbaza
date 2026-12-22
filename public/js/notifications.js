@@ -27,6 +27,7 @@
       $('notificationsApp').hidden = false;
       renderNotifications(data.notifications || []);
       renderTickets(data.tickets || []);
+      await refreshBell();
       const ticketFromUrl = new URLSearchParams(location.search).get('ticket');
       if (ticketFromUrl) await openTicket(ticketFromUrl);
     } catch (error) {
