@@ -3899,3 +3899,8 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 
 .bb-public-image-preview-close svg{width:21px;height:21px;}
 body.bb-public-preview-open{overflow:hidden;}
+
+
+/* Mantiene los botones de acciones de la vista previa por encima del fondo interactivo. */
+.bb-public-image-preview-actions,
+.bb-public-image-preview-actions button{pointer-events:auto!important;}
