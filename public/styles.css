@@ -3823,3 +3823,56 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 .bb-profile-editor-page .bb-profile-preview-social-icon{display:block;width:16px;height:16px;flex:0 0 16px;object-fit:contain}
 .bb-public-page .bb-public-socials{gap:7px;margin-top:17px}
 .bb-public-page .bb-public-socials a{gap:8px;padding:6px 9px;border-radius:99px;font-size:.72rem}
+
+/* Ajustes puntuales del QR y etiquetas sociales en la vista previa. */
+.bb-profile-editor-page .bb-profile-qr-panel{
+  box-sizing:border-box;
+  width:min(100%, 220px);
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  justify-self:start;
+}
+.bb-profile-editor-page #bbProfileQrCode{
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  width:160px;
+  height:160px;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  overflow:hidden;
+}
+.bb-profile-editor-page #bbProfileQrCode canvas,
+.bb-profile-editor-page #bbProfileQrCode img{
+  display:block;
+  box-sizing:border-box;
+  width:144px !important;
+  height:144px !important;
+  max-width:100%;
+  object-fit:contain;
+}
+.bb-profile-editor-page .bb-profile-preview-socials a,
+.bb-profile-editor-page .bb-profile-preview-socials a span{
+  color:#fff !important;
+}
+.bb-profile-editor-page .bb-profile-preview-socials a:hover,
+.bb-profile-editor-page .bb-profile-preview-socials a:hover span{
+  color:#fff !important;
+}
+@media(max-width:560px){
+  .bb-profile-editor-page .bb-profile-qr-panel{
+    width:min(100%, 200px);
+    padding:9px;
+  }
+  .bb-profile-editor-page #bbProfileQrCode{
+    width:152px;
+    height:152px;
+  }
+  .bb-profile-editor-page #bbProfileQrCode canvas,
+  .bb-profile-editor-page #bbProfileQrCode img{
+    width:136px !important;
+    height:136px !important;
+  }
+}
