@@ -2147,7 +2147,7 @@ body { top: 0 !important; }
 
 
 /* Ajustes exclusivos de identidad y protección del banner en perfiles públicos. */
-.bb-public-page .bb-profile-status-bubble{left:66px;top:-17px;max-width:min(230px,calc(100vw - 138px));}
+.bb-public-page .bb-profile-status-bubble{left:58px;top:-7px;max-width:calc(100% - 76px);}
 .bb-public-page .bb-profile-status-bubble::after{left:15px;bottom:-6px;}
 .bb-profile-editor-page #bbProfileBannerImage{transition:filter .2s ease;}
 .bb-public-page .bb-profile-banner{position:relative;overflow:hidden;}
@@ -2161,7 +2161,7 @@ body { top: 0 !important; }
 .bb-public-adult-dialog button{width:100%;min-height:38px;padding:8px 12px;border-radius:8px;font:inherit;font-size:.76rem;font-weight:750;cursor:pointer;}
 .bb-public-adult-continue{border:1px solid #278a43;background:#167c35;color:#fff;}
 .bb-public-adult-dismiss{border:1px solid rgba(255,255,255,.22);background:transparent;color:#e8eee9;}
-@media(max-width:560px){.bb-public-page .bb-profile-status-bubble{left:61px;top:-15px;max-width:calc(100vw - 125px);}}
+
 
 
 /* El aviso +18 vive sobre toda la página, centrado y separado del banner. */
@@ -2171,26 +2171,10 @@ body { top: 0 !important; }
 @media(max-width:560px){.bb-public-adult-overlay{padding:16px;}.bb-public-adult-dialog{width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:18px;}}
 
 
-/* En móviles estrechos la identidad se apila y el avatar queda centrado: anclar la nubecita a esa posición. */
-@media(max-width:420px){
-  .bb-public-page .bb-profile-status-bubble{
-    left:calc(50% + 20px);
-    top:-13px;
-    max-width:calc(50% - 34px);
-  }
-  .bb-public-page .bb-profile-status-bubble::after{left:12px;bottom:-6px;}
-}
 
 
-/* En el diseño de escritorio compacto (421–700 px), alinear la punta con el centro del avatar reducido. */
-@media(min-width:421px) and (max-width:700px){
-  .bb-public-page .bb-profile-status-bubble{
-    left:39px;
-    top:-15px;
-    max-width:calc(100vw - 115px);
-  }
-  .bb-public-page .bb-profile-status-bubble::after{left:12px;bottom:-6px;}
-}
+
+
 
 
 /* Recorte limitado a la imagen real; respeta el atributo hidden y el fallback gestionado por JavaScript. */
