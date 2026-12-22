@@ -611,73 +611,40 @@
     .repo-interaction-actions.is-modal .repo-interaction-btn { min-height:38px; padding:8px 13px; }
 
     /* Aviso Discord flotante: no bloquea ni oscurece el contenido de la página. */
-    .repo-discord-notice { position:fixed; inset:auto 24px 24px auto; z-index:10020; display:block; width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(12px) scale(.98); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
-    .repo-discord-notice.is-open { opacity:1; visibility:visible; pointer-events:none; transform:translateY(0) scale(1); }
-    /* Oculta la barra gris del aviso sin quitar el desplazamiento en pantallas pequeñas. */
-    .repo-discord-notice-card { scrollbar-width:none; -ms-overflow-style:none; }
+    /* Aviso compacto de acceso a reportes: estilos aislados para no afectar otras secciones. */
+    .repo-discord-notice { position:fixed; inset:0; z-index:10020; display:grid; place-items:center; padding:16px; background:rgba(5,8,16,.62); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease,visibility .18s ease; }
+    .repo-discord-notice.is-open { opacity:1; visibility:visible; pointer-events:auto; }
+    .repo-discord-notice-card { position:relative; width:min(390px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:20px 20px 17px; border:1px solid rgba(125,145,255,.34); border-radius:17px; background:linear-gradient(155deg,#242945 0%,#1c2032 48%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 20px 58px rgba(0,0,0,.48),0 0 0 1px rgba(88,101,242,.08); scrollbar-width:none; -ms-overflow-style:none; transform:translateY(8px) scale(.985); transition:transform .18s ease; }
     .repo-discord-notice-card::-webkit-scrollbar { display:none; width:0; height:0; }
-    .repo-discord-notice.is-intro .repo-discord-notice-card > :not(.repo-discord-notice-icon) { opacity:0; visibility:hidden; }
-    .repo-discord-notice-card > :not(.repo-discord-notice-icon) { transition:opacity .22s ease; }
-    .repo-discord-notice.is-intro .repo-discord-notice-icon { animation:repoDiscordLogoIntro .68s cubic-bezier(.2,.8,.2,1) both; }
-    @keyframes repoDiscordLogoIntro {
-      0% { opacity:0; transform:translateY(10px) scale(.45) rotate(-18deg); filter:blur(5px); }
-      55% { opacity:1; transform:translateY(-3px) scale(1.12) rotate(5deg); filter:blur(0); }
-      78% { transform:translateY(1px) scale(.96) rotate(-2deg); }
-      100% { opacity:1; transform:translateY(0) scale(1) rotate(0); }
-    }
-    .repo-interaction-btn.is-loading { pointer-events:none; animation:repoActionPulse .85s ease-in-out infinite alternate; }
-    .repo-interaction-btn.is-loading svg { animation:repoActionIcon .65s ease-in-out infinite alternate; }
-    .repo-heart-btn.is-loading svg { color:#ef476f; }
-    .repo-vote-btn.is-loading svg { color:#7289ff; }
-    .repo-interaction-btn.is-confirmed { animation:repoActionPop .34s ease-out; }
-    @keyframes repoActionPulse { from { box-shadow:0 0 0 0 rgba(114,137,218,0); } to { box-shadow:0 0 0 4px rgba(114,137,218,.16); } }
-    @keyframes repoActionIcon { from { transform:scale(.88); } to { transform:scale(1.18); } }
-    @keyframes repoActionPop { 0% { transform:scale(.88); } 65% { transform:scale(1.12); } 100% { transform:scale(1); } }
-    @media (prefers-reduced-motion:reduce) {
-      .repo-discord-notice.is-intro .repo-discord-notice-icon,
-      .repo-interaction-btn.is-loading,
-      .repo-interaction-btn.is-loading svg,
-      .repo-interaction-btn.is-confirmed { animation:none !important; }
-      .repo-discord-notice-card > :not(.repo-discord-notice-icon) { transition:none; }
-    }
-    .repo-discord-notice-card { position:relative; width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:27px 25px 23px; border:1px solid rgba(88,101,242,.55); border-radius:18px; background:linear-gradient(155deg,#22264b 0%,#1b1d32 38%,var(--bg-card,#1e1e2f) 100%); color:var(--text-main,#fff); box-shadow:0 16px 48px rgba(0,0,0,.42),0 0 0 1px rgba(88,101,242,.12); pointer-events:auto; }
-    .repo-discord-notice-card::before { content:""; position:absolute; inset:0 0 auto; height:5px; border-radius:18px 18px 0 0; background:linear-gradient(90deg,#5865f2,#7289da,#8b9bff); }
-    .repo-discord-notice-icon { width:54px; height:54px; display:grid; place-items:center; margin:0 auto 14px; border-radius:16px; background:#5865f2; color:#fff; box-shadow:0 7px 22px rgba(88,101,242,.3); }
-    .repo-discord-notice-icon svg { width:32px; height:32px; }
-    .repo-discord-notice h2 { margin:0 0 9px; text-align:center; font-size:1.28rem; line-height:1.25; letter-spacing:-.02em; }
-    .repo-discord-notice-intro { margin:0 0 17px; color:#c9ccef; text-align:center; line-height:1.5; font-size:.9rem; }
-    .repo-discord-notice-list { display:grid; gap:10px; margin:0 0 16px; padding:14px; list-style:none; border:1px solid rgba(148,163,255,.2); border-radius:12px; background:rgba(9,12,32,.32); }
-    .repo-discord-notice-list li { display:flex; align-items:flex-start; gap:9px; color:#e0e2f5; font-size:.84rem; line-height:1.42; }
-    .repo-discord-notice-list svg { width:17px; height:17px; flex:0 0 17px; margin-top:1px; color:#7ee0b2; }
-    .repo-discord-notice-foot { margin:0 0 17px; color:#aeb4d8; font-size:.77rem; line-height:1.45; text-align:center; }
-    .repo-discord-notice-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .repo-discord-notice-actions button { min-width:0; min-height:43px; border-radius:10px; padding:10px 13px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; transition:filter .18s ease,transform .18s ease,background .18s ease; }
-    .repo-discord-notice-login { border:1px solid #5865f2; background:#5865f2; color:#fff; box-shadow:0 5px 14px rgba(88,101,242,.22); }
-    .repo-discord-notice-dismiss { border:1px solid rgba(174,180,216,.35); background:rgba(255,255,255,.045); color:#e6e8fa; }
+    .repo-discord-notice.is-open .repo-discord-notice-card { transform:translateY(0) scale(1); }
+    .repo-discord-notice-card::before { content:""; position:absolute; inset:0 0 auto; height:3px; border-radius:17px 17px 0 0; background:linear-gradient(90deg,#5865f2,#91a0ff); }
+    .repo-discord-notice-icon { width:40px; height:40px; display:grid; place-items:center; margin:0 auto 10px; border-radius:12px; background:rgba(88,101,242,.2); color:#aebaff; border:1px solid rgba(135,151,255,.28); }
+    .repo-discord-notice-icon svg { width:23px; height:23px; }
+    .repo-discord-notice h2 { margin:0 0 7px; text-align:center; font-size:1.08rem; line-height:1.25; letter-spacing:-.02em; }
+    .repo-discord-notice-intro { margin:0 0 12px; color:#d0d5f4; text-align:center; line-height:1.45; font-size:.82rem; }
+    .repo-discord-notice-list { display:grid; gap:8px; margin:0 0 11px; padding:11px 12px; list-style:none; border:1px solid rgba(148,163,255,.16); border-radius:11px; background:rgba(9,12,32,.27); }
+    .repo-discord-notice-list li { display:flex; align-items:flex-start; gap:8px; color:#e3e6f8; font-size:.77rem; line-height:1.4; }
+    .repo-discord-notice-list svg { width:15px; height:15px; flex:0 0 15px; margin-top:1px; color:#86dfb6; }
+    .repo-discord-notice-foot { margin:0 0 13px; color:#b8c0e2; font-size:.74rem; line-height:1.42; text-align:center; }
+    .repo-discord-notice-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .repo-discord-notice-actions button { min-width:0; min-height:38px; border-radius:9px; padding:8px 11px; font:inherit; font-size:.81rem; font-weight:700; cursor:pointer; transition:filter .16s ease,transform .16s ease; }
+    .repo-discord-notice-login { border:1px solid #6877ff; background:#5865f2; color:#fff; box-shadow:0 4px 12px rgba(88,101,242,.2); }
+    .repo-discord-notice-dismiss { border:1px solid rgba(174,180,216,.3); background:rgba(255,255,255,.045); color:#e6e8fa; }
     .repo-discord-notice-actions button:hover { filter:brightness(1.1); transform:translateY(-1px); }
-    @media (max-width:600px) {
-      .repo-discord-notice { inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px; width:auto; max-height:calc(100dvh - 24px); }
-      .repo-discord-notice-card { max-height:calc(100dvh - 24px - env(safe-area-inset-bottom)); padding:23px 17px 17px; border-radius:16px; }
-      .repo-discord-notice-card::before { border-radius:16px 16px 0 0; }
-      .repo-discord-notice-icon { width:46px; height:46px; margin-bottom:11px; border-radius:14px; }
-      .repo-discord-notice-icon svg { width:28px; height:28px; }
-      .repo-discord-notice h2 { font-size:1.12rem; }
-      .repo-discord-notice-intro { font-size:.84rem; margin-bottom:13px; }
-      .repo-discord-notice-list { gap:8px; padding:11px; margin-bottom:12px; }
-      .repo-discord-notice-list li { font-size:.78rem; gap:8px; }
-      .repo-discord-notice-foot { font-size:.73rem; margin-bottom:13px; }
-      .repo-discord-notice-actions { grid-template-columns:1fr 1fr; gap:8px; }
-      .repo-discord-notice-actions button { min-height:42px; padding:9px 8px; font-size:.82rem; }
-    }
-    @media (max-width:360px) {
-      .repo-discord-notice { inset-inline:8px; }
-      .repo-discord-notice-card { padding-inline:13px; }
-      .repo-discord-notice-actions { grid-template-columns:1fr; }
+    @media (max-width:480px) {
+      .repo-discord-notice { padding:14px; }
+      .repo-discord-notice-card { width:min(370px,calc(100vw - 28px)); padding:18px 16px 15px; border-radius:15px; }
+      .repo-discord-notice h2 { font-size:1.02rem; }
+      .repo-discord-notice-intro { font-size:.79rem; }
+      .repo-discord-notice-list { padding:10px; gap:7px; }
+      .repo-discord-notice-list li { font-size:.75rem; }
+      .repo-discord-notice-foot { font-size:.71rem; }
+      .repo-discord-notice-actions button { min-height:38px; padding:8px 7px; font-size:.78rem; }
     }
     @media (prefers-reduced-motion:reduce) {
       .repo-discord-notice,.repo-discord-notice-card,.repo-discord-notice-actions button { transition:none; }
     }
-      
+
     /* Rediseño local del previsualizador de Repositorios. */
     #repoModal { --repo-accent:#78a9ff; --repo-accent-strong:#a8c8ff; --repo-panel:#171b22; --repo-panel-raised:#202630; --repo-border:#343d49; --repo-text:#f2f5f9; --repo-muted:#b4bfcd; }
     #repoModal .repo-modal-content { width:min(480px,calc(100vw - 32px)); max-width:480px; max-height:min(90dvh,900px); padding:0; overflow-x:hidden; overflow-y:auto; border:1px solid var(--repo-border); border-radius:20px; background:var(--repo-panel); color:var(--repo-text); box-shadow:0 24px 72px rgba(0,0,0,.55); scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; transform:translateY(16px) scale(.985); transition:transform .24s ease; }
