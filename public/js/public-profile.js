@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const username=decodeURIComponent(location.pathname.replace(/^\/profile\//,'').replace(/\/$/,''));
+let username='';try{username=decodeURIComponent(location.pathname.replace(/^\/profile\//,'').replace(/\/$/,''));}catch(_){username='';}
 function setImage(el,url,placeholder){
  if(!el)return;
  if(!url){el.hidden=true;if(placeholder)placeholder.hidden=false;return;}
@@ -101,17 +101,18 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   if(socials){
    socials.replaceChildren();
    const platforms={
-    youtube:{label:'YouTube',slug:'youtube',color:'FF0033'},
-    discord:{label:'Discord',slug:'discord',color:'5865F2'},
-    github:{label:'GitHub',slug:'github',color:'FFFFFF'},
-    instagram:{label:'Instagram',slug:'instagram',color:'E4405F'},
-    x:{label:'X',slug:'x',color:'FFFFFF'},
-    tiktok:{label:'TikTok',slug:'tiktok',color:'FFFFFF'},
-    twitch:{label:'Twitch',slug:'twitch',color:'9146FF'},
-    facebook:{label:'Facebook',slug:'facebook',color:'0866FF'}
+    youtube:{label:'YouTube',slug:'youtube',color:'FF0033',hosts:['youtube.com','youtu.be']},
+    discord:{label:'Discord',slug:'discord',color:'5865F2',hosts:['discord.com','discord.gg']},
+    github:{label:'GitHub',slug:'github',color:'FFFFFF',hosts:['github.com']},
+    instagram:{label:'Instagram',slug:'instagram',color:'E4405F',hosts:['instagram.com']},
+    x:{label:'X',slug:'x',color:'FFFFFF',hosts:['x.com','twitter.com']},
+    tiktok:{label:'TikTok',slug:'tiktok',color:'FFFFFF',hosts:['tiktok.com']},
+    twitch:{label:'Twitch',slug:'twitch',color:'9146FF',hosts:['twitch.tv']},
+    facebook:{label:'Facebook',slug:'facebook',color:'0866FF',hosts:['facebook.com']}
    };
-   Object.entries(p.socials||{}).forEach(([key,url])=>{
+   Object.entries(p.socials||{}).forEach(([key,rawUrl])=>{
     const platform=platforms[key];
+    let url='';try{const parsed=new URL(String(rawUrl||'')),host=parsed.hostname.toLowerCase();if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password&&platform&&platform.hosts.some(domain=>host===domain||host.endsWith('.'+domain)))url=parsed.toString();}catch(_){}
     if(!url||!platform)return;
     const a=document.createElement('a');
     a.href=url;a.target='_blank';a.rel='noopener noreferrer';
