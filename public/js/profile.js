@@ -74,41 +74,7 @@ ids.forEach(id=>{f[id].addEventListener('input',preview);f[id].addEventListener(
 keys.forEach(k=>$('bbSocial'+k[0].toUpperCase()+k.slice(1)).addEventListener('input',preview));
 function socialsValid(){return keys.every(k=>{const v=$('bbSocial'+k[0].toUpperCase()+k.slice(1)).value.trim();if(!v)return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&hosts[k].some(h=>u.hostname===h||u.hostname.endsWith('.'+h));}catch(_){return false;}});}
 function imageUrl(v){if(!v.trim())return true;if(v.startsWith('data:image/webp;base64,'))return true;try{return new URL(v).protocol==='https:';}catch(_){return false;}}
-async function convertProfileImage(file,kind){
- if(!file)return '';
- const limits=kind==='avatar'?{bytes:200*1024,width:512,height:512}:{bytes:500*1024,width:1600,height:600};
- if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Selecciona una imagen JPG, PNG o WebP.');
- if(file.size>8*1024*1024)throw new Error('La imagen original supera el límite de 8 MB.');
- let bitmap;
- try{bitmap=await createImageBitmap(file);}catch(_){throw new Error('No se pudo abrir la imagen seleccionada.');}
- try{
-  const scale=Math.min(1,limits.width/bitmap.width,limits.height/bitmap.height);
-  const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
-  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-  const context=canvas.getContext('2d');if(!context)throw new Error('Tu navegador no pudo procesar la imagen.');
-  context.drawImage(bitmap,0,0,width,height);
-  let quality=0.86,data='';
-  for(let attempt=0;attempt<7;attempt++){
-   data=canvas.toDataURL('image/webp',quality);
-   const encoded=data.slice(data.indexOf(',')+1);
-   if(encoded.length*0.75<=limits.bytes)return data;
-   quality-=0.09;
-  }
-  throw new Error('La imagen convertida sigue siendo demasiado grande. Usa una imagen más pequeña.');
- }finally{bitmap.close?.();}
-}
-async function handleProfileImage(fileInput,hiddenInput,kind){
- const file=fileInput.files&&fileInput.files[0];if(!file)return;
- const oldValue=hiddenInput.value;fileInput.disabled=true;
- setStatus('Convirtiendo imagen a WebP…','');
- try{hiddenInput.value=await convertProfileImage(file,kind);preview();setStatus('Imagen convertida a WebP y lista para guardar.','success');}
- catch(error){hiddenInput.value=oldValue;fileInput.value='';setStatus(error.message||'No se pudo convertir la imagen.','error');}
- finally{fileInput.disabled=false;setDirty();}
-}
-$('bbProfileAvatarFile').addEventListener('change',()=>handleProfileImage($('bbProfileAvatarFile'),f.bbProfileAvatarUrl,'avatar'));
-$('bbProfileBannerFile').addEventListener('change',()=>handleProfileImage($('bbProfileBannerFile'),f.bbProfileBannerUrl,'banner'));
-$('bbProfileAvatarClear').addEventListener('click',()=>{f.bbProfileAvatarUrl.value='';$('bbProfileAvatarFile').value='';preview();});
-$('bbProfileBannerClear').addEventListener('click',()=>{f.bbProfileBannerUrl.value='';$('bbProfileBannerFile').value='';preview();});
+
 function restore(snapshotText){const data=JSON.parse(snapshotText);ids.forEach(id=>{const el=f[id],v=data.values[id];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});keys.forEach(k=>$('bbSocial'+k[0].toUpperCase()+k.slice(1)).value=data.socials[k]||'');strokes=data.strokes||[];render(draw,ctx,strokes);preview();}
 cancel.addEventListener('click',()=>{if(!savedSnapshot)return;if(!confirm('¿Descartar todos los cambios que aún no has guardado?'))return;restore(savedSnapshot);setStatus('Se descartaron tus cambios.','');});
 window.addEventListener('beforeunload',e=>{if(savedSnapshot&&snapshot()!==savedSnapshot){e.preventDefault();e.returnValue='';}});
