@@ -72,7 +72,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
     if(avatarTrigger)avatarTrigger.hidden=false;
    }else setImage(avatarImage,p.avatarUrl,$('bbPublicAvatarFallback'));
    if(p.bannerAdult){
-    if(adultImage){adultImage.hidden=false;adultImage.style.filter='blur(3px)';}
+    if(adultImage){adultImage.hidden=false;adultImage.style.filter='blur(3px)';setImage(adultImage,p.bannerPreviewUrl,null);}
     if(bannerTrigger)bannerTrigger.hidden=false;
    }else setImage(adultImage,p.bannerUrl,null);
   };
