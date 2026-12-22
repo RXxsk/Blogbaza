@@ -4123,3 +4123,20 @@ body.bb-public-preview-open{overflow:hidden;}
 .bb-public-page .bb-profile-avatar {
   background: var(--bg-surface);
 }
+
+/* Vista previa ampliada: la portada cubre el contenedor completo, sin dejar ver el degradado de fondo. */
+.bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+  box-sizing: border-box;
+  padding: 0;
+  background: transparent !important;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
