@@ -4159,3 +4159,23 @@ body.bb-public-preview-open{overflow:hidden;}
     padding-bottom: 0;
   }
 }
+
+/* PC: la vista previa usa el mismo comportamiento de altura natural que el banner del perfil público. */
+@media (min-width: 701px) {
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    height: auto;
+    min-height: clamp(240px, 24vw, 340px);
+    padding: 0;
+    overflow: hidden;
+  }
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
+  }
+}
