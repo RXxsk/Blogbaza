@@ -652,6 +652,7 @@
       if (type === 'posts') {
         payload.subtitulo = document.getElementById('itemSubtitle').value.trim();
         payload.categoria = document.getElementById('itemCategory').value.trim() || 'General';
+        payload.etiquetas = (document.getElementById('itemTags').value || '').split(',').map(tag=>tag.trim()).filter(Boolean).slice(0,20);
         payload.coverUrl = document.getElementById('itemCoverUrl').value.trim();
         payload.content = document.getElementById('itemContent').value;
         payload.buttons = collectPostButtons();
@@ -662,6 +663,7 @@
       } else if (type === 'noticias') {
         payload.subtitulo = document.getElementById('itemSubtitle').value.trim();
         payload.categoria = document.getElementById('itemCategory').value.trim() || '📌 Aviso';
+        payload.etiquetas = (document.getElementById('itemTags').value || '').split(',').map(tag=>tag.trim()).filter(Boolean).slice(0,20);
         payload.coverUrl = document.getElementById('itemCoverUrl').value.trim();
         payload.content = document.getElementById('itemContent').value;
         payload.buttons = collectPostButtons();
@@ -669,6 +671,7 @@
       } else if (type === 'repos') {
         payload.categoria = document.getElementById('repoCategory').value;
         payload.category = document.getElementById('repoCategory').value;
+        payload.etiquetas = (document.getElementById('repoTags').value || '').split(',').map(tag=>tag.trim()).filter(Boolean).slice(0,20);
         payload.version = document.getElementById('repoVersion').value.trim();
         payload.size = document.getElementById('repoSize').value.trim() || 'Open Source';
         payload.downloadUrl = document.getElementById('repoDownloadUrl').value.trim();
@@ -898,6 +901,7 @@
       if (type === 'posts') {
         document.getElementById('itemSubtitle').value = item.subtitulo || '';
         document.getElementById('itemCategory').value = item.categoria || 'General';
+        document.getElementById('itemTags').value = Array.isArray(item.etiquetas) ? item.etiquetas.join(', ') : '';
         document.getElementById('itemCoverUrl').value = item.coverUrl || '';
         document.getElementById('itemContent').value = item.content || '';
         setPostButtons(item.buttons || []);
@@ -908,6 +912,7 @@
         setPostButtons(item.buttons || []);
         const cat = item.categoria || item.category || '📌 Aviso';
         document.getElementById('itemCategory').value = cat;
+        document.getElementById('itemTags').value = Array.isArray(item.etiquetas) ? item.etiquetas.join(', ') : '';
 
         const matchingOption = Array.from(newsSubTagSelect.options).find(opt => opt.value === cat);
         if (matchingOption) {
@@ -920,6 +925,7 @@
         document.getElementById('videoDesc').value = item.descripcion || '';
       } else if (type === 'repos') { 
         document.getElementById('repoCategory').value = item.categoria || item.category || 'xbox';
+        document.getElementById('repoTags').value = Array.isArray(item.etiquetas) ? item.etiquetas.join(', ') : '';
         document.getElementById('repoVersion').value = item.version || '';
         document.getElementById('repoSize').value = item.size || '';
         document.getElementById('repoDownloadUrl').value = item.downloadUrl || '';
@@ -940,7 +946,9 @@
 
     // Resetear formulario a modo creación
     function resetFormState() {
-      document.getElementById('createForm').reset();
+      document.getElementById('createForm').reset();      document.getElementById('itemTags').value = '';
+      document.getElementById('repoTags').value = '';
+
       document.getElementById('editingItemId').value = '';
       updateDefaultAvatar('El Tio Baza');
 
