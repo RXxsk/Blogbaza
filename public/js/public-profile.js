@@ -64,16 +64,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   const avatarImage=$('bbPublicAvatar'),avatarTrigger=$('bbPublicAvatarTrigger'),bannerTrigger=$('bbPublicBannerTrigger');
   const adultOverlay=$('bbPublicAdultOverlay'),adultImage=$('bbPublicBannerImage');
   const adultKey='bb-profile-adult-warning-dismissed:'+String(p.username||username).toLowerCase();
-  const adultCacheName='bb-profile-preferences-v1';
-  const adultCacheRequest=new Request(new URL('/__bb-profile-preferences/'+encodeURIComponent(String(p.username||username).toLowerCase())+'/adult-warning',location.origin));
-  let remembered=false;
-  try{
-   if('caches' in window){
-    const preferenceCache=await caches.open(adultCacheName);
-    const cachedPreference=await preferenceCache.match(adultCacheRequest);
-    remembered=!!cachedPreference&&await cachedPreference.text()==='dismissed';
-   }else remembered=localStorage.getItem(adultKey)==='1';
-  }catch(_){try{remembered=localStorage.getItem(adultKey)==='1';}catch(__){}}
+  let remembered=false;try{remembered=localStorage.getItem(adultKey)==='1';}catch(_){}
   const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
   const applyAdultBlur=()=>{
    if(p.avatarAdult){
@@ -98,17 +89,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
     if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cargar el contenido.');
     if(p.bannerAdult&&data.bannerUrl){setImage(adultImage,data.bannerUrl,null);if(adultImage)adultImage.style.filter='none';if(bannerTrigger)bannerTrigger.hidden=true;}
     if(p.avatarAdult&&data.avatarUrl){setImage(avatarImage,data.avatarUrl,$('bbPublicAvatarFallback'));if(avatarImage)avatarImage.style.filter='none';if(avatarTrigger)avatarTrigger.hidden=true;}
-    if(remember){
-     let savedInCache=false;
-     try{
-      if('caches' in window){
-       const preferenceCache=await caches.open(adultCacheName);
-       await preferenceCache.put(adultCacheRequest,new Response('dismissed',{headers:{'Content-Type':'text/plain','Cache-Control':'no-store'}}));
-       savedInCache=true;
-      }
-     }catch(_){}
-     if(!savedInCache){try{localStorage.setItem(adultKey,'1');}catch(_){}}
-    }
+    if(remember){try{localStorage.setItem(adultKey,'1');}catch(_){}}
     if(adultOverlay)adultOverlay.hidden=true;document.body.classList.remove('bb-adult-warning-open');
    }catch(_){if(continueButton)continueButton.disabled=false;if(dismissButton)dismissButton.disabled=false;}
   };
