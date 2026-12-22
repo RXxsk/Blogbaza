@@ -887,6 +887,22 @@ async function ensureRepoInteractionTables(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_hearts_active ON repo_hearts(repo_id, active)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_votes_repo ON repo_votes(repo_id)").run();
 }
+
+async function ensureRepoReportsTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS repo_reports (
+    id TEXT PRIMARY KEY,
+    repo_id TEXT NOT NULL,
+    repo_title TEXT NOT NULL,
+    discord_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    details TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(repo_id, discord_id)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_reports_status_created ON repo_reports(status, created_at DESC)").run();
+}
 function validInteractionRepoId(value) {
   const id = String(value || "").trim();
   return id.length > 0 && id.length <= 180 && /^[a-zA-Z0-9._:-]+$/.test(id) ? id : "";
@@ -2046,6 +2062,37 @@ export default {
         }
       }
 
+      if (path === "/api/repos/reports" && request.method === "POST") {
+        const origin = request.headers.get("Origin");
+        if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+        const viewer = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
+        if (!viewer?.sub) return json({ success: false, error: "Inicia sesión con Discord para enviar un reporte.", code: "AUTH_REQUIRED" }, 401);
+        const body = await readBodyLimited(request, 4096);
+        if (body?.__tooLarge) return json({ success: false, error: "El reporte es demasiado grande." }, 413);
+        const repoId = validInteractionRepoId(body?.repoId);
+        const repoTitle = String(body?.repoTitle || "").trim().slice(0, 180);
+        const reason = String(body?.reason || "").trim().toLowerCase();
+        const details = String(body?.details || "").trim().slice(0, 1200);
+        const allowedReasons = new Set(["incorrect_info", "broken_link", "security", "other"]);
+        if (!repoId || !repoTitle || !allowedReasons.has(reason)) return json({ success: false, error: "Datos del reporte no válidos." }, 400);
+        if (details.length < 10) return json({ success: false, error: "Describe el problema con al menos 10 caracteres." }, 400);
+        await ensureRepoReportsTable(env.DB);
+        const recent = await env.DB.prepare("SELECT COUNT(*) AS total FROM repo_reports WHERE discord_id=? AND created_at >= ?")
+          .bind(viewer.sub, new Date(Date.now() - 60 * 60 * 1000).toISOString()).first();
+        if (Number(recent?.total || 0) >= 5) return json({ success: false, error: "Has alcanzado el límite de reportes por hora. Inténtalo más tarde." }, 429);
+        const now = new Date().toISOString();
+        const id = crypto.randomUUID();
+        try {
+          await env.DB.prepare("INSERT INTO repo_reports (id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'open',?,?)")
+            .bind(id,repoId,repoTitle,viewer.sub,reason,details,now,now).run();
+        } catch (error) {
+          const existing = await env.DB.prepare("SELECT id FROM repo_reports WHERE repo_id=? AND discord_id=? LIMIT 1").bind(repoId,viewer.sub).first();
+          if (existing) return json({ success: false, error: "Ya enviaste un reporte para este repositorio. El equipo revisará el existente." }, 409);
+          throw error;
+        }
+        return json({ success: true, reportId: id }, 201);
+      }
+
       if (path === "/api/repos/interactions" && request.method === "GET") {
         await ensureRepoInteractionTables(env.DB);
         const ids = [...new Set((url.searchParams.get("ids") || "").split(",").map(validInteractionRepoId).filter(Boolean))].slice(0, 100);
@@ -2101,6 +2148,32 @@ export default {
         const admin = await requireAdmin(request, env);
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
 
+
+        if (path === "/api/admin/repo-reports" && request.method === "GET") {
+          await ensureRepoReportsTable(env.DB);
+          const status = String(url.searchParams.get("status") || "").toLowerCase();
+          const allowed = new Set(["open", "reviewing", "resolved", "dismissed"]);
+          if (status && !allowed.has(status)) return json({ success: false, error: "Estado no válido." }, 400);
+          const query = status
+            ? env.DB.prepare("SELECT id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at FROM repo_reports WHERE status=? ORDER BY created_at DESC LIMIT 200").bind(status)
+            : env.DB.prepare("SELECT id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at FROM repo_reports ORDER BY created_at DESC LIMIT 200");
+          const result = await query.all();
+          return json({ success: true, items: result.results || [] });
+        }
+
+        const repoReportMatch = path.match(/^\\/api\\/admin\\/repo-reports\\/([a-f0-9-]{36})$/i);
+        if (repoReportMatch && request.method === "PATCH") {
+          await ensureRepoReportsTable(env.DB);
+          const body = await readBodyLimited(request, 2048);
+          if (body?.__tooLarge) return json({ success: false, error: "Solicitud demasiado grande." }, 413);
+          const status = String(body?.status || "").toLowerCase();
+          if (!["open", "reviewing", "resolved", "dismissed"].includes(status)) return json({ success: false, error: "Estado no válido." }, 400);
+          const id = repoReportMatch[1];
+          const result = await env.DB.prepare("UPDATE repo_reports SET status=?,updated_at=? WHERE id=?")
+            .bind(status,new Date().toISOString(),id).run();
+          if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
+          return json({ success: true, id, status });
+        }
 
         if (path === "/api/admin/taxonomy" && (request.method === "GET" || request.method === "POST")) {
           await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy (
