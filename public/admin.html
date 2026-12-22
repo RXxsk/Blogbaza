@@ -134,7 +134,10 @@
 
               <div class="form-group">
                 <label id="categoryLabel"><i data-lucide="tag"></i> Categoría</label>
-                <input type="text" id="itemCategory" class="form-input" list="editorCategoryOptions" placeholder="Tutoriales, Modding, Software..."><datalist id="editorCategoryOptions"></datalist>
+                <select id="postCategorySelect" class="form-select hidden" aria-label="Seleccionar categoría de Post">
+                  <option value="General">General</option>
+                </select>
+                <input type="text" id="itemCategory" class="form-input" list="editorCategoryOptions" placeholder="Aviso, Actualización, Mantenimiento..."><datalist id="editorCategoryOptions"></datalist>
                 
                 <select id="newsSubTagSelect" class="form-select hidden" style="margin-top: 8px;">
                   <option value="📌 Aviso" selected>Aviso</option>
