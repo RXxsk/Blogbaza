@@ -927,7 +927,12 @@ body::-webkit-scrollbar {
   flex-basis: 72px;
   width: 72px;
   min-width: 72px;
-  padding-left: 8px;
+  padding-left: 12px;
+}
+/* En sesión, acerca ligeramente el menú hamburguesa al perfil sin mover
+   el resto del encabezado ni alterar el espacio del estado invitado. */
+.nav-actions:has(.discord-auth.is-authenticated) {
+  gap: 0.3rem;
 }
 /* Prueba de aislamiento: el botón aparece sin animaciones de movimiento,
    escala, desenfoque o brillo que puedan producir efectos visuales colaterales. */
