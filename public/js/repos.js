@@ -572,43 +572,14 @@
       document.getElementById('countEmulators').textContent = emulatorCount;
       const emulatorFilterButton = document.querySelector('#filterBar [data-filter="emuladores"]');
       if (emulatorFilterButton) emulatorFilterButton.hidden = emulatorCount === 0;
+      document.getElementById('countApiApps').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'apps').length;
+      document.getElementById('countApiExperimental').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'experimental-apps').length;
+      document.getElementById('countApiFrontends').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'frontends').length;
+      document.getElementById('countApiGzdoom').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'gzdoom-mods').length;
+      document.getElementById('countApiMedia').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'media-apps').length;
+      document.getElementById('countApiPorts').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'ports').length;
+      document.getElementById('countApiUtilities').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'utilities').length;
 
-      const fixedCategories = ['xbox','emuladores','scripts','utilidades'];
-      const extraCategoryMap = new Map();
-      allRepos.forEach(item => {
-        const value = String(item.categoria || item.category || '').trim().toLowerCase();
-        if (value && !fixedCategories.includes(value) && !extraCategoryMap.has(value)) {
-          extraCategoryMap.set(value, String(item.categoryLabel || value.replace(/[-_]+/g,' ')));
-        }
-      });
-
-      // Las categorías de API se integran en la misma cuadrícula que los filtros principales.
-      const categoryIcons = {
-        apps: 'grid-2x2',
-        'experimental-apps': 'flask-conical',
-        frontends: 'panels-top-left',
-        'gzdoom-mods': 'gamepad-2',
-        'media-apps': 'play-square',
-        ports: 'package',
-        utilities: 'wrench'
-      };
-      filterBar.querySelectorAll('[data-extra-category]').forEach(button => button.remove());
-      [...extraCategoryMap.keys()].sort((a,b)=>a.localeCompare(b,'es')).forEach(value => {
-        const button = document.createElement('button');
-        const count = allRepos.filter(item => String(item.categoria || item.category || '').trim().toLowerCase() === value).length;
-        button.type = 'button';
-        button.className = 'filter-btn' + (currentFilter === value ? ' active' : '');
-        button.dataset.extraCategory = value;
-        button.innerHTML = '<i data-lucide="' + (categoryIcons[value] || 'grid-2x2') + '" aria-hidden="true"></i> ' +
-          escapeHTML(extraCategoryMap.get(value)) + ' <span class="filter-count">' + count + '</span>';
-        button.addEventListener('click', () => {
-          currentFilter = value;
-          filterBar.querySelectorAll('.filter-btn').forEach(item => item.classList.toggle('active', item === button));
-          renderRepos();
-        });
-        filterBar.appendChild(button);
-      });
-      if (window.lucide) lucide.createIcons({ nodes: [...filterBar.querySelectorAll('[data-extra-category]')] });
       const tagBar = document.getElementById('repoTagFilterBar');
       const tags = [...new Set(allRepos.flatMap(item => Array.isArray(item.etiquetas) ? item.etiquetas : []).map(tag => String(tag || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
       if (tagBar) {
