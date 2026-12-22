@@ -52,7 +52,8 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  if(bio)bio.textContent=p.bioPrivate?'Esta biografía es privada.':(p.bio||'Este usuario todavía no ha escrito una biografía.');
  const banner=$('bbPublicBanner');
  if(banner){
-  banner.style.background='linear-gradient(120deg,'+(p.bannerColor||'#315f91')+','+(p.bannerGradient||'#6686aa')+')';
+  const hasBannerImage=!!(p.bannerUrl||p.bannerAdult);
+  banner.style.background=hasBannerImage?'transparent':'linear-gradient(120deg,'+(p.bannerColor||'#315f91')+','+(p.bannerGradient||'#6686aa')+')';
   banner.style.setProperty('--bb-profile-accent',p.accentColor||'#107c10');
  }
  // Los datos principales bastan para mostrar el perfil; los adornos se cargan aparte.
