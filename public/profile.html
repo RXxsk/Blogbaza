@@ -30,12 +30,16 @@
 
     <div class="bb-profile-editor-layout">
       <nav class="bb-profile-settings-nav" aria-label="Apartados de configuración del perfil">
+        <button type="button" class="bb-profile-nav-toggle" id="bbProfileNavToggle" aria-expanded="false" aria-controls="bbProfileSettingsLinks" aria-label="Expandir menú del perfil" title="Expandir menú">
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <div class="bb-profile-settings-links" id="bbProfileSettingsLinks">
         <span class="bb-profile-nav-caption">TU PERFIL</span>
         <a href="#bbProfileIdentity" class="is-current"><i data-lucide="user-round"></i><span>Identidad</span></a>
         <a href="#bbProfileAppearance"><i data-lucide="palette"></i><span>Apariencia</span></a>
         <a href="#bbProfileSocial"><i data-lucide="link-2"></i><span>Redes y privacidad</span></a>
         <div class="bb-profile-nav-divider"></div>
-        
+        </div>
       </nav>
 
       <form id="bbProfileForm" class="bb-profile-editor-form" novalidate>
