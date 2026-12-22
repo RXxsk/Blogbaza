@@ -2416,3 +2416,49 @@ body.discord-redirecting .mobile-bottom-nav{
   .discord-redirect-logo,.discord-redirect-logo::before,.discord-redirect-progress span{animation:none}
   .discord-redirect-logo{box-shadow:0 14px 44px rgba(88,101,242,.35)}
 }
+
+/* Acentos de selección del menú completo: verde Xbox exclusivo del modo oscuro. */
+:root[data-theme="dark"] .site-menu-theme-option:hover {
+  border-color: rgba(26, 252, 26, .28);
+  background: rgba(16, 124, 16, .12);
+}
+:root[data-theme="dark"] .site-menu-theme-option[aria-pressed="true"] {
+  border-color: rgba(26, 252, 26, .62);
+  background: linear-gradient(145deg, rgba(16, 124, 16, .24), rgba(16, 124, 16, .12));
+  color: #c9ffd0;
+  box-shadow: 0 0 0 1px rgba(26, 252, 26, .08), 0 0 18px rgba(26, 252, 26, .13), inset 0 1px 0 rgba(255,255,255,.04);
+}
+:root[data-theme="dark"] .site-menu-theme-option:focus-visible,
+:root[data-theme="dark"] .site-menu-close:focus-visible,
+:root[data-theme="dark"] .site-menu-links a:focus-visible {
+  outline: 2px solid rgba(26, 252, 26, .72);
+  outline-offset: 3px;
+}
+:root[data-theme="dark"] .site-menu-theme-option:active {
+  background: rgba(16, 124, 16, .28);
+  border-color: rgba(26, 252, 26, .72);
+  box-shadow: 0 0 16px rgba(26, 252, 26, .16);
+}
+:root[data-theme="dark"] .site-menu-language-control:focus-within {
+  border-color: rgba(26, 252, 26, .62);
+  background: linear-gradient(145deg, #19231c, #151d18);
+  box-shadow: 0 0 0 2px rgba(26, 252, 26, .09), 0 0 18px rgba(26, 252, 26, .1), 0 8px 24px rgba(0,0,0,.22);
+}
+:root[data-theme="dark"] .site-menu-language-icon {
+  color: #7ee787;
+}
+:root[data-theme="dark"] .site-menu-links a:hover,
+:root[data-theme="dark"] .site-menu-links a:active {
+  background: rgba(16, 124, 16, .13);
+  color: #c9ffd0;
+}
+:root[data-theme="dark"] .site-menu-links a:hover > svg:first-child,
+:root[data-theme="dark"] .site-menu-links a:active > svg:first-child {
+  color: #7ee787;
+}
+:root[data-theme="dark"] .site-menu-profile-label {
+  border-color: rgba(26, 252, 26, .28);
+  background: rgba(16, 124, 16, .14);
+  color: #a8f0b0;
+}
+
