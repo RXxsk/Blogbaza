@@ -859,45 +859,46 @@
     html.repo-preview-embed #repoModal { z-index:999999; }
 
 
-/* Presentación compacta de la introducción, exclusiva de la página Repos. */
-.repos-intro-card {
+/* Identidad tipográfica compacta, exclusiva de la página Repos. */
+.repos-section-mark {
   display:flex;
   align-items:center;
-  gap:12px;
-  margin:0 0 18px;
-  padding:12px 15px;
-  border:1px solid var(--border-color);
-  border-radius:12px;
-  background:var(--bg-surface);
+  gap:11px;
+  min-height:36px;
+  margin:0 0 15px;
+  padding:0 2px 0 12px;
+  border-left:3px solid var(--primary-green);
 }
-.repos-intro-icon {
-  display:grid;
-  place-items:center;
-  flex:0 0 38px;
-  width:38px;
-  height:38px;
-  border-radius:10px;
-  background:var(--bg-main);
-  color:var(--primary-green);
-}
-.repos-intro-icon svg { width:19px; height:19px; }
-.repos-intro-copy { min-width:0; }
-.repos-intro-copy h1 {
-  margin:0 0 3px;
-  color:var(--text-primary);
-  font-size:1rem;
-  font-weight:750;
-  line-height:1.25;
-}
-.repos-intro-copy p {
-  margin:0;
+.repos-section-kicker {
   color:var(--text-secondary);
-  font-size:.8rem;
-  line-height:1.4;
+  font-size:.64rem;
+  font-weight:750;
+  letter-spacing:.11em;
+  white-space:nowrap;
+}
+.repos-section-mark h1 {
+  margin:0;
+  color:var(--text-primary);
+  font-size:1.16rem;
+  font-weight:900;
+  letter-spacing:.055em;
+  line-height:1;
+}
+.repos-section-caption {
+  margin-left:auto;
+  color:var(--text-secondary);
+  font-size:.6rem;
+  font-weight:700;
+  letter-spacing:.14em;
 }
 @media (max-width:600px) {
-  .repos-intro-card { gap:10px; margin-bottom:14px; padding:10px 12px; }
-  .repos-intro-icon { flex-basis:34px; width:34px; height:34px; }
-  .repos-intro-copy h1 { font-size:.92rem; }
-  .repos-intro-copy p { font-size:.74rem; }
+  .repos-section-mark {
+    min-height:32px;
+    gap:9px;
+    margin-bottom:12px;
+    padding-left:10px;
+  }
+  .repos-section-kicker { font-size:.58rem; letter-spacing:.08em; }
+  .repos-section-mark h1 { font-size:1.05rem; }
+  .repos-section-caption { font-size:.55rem; }
 }
