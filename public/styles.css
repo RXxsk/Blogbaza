@@ -2249,6 +2249,13 @@ body { top: 0 !important; }
 
 
 /* Pantalla de transición OAuth: aislada y activada solo al confirmar el login desde el aviso. */
+/* Ocultar solo la navegación inferior mientras se muestra la transición OAuth de Discord. */
+body.discord-redirecting .mobile-bottom-nav{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
 .discord-redirect-overlay{
   position:fixed;
   inset:0;
