@@ -408,7 +408,7 @@ const EMULATION_REVIVAL_CATEGORIES = [
 function normalizeEmulationCategory(item) {
   const rawSlug=String(item?.categorySlug||"").trim().toLowerCase();
   const rawName=String(item?.category||"").trim().toLowerCase();
-  let slug=rawSlug||rawName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  let slug=(rawSlug||rawName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")).replace(/[\\s_]+/g,"-");
   const aliases={app:"apps",application:"apps",emulator:"emulators",experimental:"experimental-apps","experimental-app":"experimental-apps",frontend:"frontends","gzdoom-mod":"gzdoom-mods","media-app":"media-apps",utility:"utilities"};
   slug=aliases[slug]||slug;
   if(item?.isExperimental===true && ["apps","app","application"].includes(slug)) slug="experimental-apps";
