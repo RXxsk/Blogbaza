@@ -136,7 +136,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
   const bannerImage=adultImage;
   const downloadPreview=$('bbPublicImagePreviewDownload');
-  if(downloadPreview)downloadPreview.addEventListener('click',downloadPreviewImage);
+  if(downloadPreview)downloadPreview.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();downloadPreviewImage();});
   const closePreview=$('bbPublicImagePreviewClose');
   if(closePreview)closePreview.addEventListener('click',closeImagePreview);
   const previewModal=$('bbPublicImagePreview');
