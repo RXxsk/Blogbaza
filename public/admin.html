@@ -324,6 +324,23 @@
           </div>
           <div id="repoReportsList" class="admin-taxonomy-list" aria-live="polite"></div>
           <p id="repoReportsStatusMessage" class="admin-helper" role="status" aria-live="polite"></p>
+          <div class="admin-support-subsection">
+            <div class="admin-section-heading"><h3>Tickets de soporte</h3><button type="button" id="adminTicketsRefresh" class="admin-tool-btn"><i data-lucide="refresh-cw"></i> Actualizar</button></div>
+            <div id="adminTicketsList" class="admin-taxonomy-list" aria-live="polite"><p class="admin-helper">Carga los tickets para ver conversaciones abiertas.</p></div>
+          </div>
+          <div class="admin-support-subsection">
+            <h3>Avisos generales</h3>
+            <p class="admin-helper">Publica un aviso privado para las cuentas de Discord registradas. Los avisos vencen automáticamente.</p>
+            <form id="adminNoticeForm" class="admin-notice-form">
+              <label>Título<input id="adminNoticeTitle" class="form-input" maxlength="120" required placeholder="Ej. Mantenimiento programado"></label>
+              <label>Mensaje<textarea id="adminNoticeMessage" class="form-textarea" rows="3" maxlength="1500" required placeholder="Escribe el aviso para la comunidad…"></textarea></label>
+              <label>Enlace opcional<input id="adminNoticeUrl" class="form-input" type="url" maxlength="500" placeholder="https://… o déjalo vacío"></label>
+              <label>Vigencia<select id="adminNoticeExpiry" class="form-select"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option></select></label>
+              <button type="submit" id="adminNoticeSubmit" class="btn-admin"><i data-lucide="send"></i> Publicar aviso</button>
+            </form>
+            <p id="adminNoticeStatus" class="admin-helper" role="status" aria-live="polite"></p>
+            <div id="adminNoticeHistory" class="admin-taxonomy-list"></div>
+          </div>
         </div>
       </div>
 
@@ -396,6 +413,20 @@
     </section>
 
   </main>
+
+  <dialog id="adminTicketDialog" class="admin-ticket-dialog">
+    <div class="admin-ticket-dialog-card">
+      <div class="admin-section-heading"><div><span class="admin-helper">CONVERSACIÓN PRIVADA</span><h2 id="adminTicketTitle">Ticket de soporte</h2></div><button type="button" id="adminTicketDialogClose" class="admin-tool-btn" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+      <div id="adminTicketMessages" class="admin-ticket-messages" aria-live="polite"></div>
+      <form id="adminTicketReplyForm" class="admin-ticket-reply-form">
+        <label for="adminTicketReply">Responder al usuario</label>
+        <textarea id="adminTicketReply" class="form-textarea" rows="3" maxlength="2000" required placeholder="Escribe tu respuesta…"></textarea>
+        <div class="admin-ticket-dialog-actions"><button type="submit" id="adminTicketSend" class="btn-admin">Enviar respuesta</button><button type="button" id="adminTicketClose" class="admin-tool-btn admin-maintenance-danger">Cerrar ticket y eliminar conversación</button></div>
+        <p id="adminTicketFeedback" class="admin-helper" role="status" aria-live="polite"></p>
+      </form>
+      <p id="adminTicketClosed" class="admin-helper" hidden>Ticket cerrado. El historial de mensajes y sus notificaciones ya fueron eliminados.</p>
+    </div>
+  </dialog>
 
   <!-- NAVEGACIÓN MÓVIL INFERIOR -->
   <div class="mobile-only" data-blogbaza-component="mobile-bottom-nav" data-page="admin"></div>
