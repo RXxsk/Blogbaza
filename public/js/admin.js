@@ -337,10 +337,83 @@
         document.getElementById('tabManage').classList.toggle('hidden', tab !== 'manage');
         document.getElementById('tabSources').classList.toggle('hidden', tab !== 'sources');
         document.getElementById('tabTaxonomy').classList.toggle('hidden', tab !== 'taxonomy');
+        document.getElementById('tabReports').classList.toggle('hidden', tab !== 'reports');
         if (tab === 'sources') loadNewsSources();
         if (tab === 'taxonomy') loadTaxonomy();
+        if (tab === 'reports') loadRepoReports();
       });
     });
+
+    // Gestor de reportes enviados desde el previsualizador de Repositorios.
+    const repoReportsList = document.getElementById('repoReportsList');
+    const repoReportsStatus = document.getElementById('repoReportsStatus');
+    const repoReportsCount = document.getElementById('repoReportsCount');
+    const repoReportsMessage = document.getElementById('repoReportsStatusMessage');
+
+    async function loadRepoReports() {
+      if (!repoReportsList) return;
+      repoReportsList.innerHTML = '<p class="admin-helper">Cargando reportes…</p>';
+      try {
+        const query = repoReportsStatus?.value ? '?status=' + encodeURIComponent(repoReportsStatus.value) : '';
+        const response = await fetch(`${API_URL}/api/admin/repo-reports${query}`, {
+          headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+        });
+        if (response.status === 401) { handleLogout(); return; }
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'No se pudieron cargar los reportes.');
+        const items = Array.isArray(data.items) ? data.items : [];
+        const reasonLabels = { incorrect_info: 'Información incorrecta', broken_link: 'Enlace roto', security: 'Seguridad', other: 'Otro' };
+        const statusLabels = { open: 'Pendiente', reviewing: 'En revisión', resolved: 'Resuelto', dismissed: 'Descartado' };
+        repoReportsCount.textContent = items.length + ' reportes';
+        repoReportsList.innerHTML = items.length ? items.map(item => `
+          <article class="admin-taxonomy-item repo-report-item" data-report-id="${escapeHtml(item.id)}">
+            <div class="repo-report-main">
+              <strong>${escapeHtml(item.repo_title || 'Repositorio')}</strong>
+              <span class="repo-report-meta">${escapeHtml(reasonLabels[item.reason] || item.reason)} · ${escapeHtml(new Date(item.created_at).toLocaleString('es-MX'))}</span>
+              <p>${escapeHtml(item.details || '')}</p>
+              <code>Repositorio: ${escapeHtml(item.repo_id)} · Discord: ${escapeHtml(item.discord_id)}</code>
+            </div>
+            <label class="repo-report-status-field">Estado
+              <select class="form-select" data-report-status>
+                <option value="open" ${item.status === 'open' ? 'selected' : ''}>Pendiente</option>
+                <option value="reviewing" ${item.status === 'reviewing' ? 'selected' : ''}>En revisión</option>
+                <option value="resolved" ${item.status === 'resolved' ? 'selected' : ''}>Resuelto</option>
+                <option value="dismissed" ${item.status === 'dismissed' ? 'selected' : ''}>Descartado</option>
+              </select>
+            </label>
+          </article>`).join('') : '<p class="admin-helper">No hay reportes en este filtro.</p>';
+        repoReportsList.querySelectorAll('[data-report-status]').forEach(select => {
+          select.addEventListener('change', async () => {
+            const item = items.find(entry => entry.id === select.closest('[data-report-id]')?.dataset.reportId);
+            if (!item) return;
+            select.disabled = true;
+            try {
+              const response = await fetch(`${API_URL}/api/admin/repo-reports/${encodeURIComponent(item.id)}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+                body: JSON.stringify({ status: select.value })
+              });
+              const data = await response.json();
+              if (response.status === 401) { handleLogout(); return; }
+              if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo actualizar el reporte.');
+              if (repoReportsMessage) repoReportsMessage.textContent = 'Estado del reporte actualizado.';
+            } catch (error) {
+              if (repoReportsMessage) repoReportsMessage.textContent = error.message;
+              await loadRepoReports();
+            } finally {
+              select.disabled = false;
+            }
+          });
+        });
+        refreshAdminIcons();
+      } catch (error) {
+        repoReportsList.innerHTML = '<p class="admin-helper">No se pudieron cargar los reportes.</p>';
+        if (repoReportsMessage) repoReportsMessage.textContent = error.message;
+      }
+    }
+
+    repoReportsStatus?.addEventListener('change', loadRepoReports);
+    document.getElementById('repoReportsRefresh')?.addEventListener('click', loadRepoReports);
 
     // Gestor de categorías y etiquetas editoriales (Cloudflare D1).
     const taxonomyForm = document.getElementById('taxonomyForm');
