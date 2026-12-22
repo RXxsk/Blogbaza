@@ -2246,11 +2246,11 @@ export default {
         }
 
         if (path === "/api/admin/maintenance/storage" && request.method === "GET") {
-          const token = env.CLOUDFLARE_API_TOKEN;
+          const token = env.CLOUDFLARE_D1_READ_TOKEN;
           const accountId = env.CLOUDFLARE_ACCOUNT_ID;
           const databaseId = env.D1_DATABASE_ID;
           if (!token || !accountId || !databaseId) {
-            return json({ success: false, configured: false, error: "Falta configurar CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID o D1_DATABASE_ID en el Worker." }, 503);
+            return json({ success: false, configured: false, error: "Falta configurar CLOUDFLARE_D1_READ_TOKEN y CLOUDFLARE_ACCOUNT_ID como secretos/variables del Worker." }, 503);
           }
           const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/d1/database/${encodeURIComponent(databaseId)}`, {
             headers: { Authorization: "Bearer " + token, Accept: "application/json" },
@@ -2262,9 +2262,9 @@ export default {
         }
 
         if (path === "/api/admin/maintenance/cache-purge" && request.method === "POST") {
-          const token = env.CLOUDFLARE_API_TOKEN;
+          const token = env.CLOUDFLARE_CACHE_PURGE_TOKEN;
           const zoneId = env.CLOUDFLARE_ZONE_ID;
-          if (!token || !zoneId) return json({ success: false, configured: false, error: "Falta configurar CLOUDFLARE_API_TOKEN y CLOUDFLARE_ZONE_ID en el Worker." }, 503);
+          if (!token || !zoneId) return json({ success: false, configured: false, error: "Falta configurar CLOUDFLARE_CACHE_PURGE_TOKEN y CLOUDFLARE_ZONE_ID en el Worker." }, 503);
           const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zoneId)}/purge_cache`, {
             method: "POST",
             headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
