@@ -38,6 +38,9 @@
       }, 720);
     }
     if (discordNoticeLogin) discordNoticeLogin.addEventListener('click', function () {
+      try {
+        window.localStorage.setItem('bbDiscordAchievementPending', String(Date.now()));
+      } catch (storageError) {}
       window.location.href = '/api/auth/discord/start';
     });
     if (discordNoticeDismiss) discordNoticeDismiss.addEventListener('click', closeDiscordNotice);
