@@ -1917,6 +1917,25 @@ export default {
                 ).bind(now).run();
               }
             }
+            // Registra la categoría predeterminada General en el catálogo de Posts.
+            // Se ejecuta una sola vez y no modifica publicaciones ni recrea categorías borradas.
+            if (section === "posts" && (!kind || kind === "category")) {
+              await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy_migrations (
+                key TEXT PRIMARY KEY, applied_at TEXT NOT NULL
+              )`).run();
+              const migration = await env.DB.prepare(
+                "SELECT key FROM content_taxonomy_migrations WHERE key='seed_default_posts_general' LIMIT 1"
+              ).first();
+              if (!migration) {
+                const now = new Date().toISOString();
+                await env.DB.prepare(
+                  "INSERT OR IGNORE INTO content_taxonomy (id,section,kind,name,slug,created_at) VALUES ('default-posts-general','posts','category','General','general',?)"
+                ).bind(now).run();
+                await env.DB.prepare(
+                  "INSERT OR IGNORE INTO content_taxonomy_migrations (key,applied_at) VALUES ('seed_default_posts_general',?)"
+                ).bind(now).run();
+              }
+            }
             if (section && !["noticias", "posts", "repos"].includes(section)) return json({success:false,error:"Sección no válida."},400);
             if (kind && !["category", "tag"].includes(kind)) return json({success:false,error:"Tipo de etiqueta no válido."},400);
             const result = await env.DB.prepare(
