@@ -116,12 +116,18 @@
               </div>
               <div class="bb-profile-identity-fields">
                 <div class="bb-profile-field">
-                  <label for="bbProfileAvatarUrl">Avatar <span class="bb-profile-optional">ENLACE HTTPS</span></label>
-                  <input id="bbProfileAvatarUrl" type="url" placeholder="https://ejemplo.com/avatar.png">
+                  <label for="bbProfileAvatarFile">Avatar <span class="bb-profile-optional">WEBP AUTOMÁTICO</span></label>
+                  <input id="bbProfileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp">
+                  <input id="bbProfileAvatarUrl" type="hidden">
+                  <small class="bb-profile-image-help">Se convierte a WebP al seleccionarlo. Máximo 200 KB después de convertir.</small>
+                  <button class="bb-profile-image-clear" id="bbProfileAvatarClear" type="button">Quitar avatar personalizado</button>
                 </div>
                 <div class="bb-profile-field">
-                  <label for="bbProfileBannerUrl">Imagen de portada <span class="bb-profile-optional">OPCIONAL</span></label>
-                  <input id="bbProfileBannerUrl" type="url" placeholder="https://ejemplo.com/banner.jpg">
+                  <label for="bbProfileBannerFile">Imagen de portada <span class="bb-profile-optional">WEBP AUTOMÁTICO</span></label>
+                  <input id="bbProfileBannerFile" type="file" accept="image/jpeg,image/png,image/webp">
+                  <input id="bbProfileBannerUrl" type="hidden">
+                  <small class="bb-profile-image-help">Se convierte a WebP al seleccionarla. Máximo 500 KB después de convertir.</small>
+                  <button class="bb-profile-image-clear" id="bbProfileBannerClear" type="button">Quitar portada personalizada</button>
                 </div>
               </div>
               <div class="bb-profile-content-warning">
