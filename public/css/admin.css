@@ -583,3 +583,50 @@
   #dashboardSection .admin-tabs { grid-template-columns:1fr 1fr; }
   #dashboardSection .tab-btn { padding:10px 7px; font-size:.82rem; }
 }
+
+
+/* Filas alineadas de categorías procedentes de API / RSS; aislado del resto del catálogo. */
+.admin-taxonomy-api-item {
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:12px;
+  row-gap:5px;
+}
+.admin-taxonomy-api-item .admin-taxonomy-item-name {
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
+  line-height:1.35;
+}
+.admin-taxonomy-api-item code {
+  grid-column:2;
+  grid-row:1;
+  justify-self:end;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  text-align:right;
+}
+.admin-taxonomy-api-origin {
+  grid-column:1/-1;
+  grid-row:2;
+  justify-self:start;
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  padding:3px 8px;
+  border:1px solid rgba(148,163,184,.16);
+  border-radius:999px;
+  color:#94a3b8;
+  font-size:.68rem;
+  line-height:1.25;
+}
+@media(max-width:600px) {
+  .admin-taxonomy-api-item {
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:start;
+    column-gap:8px;
+  }
+  .admin-taxonomy-api-item .admin-taxonomy-item-name { grid-column:1; }
+  .admin-taxonomy-api-item code { grid-column:2; max-width: min(38vw, 150px); }
+  .admin-taxonomy-api-origin { grid-column:1/-1; }
+}
