@@ -1318,3 +1318,8 @@
 @media (max-width: 380px) {
   #filterBar > .filter-btn { padding: 8px 5px; gap: 4px; font-size: .73rem; }
 }
+
+/* Blogbaza: eliminar el destello táctil del navegador únicamente en las tarjetas de publicaciones. */
+#reposContainer .post-card.clickable-card {
+  -webkit-tap-highlight-color: transparent;
+}
