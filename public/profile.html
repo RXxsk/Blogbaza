@@ -22,10 +22,6 @@
 
   <section class="bb-profile-card" id="bbProfileCard" hidden>
     <header class="bb-profile-editor-head">
-      <button type="button" class="bb-profile-preview-toggle" id="bbProfilePreviewToggle" aria-expanded="false" aria-controls="bbProfilePreviewPanel" aria-label="Mostrar vista previa del perfil" title="Vista previa del perfil">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.4-7 9.5-7 9.5 7 9.5 7-3.4 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Vista previa</span>
-      </button>
       <div class="bb-profile-change-state" id="bbProfileChangeState" data-dirty="false">
         <span class="bb-profile-state-dot"></span>
         <span id="bbProfileChangeText">Sin cambios pendientes</span>
@@ -37,6 +33,10 @@
         <button type="button" class="bb-profile-nav-toggle" id="bbProfileNavToggle" aria-expanded="false" aria-controls="bbProfileSettingsLinks" aria-label="Expandir menú del perfil" title="Expandir menú">
           <i data-lucide="chevron-right"></i>
         </button>
+      <button type="button" class="bb-profile-preview-toggle" id="bbProfilePreviewToggle" aria-expanded="false" aria-controls="bbProfilePreviewPanel" aria-label="Mostrar vista previa del perfil" title="Vista previa del perfil">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.4-7 9.5-7 9.5 7 9.5 7-3.4 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Vista previa</span>
+      </button>
         <div class="bb-profile-settings-links" id="bbProfileSettingsLinks">
         <span class="bb-profile-nav-caption">TU PERFIL</span>
         <a href="#bbProfileIdentity" class="is-current"><i data-lucide="user-round"></i><span>Identidad</span></a>
