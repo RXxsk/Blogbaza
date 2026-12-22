@@ -1379,7 +1379,7 @@
 }
 
 
-/* Formulario de reportes, aislado del modal principal de Repositorios. */
+/* Formulario de reportes, compacto y aislado del modal principal de Repositorios. */
 .repo-report-dialog {
   position: fixed;
   inset: 0;
@@ -1387,62 +1387,72 @@
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(5, 10, 18, .78);
-  backdrop-filter: blur(8px);
+  padding: 14px;
+  background: rgba(5, 10, 18, .76);
+  backdrop-filter: blur(9px);
 }
 .repo-report-dialog.is-open { display: flex; }
 .repo-report-dialog-card {
   position: relative;
-  width: min(100%, 480px);
-  max-height: min(88dvh, 720px);
+  width: min(100%, 430px);
+  max-height: calc(100dvh - 28px);
   overflow-y: auto;
-  padding: 26px;
-  border: 1px solid rgba(148, 163, 184, .24);
-  border-radius: 18px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 21px 22px 19px;
+  border: 1px solid rgba(148, 163, 184, .2);
+  border-radius: 17px;
   background: var(--bg-card, #18212d);
   color: var(--text-main, #f8fafc);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, .42);
 }
+.repo-report-dialog-card::-webkit-scrollbar { display: none; }
 .repo-report-dialog-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   color: var(--repo-accent, #55c879);
-  font-size: .7rem;
+  font-size: .66rem;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: .09em;
 }
 .repo-report-dialog-card h2 {
-  margin: 12px 34px 7px 0;
-  font-size: 1.25rem;
+  margin: 9px 34px 5px 0;
+  font-size: 1.14rem;
+  line-height: 1.3;
 }
 .repo-report-dialog-card > p {
-  margin: 0 0 20px;
+  margin: 0 0 14px;
   color: var(--text-secondary, #aab5c4);
-  font-size: .88rem;
-  line-height: 1.5;
-}
-.repo-report-dialog-card form { display: grid; gap: 9px; }
-.repo-report-dialog-card label {
-  margin-top: 5px;
-  color: var(--text-main, #f8fafc);
   font-size: .82rem;
+  line-height: 1.45;
+}
+.repo-report-dialog-card form { display: grid; gap: 7px; }
+.repo-report-dialog-card label {
+  margin-top: 3px;
+  color: var(--text-main, #f8fafc);
+  font-size: .77rem;
   font-weight: 650;
 }
 .repo-report-dialog-card select,
 .repo-report-dialog-card textarea {
   width: 100%;
   min-width: 0;
-  padding: 11px 12px;
+  padding: 9px 11px;
   border: 1px solid var(--border-color, #3a4655);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--bg-surface, #111923);
   color: var(--text-main, #f8fafc);
   font: inherit;
-  font-size: .88rem;
+  font-size: .83rem;
 }
-.repo-report-dialog-card textarea { resize: vertical; min-height: 116px; }
+.repo-report-dialog-card select { min-height: 39px; }
+.repo-report-dialog-card textarea {
+  min-height: 82px;
+  max-height: 128px;
+  resize: vertical;
+  line-height: 1.45;
+}
 .repo-report-dialog-card select:focus,
 .repo-report-dialog-card textarea:focus {
   outline: 2px solid var(--repo-accent, #55c879);
@@ -1450,55 +1460,71 @@
 }
 .repo-report-dialog-close {
   position: absolute;
-  top: 17px;
-  right: 17px;
+  top: 13px;
+  right: 13px;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 31px;
+  height: 31px;
   border: 1px solid var(--border-color, #3a4655);
   border-radius: 9px;
-  background: transparent;
+  background: rgba(255, 255, 255, .025);
   color: inherit;
   cursor: pointer;
 }
 .repo-report-dialog-feedback {
-  min-height: 18px;
-  margin: 2px 0 0;
+  min-height: 15px;
+  margin: 1px 0 0;
   color: var(--text-secondary, #aab5c4);
-  font-size: .8rem;
+  font-size: .74rem;
+  line-height: 1.35;
 }
 .repo-report-dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 9px;
-  margin-top: 5px;
+  gap: 8px;
+  margin-top: 3px;
 }
 .repo-report-dialog-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 42px;
-  padding: 0 14px;
+  min-height: 38px;
+  padding: 0 13px;
   border: 1px solid var(--border-color, #3a4655);
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: .84rem;
+  font-size: .8rem;
   font-weight: 650;
   cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
 }
+.repo-report-dialog-actions button:hover { background: rgba(148, 163, 184, .09); }
 .repo-report-dialog-actions button[type="submit"] {
   border-color: var(--repo-accent, #55c879);
   background: var(--repo-accent, #238a4a);
   color: #fff;
 }
+.repo-report-dialog-actions button[type="submit"]:hover { filter: brightness(1.07); }
+.repo-report-dialog-actions button:active { transform: translateY(1px); }
 .repo-report-dialog-actions button:disabled { opacity: .55; cursor: wait; }
 @media (max-width: 480px) {
-  .repo-report-dialog { padding: 12px; }
-  .repo-report-dialog-card { padding: 22px 18px; border-radius: 15px; }
-  .repo-report-dialog-actions { flex-direction: column-reverse; }
-  .repo-report-dialog-actions button { width: 100%; }
+  .repo-report-dialog { padding: 10px; }
+  .repo-report-dialog-card {
+    width: min(100%, 410px);
+    padding: 19px 17px 16px;
+    border-radius: 15px;
+  }
+  .repo-report-dialog-card > p { margin-bottom: 11px; }
+  .repo-report-dialog-actions { flex-direction: row; }
+  .repo-report-dialog-actions button { width: auto; flex: 1; }
+}
+@media (max-height: 560px) {
+  .repo-report-dialog-card { padding-top: 15px; padding-bottom: 13px; }
+  .repo-report-dialog-card > p { margin-bottom: 8px; }
+  .repo-report-dialog-card textarea { min-height: 62px; max-height: 88px; }
+  .repo-report-dialog-card form { gap: 5px; }
 }
