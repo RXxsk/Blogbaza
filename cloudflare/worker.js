@@ -1858,6 +1858,25 @@ export default {
         return json({ success: true, action: "vote", voted: true, votes: Number(count?.total) || 0 });
       }
 
+
+      // Catálogo público de categorías de Repos: permite reflejar eliminaciones del panel Admin.
+      if (path === "/api/taxonomy" && request.method === "GET") {
+        const section = String(url.searchParams.get("section") || "").toLowerCase();
+        const kind = String(url.searchParams.get("kind") || "category").toLowerCase();
+        if (section !== "repos" || kind !== "category") {
+          return json({success:false,error:"Sección o tipo de categoría no válido."},400);
+        }
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy (
+          id TEXT PRIMARY KEY, section TEXT NOT NULL, kind TEXT NOT NULL,
+          name TEXT NOT NULL, slug TEXT NOT NULL, created_at TEXT NOT NULL,
+          UNIQUE(section, kind, slug)
+        )`).run();
+        const result = await env.DB.prepare(
+          "SELECT id,section,kind,name,slug,created_at FROM content_taxonomy WHERE section='repos' AND kind='category' ORDER BY name COLLATE NOCASE"
+        ).all();
+        return json({success:true,items:result.results || []});
+      }
+
       if (path.startsWith("/api/admin/")) {
         const admin = await requireAdmin(request, env);
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
