@@ -3759,6 +3759,7 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 
 /* Perfil: progreso, plantillas y compartir. Todo queda limitado al editor. */
 .bb-profile-editor-page .bb-profile-completion{
+  box-sizing:border-box;
   display:grid;
   gap:8px;
   width:min(340px,100%);
@@ -3801,10 +3802,10 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 .bb-profile-editor-page .bb-profile-preview-adult-label{position:absolute;right:9px;bottom:9px;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:6px;background:rgba(15,20,17,.82);color:#fff;font-size:.62rem;font-weight:750}
 .bb-profile-editor-page .bb-profile-preview-adult-label[hidden]{display:none}
 .bb-public-page .bb-profile-banner{height:clamp(112px,16vw,170px)}
-.bb-public-page .bb-profile-identity{align-items:center;gap:13px;margin-top:0;padding:16px 17px 12px}
+.bb-public-page .bb-profile-identity{display:flex;flex-direction:row;align-items:center;gap:13px;margin-top:0;padding:16px 17px 12px;text-align:left}
 .bb-public-page .bb-profile-avatar{flex:0 0 72px;width:72px;height:72px;border-width:4px}
 .bb-public-page .bb-profile-avatar-fallback svg{width:30px;height:30px}
-.bb-public-page .bb-profile-heading{padding-bottom:3px}
+.bb-public-page .bb-profile-heading{width:auto;flex:1;min-width:0;padding-bottom:3px}
 .bb-public-page .bb-profile-heading h1{font-size:1.08rem;line-height:1.2}
 .bb-public-page .bb-profile-heading p{margin-top:0;font-size:.78rem}
 .bb-public-page .bb-public-body{padding:2px 17px 18px}
