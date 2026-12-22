@@ -295,3 +295,50 @@
       }
     }
   
+
+/* Identidad compacta de Videos, limitada exclusivamente a esta página. */
+.videos-section-mark {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 36px;
+  padding: 0 2px 0 12px;
+  border-left: 3px solid var(--primary-green);
+}
+.videos-section-mark > svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  color: var(--primary-green);
+  stroke-width: 2.2;
+}
+.videos-section-mark h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.16rem;
+  font-weight: 900;
+  letter-spacing: .055em;
+  line-height: 1;
+}
+.videos-section-caption {
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+@media (max-width: 600px) {
+  .videos-section-mark {
+    min-height: 32px;
+    gap: 9px;
+    padding-left: 10px;
+  }
+  .videos-section-mark > svg {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+  .videos-section-mark h1 { font-size: 1.05rem; }
+  .videos-section-caption { font-size: .55rem; }
+}
