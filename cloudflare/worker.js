@@ -409,7 +409,7 @@ function normalizeEmulationCategory(item) {
   const rawSlug=String(item?.categorySlug||"").trim().toLowerCase();
   const rawName=String(item?.category||"").trim().toLowerCase();
   let slug=(rawSlug||rawName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")).replace(/[\s_]+/g,"-");
-  const aliases={app:"apps",application:"apps",emulator:"emulators",experimental:"experimental-apps","experimental-app":"experimental-apps",frontend:"frontends","gzdoom-mod":"gzdoom-mods","media-app":"media-apps",utility:"utilities"};
+  const aliases={app:"apps",apps:"apps",application:"apps",emulator:"emulators",emulators:"emulators",experimental:"experimental-apps","experimental-app":"experimental-apps","experimental-apps":"experimental-apps",frontend:"frontends",frontends:"frontends",gzdoom:"gzdoom-mods","gzdoom-mod":"gzdoom-mods","gzdoom-mods":"gzdoom-mods",media:"media-apps","media-app":"media-apps","media-apps":"media-apps",port:"ports",ports:"ports",utility:"utilities",utilities:"utilities"};
   slug=aliases[slug]||slug;
   if(item?.isExperimental===true && ["apps","app","application"].includes(slug)) slug="experimental-apps";
   return EMULATION_REVIVAL_CATEGORIES.find(category=>category.slug===slug)||null;
