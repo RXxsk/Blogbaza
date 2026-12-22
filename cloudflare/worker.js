@@ -968,7 +968,8 @@ async function handleDiscordAuth(request, env, path) {
     if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({success:false,error:"Perfil no encontrado."},404);
     const body = await readBody(request);
     if (body?.consent !== true) return json({success:false,error:"Debes confirmar que deseas ver el banner marcado como +18."},400);
-    await ensureDiscordUsersTable(env.DB); await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
+    // Las tablas se preparan al habilitar/guardar el perfil; evitar repetir migraciones
+    // en cada autorización de contenido +18.
     const row = await env.DB.prepare("SELECT p.discord_id,p.banner_url,p.avatar_url,u.avatar AS discord_avatar,c.visibility,c.banner_adult,c.banner_visibility,c.avatar_adult,c.avatar_visibility FROM discord_profiles p LEFT JOIN discord_users u ON u.discord_id=p.discord_id LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
     if (!row || row.visibility === "private") return json({success:false,error:"Perfil no disponible."},404);
     const showBanner = Number(row.banner_adult) && row.banner_visibility !== "private";
