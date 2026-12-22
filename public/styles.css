@@ -2179,6 +2179,10 @@ body { top: 0 !important; }
 
 /* Recorte limitado a la imagen real; respeta el atributo hidden y el fallback gestionado por JavaScript. */
 .discord-profile .discord-avatar-btn>img{
+  position:absolute;
+  inset:0;
+  display:block;
+  box-sizing:border-box;
   width:100%;
   height:100%;
   max-width:100%;
