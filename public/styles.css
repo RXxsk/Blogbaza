@@ -2932,3 +2932,128 @@ img {
     width:100%;
   }
 }
+
+
+/* Perfil: menú sin barra de desplazamiento visible y previsualización flotante. */
+.bb-profile-editor-page .bb-profile-settings-nav,
+.bb-profile-editor-page .bb-profile-settings-links{
+  overflow-x:hidden;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.bb-profile-editor-page .bb-profile-settings-nav::-webkit-scrollbar,
+.bb-profile-editor-page .bb-profile-settings-links::-webkit-scrollbar{
+  display:none;
+  width:0;
+  height:0;
+}
+.bb-profile-editor-page .bb-profile-editor-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.bb-profile-editor-page .bb-profile-preview-toggle,
+.bb-profile-editor-page .bb-profile-preview-close{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:38px;
+  padding:0 12px;
+  border:1px solid var(--border-color);
+  border-radius:9px;
+  background:var(--bg-surface);
+  color:var(--text-primary);
+  cursor:pointer;
+  font:inherit;
+  font-size:.82rem;
+}
+.bb-profile-editor-page .bb-profile-preview-toggle svg,
+.bb-profile-editor-page .bb-profile-preview-close svg{
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.bb-profile-editor-page .bb-profile-preview-toggle:hover,
+.bb-profile-editor-page .bb-profile-preview-close:hover{
+  background:var(--bg-card);
+}
+.bb-profile-editor-page .bb-profile-preview-overlay[hidden]{display:none!important}
+.bb-profile-editor-page .bb-profile-preview-overlay{
+  position:fixed;
+  z-index:1500;
+  inset:76px 14px 88px auto;
+  width:min(410px,calc(100vw - 28px));
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  pointer-events:none;
+}
+.bb-profile-editor-page .bb-profile-preview-overlay::-webkit-scrollbar{
+  display:none;
+  width:0;
+  height:0;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer{
+  width:100%;
+  min-height:100%;
+  padding:14px;
+  border:1px solid var(--border-color);
+  border-radius:14px;
+  background:var(--bg-surface);
+  box-shadow:0 16px 48px rgba(0,0,0,.34);
+  pointer-events:auto;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:14px;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer-head h2{
+  color:var(--text-primary);
+  font-size:1.05rem;
+}
+.bb-profile-editor-page .bb-profile-preview-close{
+  width:36px;
+  min-width:36px;
+  height:36px;
+  padding:0;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-column{
+  display:block;
+  width:100%;
+  min-width:0;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-sticky{
+  position:static;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-card{
+  width:100%;
+  max-width:none;
+}
+.bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-note{
+  margin-top:12px;
+}
+@media(max-width:560px){
+  .bb-profile-editor-page .bb-profile-preview-overlay{
+    inset:66px 8px 88px auto;
+    width:min(390px,calc(100vw - 16px));
+  }
+  .bb-profile-editor-page .bb-profile-preview-drawer{
+    padding:11px;
+    border-radius:12px;
+  }
+  .bb-profile-editor-page .bb-profile-preview-toggle{
+    min-height:36px;
+    padding:0 9px;
+    font-size:.76rem;
+  }
+}
