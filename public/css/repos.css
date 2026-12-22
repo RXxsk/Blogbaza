@@ -1512,6 +1512,13 @@
 .repo-report-dialog-actions button:active { transform: translateY(1px); }
 .repo-report-dialog-actions button:disabled { opacity: .55; cursor: wait; }
 @media (max-width: 480px) {
+  /* En móvil, el selector no conserva el brillo verde después de elegir una opción. */
+  .repo-report-dialog-card select:focus,
+  .repo-report-dialog-card select:active {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--border-color, #3a4655);
+  }
   .repo-report-dialog { padding: 10px; }
   .repo-report-dialog-card {
     width: min(100%, 410px);
