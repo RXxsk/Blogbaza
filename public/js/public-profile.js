@@ -2,13 +2,22 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let username='';try{username=decodeURIComponent(location.pathname.replace(/^\/profile\//,'').replace(/\/$/,''));}catch(_){username='';}
-function setImage(el,url,placeholder){
+function setImage(el,url,placeholder,priority=false){
  if(!el)return;
  let safeUrl='';try{const parsed=new URL(String(url||''),location.origin);if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password&&!parsed.hostname.endsWith('.local')&&parsed.hostname!=='localhost'&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(parsed.hostname))safeUrl=parsed.toString();}catch(_){}
  if(!safeUrl){el.hidden=true;el.removeAttribute('src');if(placeholder)placeholder.hidden=false;return;}
+ if(priority){
+  el.loading='eager';el.fetchPriority='high';el.decoding='async';
+  try{
+   const origin=new URL(safeUrl).origin;
+   if(!document.querySelector('link[rel="preconnect"][href="'+origin+'"]')){
+    const hint=document.createElement('link');hint.rel='preconnect';hint.href=origin;hint.crossOrigin='anonymous';document.head.appendChild(hint);
+   }
+  }catch(_){}
+ }
  el.onload=()=>{el.hidden=false;if(placeholder)placeholder.hidden=true;};
  el.onerror=()=>{el.hidden=true;if(placeholder)placeholder.hidden=false;};
- el.src=safeUrl;
+ if(el.src!==safeUrl)el.src=safeUrl;
 }
 function showError(message){
  const error=$('bbPublicError'),errorText=$('bbPublicErrorText');
@@ -78,7 +87,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
      if(avatarFallback)avatarFallback.hidden=false;
      if(avatarTrigger)avatarTrigger.hidden=true;
     }
-   }else setImage(avatarImage,p.avatarUrl,$('bbPublicAvatarFallback'));
+   }else setImage(avatarImage,p.avatarUrl,$('bbPublicAvatarFallback'),true);
    if(p.bannerAdult){
     if(showAdultPreview){
      if(adultImage){adultImage.hidden=false;adultImage.style.filter='blur(3px)';setImage(adultImage,p.bannerPreviewUrl,null);}
@@ -101,7 +110,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cargar el contenido.');
     if(p.bannerAdult&&data.bannerUrl){setImage(adultImage,data.bannerUrl,null);if(adultImage)adultImage.style.filter='none';if(bannerTrigger)bannerTrigger.hidden=true;}
-    if(p.avatarAdult&&data.avatarUrl){setImage(avatarImage,data.avatarUrl,$('bbPublicAvatarFallback'));if(avatarImage)avatarImage.style.filter='none';if(avatarTrigger)avatarTrigger.hidden=true;}
+    if(p.avatarAdult&&data.avatarUrl){setImage(avatarImage,data.avatarUrl,$('bbPublicAvatarFallback'),true);if(avatarImage)avatarImage.style.filter='none';if(avatarTrigger)avatarTrigger.hidden=true;}
     if(remember){try{localStorage.setItem(adultKey,'1');}catch(_){}}
     if(adultOverlay)adultOverlay.hidden=true;document.body.classList.remove('bb-adult-warning-open');
    }catch(_){if(continueButton)continueButton.disabled=false;if(dismissButton)dismissButton.disabled=false;}
