@@ -154,6 +154,25 @@
     </div>
   </div>
 
+  <!-- Logro Xbox: se activa solo después de un inicio de sesión nuevo con Discord. -->
+  <section class="xbox-achievement-toast" id="xboxAchievementToast" role="status" aria-live="polite" aria-hidden="true">
+    <div class="xbox-achievement-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M11.5 12.8c4.2-.2 9.1 3.1 12.5 6.8 3.4-3.7 8.3-7 12.5-6.8M10.8 35.2c3.8-5.9 8.4-11 13.2-15.6 4.8 4.6 9.4 9.7 13.2 15.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="xbox-achievement-copy">
+      <span class="xbox-achievement-kicker">LOGRO DESBLOQUEADO</span>
+      <strong>Registro exitoso</strong>
+      <span class="xbox-achievement-subtitle">Baza Gamer Blood</span>
+      <span class="xbox-achievement-progress" aria-hidden="true"><span></span></span>
+      <button class="xbox-achievement-audio" id="xboxAchievementAudio" type="button" hidden>Activar sonido del logro</button>
+    </div>
+    <span class="xbox-achievement-check" aria-hidden="true">✓</span>
+  </section>
+  <audio id="xboxAchievementSound" preload="auto" src="/assets/audio/xbox-achievement.mp3"></audio>
+
   <!-- FOOTER -->
   <div data-blogbaza-component="footer" data-footer-copy="© 2026 El Tio Baza Blog. Portal Xbox Dev Mode, Preservación"></div>
 
@@ -164,6 +183,7 @@
 <script src="data-loader.js"></script>
 
 <script src="/js/repos.js"></script>
+<script src="/js/xbox-achievement.js"></script>
 
 
   <script src="js/components.js"></script>
