@@ -1,0 +1,52 @@
+.bb-notifications-page{max-width:980px;margin:0 auto;padding-top:42px;padding-bottom:72px}
+.bb-notifications-heading{margin:0 0 34px;padding:30px;border:1px solid var(--border-color,rgba(148,163,184,.16));border-radius:20px;background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(15,23,42,.18))}
+.bb-notifications-eyebrow{display:block;color:var(--accent-color,#60a5fa);font-size:.7rem;font-weight:800;letter-spacing:.16em}
+.bb-notifications-heading h1{margin:9px 0;font-size:clamp(1.6rem,4vw,2.25rem);color:var(--text-primary,#f8fafc)}
+.bb-notifications-heading p{margin:0;color:var(--text-secondary,#94a3b8);line-height:1.65}
+.bb-notification-section{margin:28px 0}
+.bb-notification-section-heading,.bb-ticket-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.bb-notification-section-heading h2,.bb-ticket-panel-heading h2{margin:5px 0 0;color:var(--text-primary,#f8fafc);font-size:1.25rem}
+.bb-notification-count{color:var(--text-secondary,#94a3b8);font-size:.8rem}
+.bb-notifications-list,.bb-tickets-list{display:grid;gap:10px}
+.bb-notification-card{display:flex;align-items:flex-start;gap:13px;padding:16px;border:1px solid var(--border-color,rgba(148,163,184,.16));border-radius:15px;background:var(--bg-surface,rgba(15,23,42,.55))}
+.bb-notification-card.is-unread{border-color:rgba(59,130,246,.5);background:rgba(59,130,246,.07)}
+.bb-notification-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(59,130,246,.12);color:#60a5fa}
+.bb-notification-icon svg{width:19px;height:19px}
+.bb-notification-copy{flex:1;min-width:0}
+.bb-notification-copy strong{color:var(--text-primary,#f8fafc)}
+.bb-notification-copy p{margin:5px 0;color:var(--text-secondary,#cbd5e1);line-height:1.5;overflow-wrap:anywhere}
+.bb-notification-copy time,.bb-ticket-card time,.bb-ticket-message time{color:var(--text-secondary,#94a3b8);font-size:.73rem}
+.bb-notification-actions{display:flex;gap:7px;flex-wrap:wrap}
+.bb-notification-actions button,.bb-ticket-reply-actions button,.bb-ticket-back{border:1px solid rgba(59,130,246,.4);border-radius:9px;padding:8px 11px;background:rgba(59,130,246,.13);color:var(--text-primary,#f8fafc);font:600 .78rem inherit;cursor:pointer}
+.bb-notification-actions button.is-secondary,.bb-ticket-back{border-color:var(--border-color,rgba(148,163,184,.2));background:transparent}
+.bb-notification-actions button:disabled{opacity:.5}
+.bb-ticket-card{display:flex;align-items:center;gap:12px;width:100%;padding:15px;text-align:left;border:1px solid var(--border-color,rgba(148,163,184,.16));border-radius:14px;background:var(--bg-surface,rgba(15,23,42,.55));color:inherit;cursor:pointer}
+.bb-ticket-card-main{display:grid;gap:5px;flex:1;min-width:0}
+.bb-ticket-card-main strong{color:var(--text-primary,#f8fafc)}
+.bb-ticket-card-main>span{color:var(--text-secondary,#94a3b8);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-ticket-state{padding:5px 9px;border-radius:20px;font-size:.72rem;font-weight:700}
+.bb-ticket-state.is-open{background:rgba(34,197,94,.12);color:#4ade80}.bb-ticket-state.is-closed{background:rgba(148,163,184,.13);color:#94a3b8}
+.bb-ticket-panel{margin:35px 0;padding:20px;border:1px solid var(--border-color,rgba(148,163,184,.18));border-radius:18px;background:var(--bg-surface,rgba(15,23,42,.5))}
+.bb-ticket-panel-heading{align-items:flex-start}
+.bb-ticket-status{display:inline-block;margin-top:7px;color:#4ade80;font-size:.76rem}.bb-ticket-status.is-closed{color:#94a3b8}
+.bb-ticket-back{display:inline-flex;align-items:center;gap:7px}
+.bb-ticket-back svg{width:15px;height:15px}
+.bb-ticket-messages{display:grid;gap:12px;max-height:520px;overflow:auto;padding:5px 2px 16px}
+.bb-ticket-message{max-width:min(82%,680px);padding:13px 15px;border:1px solid var(--border-color,rgba(148,163,184,.16));border-radius:14px;background:rgba(148,163,184,.07)}
+.bb-ticket-message.is-user{justify-self:end;background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.25)}
+.bb-ticket-message>span{font-size:.72rem;font-weight:800;color:var(--accent-color,#60a5fa)}
+.bb-ticket-message p{margin:6px 0;color:var(--text-primary,#e2e8f0);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.bb-ticket-reply{display:grid;gap:9px;border-top:1px solid var(--border-color,rgba(148,163,184,.16));padding-top:16px}
+.bb-ticket-reply label{color:var(--text-primary,#e2e8f0);font-size:.85rem;font-weight:700}
+.bb-ticket-reply textarea{width:100%;resize:vertical;min-height:88px;padding:12px;border:1px solid var(--border-color,rgba(148,163,184,.2));border-radius:11px;background:var(--bg-main,#0f172a);color:var(--text-primary,#f8fafc);font:inherit}
+.bb-ticket-reply-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bb-ticket-reply-actions button[type=submit]{background:#2563eb;color:#fff;border-color:#2563eb}
+.bb-ticket-reply p{margin:0;color:var(--text-secondary,#94a3b8);font-size:.8rem}
+.bb-ticket-closed{padding:12px;border-radius:10px;background:rgba(148,163,184,.1);color:var(--text-secondary,#94a3b8)}
+.bb-notifications-empty{padding:28px;text-align:center;border:1px solid var(--border-color,rgba(148,163,184,.16));border-radius:16px}
+.bb-notifications-empty[hidden],#notificationsApp[hidden],#ticketPanel[hidden]{display:none!important}
+.bb-notifications-empty svg{width:30px;height:30px;color:#60a5fa}.bb-notifications-empty h2{color:var(--text-primary,#f8fafc)}
+.bb-notifications-empty p,.bb-notifications-empty-text{color:var(--text-secondary,#94a3b8)}
+.bb-notifications-empty a{display:inline-block;padding:10px 15px;border-radius:9px;background:#2563eb;color:white;text-decoration:none}
+.bb-notifications-empty-text{padding:15px;border:1px dashed var(--border-color,rgba(148,163,184,.2));border-radius:12px}
+@media(max-width:650px){.bb-notifications-page{padding-top:25px}.bb-notifications-heading{padding:21px}.bb-notification-card{flex-wrap:wrap}.bb-notification-actions{width:100%;padding-left:51px}.bb-notification-actions button{flex:1}.bb-ticket-panel{padding:14px}.bb-ticket-message{max-width:94%}.bb-ticket-reply-actions button{flex:1}.bb-ticket-back{font-size:.72rem}}
