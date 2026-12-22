@@ -759,6 +759,44 @@ function validateProfileColor(value, fallback) {
   const color = String(value || "").trim(); return /^#[0-9a-f]{6}$/i.test(color) ? color : fallback;
 }
 
+function validateProfileDrawing(value) {
+  let drawing;
+  try {
+    drawing = typeof value === "string" ? JSON.parse(value || "[]") : (value || []);
+  } catch {
+    throw new Error("El dibujo del banner no tiene un formato válido.");
+  }
+  if (!Array.isArray(drawing) || drawing.length > 80) {
+    throw new Error("El dibujo del banner supera el límite permitido.");
+  }
+  let totalPoints = 0;
+  const normalized = drawing.map((stroke) => {
+    if (!stroke || typeof stroke !== "object" || Array.isArray(stroke) ||
+        !/^#[0-9a-f]{6}$/i.test(String(stroke.color || ""))) {
+      throw new Error("Uno de los trazos del banner no es válido.");
+    }
+    const width = Number(stroke.width);
+    if (!Number.isFinite(width) || width < 1 || width > 18 ||
+        !Array.isArray(stroke.points) || stroke.points.length < 1) {
+      throw new Error("Uno de los trazos del banner no es válido.");
+    }
+    totalPoints += stroke.points.length;
+    if (totalPoints > 5000) throw new Error("El dibujo del banner contiene demasiados puntos.");
+    const points = stroke.points.map((point) => {
+      const x = Number(point?.x), y = Number(point?.y);
+      if (!point || typeof point !== "object" || !Number.isFinite(x) || !Number.isFinite(y) ||
+          x < 0 || x > 1 || y < 0 || y > 1) {
+        throw new Error("El dibujo del banner contiene coordenadas no válidas.");
+      }
+      return { x, y };
+    });
+    return { color: String(stroke.color), width, points };
+  });
+  const serialized = JSON.stringify(normalized);
+  if (serialized.length > 24000) throw new Error("El dibujo del banner supera el límite permitido.");
+  return serialized;
+}
+
 function validateProfileImageUrl(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -1001,7 +1039,8 @@ async function handleDiscordAuth(request, env, path) {
       const statusDuration = ["1h","4h","8h","24h","7d","never"].includes(String(body?.statusDuration || "never")) ? String(body?.statusDuration || "never") : "never";
       const statusExpiresAt = !statusText || statusDuration === "never" ? null : new Date(Date.now() + ({ "1h":3600000, "4h":14400000, "8h":28800000, "24h":86400000, "7d":604800000 }[statusDuration])).toISOString();
       const bio = String(body?.bio || "").trim().slice(0,280);
-      const offendingField = profileTextViolation(statusText) ? "estado" : (profileTextViolation(bio) ? "biografía" : "");
+      const alias = String(body?.alias || "").trim().slice(0,40);
+      const offendingField = profileTextViolation(statusText) ? "estado" : (profileTextViolation(bio) ? "biografía" : (profileTextViolation(alias) ? "alias" : ""));
       if (offendingField) {
         await ensureProfileCustomizationTable(env.DB);
         await env.DB.prepare("INSERT INTO profile_moderation_events (id,discord_id,field_name,created_at,reason) VALUES (?,?,?,?,?)")
@@ -1013,7 +1052,7 @@ async function handleDiscordAuth(request, env, path) {
       const bannerGradient = validateProfileColor(body?.bannerGradient,"#6686aa");
       const accentColor = validateProfileColor(body?.accentColor,"#107c10");
       let bannerDrawing = "[]";
-      try { const drawing = typeof body?.bannerDrawing === "string" ? JSON.parse(body.bannerDrawing || "[]") : (body?.bannerDrawing || []); if (!Array.isArray(drawing) || drawing.length > 80 || JSON.stringify(drawing).length > 24000) throw new Error("El dibujo del banner es demasiado grande."); bannerDrawing = JSON.stringify(drawing); }
+      try { bannerDrawing = validateProfileDrawing(body?.bannerDrawing); }
       catch(error) { return json({success:false,error:error.message || "El dibujo del banner no es válido."},400); }
       await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
       const duplicateUsername = await env.DB.prepare("SELECT discord_id FROM discord_profiles WHERE lower(profile_username)=lower(?) AND discord_id<>? LIMIT 1")
@@ -1029,14 +1068,14 @@ async function handleDiscordAuth(request, env, path) {
           env.DB.prepare("UPDATE discord_profiles SET profile_username=?,avatar_url=?,banner_url=?,updated_at=? WHERE discord_id=?")
             .bind(profileUsername,avatarUrl || null,bannerUrl || null,now,String(session.sub)),
           env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,status_expires_at,status_duration,bio,banner_color,banner_gradient,banner_drawing,accent_color,socials_json,visibility,avatar_adult,banner_adult,alias,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET status_text=excluded.status_text,status_expires_at=excluded.status_expires_at,status_duration=excluded.status_duration,bio=excluded.bio,banner_color=excluded.banner_color,banner_gradient=excluded.banner_gradient,banner_drawing=excluded.banner_drawing,accent_color=excluded.accent_color,socials_json=excluded.socials_json,visibility=excluded.visibility,avatar_adult=excluded.avatar_adult,banner_adult=excluded.banner_adult,alias=excluded.alias,updated_at=excluded.updated_at")
-            .bind(String(session.sub),statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,JSON.stringify(socials),visibility,body?.avatarAdult?1:0,body?.bannerAdult?1:0,String(body?.alias||"").trim().slice(0,40),now)
+            .bind(String(session.sub),statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,JSON.stringify(socials),visibility,body?.avatarAdult?1:0,body?.bannerAdult?1:0,alias,now)
         ]);
       } catch (error) {
         const message = String(error?.message || "");
         if (/unique|constraint/i.test(message)) return json({ success: false, error: "Ese nombre de usuario ya está en uso. Prueba con otro." }, 409);
         throw error;
       }
-      return json({success:true,profile:{id:enabledProfile.id,username:profileUsername,alias:String(body?.alias||"").trim().slice(0,40),avatarUrl,bannerUrl,status:statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,socials,visibility,avatarAdult:Boolean(body?.avatarAdult),bannerAdult:Boolean(body?.bannerAdult)}});
+      return json({success:true,profile:{id:enabledProfile.id,username:profileUsername,alias,avatarUrl,bannerUrl,status:statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,socials,visibility,avatarAdult:Boolean(body?.avatarAdult),bannerAdult:Boolean(body?.bannerAdult)}});
     }
     await ensureDiscordProfilesTable(env.DB);
     await ensureProfileCustomizationTable(env.DB);
