@@ -2393,6 +2393,7 @@ export default {
           const days=Number(body?.expiresInDays||30); if(![7,30,90].includes(days)) return json({success:false,error:"La vigencia debe ser de 7, 30 o 90 días."},400);
           const id=crypto.randomUUID(),now=new Date().toISOString(),expires=new Date(Date.now()+days*86400000).toISOString();
           await env.DB.prepare("INSERT INTO admin_notices (id,title,message,url,created_at,expires_at) VALUES (?,?,?,?,?,?)").bind(id,title,message,noticeUrl,now,expires).run();
+          await ensureDiscordUsersTable(env.DB);
           const users=await env.DB.prepare("SELECT discord_id FROM discord_users LIMIT 5000").all();
           const statements=(users.results||[]).map(user=>env.DB.prepare("INSERT INTO site_notifications (id,discord_id,type,title,message,url,notice_id,created_at,expires_at) VALUES (?,?,'admin_notice',?,?,?,?,?,?)").bind(crypto.randomUUID(),user.discord_id,title,message,noticeUrl,id,now,expires));
           for(let i=0;i<statements.length;i+=100) await env.DB.batch(statements.slice(i,i+100));
