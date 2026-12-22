@@ -1274,3 +1274,43 @@
   .xbox-intro-emblem:before,.xbox-intro-emblem:after,.xbox-intro-particles i{animation:none!important}
   .xbox-achievement-intro{opacity:1}
 }
+
+
+/* Filtros de Repos: categorías API integradas en la misma cuadrícula compacta. */
+#filterBar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  align-items: stretch;
+}
+#filterBar > .filter-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 14px;
+  gap: 6px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  font-size: .78rem;
+}
+#filterBar > .filter-btn > i,
+#filterBar > .filter-btn > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+#filterBar > .filter-btn .filter-count {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  font-size: .68rem;
+}
+@media (min-width: 601px) {
+  #filterBar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  #filterBar > .filter-btn { padding: 8px 5px; gap: 4px; font-size: .73rem; }
+}
