@@ -371,7 +371,7 @@
             <div class="admin-taxonomy-item${isApiCategory ? ' admin-taxonomy-api-item' : ''}" data-taxonomy-id="${escapeHtml(item.id)}">
               <span class="admin-taxonomy-item-name">${escapeHtml(item.name)}</span>
               <code>${escapeHtml(item.slug)}</code>
-              ${isApiCategory ? '<span class="admin-taxonomy-api-origin">Origen: API / RSS</span>' : `<div class="admin-taxonomy-actions">
+              ${isApiCategory ? `<span class="admin-taxonomy-api-origin">Origen: ${taxonomySection.value === 'noticias' ? 'API / RSS' : 'catálogo API'}</span>` : `<div class="admin-taxonomy-actions">
                 <button type="button" class="btn-action edit" data-taxonomy-edit="${escapeHtml(item.id)}" title="Renombrar"><i data-lucide="pencil"></i></button>
                 <button type="button" class="btn-action delete" data-taxonomy-delete="${escapeHtml(item.id)}" title="Eliminar"><i data-lucide="trash-2"></i></button>
               </div>`}
@@ -425,13 +425,13 @@
     });
     function updateTaxonomyKindControls() {
       const apiOption = [...taxonomyKind.options].find(option => option.value === 'api-category');
-      if (apiOption) apiOption.hidden = taxonomySection.value !== 'noticias';
-      if (taxonomyKind.value === 'api-category' && taxonomySection.value !== 'noticias') taxonomyKind.value = 'category';
+      if (apiOption) apiOption.hidden = !['noticias','repos'].includes(taxonomySection.value);
+      if (taxonomyKind.value === 'api-category' && !['noticias','repos'].includes(taxonomySection.value)) taxonomyKind.value = 'category';
       const readOnlyApi = taxonomyKind.value === 'api-category';
       taxonomyName.disabled = readOnlyApi;
       document.getElementById('taxonomySubmit').disabled = readOnlyApi;
-      taxonomyName.placeholder = readOnlyApi ? 'Las categorías se obtienen automáticamente de la API / RSS' : 'Ej. Tutoriales, Xbox, Actualizaciones...';
-      if (readOnlyApi) taxonomyStatus.textContent = 'Estas categorías se detectan desde las noticias importadas y son de solo lectura.';
+      taxonomyName.placeholder = readOnlyApi ? 'Las categorías se obtienen automáticamente del catálogo API / RSS' : 'Ej. Tutoriales, Xbox, Actualizaciones...';
+      if (readOnlyApi) taxonomyStatus.textContent = taxonomySection.value === 'noticias' ? 'Estas categorías se detectan desde las noticias importadas y son de solo lectura.' : 'Estas categorías se obtienen directamente del catálogo API de Repositorios y son de solo lectura.';
     }
     taxonomySection?.addEventListener('change',() => { updateTaxonomyKindControls(); loadTaxonomy(); });
     taxonomyKind?.addEventListener('change',() => { updateTaxonomyKindControls(); loadTaxonomy(); });
