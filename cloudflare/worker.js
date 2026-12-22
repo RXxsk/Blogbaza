@@ -940,6 +940,12 @@ async function ensureRepoReportsTable(db) {
   }
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_reports_status_created ON repo_reports(status, created_at DESC)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_reports_user_day ON repo_reports(discord_id, created_at)").run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS repo_report_daily_limits (
+    discord_id TEXT NOT NULL, report_day TEXT NOT NULL, repo_id TEXT NOT NULL,
+    PRIMARY KEY (discord_id, report_day, repo_id)
+  )`).run();
+  await db.prepare(`INSERT OR IGNORE INTO repo_report_daily_limits (discord_id,report_day,repo_id)
+    SELECT discord_id,substr(created_at,1,10),repo_id FROM repo_reports`).run();
 }
 function validInteractionRepoId(value) {
   const id = String(value || "").trim();
@@ -2117,20 +2123,26 @@ export default {
         await ensureRepoReportsTable(env.DB);
         const nowDate = new Date();
         const now = nowDate.toISOString();
-        const dayStart = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate())).toISOString();
-        const dayEnd = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate() + 1)).toISOString();
-        const id = crypto.randomUUID();
-        const inserted = await env.DB.prepare(`INSERT INTO repo_reports
-          (id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at)
-          SELECT ?,?,?,?,?,?,'open',?,?
-          WHERE (SELECT COUNT(*) FROM repo_reports WHERE discord_id=? AND created_at>=? AND created_at<?) < 2
-            AND NOT EXISTS (SELECT 1 FROM repo_reports WHERE repo_id=? AND discord_id=? AND created_at>=? AND created_at<?)`)
-          .bind(id,repoId,repoTitle,viewer.sub,reason,details,now,now,viewer.sub,dayStart,dayEnd,repoId,viewer.sub,dayStart,dayEnd).run();
-        if (!Number(inserted.meta?.changes || 0)) {
-          const sameRepo = await env.DB.prepare("SELECT id FROM repo_reports WHERE repo_id=? AND discord_id=? AND created_at>=? AND created_at<? LIMIT 1")
-            .bind(repoId,viewer.sub,dayStart,dayEnd).first();
+        const reportDay = now.slice(0, 10);
+        // Conserva solo la huella del día actual: borrar un reporte no permite duplicarlo ese mismo día.
+        await env.DB.prepare("DELETE FROM repo_report_daily_limits WHERE report_day < ?").bind(reportDay).run();
+        const reservation = await env.DB.prepare(`INSERT OR IGNORE INTO repo_report_daily_limits (discord_id,report_day,repo_id)
+          SELECT ?,?,? WHERE (SELECT COUNT(*) FROM repo_report_daily_limits WHERE discord_id=? AND report_day=?) < 2`)
+          .bind(viewer.sub,reportDay,repoId,viewer.sub,reportDay).run();
+        if (!Number(reservation.meta?.changes || 0)) {
+          const sameRepo = await env.DB.prepare("SELECT 1 AS found FROM repo_report_daily_limits WHERE discord_id=? AND report_day=? AND repo_id=? LIMIT 1")
+            .bind(viewer.sub,reportDay,repoId).first();
           if (sameRepo) return json({ success: false, error: "Ya reportaste este repositorio hoy. Podrás volver a reportarlo mañana." }, 409);
           return json({ success: false, error: "Has alcanzado el límite de 2 reportes de hoy. Inténtalo mañana." }, 429);
+        }
+        const id = crypto.randomUUID();
+        try {
+          await env.DB.prepare("INSERT INTO repo_reports (id,repo_id,repo_title,discord_id,reason,details,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'open',?,?)")
+            .bind(id,repoId,repoTitle,viewer.sub,reason,details,now,now).run();
+        } catch (error) {
+          await env.DB.prepare("DELETE FROM repo_report_daily_limits WHERE discord_id=? AND report_day=? AND repo_id=?")
+            .bind(viewer.sub,reportDay,repoId).run();
+          throw error;
         }
         return json({ success: true, reportId: id }, 201);
       }
