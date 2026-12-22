@@ -12,6 +12,7 @@
 
     let allRepos = [];
     let currentFilter = 'all';
+    let currentRepoTag = 'all';
     let currentViewStyle = 'apps'; // 'apps' o 'compact'
     let repoInteractions = Object.create(null);
 
@@ -211,8 +212,10 @@
         const excerpt = (item.descripcion || item.excerpt || '').toLowerCase();
 
         const matchesCategory = (currentFilter === 'all' || currentFilter === 'popular' || category === currentFilter);
+        const tags = Array.isArray(item.etiquetas) ? item.etiquetas.map(tag => String(tag || '').toLocaleLowerCase()) : [];
+        const matchesTag = currentRepoTag === 'all' || tags.includes(currentRepoTag.toLocaleLowerCase());
         const matchesQuery = (title.includes(query) || excerpt.includes(query));
-        return matchesCategory && matchesQuery;
+        return matchesCategory && matchesTag && matchesQuery;
       }).filter(item => currentFilter !== 'popular' || (
         (repoInteractions[getRepoInteractionId(item)]?.hearts || 0) +
         (2 * (repoInteractions[getRepoInteractionId(item)]?.votes || 0))
@@ -541,6 +544,33 @@
       document.getElementById('countScripts').textContent = allRepos.filter(i => (i.categoria || i.category) === 'scripts').length;
       document.getElementById('countUtils').textContent = allRepos.filter(i => (i.categoria || i.category) === 'utilidades').length;
       document.getElementById('countEmulators').textContent = allRepos.filter(i => (i.categoria || i.category) === 'emuladores').length;
+
+      const fixedCategories = ['xbox','emuladores','scripts','utilidades'];
+      const extraCategories = [...new Set(allRepos.map(item => String(item.categoria || item.category || '').trim().toLowerCase()).filter(value => value && !fixedCategories.includes(value)))].sort((a,b)=>a.localeCompare(b,'es'));
+      const categoryBar = document.getElementById('repoDynamicCategoryFilters');
+      if (categoryBar) {
+        if (currentFilter !== 'all' && currentFilter !== 'popular' && !extraCategories.includes(currentFilter)) currentFilter = fixedCategories.includes(currentFilter) ? currentFilter : 'all';
+        categoryBar.hidden = extraCategories.length === 0;
+        categoryBar.innerHTML = extraCategories.map(value => '<button type="button" class="filter-btn' + (currentFilter === value ? ' active' : '') + '" data-extra-category="' + escapeHTML(value) + '">' + escapeHTML(value.replace(/[-_]+/g,' ')) + '</button>').join('');
+        categoryBar.querySelectorAll('[data-extra-category]').forEach(button => button.addEventListener('click', () => {
+          currentFilter = button.dataset.extraCategory || 'all';
+          filterBtns.forEach(item => item.classList.toggle('active', item.dataset.filter === currentFilter));
+          categoryBar.querySelectorAll('[data-extra-category]').forEach(item => item.classList.toggle('active', item === button));
+          renderRepos();
+        }));
+      }
+      const tagBar = document.getElementById('repoTagFilterBar');
+      const tags = [...new Set(allRepos.flatMap(item => Array.isArray(item.etiquetas) ? item.etiquetas : []).map(tag => String(tag || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+      if (tagBar) {
+        if (currentRepoTag !== 'all' && !tags.some(tag => tag.toLocaleLowerCase() === currentRepoTag.toLocaleLowerCase())) currentRepoTag = 'all';
+        tagBar.hidden = tags.length === 0;
+        tagBar.innerHTML = tags.length ? ['all',...tags].map(tag => '<button type="button" class="filter-btn' + (currentRepoTag.toLocaleLowerCase() === tag.toLocaleLowerCase() ? ' active' : '') + '" data-repo-tag="' + escapeHTML(tag) + '">' + escapeHTML(tag === 'all' ? 'Todas las etiquetas' : tag) + '</button>').join('') : '';
+        tagBar.querySelectorAll('[data-repo-tag]').forEach(button => button.addEventListener('click', () => {
+          currentRepoTag = button.dataset.repoTag || 'all';
+          tagBar.querySelectorAll('[data-repo-tag]').forEach(item => item.classList.toggle('active', item === button));
+          renderRepos();
+        }));
+      }
     }
 
     // EVENTOS DE BÚSQUEDA Y FILTROS
