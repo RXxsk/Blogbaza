@@ -3899,28 +3899,3 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 
 .bb-public-image-preview-close svg{width:21px;height:21px;}
 body.bb-public-preview-open{overflow:hidden;}
-
-
-/* Vista previa pública: mantiene los controles interactivos sobre el fondo y el brillo blanco fijo de X. */
-.bb-public-image-preview-actions{pointer-events:auto!important;}
-.bb-public-image-preview-actions button{pointer-events:auto!important;}
-.bb-public-image-preview-actions #bbPublicImagePreviewClose,
-.bb-public-image-preview-actions #bbPublicImagePreviewClose:hover,
-.bb-public-image-preview-actions #bbPublicImagePreviewClose:focus,
-.bb-public-image-preview-actions #bbPublicImagePreviewClose:focus-visible,
-.bb-public-image-preview-actions #bbPublicImagePreviewClose:active,
-.bb-public-image-preview-actions #bbPublicImagePreviewClose:not(:hover):not(:focus):not(:active){
-  color:#fff!important;
-  background:rgba(15,18,22,.78)!important;
-  border-color:rgba(255,255,255,.5)!important;
-  opacity:1!important;
-  outline:none!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 14px rgba(255,255,255,.28)!important;
-  filter:drop-shadow(0 0 5px rgba(255,255,255,.65))!important;
-}
-.bb-public-image-preview-actions #bbPublicImagePreviewClose svg,
-.bb-public-image-preview-actions #bbPublicImagePreviewClose svg *{
-  color:#fff!important;
-  stroke:#fff!important;
-  opacity:1!important;
-}
