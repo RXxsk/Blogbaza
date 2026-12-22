@@ -587,6 +587,7 @@
         filterBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentFilter = btn.getAttribute('data-filter');
+        document.getElementById('repoDynamicCategoryFilters')?.querySelectorAll('[data-extra-category]').forEach(item => item.classList.remove('active'));
         renderRepos();
       });
     });
