@@ -315,6 +315,62 @@
     }
   }
 
+  function sanitizePostHtml(value) {
+    const source = String(value ?? '');
+    const parser = new DOMParser();
+    const parsed = parser.parseFromString(source, 'text/html');
+    const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'H4', 'A', 'IMG', 'CODE', 'PRE', 'HR', 'SPAN', 'DIV']);
+    const blockedTags = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO', 'SOURCE', 'LINK', 'META', 'BASE']);
+
+    function safeUrl(raw, allowMailto = false) {
+      const candidate = String(raw || '').trim();
+      if (!candidate || candidate.startsWith('//')) return '';
+      try {
+        const parsedUrl = new URL(candidate, window.location.origin);
+        if (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' || (allowMailto && parsedUrl.protocol === 'mailto:')) return parsedUrl.href;
+      } catch (error) {}
+      return '';
+    }
+
+    function cleanNode(node) {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = child.tagName;
+        if (blockedTags.has(tag)) {
+          child.remove();
+          return;
+        }
+        cleanNode(child);
+        if (!allowedTags.has(tag)) {
+          child.replaceWith(...child.childNodes);
+          return;
+        }
+
+        [...child.attributes].forEach(attribute => {
+          const name = attribute.name.toLowerCase();
+          if (tag === 'A' && ['href', 'title', 'target', 'rel'].includes(name)) return;
+          if (tag === 'IMG' && ['src', 'alt', 'title', 'width', 'height'].includes(name)) return;
+          child.removeAttribute(attribute.name);
+        });
+
+        if (tag === 'A') {
+          const href = safeUrl(child.getAttribute('href'), true);
+          if (href) child.setAttribute('href', href);
+          else child.removeAttribute('href');
+          if (child.getAttribute('target') === '_blank') child.setAttribute('rel', 'noopener noreferrer');
+          else child.removeAttribute('target');
+        } else if (tag === 'IMG') {
+          const src = safeUrl(child.getAttribute('src'));
+          if (src) child.setAttribute('src', src);
+          else child.remove();
+        }
+      });
+    }
+
+    cleanNode(parsed.body);
+    return parsed.body.innerHTML;
+  }
+
   function renderModalContent(post) {
     const modalBody = document.getElementById('postModalBody');
     if (!modalBody) return;
@@ -380,7 +436,7 @@
       ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(title)}" class="modal-post-featured-img" />` : ''}
 
       <div class="modal-post-content">
-        ${content}
+        ${sanitizePostHtml(content)}
       </div>
       ${Array.isArray(post.buttons) && post.buttons.length ? `<div class="modal-post-action-buttons">${post.buttons.filter(button => button && button.label && button.url && (button.url.startsWith("https://") || button.url.startsWith("http://"))).map(button => `<a class="modal-post-action-button" href="${escapeHTML(button.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(button.label)}</a>`).join("")}</div>` : ""}
     `;
