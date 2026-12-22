@@ -2009,11 +2009,39 @@ export default {
           const name = String(body?.name || "").trim().replace(/\s+/g," ").slice(0,60);
           const slug = name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
           if (name.length < 2 || !slug) return json({success:false,error:"Nombre no válido."},400);
+          const existingCategory = await env.DB.prepare("SELECT id,section,kind,name,slug FROM content_taxonomy WHERE id=? LIMIT 1").bind(id).first();
+          if (!existingCategory) return json({success:false,error:"Elemento no encontrado."},404);
           try {
             const result = await env.DB.prepare("UPDATE content_taxonomy SET name=?,slug=? WHERE id=?").bind(name,slug,id).run();
-            return result.meta?.changes ? json({success:true,id,name,slug}) : json({success:false,error:"Elemento no encontrado."},404);
-          } catch {
-            return json({success:false,error:"Ya existe otro elemento con ese nombre."},409);
+            if (!result.meta?.changes) return json({success:false,error:"Elemento no encontrado."},404);
+
+            // Al renombrar una categoría manual de Repos, conserva los registros y actualiza su asociación.
+            if (existingCategory.section === "repos" && existingCategory.kind === "category") {
+              const rows = await env.DB.prepare(
+                "SELECT id,payload_json FROM content WHERE type IN ('resource','repos','repo')"
+              ).all();
+              const normalizeCategorySlug = value => String(value || "").trim().normalize("NFD")
+                .replace(/[\u0300-\u036f]/g,"").toLowerCase()
+                .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+              for (const row of rows.results || []) {
+                let item;
+                try { item = JSON.parse(row.payload_json || "{}"); } catch { continue; }
+                const savedValues = [item.categorySlug,item.categoria,item.category]
+                  .filter(value => value !== undefined && value !== null);
+                if (!savedValues.some(value => normalizeCategorySlug(value) === existingCategory.slug)) continue;
+                item.categoria = name;
+                item.category = name;
+                item.categorySlug = slug;
+                await env.DB.prepare("UPDATE content SET payload_json=?,updated_at=? WHERE id=?")
+                  .bind(JSON.stringify(item),new Date().toISOString(),row.id).run();
+              }
+            }
+            return json({success:true,id,name,slug,previousSlug:existingCategory.slug});
+          } catch(error) {
+            if (String(error?.message || "").toLowerCase().includes("unique")) {
+              return json({success:false,error:"Ya existe otro elemento con ese nombre."},409);
+            }
+            throw error;
           }
         }
 
