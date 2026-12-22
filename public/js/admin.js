@@ -513,7 +513,8 @@
         const open=data.ticket.status==='open';
         document.getElementById('adminTicketReplyForm').hidden=!open;
         document.getElementById('adminTicketClosed').hidden=open;
-        document.getElementById('adminTicketDialog').showModal();
+        const ticketDialog=document.getElementById('adminTicketDialog');
+        if(!ticketDialog.open) ticketDialog.showModal();
         refreshAdminIcons();
       } catch(error) { alert(error.message); }
     }
