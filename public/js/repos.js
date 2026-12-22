@@ -278,7 +278,9 @@
             (previewTitleFromUrl && String(r.titulo || r.title || '').trim().toLocaleLowerCase() === previewTitleFromUrl.trim().toLocaleLowerCase())
           );
           if (targetRepo) {
-            if (isRepoPreviewEmbed) await interactionsReady;
+            // La URL compartida puede abrir el modal antes de que termine la consulta
+            // de corazones y votos. Espera la carga para pintar los contadores reales.
+            await interactionsReady;
             openModal(targetRepo);
           }
         }
