@@ -4127,8 +4127,16 @@ body.bb-public-preview-open{overflow:hidden;}
 /* Vista previa ampliada: la portada cubre el contenedor completo, sin dejar ver el degradado de fondo. */
 .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
   box-sizing: border-box;
+  height: clamp(280px, 30vw, 430px);
+  min-height: 280px;
   padding: 0;
   background: transparent !important;
+}
+@media (max-width: 700px) {
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    height: clamp(210px, 58vw, 300px);
+    min-height: 210px;
+  }
 }
 .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
   position: absolute;
