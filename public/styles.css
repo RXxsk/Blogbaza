@@ -3403,3 +3403,238 @@ body.bb-profile-page-shell .mobile-bottom-nav{
   .bb-profile-editor-page .bb-profile-identity-fields{grid-template-columns:minmax(0,1fr);gap:11px}
   .bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-status-controls{align-items:stretch}
 }
+
+
+/* Perfil / Identidad: panel de ajustes limpio, lineal y compacto.
+   Sustituye la composición de tarjetas sin afectar otros apartados. */
+.bb-profile-editor-page .bb-profile-identity-section{
+  max-width:100%;
+}
+.bb-profile-editor-page .bb-profile-identity-section > .bb-profile-section-title{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:8px;
+  padding:2px 0 16px;
+  border-bottom:1px solid var(--border-color);
+}
+.bb-profile-editor-page .bb-profile-identity-section > .bb-profile-section-title h2{
+  font-size:1.08rem;
+  font-weight:700;
+  letter-spacing:-.025em;
+}
+.bb-profile-editor-page .bb-profile-identity-section > .bb-profile-section-title p{
+  margin-top:2px;
+  color:var(--text-secondary);
+  font-size:.72rem;
+}
+.bb-profile-editor-page .bb-profile-identity-grid{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:0;
+}
+.bb-profile-editor-page .bb-profile-identity-card{
+  display:grid;
+  grid-template-columns:minmax(170px, .72fr) minmax(0,1.65fr);
+  align-items:start;
+  gap:clamp(16px,3vw,34px);
+  padding:19px 4px;
+  border:0;
+  border-bottom:1px solid var(--border-color);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.bb-profile-editor-page .bb-profile-identity-card:last-child{
+  border-bottom:0;
+}
+.bb-profile-editor-page .bb-profile-identity-card-head{
+  align-items:flex-start;
+  gap:10px;
+  margin:0;
+}
+.bb-profile-editor-page .bb-profile-identity-card-icon{
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  border:1px solid var(--border-color);
+  border-radius:8px;
+  background:var(--bg-surface);
+  color:var(--text-secondary);
+}
+.bb-profile-editor-page .bb-profile-identity-card-icon svg{
+  width:16px;
+  height:16px;
+}
+.bb-profile-editor-page .bb-profile-identity-kicker{
+  margin:1px 0 4px;
+  font-size:.58rem;
+  letter-spacing:.09em;
+  color:var(--text-secondary);
+}
+.bb-profile-editor-page .bb-profile-identity-card-head h3{
+  font-size:.84rem;
+  font-weight:680;
+  line-height:1.35;
+}
+.bb-profile-editor-page .bb-profile-identity-card-head p{
+  max-width:235px;
+  margin-top:4px;
+  font-size:.68rem;
+  line-height:1.45;
+  color:var(--text-secondary);
+}
+.bb-profile-editor-page .bb-profile-identity-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field{
+  min-width:0;
+  margin:0;
+}
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field>label{
+  margin-bottom:5px;
+  color:var(--text-primary);
+  font-size:.69rem;
+  font-weight:620;
+}
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field>input:not([type=checkbox]),
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field>textarea{
+  width:100%;
+  min-width:0;
+  border:1px solid var(--border-color);
+  border-radius:7px;
+  background:var(--bg-main);
+  color:var(--text-primary);
+  font-family:inherit;
+  font-size:.75rem;
+  box-shadow:none;
+}
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field>input:not([type=checkbox]){
+  min-height:38px;
+  padding:8px 10px;
+}
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field>textarea{
+  min-height:92px;
+  padding:9px 10px;
+  resize:vertical;
+}
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field>input:focus,
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-field>textarea:focus{
+  outline:none;
+  border-color:var(--text-secondary);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--text-primary) 8%,transparent);
+}
+.bb-profile-editor-page .bb-profile-identity-card .bb-profile-hint{
+  margin-top:5px;
+  font-size:.62rem;
+  line-height:1.4;
+  color:var(--text-secondary);
+}
+.bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-field{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+}
+.bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-status-controls{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:9px;
+}
+.bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-status-controls>label{
+  color:var(--text-secondary);
+  font-size:.66rem;
+  font-weight:600;
+}
+.bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-status-controls select{
+  flex:0 1 140px;
+  min-width:110px;
+  min-height:33px;
+  padding:5px 8px;
+  border:1px solid var(--border-color);
+  border-radius:7px;
+  background:var(--bg-main);
+  color:var(--text-primary);
+  font-size:.69rem;
+}
+.bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-status-delete{
+  min-height:33px;
+  padding:0 9px;
+  border:1px solid var(--border-color);
+  border-radius:7px;
+  background:transparent;
+  color:var(--text-secondary);
+  font-size:.66rem;
+}
+.bb-profile-editor-page .bb-profile-identity-card-bio textarea{
+  min-height:100px;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-identity-fields{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-content-warning{
+  display:flex;
+  gap:9px;
+  margin-top:11px;
+  padding:10px 11px;
+  border:1px solid var(--border-color);
+  border-radius:8px;
+  background:var(--bg-surface);
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-content-warning>svg{
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+  color:var(--text-secondary);
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-content-warning strong{
+  font-size:.68rem;
+  font-weight:650;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-content-warning p{
+  margin-top:2px;
+  color:var(--text-secondary);
+  font-size:.61rem;
+  line-height:1.4;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-check-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin-top:7px;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-check-row label{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:var(--text-primary);
+  font-size:.65rem;
+}
+@media(max-width:680px){
+  .bb-profile-editor-page .bb-profile-identity-card{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    padding:16px 2px;
+  }
+  .bb-profile-editor-page .bb-profile-identity-card-head p{
+    max-width:none;
+  }
+}
+@media(max-width:420px){
+  .bb-profile-editor-page .bb-profile-identity-fields,
+  .bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-identity-fields{
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-status-controls{
+    align-items:stretch;
+  }
+  .bb-profile-editor-page .bb-profile-identity-card-status .bb-profile-status-controls select{
+    flex:1 1 100%;
+  }
+}
