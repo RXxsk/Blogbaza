@@ -7,6 +7,7 @@
 <title>Mi perfil — Blogbaza</title>
 <link rel="stylesheet" href="styles.css">
 <script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body class="bb-profile-page-shell">
 <div data-blogbaza-component="header" data-page="profile"></div>
@@ -25,6 +26,10 @@
       <div class="bb-profile-change-state" id="bbProfileChangeState" data-dirty="false">
         <span class="bb-profile-state-dot"></span>
         <span id="bbProfileChangeText">Sin cambios pendientes</span>
+      </div>
+      <div class="bb-profile-completion" aria-live="polite">
+        <div class="bb-profile-completion-copy"><strong>Perfil completado</strong><span id="bbProfileCompletionText">Calculando progreso…</span></div>
+        <div class="bb-profile-completion-track" role="progressbar" aria-label="Progreso de tu perfil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bbProfileCompletionBar"><span id="bbProfileCompletionFill"></span></div>
       </div>
     </header>
 
@@ -142,6 +147,15 @@
             <span class="bb-profile-section-icon"><i data-lucide="palette"></i></span>
             <div><h2>Apariencia</h2><p>Personaliza los colores y el diseño de tu portada.</p></div>
           </div>
+          <div class="bb-profile-presets" aria-label="Plantillas de diseño">
+            <span>Plantillas rápidas</span>
+            <div class="bb-profile-preset-options">
+              <button type="button" data-profile-preset="ocean">Océano</button>
+              <button type="button" data-profile-preset="forest">Bosque</button>
+              <button type="button" data-profile-preset="sunset">Atardecer</button>
+              <button type="button" data-profile-preset="mono">Monocromo</button>
+            </div>
+          </div>
           <div class="bb-profile-field">
             <label>Paleta de colores</label>
             <div class="bb-profile-colors">
@@ -198,7 +212,18 @@
           </div>
           <div class="bb-profile-public-url">
             <span class="bb-profile-public-url-icon"><i data-lucide="external-link"></i></span>
-            <div><strong>Tu enlace público</strong><a id="bbProfilePublicLink" href="#" target="_blank" rel="noopener">Se mostrará al guardar tu nombre de usuario</a></div>
+            <div class="bb-profile-public-url-copy">
+              <strong>Tu enlace público</strong>
+              <a id="bbProfilePublicLink" href="#" target="_blank" rel="noopener">Se mostrará al guardar tu nombre de usuario</a>
+              <div class="bb-profile-share-actions">
+                <button type="button" id="bbProfileCopyLink"><i data-lucide="copy"></i> Copiar enlace</button>
+                <button type="button" id="bbProfileQrToggle" aria-expanded="false" aria-controls="bbProfileQrPanel"><i data-lucide="qr-code"></i> Código QR</button>
+              </div>
+              <div class="bb-profile-qr-panel" id="bbProfileQrPanel" hidden>
+                <div id="bbProfileQrCode" aria-label="Código QR de tu perfil"></div>
+                <span>Escanea para abrir tu perfil público.</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -247,6 +272,7 @@
               <img id="bbProfileBannerImage" alt="Portada del perfil" hidden>
               <canvas id="bbProfileBannerCanvas"></canvas>
               <span class="bb-profile-preview-cover-label">Xbox Menber</span>
+              <span class="bb-profile-preview-adult-label" id="bbProfilePreviewAdultLabel" hidden>+18 · Vista previa sensible</span>
             </div>
             <div class="bb-profile-preview-identity">
               <div class="bb-profile-preview-avatar"><img id="bbProfileAvatarImage" alt="Avatar" hidden><span id="bbProfileAvatarFallback"><i data-lucide="user-round"></i></span></div>
