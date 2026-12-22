@@ -765,37 +765,78 @@
   });
 
   // Permite reportar información incorrecta o enlaces problemáticos desde el previsualizador.
-  async function reportActiveRepoModal() {
-    const item = window.currentActiveRepo || {};
-    const repoId = String(item._id || item.id || item.appId || '').trim();
-    const repoTitle = String(item.titulo || item.title || 'Repositorio').trim();
-    if (!repoId) return alert('No se pudo identificar este repositorio.');
-    const reasonInput = window.prompt('Motivo del reporte:\n1. Información incorrecta\n2. Enlace roto\n3. Posible problema de seguridad\n4. Otro', '1');
-    if (reasonInput === null) return;
-    const reasons = { '1': 'incorrect_info', '2': 'broken_link', '3': 'security', '4': 'other' };
-    const reason = reasons[String(reasonInput).trim()];
-    if (!reason) return alert('Selecciona una opción del 1 al 4.');
-    const details = window.prompt('Describe el problema (mínimo 10 caracteres):');
-    if (details === null) return;
-    if (details.trim().length < 10) return alert('Agrega un poco más de detalle para que podamos revisar el reporte.');
-    try {
-      const response = await fetch('/api/repos/reports', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ repoId, repoTitle, reason, details: details.trim().slice(0, 1200) })
+  function reportActiveRepoModal() {
+    const dialog = document.getElementById('repoReportDialog');
+    const form = document.getElementById('repoReportForm');
+    const details = document.getElementById('repoReportDetails');
+    const feedback = document.getElementById('repoReportFeedback');
+    const submit = document.getElementById('repoReportSubmit');
+    const closeButtons = [document.getElementById('repoReportClose'), document.getElementById('repoReportCancel')];
+    if (!dialog || !form) return;
+
+    const closeDialog = () => {
+      dialog.classList.remove('is-open');
+      dialog.setAttribute('aria-hidden', 'true');
+      form.reset();
+      if (feedback) feedback.textContent = '';
+      if (submit) submit.disabled = false;
+    };
+
+    if (form.dataset.reportBound !== 'true') {
+      form.dataset.reportBound = 'true';
+      closeButtons.forEach(button => button?.addEventListener('click', closeDialog));
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) closeDialog();
       });
-      const payload = await response.json().catch(() => ({}));
-      if (response.status === 401 || payload.code === 'AUTH_REQUIRED') {
-        alert('Para enviar un reporte necesitas iniciar sesión con Discord.');
-        window.location.href = '/api/auth/discord/start';
-        return;
-      }
-      if (!response.ok || !payload.success) throw new Error(payload.error || 'No se pudo enviar el reporte.');
-      alert('Reporte enviado. Gracias por ayudar a mejorar el catálogo.');
-    } catch (error) {
-      alert(error.message || 'No se pudo enviar el reporte. Inténtalo de nuevo.');
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && dialog.classList.contains('is-open')) closeDialog();
+      });
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const item = window.currentActiveRepo || {};
+        const repoId = String(item._id || item.id || item.appId || '').trim();
+        const repoTitle = String(item.titulo || item.title || 'Repositorio').trim();
+        const reason = document.getElementById('repoReportReason')?.value || 'other';
+        const description = String(details?.value || '').trim();
+        if (!repoId) {
+          if (feedback) feedback.textContent = 'No se pudo identificar este repositorio.';
+          return;
+        }
+        if (description.length < 10) {
+          if (feedback) feedback.textContent = 'Describe el problema con al menos 10 caracteres.';
+          details?.focus();
+          return;
+        }
+        if (submit) submit.disabled = true;
+        if (feedback) feedback.textContent = 'Enviando reporte…';
+        try {
+          const response = await fetch('/api/repos/reports', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ repoId, repoTitle, reason, details: description.slice(0, 1200) })
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (response.status === 401 || payload.code === 'AUTH_REQUIRED') {
+            if (feedback) feedback.textContent = 'Necesitas iniciar sesión con Discord para enviar reportes.';
+            if (submit) submit.disabled = false;
+            window.setTimeout(() => { window.location.href = '/api/auth/discord/start'; }, 900);
+            return;
+          }
+          if (!response.ok || !payload.success) throw new Error(payload.error || 'No se pudo enviar el reporte.');
+          if (feedback) feedback.textContent = 'Reporte enviado. Gracias por ayudar a mejorar el catálogo.';
+          form.reset();
+          if (submit) submit.disabled = false;
+        } catch (error) {
+          if (feedback) feedback.textContent = error.message || 'No se pudo enviar el reporte. Inténtalo de nuevo.';
+          if (submit) submit.disabled = false;
+        }
+      });
     }
+
+    dialog.classList.add('is-open');
+    dialog.setAttribute('aria-hidden', 'false');
+    window.setTimeout(() => details?.focus(), 0);
   }
 
   // FUNCIÓN PARA COMPARTIR EL REPOSITORIO CON URL CORTA CLEAN (?id=123)
