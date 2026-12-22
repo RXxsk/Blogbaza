@@ -821,7 +821,11 @@ function validateProfileImageUrl(value) {
   if (raw.length > 2048) throw new Error("El enlace de imagen es demasiado largo.");
   let parsed;
   try { parsed = new URL(raw); } catch { throw new Error("Introduce un enlace de imagen válido."); }
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password || !parsed.hostname.includes(".")) {
+  const host = parsed.hostname.toLowerCase();
+  const isIpv4 = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host);
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password || !host.includes(".") ||
+      host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+      isIpv4 || host.includes(":") || (parsed.port && parsed.port !== "443")) {
     throw new Error("Las imágenes deben usar un enlace HTTPS público y válido.");
   }
   return parsed.toString();
