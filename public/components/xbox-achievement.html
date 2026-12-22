@@ -1,0 +1,37 @@
+<!-- Plantilla independiente y reutilizable de logro Xbox.
+     Cargar xbox-achievement.css y xbox-achievement-player.js.
+     Inicializar con BlogbazaXboxAchievement.play(document.querySelector('[data-xbox-achievement-component]'), opciones).
+-->
+<div class="xbox-achievement-component" data-xbox-achievement-component>
+  <div class="xbox-achievement-intro" data-xbox-intro aria-hidden="true" hidden>
+    <div class="xbox-intro-orbit xbox-intro-orbit-one"></div>
+    <div class="xbox-intro-orbit xbox-intro-orbit-two"></div>
+    <div class="xbox-intro-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="xbox-intro-emblem">
+      <svg viewBox="0 0 64 64" fill="none" aria-label="Xbox">
+        <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M15.2 16.8c5.7-.3 12.2 4.2 16.8 9.1 4.6-4.9 11.1-9.4 16.8-9.1M14.2 46.9c5.1-7.9 11.2-14.7 17.8-20.9 6.6 6.2 12.7 13 17.8 20.9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="xbox-intro-wordmark">XBOX</span>
+    <span class="xbox-intro-caption" data-xbox-intro-text>Congratulations</span>
+  </div>
+
+  <section class="xbox-achievement-toast" data-xbox-toast role="status" aria-live="polite" aria-hidden="true" hidden>
+    <div class="xbox-achievement-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M11.5 12.8c4.2-.2 9.1 3.1 12.5 6.8 3.4-3.7 8.3-7 12.5-6.8M10.8 35.2c3.8-5.9 8.4-11 13.2-15.6 4.8 4.6 9.4 9.7 13.2 15.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="xbox-achievement-copy">
+      <span class="xbox-achievement-kicker" data-xbox-kicker>LOGRO DESBLOQUEADO</span>
+      <strong data-xbox-title>Registro exitoso</strong>
+      <span class="xbox-achievement-subtitle" data-xbox-subtitle>Baza Gamer Blood</span>
+      <span class="xbox-achievement-progress" aria-hidden="true"><span></span></span>
+      <button class="xbox-achievement-audio" data-xbox-audio-button type="button" hidden>Activar sonido del logro</button>
+    </div>
+    <span class="xbox-achievement-check" aria-hidden="true">✓</span>
+  </section>
+  <audio data-xbox-audio preload="auto" src="/assets/audio/xbox-achievement.mp3"></audio>
+</div>
