@@ -91,7 +91,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
     const skipKey='bb-profile-adult-warning-dismissed';
     let dismissed=false;try{dismissed=localStorage.getItem(skipKey)==='1';}catch(_){}
     const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
-    if(continueButton)continueButton.addEventListener('click',()=>{revealAdultBanner();},{once:true});
+    if(continueButton)continueButton.addEventListener('click',()=>{revealAdultBanner();});
     if(dismissButton)dismissButton.addEventListener('click',async()=>{
      if(await revealAdultBanner()){try{localStorage.setItem(skipKey,'1');}catch(_){}}
     });
