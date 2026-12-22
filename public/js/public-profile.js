@@ -48,7 +48,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   }
  }
  const bio=$('bbPublicBio');
- if(bio)bio.textContent=p.bio||'Este usuario todavía no ha escrito una biografía.';
+ if(bio)bio.textContent=p.bioPrivate?'Esta biografía es privada.':(p.bio||'Este usuario todavía no ha escrito una biografía.');
  const banner=$('bbPublicBanner');
  if(banner){
   banner.style.background='linear-gradient(120deg,'+(p.bannerColor||'#315f91')+','+(p.bannerGradient||'#6686aa')+')';
