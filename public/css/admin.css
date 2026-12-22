@@ -529,3 +529,31 @@
     }
 
   
+
+/* Administración compacta de categorías y etiquetas; estilos aislados del resto del panel. */
+.admin-taxonomy-form {
+  display:grid;
+  grid-template-columns:minmax(140px,.8fr) minmax(130px,.7fr) minmax(220px,1.5fr) auto;
+  gap:10px;
+  align-items:end;
+  padding:14px;
+  border:1px solid rgba(148,163,184,.16);
+  border-radius:13px;
+  background:rgba(3,7,18,.38);
+}
+.admin-taxonomy-field { display:grid; gap:6px; color:#cbd5e1; font-size:.82rem; font-weight:600; }
+.admin-taxonomy-field .form-input,.admin-taxonomy-field .form-select { min-width:0; padding:10px 12px; }
+.admin-taxonomy-submit { width:auto; margin:0; min-height:42px; padding:9px 15px; white-space:nowrap; }
+.admin-taxonomy-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 10px; }
+.admin-taxonomy-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.admin-taxonomy-group { min-width:0; border:1px solid rgba(148,163,184,.15); border-radius:13px; background:rgba(15,23,42,.38); overflow:hidden; }
+.admin-taxonomy-group-title { display:flex; justify-content:space-between; padding:12px 14px; color:#e2e8f0; border-bottom:1px solid rgba(148,163,184,.12); }
+.admin-taxonomy-group-title span { color:#94a3b8; font-size:.8rem; }
+.admin-taxonomy-items { display:grid; gap:7px; padding:10px; }
+.admin-taxonomy-item { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; min-width:0; padding:9px 10px; border:1px solid rgba(148,163,184,.12); border-radius:10px; background:rgba(2,6,23,.42); }
+.admin-taxonomy-item-name { color:#f1f5f9; font-weight:600; overflow-wrap:anywhere; }
+.admin-taxonomy-item code { color:#94a3b8; font-size:.72rem; }
+.admin-taxonomy-actions { display:flex; gap:5px; }
+.admin-taxonomy-actions .btn-action { min-height:32px; padding:5px 8px; }
+@media(max-width:850px) { .admin-taxonomy-form { grid-template-columns:1fr 1fr; } .admin-taxonomy-name { grid-column:1/-1; } .admin-taxonomy-submit { width:100%; } }
+@media(max-width:600px) { .admin-taxonomy-list { grid-template-columns:1fr; } .admin-taxonomy-form { grid-template-columns:1fr; } .admin-taxonomy-name { grid-column:auto; } .admin-taxonomy-item { grid-template-columns:minmax(0,1fr) auto; } .admin-taxonomy-item code { grid-column:1; grid-row:2; } .admin-taxonomy-actions { grid-column:2; grid-row:1/3; } }
