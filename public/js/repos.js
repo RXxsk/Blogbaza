@@ -836,7 +836,7 @@
 
     dialog.classList.add('is-open');
     dialog.setAttribute('aria-hidden', 'false');
-    window.setTimeout(() => details?.focus(), 0);
+    // No enfocar automáticamente la descripción: en móviles evita abrir el teclado al mostrar el diálogo.
   }
 
   // FUNCIÓN PARA COMPARTIR EL REPOSITORIO CON URL CORTA CLEAN (?id=123)
