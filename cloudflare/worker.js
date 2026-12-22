@@ -671,6 +671,12 @@ const BLOGBAZA_ORIGIN = "https://v2betabaza.pages.dev";
 const DISCORD_SESSION_COOKIE = "bb_discord_session";
 const DISCORD_STATE_COOKIE = "bb_discord_oauth_state";
 
+function isTrustedProfileWrite(request) {
+  const origin = request.headers.get("Origin");
+  if (origin) return origin === BLOGBAZA_ORIGIN;
+  return request.headers.get("Sec-Fetch-Site") === "same-origin";
+}
+
 function readCookie(request, name) {
   const header = request.headers.get("Cookie") || "";
   for (const part of header.split(";")) {
@@ -984,8 +990,7 @@ async function handleDiscordAuth(request, env, path) {
   if (path === "/api/auth/profile/status" && request.method === "DELETE") {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
     if (!session) return json({ success:false, authenticated:false, error:"Inicia sesión para eliminar tu estado." }, 401);
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success:false, error:"Origen no permitido." }, 403);
+    if (!isTrustedProfileWrite(request)) return json({ success:false, error:"Origen no permitido." }, 403);
     if (!env.DB) return json({ success:false, error:"La base de datos no está disponible." }, 503);
     await ensureProfileCustomizationTable(env.DB);
     await env.DB.prepare("UPDATE discord_profile_customizations SET status_text='',status_expires_at=NULL,status_duration='never',updated_at=? WHERE discord_id=?")
@@ -995,8 +1000,7 @@ async function handleDiscordAuth(request, env, path) {
   if (path === "/api/auth/profile/enable" && request.method === "POST") {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
     if (!session) return json({ success:false, authenticated:false, error:"Inicia sesión con Discord para habilitar tu perfil." }, 401);
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success:false, error:"Origen no permitido." }, 403);
+    if (!isTrustedProfileWrite(request)) return json({ success:false, error:"Origen no permitido." }, 403);
     if (!env.DB) return json({ success:false, error:"La base de datos no está disponible." }, 503);
     await ensureDiscordProfilesTable(env.DB);
     await ensureProfileCustomizationTable(env.DB);
@@ -1051,8 +1055,7 @@ async function handleDiscordAuth(request, env, path) {
     if (!session) return json({ success: false, authenticated: false, error: "Inicia sesión para acceder a tu perfil." }, 401);
     if (!env.DB) return json({ success: false, error: "La base de datos no está disponible." }, 503);
     if (request.method === "PUT") {
-      const origin = request.headers.get("Origin");
-      if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+      if (!isTrustedProfileWrite(request)) return json({ success: false, error: "Origen no permitido." }, 403);
       const body = await readBody(request);
       const profileUsername = String(body?.username || "").trim();
       if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(profileUsername)) {
@@ -1137,8 +1140,7 @@ async function handleDiscordAuth(request, env, path) {
   }
 
   if (path === "/api/auth/discord/logout" && request.method === "POST") {
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+    if (!isTrustedProfileWrite(request)) return json({ success: false, error: "Origen no permitido." }, 403);
     return new Response(JSON.stringify({ success: true }), {
       status: 200, headers: {
         "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
