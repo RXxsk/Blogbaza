@@ -22,6 +22,10 @@
 
   <section class="bb-profile-card" id="bbProfileCard" hidden>
     <header class="bb-profile-editor-head">
+      <button type="button" class="bb-profile-preview-toggle" id="bbProfilePreviewToggle" aria-expanded="false" aria-controls="bbProfilePreviewPanel" aria-label="Mostrar vista previa del perfil" title="Vista previa del perfil">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.4-7 9.5-7 9.5 7 9.5 7-3.4 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Vista previa</span>
+      </button>
       <div class="bb-profile-change-state" id="bbProfileChangeState" data-dirty="false">
         <span class="bb-profile-state-dot"></span>
         <span id="bbProfileChangeText">Sin cambios pendientes</span>
@@ -163,20 +167,34 @@
             <button class="bb-profile-cancel" id="bbProfileDelete" type="button"><i data-lucide="trash-2"></i> Eliminar perfil</button>
             <span>Esto no desconectará tu cuenta de Discord.</span>
           </div>
-          <div class="bb-profile-action-buttons">
-            <button class="bb-profile-cancel" id="bbProfileCancel" type="button" disabled><i data-lucide="rotate-ccw"></i> Descartar</button>
-            <button class="bb-profile-save" id="bbProfileSave" type="submit" disabled><i data-lucide="save"></i><span>Guardar cambios</span></button>
-          </div>
+          <div class="bb-profilreview-socials"><span class="bb-profile-social-empty">Tus redes aparecerán aquí.</span></div></div>
+            </div>
+            <div class="bb-profile-preview-footer"><i data-lucide="badge-check"></i> Perfil de Blogbaza</div>
+          </article>
+          <div class="bb-profile-preview-note"><i data-lucide="eye"></i><span>Esta vista refleja tus cambios al instante. Solo tú puedes verla hasta que guardes.</span></div>
         </div>
-        <p class="bb-profile-status" id="bbProfileStatus" role="status" aria-live="polite"></p>
-      </form>
+      </aside>
+    </div>
+  </section>
 
+  <section class="bb-profile-login" id="bbProfileLogin" hidden>
+    <i data-lucide="lock-keyhole"></i>
+    <h1>Inicia sesión para ver tu perfil</h1>
+    <p>Conecta tu cuenta de Discord para personalizar tu perfil de Blogbaza.</p>
+    <a href="/api/auth/discord/start">Iniciar sesión con Discord</a>
+  </section>
+
+
+  <div class="bb-profile-preview-overlay" id="bbProfilePreviewPanel" hidden>
+    <section class="bb-profile-preview-drawer" role="dialog" aria-modal="false" aria-labelledby="bbProfilePreviewTitle">
+      <div class="bb-profile-preview-drawer-head">
+        <div><span class="bb-profile-eyebrow">VISTA PREVIA</span><h2 id="bbProfilePreviewTitle">Tu perfil</h2></div>
+        <button type="button" class="bb-profile-preview-close" id="bbProfilePreviewClose" aria-label="Cerrar vista previa" title="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </div>
       <aside class="bb-profile-preview-column">
         <div class="bb-profile-preview-sticky">
-          <div class="bb-profile-preview-top">
-            <div><span class="bb-profile-eyebrow">PREVISUALIZACIÓN</span><h2>Tu perfil</h2></div>
-            
-          </div>
           <article class="bb-profile-preview-card" id="bbProfilePreviewCard">
             <div class="bb-profile-preview-banner" id="bbProfileBanner">
               <img id="bbProfileBannerImage" alt="Portada del perfil" hidden>
@@ -198,15 +216,8 @@
           <div class="bb-profile-preview-note"><i data-lucide="eye"></i><span>Esta vista refleja tus cambios al instante. Solo tú puedes verla hasta que guardes.</span></div>
         </div>
       </aside>
-    </div>
-  </section>
-
-  <section class="bb-profile-login" id="bbProfileLogin" hidden>
-    <i data-lucide="lock-keyhole"></i>
-    <h1>Inicia sesión para ver tu perfil</h1>
-    <p>Conecta tu cuenta de Discord para personalizar tu perfil de Blogbaza.</p>
-    <a href="/api/auth/discord/start">Iniciar sesión con Discord</a>
-  </section>
+    </section>
+  </div>
 </main>
 
 <div data-blogbaza-component="footer" data-footer-copy="© 2026 El Tio Baza Blog — Perfil"></div>
