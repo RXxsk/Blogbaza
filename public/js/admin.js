@@ -312,7 +312,19 @@
     // Cerrar Sesión
     logoutBtn.addEventListener('click', handleLogout);
 
-    function handleLogout() {
+    async function handleLogout() {
+      const tokenToRevoke = authToken;
+      if (tokenToRevoke) {
+        try {
+          await fetch(`${API_URL}/api/admin/logout`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${tokenToRevoke}`, Accept: 'application/json' },
+            keepalive: true
+          });
+        } catch (error) {
+          console.warn('No se pudo confirmar la revocación de la sesión administrativa:', error);
+        }
+      }
       localStorage.removeItem('adminToken');
       authToken = null;
       dashboardSection.classList.add('hidden');
