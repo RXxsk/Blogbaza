@@ -822,7 +822,7 @@ function validateProfileImageUrl(value) {
   let parsed;
   try { parsed = new URL(raw); } catch { throw new Error("Introduce un enlace de imagen válido."); }
   const host = parsed.hostname.toLowerCase();
-  const isIpv4 = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host);
+  const isIpv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
   if (parsed.protocol !== "https:" || parsed.username || parsed.password || !host.includes(".") ||
       host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
       isIpv4 || host.includes(":") || (parsed.port && parsed.port !== "443")) {
