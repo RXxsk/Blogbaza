@@ -2126,7 +2126,12 @@ export default {
         await ensureRepoReportsTable(env.DB);
         const nowDate = new Date();
         const now = nowDate.toISOString();
-        const reportDay = now.slice(0, 10);
+        const dayParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: env.REPORTS_TIME_ZONE || "America/Mexico_City",
+          year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(nowDate);
+        const dayPart = Object.fromEntries(dayParts.map(part => [part.type, part.value]));
+        const reportDay = dayPart.year + "-" + dayPart.month + "-" + dayPart.day;
         // Conserva solo la huella del día actual: borrar un reporte no permite duplicarlo ese mismo día.
         await env.DB.prepare("DELETE FROM repo_report_daily_limits WHERE report_day < ?").bind(reportDay).run();
         const reservation = await env.DB.prepare(`INSERT OR IGNORE INTO repo_report_daily_limits (discord_id,report_day,repo_id)
