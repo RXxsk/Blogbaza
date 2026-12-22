@@ -543,7 +543,10 @@
       document.getElementById('countXbox').textContent = allRepos.filter(i => (i.categoria || i.category) === 'xbox').length;
       document.getElementById('countScripts').textContent = allRepos.filter(i => (i.categoria || i.category) === 'scripts').length;
       document.getElementById('countUtils').textContent = allRepos.filter(i => (i.categoria || i.category) === 'utilidades').length;
-      document.getElementById('countEmulators').textContent = allRepos.filter(i => (i.categoria || i.category) === 'emuladores').length;
+      const emulatorCount = allRepos.filter(i => (i.categoria || i.category) === 'emuladores').length;
+      document.getElementById('countEmulators').textContent = emulatorCount;
+      const emulatorFilterButton = document.querySelector('#filterBar [data-filter="emuladores"]');
+      if (emulatorFilterButton) emulatorFilterButton.hidden = emulatorCount === 0;
 
       const fixedCategories = ['xbox','emuladores','scripts','utilidades'];
       const extraCategoryMap = new Map();
