@@ -3624,19 +3624,19 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 }
 
 
-/* Perfil: fija el menú lateral desde el inicio para que no cambie de posición al desplazarse.
+/* Perfil: fija el menú lateral desde el inicio con separación del encabezado.
    Solo afecta a la navegación del editor de perfil. */
 .bb-profile-editor-page .bb-profile-settings-nav,
 .bb-profile-editor-page .bb-profile-editor-layout.is-nav-expanded .bb-profile-settings-nav{
   position:fixed;
-  top:82px;
+  top:90px;
   left:10px;
 }
 @media(max-width:560px){
   .bb-profile-editor-page .bb-profile-settings-nav,
   .bb-profile-editor-page .bb-profile-editor-layout.is-nav-expanded .bb-profile-settings-nav{
     position:fixed;
-    top:62px;
+    top:70px;
     left:5px;
   }
 }
