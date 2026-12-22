@@ -657,7 +657,11 @@ async function readBodyLimited(request, maxBytes) {
 
 async function requireAdmin(request, env) {
   if (!env.AUTH_SECRET) return null;
-  return verifyToken(request, env.AUTH_SECRET);
+  const session = await verifyToken(request, env.AUTH_SECRET);
+  // Las sesiones de Discord también usan AUTH_SECRET, pero nunca deben
+  // autorizar rutas administrativas.
+  if (!session || session.role !== "admin" || session.provider === "discord") return null;
+  return session;
 }
 
 async function adminCount(db) {
@@ -1916,7 +1920,7 @@ export default {
         const user = await env.DB.prepare(
           "SELECT id, username, password_hash, role FROM admin_users WHERE username = ? LIMIT 1"
         ).bind(username).first();
-        const valid = user ? await verifyPassword(password, user.password_hash) : false;
+        const valid = user && user.role === "admin" ? await verifyPassword(password, user.password_hash) : false;
         if (!valid) return json({ success: false, error: "Credenciales incorrectas" }, 401);
         const token = await createToken(user, env.AUTH_SECRET);
         return json({ success: true, token, user: { username: user.username, role: user.role } });
