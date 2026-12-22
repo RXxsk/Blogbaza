@@ -945,10 +945,19 @@ async function handleDiscordAuth(request, env, path) {
     if (duplicate) username = (username.slice(0,24) + "_" + discordId.slice(-6)).slice(0,32);
     const now = new Date().toISOString();
     const profileId = "profile_" + crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO discord_profiles (id,discord_id,profile_username,avatar_url,banner_url,created_at,updated_at) VALUES (?,?,?,NULL,NULL,?,?)")
-      .bind(profileId,discordId,username,now,now).run();
-    await env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,status_expires_at,status_duration,bio,banner_color,banner_gradient,banner_drawing,accent_color,socials_json,visibility,avatar_adult,banner_adult,updated_at) VALUES (?, '', NULL, 'never', '', '#315f91', '#6686aa', '[]', '#107c10', '{}', 'public', 0, 0, ?) ON CONFLICT(discord_id) DO NOTHING")
-      .bind(discordId,now).run();
+    try {
+      // El registro y sus personalizaciones iniciales se crean en una sola transacción.
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO discord_profiles (id,discord_id,profile_username,avatar_url,banner_url,created_at,updated_at) VALUES (?,?,?,NULL,NULL,?,?)")
+          .bind(profileId,discordId,username,now,now),
+        env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,status_expires_at,status_duration,bio,banner_color,banner_gradient,banner_drawing,accent_color,socials_json,visibility,avatar_adult,banner_adult,updated_at) VALUES (?, '', NULL, 'never', '', '#315f91', '#6686aa', '[]', '#107c10', '{}', 'public', 0, 0, ?) ON CONFLICT(discord_id) DO NOTHING")
+          .bind(discordId,now)
+      ]);
+    } catch (error) {
+      const message = String(error?.message || "");
+      if (/unique|constraint/i.test(message)) return json({success:false,error:"No se pudo reservar ese nombre de usuario. Inténtalo de nuevo."},409);
+      throw error;
+    }
     return json({success:true,enabled:true,profileId,username},201);
   }
   if (path === "/api/auth/profile" && request.method === "DELETE") {
