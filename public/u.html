@@ -57,6 +57,13 @@
             <button type="button" class="bb-public-adult-dismiss" id="bbPublicAdultDismiss">No volverme a preguntar</button>
           </div>
         </div>
+  <div class="bb-public-image-preview" id="bbPublicImagePreview" hidden>
+    <div class="bb-public-image-preview-backdrop" data-bb-preview-close></div>
+    <div class="bb-public-image-preview-content" role="dialog" aria-modal="true" aria-label="Vista previa de imagen">
+      <button type="button" class="bb-public-image-preview-close" id="bbPublicImagePreviewClose" aria-label="Cerrar vista previa"><i data-lucide="x"></i></button>
+      <img id="bbPublicImagePreviewImage" alt="Vista previa">
+    </div>
+  </div>
   <script src="/js/public-profile.js"></script>
   <script src="/js/interaction-protection.js" defer></script>
 </body>
