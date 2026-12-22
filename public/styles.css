@@ -3666,3 +3666,33 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 .bb-profile-editor-page .bb-profile-privacy-settings>label{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;}
 .bb-profile-editor-page .bb-profile-privacy-settings select{width:min(180px,48%);min-height:34px;}
 @media(max-width:560px){.bb-profile-editor-page .bb-profile-privacy-settings>label{align-items:flex-start;flex-direction:column;gap:6px}.bb-profile-editor-page .bb-profile-privacy-settings select{width:100%;}}
+
+/* Perfil: controles compactos para subir imágenes convertidas localmente a WebP. */
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-image-help{
+  display:block;
+  margin-top:5px;
+  color:var(--text-secondary);
+  font-size:.62rem;
+  line-height:1.4;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media input[type="file"]{
+  min-height:36px;
+  padding:6px;
+  font-size:.68rem;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-image-clear{
+  min-height:29px;
+  margin-top:7px;
+  padding:0 9px;
+  border:1px solid var(--border-color);
+  border-radius:7px;
+  background:transparent;
+  color:var(--text-secondary);
+  font:inherit;
+  font-size:.64rem;
+  cursor:pointer;
+}
+.bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-image-clear:hover{
+  border-color:var(--text-secondary);
+  color:var(--text-primary);
+}
