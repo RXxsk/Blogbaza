@@ -669,6 +669,44 @@ async function adminCount(db) {
   return Number(row?.total || 0);
 }
 
+async function consumeAdminLoginAttempt(db, request, username) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS admin_login_attempts (
+    attempt_key TEXT PRIMARY KEY,
+    window_started_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  )`).run();
+
+  const clientIp = String(request.headers.get("CF-Connecting-IP") || "unknown").slice(0, 128);
+  const normalizedUsername = String(username || "").trim().toLowerCase().slice(0, 128);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(clientIp + "|" + normalizedUsername)
+  );
+  const attemptKey = bytesToBase64Url(new Uint8Array(digest));
+  const now = Math.floor(Date.now() / 1000);
+  const windowSeconds = 15 * 60;
+
+  await db.prepare("DELETE FROM admin_login_attempts WHERE updated_at < ?")
+    .bind(now - 24 * 60 * 60).run();
+
+  const row = await db.prepare(`INSERT INTO admin_login_attempts (attempt_key, window_started_at, attempts, updated_at)
+    VALUES (?, ?, 1, ?)
+    ON CONFLICT(attempt_key) DO UPDATE SET
+      attempts = CASE WHEN admin_login_attempts.window_started_at <= ? THEN 1 ELSE admin_login_attempts.attempts + 1 END,
+      window_started_at = CASE WHEN admin_login_attempts.window_started_at <= ? THEN excluded.window_started_at ELSE admin_login_attempts.window_started_at END,
+      updated_at = excluded.updated_at
+    RETURNING attempts, window_started_at`)
+    .bind(attemptKey, now, now, now - windowSeconds, now - windowSeconds).first();
+
+  return { attemptKey, attempts: Number(row?.attempts || 1), retryAfter: Math.max(1, Number(row?.window_started_at || now) + windowSeconds - now) };
+}
+
+async function clearAdminLoginAttempts(db, attemptKey) {
+  if (!attemptKey) return;
+  await db.prepare("DELETE FROM admin_login_attempts WHERE attempt_key = ?").bind(attemptKey).run();
+}
+
  // DISCORD_AUTH_ROUTES_V1
 const DISCORD_REDIRECT_URI = "https://v2betabaza.pages.dev/api/auth/discord/callback";
 const BLOGBAZA_ORIGIN = "https://v2betabaza.pages.dev";
@@ -1913,15 +1951,26 @@ export default {
 
       if (path === "/api/login" && request.method === "POST") {
         if (!env.AUTH_SECRET) return json({ success: false, error: "Autenticación no configurada" }, 503);
-        const body = await readBody(request);
-        const username = String(body?.username || "").trim();
-        const password = String(body?.password || "");
+        if (!env.DB) return json({ success: false, error: "La base de datos no está disponible" }, 503);
+        const body = await readBodyLimited(request, 8192);
+        if (body?.__tooLarge) return json({ success: false, error: "Solicitud demasiado grande" }, 413);
+        if (!body || typeof body !== "object") return json({ success: false, error: "Solicitud no válida" }, 400);
+        const username = String(body.username || "").trim();
+        const password = String(body.password || "");
         if (!username || !password) return json({ success: false, error: "Usuario y contraseña requeridos" }, 400);
+        if (username.length > 128 || password.length > 1024) return json({ success: false, error: "Credenciales no válidas" }, 400);
+
+        const attempt = await consumeAdminLoginAttempt(env.DB, request, username);
+        if (attempt.attempts > 5) {
+          return json({ success: false, error: "Demasiados intentos. Inténtalo de nuevo más tarde." }, 429);
+        }
+
         const user = await env.DB.prepare(
           "SELECT id, username, password_hash, role FROM admin_users WHERE username = ? LIMIT 1"
         ).bind(username).first();
         const valid = user && user.role === "admin" ? await verifyPassword(password, user.password_hash) : false;
         if (!valid) return json({ success: false, error: "Credenciales incorrectas" }, 401);
+        await clearAdminLoginAttempts(env.DB, attempt.attemptKey);
         const token = await createToken(user, env.AUTH_SECRET);
         return json({ success: true, token, user: { username: user.username, role: user.role } });
       }
