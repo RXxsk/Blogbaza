@@ -236,7 +236,7 @@
       }
 
       container.innerHTML = filtered.map((item, index) => {
-        const cat = item.categoria || item.category || 'XBOX';
+        const cat = item.categoryLabel || item.categoria || item.category || 'XBOX';
         const version = item.version ? `v${item.version}` : '';
         const title = item.titulo || item.title || 'Sin título';
         const desc = item.descripcion || item.excerpt || '';
@@ -367,7 +367,7 @@
         const hasDownload = rawDownloadUrl !== '' && rawDownloadUrl !== '#' && rawDownloadUrl !== 'undefined';
         const version = item.version ? 'v' + item.version : '';
         const toText = value => Array.isArray(value) ? value.join(' · ') : (value || '');
-        const metadata = item.tipo === 'emulador' ? [
+        const metadata = item.source === 'Emulation Revival' ? [
           ['Versión', item.version],
           ['Fecha de lanzamiento', item.fecha],
           ['Primer lanzamiento', item.firstReleaseDate],
