@@ -939,6 +939,20 @@ async function handleDiscordAuth(request, env, path) {
       avatar: session.avatar, provider: "discord", profile
     }});
   }
+  if (path.startsWith("/api/profiles/") && request.method === "POST" && path.endsWith("/banner")) {
+    if (!env.DB) return json({success:false,error:"La base de datos no está disponible."},503);
+    let username = "";
+    try { username = decodeURIComponent(path.slice("/api/profiles/".length, -"/banner".length)); } catch {}
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({success:false,error:"Perfil no encontrado."},404);
+    const body = await readBody(request);
+    if (body?.consent !== true) return json({success:false,error:"Debes confirmar que deseas ver el banner marcado como +18."},400);
+    await ensureDiscordUsersTable(env.DB); await ensureDiscordProfilesTable(env.DB); await ensureProfileCustomizationTable(env.DB);
+    const row = await env.DB.prepare("SELECT p.banner_url,c.visibility,c.banner_adult FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    if (!row || row.visibility === "private") return json({success:false,error:"Perfil no disponible."},404);
+    if (!Number(row.banner_adult)) return json({success:false,error:"Este banner no requiere confirmación +18."},409);
+    if (!row.banner_url) return json({success:false,error:"Este perfil no tiene un banner disponible."},404);
+    return json({success:true,bannerUrl:row.banner_url});
+  }
   if (path.startsWith("/api/profiles/") && request.method === "GET") {
     if (!env.DB) return json({ success:false, error:"La base de datos no está disponible." }, 503);
     let username = ""; try { username = decodeURIComponent(path.slice("/api/profiles/".length)); } catch {}
@@ -953,7 +967,7 @@ async function handleDiscordAuth(request, env, path) {
     const discordAvatarUrl = row.discord_avatar
       ? "https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(row.discord_id)) + "/" + encodeURIComponent(String(row.discord_avatar)) + (String(row.discord_avatar).startsWith("a_") ? ".gif" : ".png") + "?size=256"
       : "";
-    return json({ success:true, profile:{ username:row.profile_username, alias:row.alias || "", avatarUrl:Number(row.avatar_adult) ? "" : (row.avatar_url || discordAvatarUrl), bannerUrl:row.banner_url || "", status:expired ? "" : (row.status_text || ""), statusExpiresAt:expired ? null : (row.status_expires_at || null), bio:row.bio || "", bannerColor:row.banner_color || "#315f91", bannerGradient:row.banner_gradient || "#6686aa", bannerDrawing:row.banner_drawing || "[]", accentColor:row.accent_color || "#107c10", socials, avatarAdult:Boolean(row.avatar_adult), bannerAdult:Boolean(row.banner_adult) } });
+    return json({ success:true, profile:{ username:row.profile_username, alias:row.alias || "", avatarUrl:Number(row.avatar_adult) ? "" : (row.avatar_url || discordAvatarUrl), bannerUrl:Number(row.banner_adult) ? "" : (row.banner_url || ""), status:expired ? "" : (row.status_text || ""), statusExpiresAt:expired ? null : (row.status_expires_at || null), bio:row.bio || "", bannerColor:row.banner_color || "#315f91", bannerGradient:row.banner_gradient || "#6686aa", bannerDrawing:row.banner_drawing || "[]", accentColor:row.accent_color || "#107c10", socials, avatarAdult:Boolean(row.avatar_adult), bannerAdult:Boolean(row.banner_adult) } });
   }
   if (path === "/api/auth/profile/status" && request.method === "DELETE") {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
