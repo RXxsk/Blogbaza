@@ -83,7 +83,7 @@ if(qrToggle)qrToggle.addEventListener('click',()=>{const open=qrPanel.hidden;qrP
 f.bbProfileUsername.addEventListener('input',syncShareLink);
 
 function socialsValid(){return keys.every(k=>{const v=$('bbSocial'+k[0].toUpperCase()+k.slice(1)).value.trim();if(!v)return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&hosts[k].some(h=>u.hostname===h||u.hostname.endsWith('.'+h));}catch(_){return false;}});}
-function imageUrl(v){if(!v.trim())return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!!u.hostname&&!u.hostname.endsWith('.local')&&u.hostname!=='localhost'&&!/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(u.hostname);}catch(_){return false;}}
+function imageUrl(v){if(!v.trim())return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!!u.hostname&&!u.hostname.endsWith('.local')&&u.hostname!=='localhost'&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname);}catch(_){return false;}}
 
 function restore(snapshotText){const data=JSON.parse(snapshotText);ids.forEach(id=>{const el=f[id],v=data.values[id];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});keys.forEach(k=>$('bbSocial'+k[0].toUpperCase()+k.slice(1)).value=data.socials[k]||'');strokes=data.strokes||[];render(draw,ctx,strokes);preview();}
 cancel.addEventListener('click',()=>{if(!savedSnapshot)return;if(!confirm('¿Descartar todos los cambios que aún no has guardado?'))return;restore(savedSnapshot);setStatus('Se descartaron tus cambios.','');});
