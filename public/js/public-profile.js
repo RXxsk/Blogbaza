@@ -106,18 +106,15 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  try{
   const canvas=$('bbPublicDrawing'),ctx=canvas&&canvas.getContext&&canvas.getContext('2d');
   if(canvas&&ctx){
-   canvas.width=960;canvas.height=260;
-   let strokes=[];
-   try{strokes=JSON.parse(p.bannerDrawing||'[]');}catch(_){}
+   canvas.width=960;canvas.height=260;ctx.clearRect(0,0,canvas.width,canvas.height);
+   let strokes=[];try{strokes=JSON.parse(p.bannerDrawing||'[]');}catch(_){}
    if(Array.isArray(strokes))strokes.forEach(line=>{
-    if(!line||!Array.isArray(line.points)||!line.points.length)return;
-    ctx.beginPath();ctx.strokeStyle=line.color||'#ffffff';ctx.lineWidth=Number(line.width)||2;ctx.lineCap='round';ctx.lineJoin='round';
-    line.points.forEach((pt,i)=>{
-     if(!pt)return;
-     const x=Number(pt.x)*canvas.width,y=Number(pt.y)*canvas.height;
-     if(!Number.isFinite(x)||!Number.isFinite(y))return;
-     i?ctx.lineTo(x,y):ctx.moveTo(x,y);
-    });
+    if(!line||!Array.isArray(line.points)||!line.points.length||!/^#[0-9a-f]{6}$/i.test(String(line.color||'')))return;
+    const width=Number(line.width);if(!Number.isFinite(width)||width<1||width>18)return;
+    const points=line.points.filter(pt=>pt&&Number.isFinite(Number(pt.x))&&Number.isFinite(Number(pt.y))&&Number(pt.x)>=0&&Number(pt.x)<=1&&Number(pt.y)>=0&&Number(pt.y)<=1);
+    if(!points.length)return;
+    ctx.beginPath();ctx.strokeStyle=line.color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';
+    points.forEach((pt,i)=>{const x=Number(pt.x)*canvas.width,y=Number(pt.y)*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
     ctx.stroke();
    });
   }
