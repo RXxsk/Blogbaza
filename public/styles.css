@@ -3656,3 +3656,13 @@ body.bb-profile-page-shell .mobile-bottom-nav{
     left:5px;
   }
 }
+
+
+/* Perfil: controles compactos de privacidad por elemento. */
+.bb-profile-editor-page .bb-profile-privacy-settings{display:grid;gap:10px;margin:18px 0;padding:14px 0;border-top:1px solid var(--bb-profile-border,rgba(127,127,127,.2));border-bottom:1px solid var(--bb-profile-border,rgba(127,127,127,.2));}
+.bb-profile-editor-page .bb-profile-privacy-heading{display:grid;gap:3px;}
+.bb-profile-editor-page .bb-profile-privacy-heading strong{font-size:13px;font-weight:650;}
+.bb-profile-editor-page .bb-profile-privacy-heading span{font-size:12px;opacity:.7;}
+.bb-profile-editor-page .bb-profile-privacy-settings>label{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;}
+.bb-profile-editor-page .bb-profile-privacy-settings select{width:min(180px,48%);min-height:34px;}
+@media(max-width:560px){.bb-profile-editor-page .bb-profile-privacy-settings>label{align-items:flex-start;flex-direction:column;gap:6px}.bb-profile-editor-page .bb-profile-privacy-settings select{width:100%;}}
