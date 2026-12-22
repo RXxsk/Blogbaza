@@ -16,6 +16,13 @@
     let currentViewStyle = 'apps'; // 'apps' o 'compact'
     let repoInteractions = Object.create(null);
 
+    // Escapa texto dinámico antes de insertarlo en el HTML de los filtros.
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
     const discordNotice = document.getElementById('repoDiscordNotice');
     const discordNoticeLogin = document.getElementById('repoDiscordNoticeLogin');
     const discordNoticeDismiss = document.getElementById('repoDiscordNoticeDismiss');
@@ -213,8 +220,8 @@
         }
 
       } catch (error) {
-        console.error('Error al cargar repositorios desde Cloudflare:', error);
-        container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Error al cargar los repositorios desde Cloudflare.</p>`;
+        console.error('Error al cargar repositorios desde el servidor:', error);
+        container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Error al cargar los repositorios desde el servidor.</p>`;
       }
     }
 
