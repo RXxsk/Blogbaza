@@ -598,9 +598,6 @@
         return (state.hearts || 0) + (2 * (state.votes || 0)) > 0;
       }).length;
       document.getElementById('countPopular').textContent = popularCount;
-      document.getElementById('countXbox').textContent = allRepos.filter(i => (i.categoria || i.category) === 'xbox').length;
-      document.getElementById('countScripts').textContent = allRepos.filter(i => (i.categoria || i.category) === 'scripts').length;
-      document.getElementById('countUtils').textContent = allRepos.filter(i => (i.categoria || i.category) === 'utilidades').length;
       const emulatorCount = allRepos.filter(i => (i.categoria || i.category) === 'emuladores').length;
       document.getElementById('countEmulators').textContent = emulatorCount;
       const emulatorFilterButton = document.querySelector('#filterBar [data-filter="emuladores"]');
