@@ -3874,3 +3874,14 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 .bb-public-page .bb-public-avatar-trigger{inset:0;border:0;border-radius:50%;background:rgba(8,12,16,.3);font-size:1.4rem;}
 .bb-public-page .bb-public-avatar-trigger svg{width:28px;height:28px;stroke-width:2.2;}
 .bb-public-page #bbPublicAvatar{transition:filter .2s ease;}
+
+
+/* Vista previa ampliada de imágenes en perfiles públicos. */
+.bb-public-image-preview{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;box-sizing:border-box;padding:clamp(12px,3vw,32px);}
+.bb-public-image-preview[hidden]{display:none!important;}
+.bb-public-image-preview-backdrop{position:absolute;inset:0;background:rgba(5,8,12,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.bb-public-image-preview-content{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;pointer-events:none;}
+.bb-public-image-preview-content img{display:block;width:auto;height:auto;max-width:min(100%,1600px);max-height:calc(100dvh - 48px);object-fit:contain;border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.48);pointer-events:auto;}
+.bb-public-image-preview-close{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:2;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(15,18,22,.78);color:#fff;cursor:pointer;backdrop-filter:blur(8px);}
+.bb-public-image-preview-close svg{width:21px;height:21px;}
+body.bb-public-preview-open{overflow:hidden;}
