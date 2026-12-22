@@ -4,10 +4,11 @@ const $=id=>document.getElementById(id);
 let username='';try{username=decodeURIComponent(location.pathname.replace(/^\/profile\//,'').replace(/\/$/,''));}catch(_){username='';}
 function setImage(el,url,placeholder){
  if(!el)return;
- if(!url){el.hidden=true;if(placeholder)placeholder.hidden=false;return;}
+ let safeUrl='';try{const parsed=new URL(String(url||''),location.origin);if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password&&!parsed.hostname.endsWith('.local')&&parsed.hostname!=='localhost'&&!/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(parsed.hostname))safeUrl=parsed.toString();}catch(_){}
+ if(!safeUrl){el.hidden=true;el.removeAttribute('src');if(placeholder)placeholder.hidden=false;return;}
  el.onload=()=>{el.hidden=false;if(placeholder)placeholder.hidden=true;};
  el.onerror=()=>{el.hidden=true;if(placeholder)placeholder.hidden=false;};
- el.src=url;
+ el.src=safeUrl;
 }
 function showError(message){
  const error=$('bbPublicError'),errorText=$('bbPublicErrorText');
