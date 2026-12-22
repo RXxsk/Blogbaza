@@ -507,6 +507,7 @@
               </div>
             </div>
             <button type="button" class="repo-modal-share" onclick="shareActiveRepoModal()" aria-label="Compartir repositorio" title="Compartir repositorio"><i data-lucide="share-2" aria-hidden="true"></i><span>Compartir</span></button>
+            <button type="button" class="repo-modal-share repo-modal-report" onclick="reportActiveRepoModal()" aria-label="Reportar repositorio" title="Reportar repositorio"><i data-lucide="flag" aria-hidden="true"></i><span>Reportar</span></button>
           </header>
           ${renderRepoInteractionActions(item, true)}
           ${descriptionHtml}
@@ -762,6 +763,40 @@
       fetchRepos();
     }
   });
+
+  // Permite reportar información incorrecta o enlaces problemáticos desde el previsualizador.
+  async function reportActiveRepoModal() {
+    const item = window.currentActiveRepo || {};
+    const repoId = String(item._id || item.id || item.appId || '').trim();
+    const repoTitle = String(item.titulo || item.title || 'Repositorio').trim();
+    if (!repoId) return alert('No se pudo identificar este repositorio.');
+    const reasonInput = window.prompt('Motivo del reporte:\\n1. Información incorrecta\\n2. Enlace roto\\n3. Posible problema de seguridad\\n4. Otro', '1');
+    if (reasonInput === null) return;
+    const reasons = { '1': 'incorrect_info', '2': 'broken_link', '3': 'security', '4': 'other' };
+    const reason = reasons[String(reasonInput).trim()];
+    if (!reason) return alert('Selecciona una opción del 1 al 4.');
+    const details = window.prompt('Describe el problema (mínimo 10 caracteres):');
+    if (details === null) return;
+    if (details.trim().length < 10) return alert('Agrega un poco más de detalle para que podamos revisar el reporte.');
+    try {
+      const response = await fetch('/api/repos/reports', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ repoId, repoTitle, reason, details: details.trim().slice(0, 1200) })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (response.status === 401 || payload.code === 'AUTH_REQUIRED') {
+        alert('Para enviar un reporte necesitas iniciar sesión con Discord.');
+        window.location.href = '/api/auth/discord/start';
+        return;
+      }
+      if (!response.ok || !payload.success) throw new Error(payload.error || 'No se pudo enviar el reporte.');
+      alert('Reporte enviado. Gracias por ayudar a mejorar el catálogo.');
+    } catch (error) {
+      alert(error.message || 'No se pudo enviar el reporte. Inténtalo de nuevo.');
+    }
+  }
 
   // FUNCIÓN PARA COMPARTIR EL REPOSITORIO CON URL CORTA CLEAN (?id=123)
   function shareActiveRepoModal() {
