@@ -2081,6 +2081,9 @@ body { top: 0 !important; }
   background:var(--bg-surface);
   transform:rotate(45deg);
 }
+.bb-profile-status-bubble.bb-status-typing{transform-origin:left center;animation:bb-profile-status-expand .42s cubic-bezier(.2,.75,.25,1) both;}
+@keyframes bb-profile-status-expand{0%{transform:translateY(4px) scale(.72);opacity:0}65%{transform:translateY(-1px) scale(1.035);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.bb-profile-status-bubble.bb-status-typing{animation:none}}
 .bb-profile-status-bubble[hidden]{display:none!important}
 .bb-profile-editor-page .bb-profile-preview-identity{position:relative}
 .bb-public-page .bb-profile-identity{position:relative}
