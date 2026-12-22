@@ -1937,7 +1937,24 @@ export default {
               }
             }
             if (section && !["noticias", "posts", "repos"].includes(section)) return json({success:false,error:"Sección no válida."},400);
-            if (kind && !["category", "tag"].includes(kind)) return json({success:false,error:"Tipo de etiqueta no válido."},400);
+            if (kind && !["category", "tag", "api-category"].includes(kind)) return json({success:false,error:"Tipo de etiqueta no válido."},400);
+            if (kind === "api-category" && section !== "noticias") return json({success:false,error:"Las categorías de API solo están disponibles para Noticias."},400);
+            if (kind === "api-category") {
+              const newsRows = await env.DB.prepare("SELECT payload_json FROM content WHERE type='news'").all();
+              const unique = new Map();
+              for (const row of newsRows.results || []) {
+                try {
+                  const payload = JSON.parse(row.payload_json || "{}");
+                  const values = Array.isArray(payload.rssCategories) ? payload.rssCategories : [];
+                  for (const raw of values) {
+                    const name = String(raw || "").trim().replace(/\\s+/g," ").slice(0,60);
+                    const slug = name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
+                    if (name && slug && !unique.has(slug)) unique.set(slug,{id:"api-news-"+slug,section:"noticias",kind:"api-category",name,slug,created_at:""});
+                  }
+                } catch {}
+              }
+              return json({success:true,items:[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,"es"))});
+            }
             const result = await env.DB.prepare(
               "SELECT id,section,kind,name,slug,created_at FROM content_taxonomy WHERE (?='' OR section=?) AND (?='' OR kind=?) ORDER BY section,kind,name COLLATE NOCASE"
             ).bind(section,section,kind,kind).all();
