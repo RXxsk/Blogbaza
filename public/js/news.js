@@ -4,6 +4,8 @@
   let filteredNewsData = [];
   let currentNewsMode = 'news';
   let currentNewsCategory = 'all';
+  let currentEditorialCategory = 'all';
+  let currentNewsTag = 'all';
 
   const AVATAR_FRONTEND_MAP = {
     'el tio baza': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR5QBZS-JdOQ6BiXC_usrCPWQ04zwUEPCHS0oxcqKHcg&s=10',
@@ -197,6 +199,39 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const availableCategories = [...new Set(allNewsData.flatMap(categoryTokens))]
       .sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+    const editorialCategories = [...new Set(allNewsData
+      .filter(item => String(item.sourcePlatform || item.platform || '').toLowerCase() !== 'rss')
+      .map(item => String(item.categoria || item.category || '').trim()).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+    const editorialFilters = document.getElementById('newsEditorialCategoryFilters');
+    if (editorialFilters) {
+      if (currentEditorialCategory !== 'all' && !editorialCategories.some(value => value.toLocaleLowerCase() === currentEditorialCategory.toLocaleLowerCase())) currentEditorialCategory = 'all';
+      editorialFilters.hidden = editorialCategories.length === 0;
+      editorialFilters.innerHTML = editorialCategories.length ? ['all',...editorialCategories].map(value => {
+        const active = value.toLocaleLowerCase() === currentEditorialCategory.toLocaleLowerCase();
+        return '<button type="button" class="news-rss-category-button' + (active ? ' is-active' : '') + '" data-editorial-category="' + escapeHTML(value) + '" aria-pressed="' + active + '">' + escapeHTML(value === 'all' ? 'Todas las categorías' : value) + '</button>';
+      }).join('') : '';
+      editorialFilters.querySelectorAll('[data-editorial-category]').forEach(button => button.addEventListener('click', () => {
+        currentEditorialCategory = button.dataset.editorialCategory || 'all';
+        renderFilteredNews();
+      }));
+    }
+    const newsTags = [...new Set(allNewsData.flatMap(item => Array.isArray(item.etiquetas) ? item.etiquetas : []).map(tag => String(tag || '').trim()).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+    const tagFilters = document.getElementById('newsTagFilters');
+    if (tagFilters) {
+      if (currentNewsTag !== 'all' && !newsTags.some(value => value.toLocaleLowerCase() === currentNewsTag.toLocaleLowerCase())) currentNewsTag = 'all';
+      tagFilters.hidden = newsTags.length === 0;
+      tagFilters.innerHTML = newsTags.length ? ['all',...newsTags].map(value => {
+        const active = value.toLocaleLowerCase() === currentNewsTag.toLocaleLowerCase();
+        return '<button type="button" class="news-rss-category-button' + (active ? ' is-active' : '') + '" data-news-tag="' + escapeHTML(value) + '" aria-pressed="' + active + '">' + escapeHTML(value === 'all' ? 'Todas las etiquetas' : value) + '</button>';
+      }).join('') : '';
+      tagFilters.querySelectorAll('[data-news-tag]').forEach(button => button.addEventListener('click', () => {
+        currentNewsTag = button.dataset.newsTag || 'all';
+        renderFilteredNews();
+      }));
+    }
+
     const categoryFilters = document.getElementById('newsRssCategoryFilters');
     if (categoryFilters) {
       categoryFilters.hidden = availableCategories.length === 0;
@@ -218,13 +253,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const category = (item.categoria || item.category || 'general').toLowerCase();
       const itemCategories = categoryTokens(item);
       const matchesCategory = currentNewsCategory === 'all' || itemCategories.some(value => value.toLocaleLowerCase() === currentNewsCategory.toLocaleLowerCase());
+      const isRssItem = String(item.sourcePlatform || item.platform || '').toLowerCase() === 'rss';
+      const matchesEditorialCategory = currentEditorialCategory === 'all' || ( !isRssItem && category.toLocaleLowerCase() === currentEditorialCategory.toLocaleLowerCase());
+      const itemTags = Array.isArray(item.etiquetas) ? item.etiquetas.map(tag => String(tag || '').toLocaleLowerCase()) : [];
+      const matchesTag = currentNewsTag === 'all' || itemTags.includes(currentNewsTag.toLocaleLowerCase());
       const title = (item.titulo || item.title || '').toLowerCase();
       const excerpt = (item.subtitulo || item.contenido || item.description || item.content || '').toLowerCase();
 
       const matchesMode = (currentNewsMode === 'news') ? true : (category.includes('xbox') || title.includes('xbox') || excerpt.includes('xbox'));
       const matchesSearch = !query || title.includes(query) || excerpt.includes(query);
 
-      return matchesMode && matchesCategory && matchesSearch;
+      return matchesMode && matchesCategory && matchesEditorialCategory && matchesTag && matchesSearch;
     });
 
     if (resultsText) {
