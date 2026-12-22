@@ -982,6 +982,9 @@ async function ensureSupportTables(db) {
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_site_notifications_user_created ON site_notifications(discord_id,created_at DESC)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_site_notifications_ticket ON site_notifications(ticket_id)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_site_notifications_expires ON site_notifications(expires_at)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_admin_notices_expiry ON admin_notices(expires_at)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_ticket_messages_sender_rate ON report_ticket_messages(ticket_id,sender_type,sender_id,created_at)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket_created ON report_ticket_messages(ticket_id,created_at)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_report_tickets_user_status ON report_tickets(discord_id,status,updated_at DESC)").run();
 }
@@ -2490,8 +2493,20 @@ export default {
           const days = Number(body?.olderThanDays);
           if (![30, 90, 180].includes(days)) return json({ success: false, error: "Selecciona una antigüedad permitida." }, 400);
           const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+          const oldReports = await env.DB.prepare("SELECT id FROM repo_reports WHERE status IN ('resolved','dismissed') AND updated_at < ?").bind(cutoff).all();
+          const ids = (oldReports.results || []).map(row => row.id);
+          const cleanupStatements = [];
+          for (const reportId of ids) {
+            cleanupStatements.push(
+              env.DB.prepare("DELETE FROM report_ticket_messages WHERE ticket_id IN (SELECT id FROM report_tickets WHERE report_id=?)").bind(reportId),
+              env.DB.prepare("DELETE FROM site_notifications WHERE ticket_id IN (SELECT id FROM report_tickets WHERE report_id=?)").bind(reportId),
+              env.DB.prepare("DELETE FROM report_tickets WHERE report_id=?").bind(reportId)
+            );
+            if (cleanupStatements.length >= 99) await env.DB.batch(cleanupStatements.splice(0, 99));
+          }
+          if (cleanupStatements.length) await env.DB.batch(cleanupStatements);
           const result = await env.DB.prepare("DELETE FROM repo_reports WHERE status IN ('resolved','dismissed') AND updated_at < ?").bind(cutoff).run();
-          return json({ success: true, deleted: Number(result.meta?.changes) || 0, olderThanDays: days, cutoff });
+          return json({ success: true, deleted: Number(result.meta?.changes) || 0, deletedTickets: ids.length, olderThanDays: days, cutoff });
         }
 
         if (path === "/api/admin/taxonomy" && (request.method === "GET" || request.method === "POST")) {
