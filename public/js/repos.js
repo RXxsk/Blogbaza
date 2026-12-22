@@ -25,6 +25,47 @@
       })[character]);
     }
 
+    function safeRepoUrl(value, allowMailto = false) {
+      const candidate = String(value ?? '').trim();
+      if (!candidate || candidate === '#' || candidate.toLowerCase() === 'undefined' || candidate.startsWith('//')) return '';
+      try {
+        const parsed = new URL(candidate, window.location.origin);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || (allowMailto && parsed.protocol === 'mailto:')) return parsed.href;
+      } catch (error) {}
+      return '';
+    }
+
+    function sanitizeRepoHtml(value) {
+      const parsed = new DOMParser().parseFromString(String(value ?? '').replace(/\\n/g, '<br>'), 'text/html');
+      const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'H4', 'A', 'IMG', 'CODE', 'PRE', 'HR', 'SPAN', 'DIV']);
+      const blocked = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO', 'SOURCE', 'LINK', 'META', 'BASE']);
+      const clean = node => [...node.childNodes].forEach(child => {
+        if (child.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = child.tagName;
+        if (blocked.has(tag)) { child.remove(); return; }
+        clean(child);
+        if (!allowed.has(tag)) { child.replaceWith(...child.childNodes); return; }
+        [...child.attributes].forEach(attribute => {
+          const name = attribute.name.toLowerCase();
+          const permitted = tag === 'A' && ['href', 'title', 'target'].includes(name);
+          const imagePermitted = tag === 'IMG' && ['src', 'alt', 'title', 'width', 'height'].includes(name);
+          if (!permitted && !imagePermitted) child.removeAttribute(attribute.name);
+        });
+        if (tag === 'A') {
+          const href = safeRepoUrl(child.getAttribute('href'), true);
+          if (href) child.setAttribute('href', href); else child.removeAttribute('href');
+          if (child.getAttribute('target') === '_blank') child.setAttribute('rel', 'noopener noreferrer');
+          else child.removeAttribute('target');
+        }
+        if (tag === 'IMG') {
+          const src = safeRepoUrl(child.getAttribute('src'));
+          if (src) child.setAttribute('src', src); else child.remove();
+        }
+      });
+      clean(parsed.body);
+      return parsed.body.innerHTML;
+    }
+
     const discordNotice = document.getElementById('repoDiscordNotice');
     const discordNoticeLogin = document.getElementById('repoDiscordNoticeLogin');
     const discordNoticeDismiss = document.getElementById('repoDiscordNoticeDismiss');
@@ -68,8 +109,8 @@
     }
 
     function renderRepoInteractionActions(item, modalMode = false) {
-      const id = getRepoInteractionId(item);
-      const state = repoInteractions[id] || { hearts: 0, votes: 0, hearted: false, voted: false };
+      const id = escapeHTML(getRepoInteractionId(item));
+      const state = repoInteractions[getRepoInteractionId(item)] || { hearts: 0, votes: 0, hearted: false, voted: false };
       const cls = modalMode ? 'repo-interaction-actions is-modal' : 'repo-interaction-actions';
       return `<div class="${cls}" data-interaction-id="${id}">
         <button type="button" class="repo-interaction-btn repo-heart-btn ${state.hearted ? 'is-active' : ''}" data-repo-action="heart" data-repo-id="${id}" aria-pressed="${Boolean(state.hearted)}" aria-label="${state.hearted ? 'Quitar Me gusta' : 'Me gusta'}" ${id ? '' : 'disabled'}>
@@ -285,25 +326,20 @@
       }
 
       container.innerHTML = filtered.map((item, index) => {
-        const cat = item.categoryLabel || item.categoria || item.category || 'XBOX';
-        const version = item.version ? `v${item.version}` : '';
-        const title = item.titulo || item.title || 'Sin título';
-        const desc = item.descripcion || item.excerpt || '';
-        const sizeOrBadge = item.size || item.badge || 'Open Source';
-        
-        // Verificación estricta de enlaces disponibles
-        const rawDownloadUrl = item.downloadUrl ? item.downloadUrl.trim() : '';
+        const cat = escapeHTML(item.categoryLabel || item.categoria || item.category || 'XBOX');
+        const version = item.version ? escapeHTML('v' + item.version) : '';
+        const title = escapeHTML(item.titulo || item.title || 'Sin título');
+        const desc = escapeHTML(item.descripcion || item.excerpt || '');
+        const sizeOrBadge = escapeHTML(item.size || item.badge || 'Open Source');
+        const rawDownloadUrl = safeRepoUrl(item.downloadUrl);
         const compactDownloads = Array.isArray(item.downloads)
-          ? item.downloads.filter(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined')
+          ? item.downloads.filter(entry => typeof entry?.url === 'string' && safeRepoUrl(entry.url))
           : [];
-        const compactDownloadUrl = compactDownloads.length === 1 ? compactDownloads[0].url.trim() : rawDownloadUrl;
-        const hasDownload = compactDownloads.length > 1 || (compactDownloadUrl !== '' && compactDownloadUrl !== '#' && compactDownloadUrl !== 'undefined');
-        
-        const rawWebUrl = item.webUrl || item.website || '';
-        const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
-        const hasWeb = rawWebUrlTrim !== '' && rawWebUrlTrim !== '#' && rawWebUrlTrim !== 'undefined';
-
-        const logoUrl = item.imageUrl || item.logoUrl || item.avatar || '';
+        const compactDownloadUrl = compactDownloads.length === 1 ? safeRepoUrl(compactDownloads[0].url) : rawDownloadUrl;
+        const hasDownload = compactDownloads.length > 1 || Boolean(compactDownloadUrl);
+        const rawWebUrlTrim = safeRepoUrl(item.webUrl || item.website || '');
+        const hasWeb = Boolean(rawWebUrlTrim);
+        const logoUrl = safeRepoUrl(item.imageUrl || item.logoUrl || item.avatar || '');
 
         if (currentViewStyle === 'compact') {
           return `
@@ -347,7 +383,7 @@
                 ${renderRepoInteractionActions(item)}
                 <span class="read-time" style="font-size: 0.8rem; color: var(--text-muted);"><i data-lucide="hard-drive" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${sizeOrBadge}</span>
                 <div style="display: flex; gap: 8px; align-items: center;">
-                  ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" title="Sitio Oficial"><i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Sitio</a>` : ''}
+                  ${hasWeb ? `<a href="${rawWebUrlTrim}" class="repo-action-btn btn-official" target="_blank" rel="noopener" title="Sitio Oficial"><i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Sitio</a>` : ''}
                   ${hasDownload ? `<a href="${rawDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener">Descargar <i data-lucide="download" style="width: 14px; height: 14px;"></i></a>` : ''}
                 </div>
               </div>
@@ -402,19 +438,18 @@
       requestAnimationFrame(() => {
         if (window.currentActiveRepo !== item || !modal.classList.contains('active')) return;
 
-        const title = item.titulo || item.title || 'Sin título';
+        const title = escapeHTML(item.titulo || item.title || 'Sin título');
         const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
         const extendedDesc = item.extendedDesc || item.content || desc;
-        const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
-        const logo = item.logoUrl || item.avatar || '';
-        const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
+        const banner = safeRepoUrl(item.imageUrl || item.bannerUrl || item.coverUrl || '');
+        const logo = safeRepoUrl(item.logoUrl || item.avatar || '');
+        const author = escapeHTML(item.by || item.By || item.autor || item.author || 'El Tio Baza');
         const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
-        const rawWebUrl = item.webUrl || item.website || '';
-        const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
-        const hasWeb = rawWebUrlTrim !== '' && rawWebUrlTrim !== '#' && rawWebUrlTrim !== 'undefined';
-        const rawDownloadUrl = item.downloadUrl ? item.downloadUrl.trim() : '';
-        const hasDownload = rawDownloadUrl !== '' && rawDownloadUrl !== '#' && rawDownloadUrl !== 'undefined';
-        const version = item.version ? 'v' + item.version : '';
+        const rawWebUrlTrim = safeRepoUrl(item.webUrl || item.website || '');
+        const hasWeb = Boolean(rawWebUrlTrim);
+        const rawDownloadUrl = safeRepoUrl(item.downloadUrl || '');
+        const hasDownload = Boolean(rawDownloadUrl);
+        const version = item.version ? escapeHTML('v' + item.version) : '';
         const toText = value => Array.isArray(value) ? value.join(' · ') : (value || '');
         const metadata = item.source === 'Emulation Revival' ? [
           ['Versión', item.version],
@@ -446,7 +481,7 @@
           : (downloadUrl && downloadUrl !== '#' && downloadUrl !== 'undefined'
             ? `<a href="${downloadUrl}" class="repo-action-btn btn-download repo-modal-download-primary" target="_blank" rel="noopener"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span></a>`
             : '');
-        const descriptionText = String(extendedDesc).replace(/\n/g, '<br>');
+        const descriptionText = sanitizeRepoHtml(extendedDesc);
         const hasLongDescription = String(extendedDesc).length > 220;
         const descriptionHtml = `
           <section class="repo-modal-description" id="repoModalDescription">
@@ -478,7 +513,7 @@
           <footer class="repo-modal-actions">
             ${downloadAction}
             <div class="repo-modal-secondary-actions">
-              ${item.releaseNotesUrl ? `<a href="${item.releaseNotesUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="file-text" aria-hidden="true"></i><span>Notas de versión</span></a>` : ''}
+              ${safeRepoUrl(item.releaseNotesUrl) ? `<a href="${safeRepoUrl(item.releaseNotesUrl)}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="file-text" aria-hidden="true"></i><span>Notas de versión</span></a>` : ''}
               ${hasWeb ? `<a href="${rawWebUrlTrim}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i><span>Visitar sitio web</span></a>` : ''}
             </div>
           </footer>
