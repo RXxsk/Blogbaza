@@ -2,10 +2,11 @@
   'use strict';
 
   document.addEventListener('DOMContentLoaded', async function () {
+    const intro = document.getElementById('xboxAchievementIntro');
     const toast = document.getElementById('xboxAchievementToast');
     const audio = document.getElementById('xboxAchievementSound');
     const audioButton = document.getElementById('xboxAchievementAudio');
-    if (!toast || !audio) return;
+    if (!intro || !toast || !audio) return;
 
     const pendingKey = 'bbDiscordAchievementPending';
     const shownKey = 'bbDiscordAchievementShown';
@@ -41,7 +42,7 @@
         return;
       }
 
-      // Se marca antes de mostrar para impedir repeticiones por recargas o reingresos.
+      // Se marca antes de iniciar la secuencia para evitar repeticiones por recargas.
       window.localStorage.setItem(shownKey, '1');
       window.localStorage.removeItem(pendingKey);
     } catch (error) {
@@ -51,6 +52,7 @@
 
     let hideTimer = null;
     let dismissed = false;
+    let audioStarted = false;
 
     function hideAchievement() {
       if (dismissed) return;
@@ -69,6 +71,54 @@
       hideTimer = window.setTimeout(hideAchievement, duration);
     }
 
+    async function playAchievementSound() {
+      if (audioStarted) return;
+      audioStarted = true;
+      audio.volume = 0.85;
+      try {
+        audio.currentTime = 0;
+        await audio.play();
+        if (audioButton) audioButton.hidden = true;
+        startDisplayTimer(8500);
+      } catch (playError) {
+        // Una redirección OAuth no conserva el permiso de reproducción automática
+        // en todos los navegadores. Se ofrece un control solo si el navegador lo exige.
+        if (audioButton) {
+          audioButton.hidden = false;
+          audioButton.disabled = false;
+          audioButton.textContent = 'Activar sonido del logro';
+          audioButton.addEventListener('click', async function retryAudio() {
+            audioButton.disabled = true;
+            try {
+              audio.currentTime = 0;
+              await audio.play();
+              audioButton.hidden = true;
+              startDisplayTimer(8500);
+            } catch (error) {
+              audioButton.disabled = false;
+              audioButton.textContent = 'Toca para volver a intentar el sonido';
+            }
+          });
+        }
+        startDisplayTimer(8500);
+      }
+    }
+
+    // Primera escena: emblema Xbox y partículas durante tres segundos.
+    intro.hidden = false;
+    intro.setAttribute('aria-hidden', 'false');
+    await new Promise(function (resolve) {
+      window.setTimeout(resolve, 3000);
+    });
+
+    intro.classList.add('is-exiting');
+    await new Promise(function (resolve) {
+      window.setTimeout(resolve, 430);
+    });
+    intro.hidden = true;
+    intro.setAttribute('aria-hidden', 'true');
+
+    // Segunda escena: entra la tarjeta de logro y se intenta reproducir el MP3.
     toast.hidden = false;
     toast.classList.remove('is-leaving');
     toast.setAttribute('aria-hidden', 'false');
@@ -76,34 +126,7 @@
       toast.classList.add('is-visible');
     });
 
-    audio.volume = 0.85;
-    audio.currentTime = 0;
-    try {
-      const playback = audio.play();
-      if (playback && typeof playback.then === 'function') {
-        await playback;
-      }
-      startDisplayTimer(8500);
-    } catch (playError) {
-      // Los navegadores pueden bloquear audio automático tras una redirección OAuth.
-      if (audioButton) {
-        audioButton.hidden = false;
-        audioButton.addEventListener('click', async function () {
-          audioButton.disabled = true;
-          try {
-            audio.currentTime = 0;
-            await audio.play();
-            audioButton.hidden = true;
-            startDisplayTimer(8500);
-          } catch (error) {
-            audioButton.disabled = false;
-            audioButton.textContent = 'Toca para volver a intentar el sonido';
-          }
-        }, { once: true });
-      }
-      startDisplayTimer(8500);
-    }
-
+    await playAchievementSound();
     audio.addEventListener('ended', hideAchievement, { once: true });
   });
 })();
