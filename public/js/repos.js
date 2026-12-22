@@ -765,7 +765,26 @@
   });
 
   // Permite reportar información incorrecta o enlaces problemáticos desde el previsualizador.
-  function reportActiveRepoModal() {
+  async function reportActiveRepoModal() {
+    // Verifica la sesión de Discord antes de mostrar el formulario.
+    // Si no hay una sesión válida, se muestra únicamente el aviso de acceso.
+    try {
+      const authResponse = await fetch('/api/auth/discord/me', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      });
+      const authPayload = await authResponse.json().catch(() => ({}));
+      if (!authResponse.ok || authPayload.authenticated !== true || authPayload.user?.provider !== 'discord') {
+        openDiscordNotice();
+        return;
+      }
+    } catch (error) {
+      alert('No pudimos verificar tu sesión de Discord. Inténtalo de nuevo.');
+      return;
+    }
+
     const dialog = document.getElementById('repoReportDialog');
     const form = document.getElementById('repoReportForm');
     const details = document.getElementById('repoReportDetails');
