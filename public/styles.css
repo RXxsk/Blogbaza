@@ -3965,6 +3965,15 @@ body.bb-public-preview-open{overflow:hidden;}
     width: 100%;
   }
   .bb-profile-editor-page .bb-profile-preview-banner {
-    min-height: 145px;
+    min-height: 165px;
+  }
+}
+
+
+/* Un poco más de altura para el banner público en escritorio; la imagen
+   conserva su tamaño natural y no se recorta. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-banner {
+    min-height: clamp(132px, 18vw, 190px);
   }
 }
