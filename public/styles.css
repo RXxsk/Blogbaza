@@ -3974,7 +3974,7 @@ body.bb-public-preview-open{overflow:hidden;}
    conserva su tamaño natural y no se recorta. */
 @media (min-width: 701px) {
   .bb-public-page .bb-profile-banner {
-    min-height: clamp(132px, 18vw, 190px);
+    min-height: clamp(240px, 24vw, 340px);
   }
 }
 
@@ -4025,7 +4025,7 @@ body.bb-public-preview-open{overflow:hidden;}
 @media (min-width: 701px) {
   .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
     height: auto;
-    min-height: 0;
+    min-height: clamp(240px, 24vw, 340px);
     aspect-ratio: auto;
   }
   .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
