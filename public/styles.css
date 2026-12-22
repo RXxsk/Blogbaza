@@ -896,6 +896,17 @@ body::-webkit-scrollbar {
     animation: navActiveIn 0.28s ease both;
   }
 }
+
+/* Navegación de PC: azul únicamente en el modo Claro */
+@media (min-width: 769px) {
+  :root[data-theme="light"] .nav-sections .nav-link:hover,
+  :root[data-theme="light"] .nav-sections .nav-link.active {
+    color: #315f91;
+  }
+  :root[data-theme="light"] .nav-sections .nav-link.active::after {
+    background: #315f91;
+  }
+}
 @keyframes navActiveIn {
   from { transform: scaleX(0.25); opacity: 0.35; }
   to { transform: scaleX(1); opacity: 1; }
