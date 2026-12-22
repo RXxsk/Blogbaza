@@ -4038,3 +4038,12 @@ body.bb-public-preview-open{overflow:hidden;}
     object-position: center;
   }
 }
+
+/* PC: baja físicamente el borde inferior del banner, sin cambiar su ancho ni estirar la imagen. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-banner,
+  .bb-profile-editor-page .bb-profile-preview-banner {
+    box-sizing: border-box;
+    padding-bottom: clamp(56px, 5vw, 84px);
+  }
+}
