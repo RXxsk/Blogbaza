@@ -17,7 +17,7 @@
 .bb-notification-copy p{margin:5px 0;color:var(--text-secondary,#cbd5e1);line-height:1.5;overflow-wrap:anywhere}
 .bb-notification-copy time,.bb-ticket-card time,.bb-ticket-message time{color:var(--text-secondary,#94a3b8);font-size:.73rem}
 .bb-notification-actions{display:flex;gap:7px;flex-wrap:wrap}
-.bb-notification-actions button,.bb-ticket-reply-actions button,.bb-ticket-back{border:1px solid rgba(59,130,246,.4);border-radius:9px;padding:8px 11px;background:rgba(59,130,246,.13);color:var(--text-primary,#f8fafc);font:600 .78rem inherit;cursor:pointer}
+.bb-notification-actions button,.bb-ticket-reply-actions button,.bb-ticket-back{border:1px solid rgba(59,130,246,.4);border-radius:9px;padding:8px 11px;background:rgba(59,130,246,.13);color:var(--text-primary,#f8fafc);font:600 .78rem system-ui,sans-serif;cursor:pointer}
 .bb-notification-actions button.is-secondary,.bb-ticket-back{border-color:var(--border-color,rgba(148,163,184,.2));background:transparent}
 .bb-notification-actions button:disabled{opacity:.5}
 .bb-ticket-card{display:flex;align-items:center;gap:12px;width:100%;padding:15px;text-align:left;border:1px solid var(--border-color,rgba(148,163,184,.16));border-radius:14px;background:var(--bg-surface,rgba(15,23,42,.55));color:inherit;cursor:pointer}
