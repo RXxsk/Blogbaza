@@ -159,6 +159,38 @@
         const result = await window.BlogbazaDataLoader.getContent('repos');
         allRepos = result.items;
 
+        // Sincroniza los filtros estáticos con las categorías activas del panel Admin.
+        // Si el endpoint no está disponible, se conservan los filtros para no ocultar contenido.
+        try {
+          const taxonomyResponse = await fetch('https://blogbaza-api.rxxsk8.workers.dev/api/taxonomy?section=repos&kind=category', {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store'
+          });
+          if (taxonomyResponse.ok) {
+            const taxonomyPayload = await taxonomyResponse.json();
+            if (taxonomyPayload.success && Array.isArray(taxonomyPayload.items)) {
+              const activeCategorySlugs = new Set(taxonomyPayload.items.map(item => String(item.slug || '').trim().toLowerCase()));
+              const categoryAliases = { emulators: 'emuladores', emulator: 'emuladores' };
+              const filterBar = document.getElementById('filterBar');
+              filterBar?.querySelectorAll('[data-filter]').forEach(button => {
+                const slug = button.dataset.filter;
+                if (slug === 'all' || slug === 'popular') return;
+                const normalizedSlug = categoryAliases[slug] || slug;
+                button.hidden = !activeCategorySlugs.has(slug) && !activeCategorySlugs.has(normalizedSlug);
+              });
+              if (currentFilter !== 'all' && currentFilter !== 'popular') {
+                const selectedButton = filterBar?.querySelector('[data-filter="' + currentFilter + '"]');
+                if (!selectedButton || selectedButton.hidden) {
+                  currentFilter = 'all';
+                  filterBar?.querySelectorAll('[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === 'all'));
+                }
+              }
+            }
+          }
+        } catch (taxonomyError) {
+          console.warn('No se pudo sincronizar el catálogo de categorías de Repos:', taxonomyError);
+        }
+
         // Catálogo oficial dinámico: únicamente desde Cloudflare.
         try {
           let emulatorItems = [];
