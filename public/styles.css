@@ -1323,14 +1323,16 @@ body { top: 0 !important; }
 }
 :root[data-theme="light"] #homeNewsSectionHeader .home-news-link,
 :root[data-theme="light"] #homeFeaturedSectionHeader .home-featured-link,
-:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-link {
+:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-link,
+:root[data-theme="light"] #homeVideosSectionHeader .home-videos-link {
   color: #315f91;
   background: #edf3fb;
   border-color: #cbd9eb;
 }
 :root[data-theme="light"] #homeNewsSectionHeader .home-news-link:hover,
 :root[data-theme="light"] #homeFeaturedSectionHeader .home-featured-link:hover,
-:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-link:hover {
+:root[data-theme="light"] #homeSourcesSectionHeader .home-sources-link:hover,
+:root[data-theme="light"] #homeVideosSectionHeader .home-videos-link:hover {
   color: #234b7c;
   background: #e1ebf8;
   border-color: #aebfda;
