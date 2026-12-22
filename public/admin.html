@@ -345,7 +345,8 @@
           <div class="admin-maintenance-section">
             <h4><i data-lucide="refresh-cw"></i> Caché del sitio (Cloudflare)</h4>
             <p class="admin-helper">Solicita una purga completa de la caché CDN del sitio. No elimina publicaciones ni registros de D1.</p>
-            <button type="button" id="maintenancePurgeCache" class="admin-tool-btn admin-maintenance-danger"><i data-lucide="trash-2"></i> Purgar caché del sitio</button>
+            <button type="button" id="maintenancePurgeCache" class="admin-tool-btn admin-maintenance-danger" disabled><i data-lucide="trash-2"></i> Purga no disponible</button>
+            <p id="maintenanceCacheStatus" class="admin-helper" role="status">Comprobando disponibilidad de la purga de caché…</p>
           </div>
           <div class="admin-maintenance-section">
             <h4><i data-lucide="archive-x"></i> Limpieza de reportes antiguos</h4>
