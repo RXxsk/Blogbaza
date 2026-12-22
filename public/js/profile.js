@@ -17,6 +17,15 @@ function initProfileTabs(){
   const nav=document.querySelector('.bb-profile-settings-nav');
   const links=Array.from(nav.querySelectorAll('a[href^="#"]'));
   const sections=links.map(a=>$(a.getAttribute('href').slice(1))).filter(Boolean);
+  const toggle=$('bbProfileNavToggle');
+  const layout=document.querySelector('.bb-profile-editor-layout');
+  toggle.addEventListener('click',()=>{
+    const expanded=toggle.getAttribute('aria-expanded')!=='true';
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.setAttribute('aria-label',expanded?'Contraer menú del perfil':'Expandir menú del perfil');
+    toggle.title=expanded?'Contraer menú':'Expandir menú';
+    layout.classList.toggle('is-nav-expanded',expanded);
+  });
   function activate(id){
     sections.forEach(section=>{section.hidden=section.id!==id;});
     links.forEach(link=>{
