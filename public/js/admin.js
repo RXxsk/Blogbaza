@@ -395,10 +395,37 @@
                 <option value="dismissed" ${item.status === 'dismissed' ? 'selected' : ''}>Descartado</option>
               </select>
             </label>
+            <button type="button" class="admin-tool-btn repo-report-ticket" data-report-ticket data-ticket-id="${escapeHtml(item.ticket_id || '')}">${item.ticket_id ? (item.ticket_status === 'open' ? 'Ver ticket abierto' : 'Ver ticket cerrado') : 'Abrir ticket'}</button>
             <button type="button" class="admin-tool-btn repo-report-delete" data-report-delete aria-label="Eliminar reporte">
               <i data-lucide="trash-2" aria-hidden="true"></i> Eliminar
             </button>
           </article>`).join('') : '<p class="admin-helper">No hay reportes en este filtro.</p>';
+        repoReportsList.querySelectorAll('[data-report-ticket]').forEach(button => {
+          button.addEventListener('click', async () => {
+            const card=button.closest('[data-report-id]');
+            const reportId=card?.dataset.reportId;
+            let ticketId=button.dataset.ticketId;
+            if(!ticketId) {
+              const opening=window.prompt('Escribe el mensaje inicial que recibirá el usuario en su ticket:');
+              if(!opening || !opening.trim()) return;
+              button.disabled=true;
+              try {
+                const response=await fetch(`${API_URL}/api/admin/repo-reports/${encodeURIComponent(reportId)}/ticket`,{
+                  method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({message:opening.trim()})
+                });
+                const data=await response.json().catch(()=>({}));
+                if(response.status===401){handleLogout();return;}
+                if(!response.ok||!data.success) throw new Error(data.error||'No se pudo abrir el ticket.');
+                ticketId=data.ticketId;
+                if(repoReportsMessage) repoReportsMessage.textContent='Ticket abierto y notificación enviada al usuario.';
+                await loadRepoReports();
+                await loadAdminTickets();
+              } catch(error) { if(repoReportsMessage) repoReportsMessage.textContent=error.message; }
+              finally { button.disabled=false; }
+            }
+            if(ticketId) await openAdminTicket(ticketId);
+          });
+        });
         repoReportsList.querySelectorAll('[data-report-delete]').forEach(button => {
           button.addEventListener('click', async () => {
             const card = button.closest('[data-report-id]');
@@ -451,7 +478,116 @@
       }
     }
 
+
+    let activeAdminTicketId='';
+    async function loadAdminTickets() {
+      const list=document.getElementById('adminTicketsList');
+      if(!list) return;
+      list.innerHTML='<p class="admin-helper">Cargando tickets…</p>';
+      try {
+        const response=await fetch(`${API_URL}/api/admin/tickets`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){handleLogout();return;}
+        if(!response.ok||!data.success) throw new Error(data.error||'No se pudieron cargar los tickets.');
+        const items=Array.isArray(data.items)?data.items:[];
+        list.innerHTML=items.length?items.map(item=>`
+          <article class="admin-taxonomy-item admin-ticket-row">
+            <div><strong>${escapeHtml(item.subject||item.repo_title||'Ticket')}</strong><span class="repo-report-meta">${escapeHtml(item.repo_title||'Reporte eliminado')} · Discord: ${escapeHtml(item.discord_id)} · ${item.status==='open'?'Abierto':'Cerrado'}</span><p>${escapeHtml(item.last_message||'Conversación eliminada')}</p></div>
+            <button type="button" class="admin-tool-btn" data-admin-ticket-open="${escapeHtml(item.id)}">Ver conversación</button>
+          </article>`).join(''):'<p class="admin-helper">Todavía no hay tickets.</p>';
+        list.querySelectorAll('[data-admin-ticket-open]').forEach(button=>button.addEventListener('click',()=>openAdminTicket(button.dataset.adminTicketOpen)));
+        refreshAdminIcons();
+      } catch(error) { list.innerHTML='<p class="admin-helper">'+escapeHtml(error.message)+'</p>'; }
+    }
+    async function openAdminTicket(id) {
+      try {
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(id)}`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){handleLogout();return;}
+        if(!response.ok||!data.success) throw new Error(data.error||'No se pudo abrir el ticket.');
+        activeAdminTicketId=id;
+        document.getElementById('adminTicketTitle').textContent=data.ticket.subject||'Ticket de soporte';
+        document.getElementById('adminTicketMessages').innerHTML=(data.messages||[]).length?data.messages.map(message=>`
+          <article class="admin-ticket-message ${message.sender_type==='user'?'is-user':'is-admin'}"><strong>${message.sender_type==='user'?'Usuario':'Administración'}</strong><p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time></article>`).join(''):'<p class="admin-helper">No hay mensajes. El ticket fue cerrado y la conversación se eliminó.</p>';
+        const open=data.ticket.status==='open';
+        document.getElementById('adminTicketReplyForm').hidden=!open;
+        document.getElementById('adminTicketClosed').hidden=open;
+        document.getElementById('adminTicketDialog').showModal();
+        refreshAdminIcons();
+      } catch(error) { alert(error.message); }
+    }
+    document.getElementById('adminTicketDialogClose')?.addEventListener('click',()=>document.getElementById('adminTicketDialog').close());
+    document.getElementById('adminTicketReplyForm')?.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const field=document.getElementById('adminTicketReply'),button=document.getElementById('adminTicketSend'),message=field.value.trim();
+      if(!activeAdminTicketId||!message)return;
+      button.disabled=true;
+      try {
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/messages`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({message})});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){handleLogout();return;}
+        if(!response.ok||!data.success)throw new Error(data.error||'No se pudo enviar la respuesta.');
+        field.value='';
+        document.getElementById('adminTicketFeedback').textContent='Respuesta enviada y notificación creada.';
+        await openAdminTicket(activeAdminTicketId);await loadAdminTickets();
+      } catch(error){document.getElementById('adminTicketFeedback').textContent=error.message;}
+      finally{button.disabled=false;}
+    });
+    document.getElementById('adminTicketClose')?.addEventListener('click',async()=>{
+      if(!activeAdminTicketId||!window.confirm('Al cerrar el ticket se eliminarán todos sus mensajes y notificaciones vinculadas. ¿Continuar?'))return;
+      const button=document.getElementById('adminTicketClose');button.disabled=true;
+      try {
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/close`,{method:'POST',headers:{Authorization:`Bearer ${authToken}`}});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){handleLogout();return;}
+        if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cerrar el ticket.');
+        document.getElementById('adminTicketDialog').close();
+        await loadAdminTickets();await loadRepoReports();
+      } catch(error){document.getElementById('adminTicketFeedback').textContent=error.message;}
+      finally{button.disabled=false;}
+    });
+    document.getElementById('adminTicketsRefresh')?.addEventListener('click',loadAdminTickets);
+    document.getElementById('adminNoticeForm')?.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const form=event.currentTarget,button=document.getElementById('adminNoticeSubmit'),status=document.getElementById('adminNoticeStatus');
+      button.disabled=true;status.textContent='Publicando aviso…';
+      try {
+        const response=await fetch(`${API_URL}/api/admin/notices`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({title:document.getElementById('adminNoticeTitle').value,message:document.getElementById('adminNoticeMessage').value,url:document.getElementById('adminNoticeUrl').value,expiresInDays:Number(document.getElementById('adminNoticeExpiry').value)})});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){handleLogout();return;}
+        if(!response.ok||!data.success)throw new Error(data.error||'No se pudo publicar el aviso.');
+        status.textContent='Aviso publicado para '+data.recipients+' cuentas de Discord.';
+        form.reset();await loadAdminNotices();
+      } catch(error){status.textContent=error.message;}
+      finally{button.disabled=false;}
+    });
+    async function loadAdminNotices() {
+      const list=document.getElementById('adminNoticeHistory');if(!list)return;
+      try {
+        const response=await fetch(`${API_URL}/api/admin/notices`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){handleLogout();return;}
+        if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cargar el historial.');
+        const items=data.items||[];
+        list.innerHTML=items.length?items.map(item=>`
+          <article class="admin-taxonomy-item admin-notice-row"><div><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.message)}</p><span class="repo-report-meta">Vence: ${escapeHtml(new Date(item.expires_at).toLocaleDateString('es-MX'))}</span></div><button type="button" class="admin-tool-btn repo-report-delete" data-notice-delete="${escapeHtml(item.id)}">Eliminar</button></article>`).join(''):'<p class="admin-helper">No hay avisos publicados.</p>';
+        list.querySelectorAll('[data-notice-delete]').forEach(button=>button.addEventListener('click',async()=>{
+          if(!window.confirm('¿Eliminar este aviso del historial y de las bandejas de usuarios?'))return;
+          button.disabled=true;
+          try {
+            const res=await fetch(`${API_URL}/api/admin/notices/${encodeURIComponent(button.dataset.noticeDelete)}`,{method:'DELETE',headers:{Authorization:`Bearer ${authToken}`}});
+            const payload=await res.json().catch(()=>({}));
+            if(res.status===401){handleLogout();return;}
+            if(!res.ok||!payload.success)throw new Error(payload.error||'No se pudo eliminar el aviso.');
+            await loadAdminNotices();
+          } catch(error){document.getElementById('adminNoticeStatus').textContent=error.message;button.disabled=false;}
+        }));
+      } catch(error){list.innerHTML='<p class="admin-helper">'+escapeHtml(error.message)+'</p>';}
+    }
+
     repoReportsStatus?.addEventListener('change', loadRepoReports);
+    document.getElementById('repoReportsRefresh')?.addEventListener('click',loadAdminTickets);
+    document.getElementById('repoReportsRefresh')?.addEventListener('click',loadAdminNotices);
     document.getElementById('repoReportsRefresh')?.addEventListener('click', loadRepoReports);
 
     // Herramientas de mantenimiento de Cloudflare D1 y caché CDN.
