@@ -2252,6 +2252,9 @@ export default {
         const ticket=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE id=? AND discord_id=? LIMIT 1").bind(userTicketMessages[1],viewer.sub).first();
         if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
         if(ticket.status!=="open") return json({success:false,error:"Este ticket está cerrado."},409);
+        const messageWindow=new Date(Date.now()-60*60*1000).toISOString();
+        const messageCount=await env.DB.prepare("SELECT COUNT(*) AS total FROM report_ticket_messages WHERE ticket_id=? AND sender_type='user' AND sender_id=? AND created_at>=?").bind(ticket.id,viewer.sub,messageWindow).first();
+        if(Number(messageCount?.total||0)>=10) return json({success:false,error:"Has enviado muchos mensajes. Espera un momento antes de volver a escribir."},429);
         const now=new Date().toISOString(),id=crypto.randomUUID();
         await env.DB.batch([
           env.DB.prepare("INSERT INTO report_ticket_messages (id,ticket_id,sender_type,sender_id,body,created_at) VALUES (?,?,'user',?,?,?)").bind(id,ticket.id,viewer.sub,message,now),
@@ -2922,5 +2925,6 @@ export default {
   },
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(syncActiveNewsSources(env.DB));
+    if (env.DB) ctx.waitUntil(ensureSupportTables(env.DB).then(() => cleanupSupportData(env.DB)).catch(error => console.error("Blogbaza support cleanup failed:", error)));
   },
 };
