@@ -238,7 +238,11 @@
         
         // Verificación estricta de enlaces disponibles
         const rawDownloadUrl = item.downloadUrl ? item.downloadUrl.trim() : '';
-        const hasDownload = rawDownloadUrl !== '' && rawDownloadUrl !== '#' && rawDownloadUrl !== 'undefined';
+        const compactDownloads = Array.isArray(item.downloads)
+          ? item.downloads.filter(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined')
+          : [];
+        const compactDownloadUrl = compactDownloads.length === 1 ? compactDownloads[0].url.trim() : rawDownloadUrl;
+        const hasDownload = compactDownloads.length > 1 || (compactDownloadUrl !== '' && compactDownloadUrl !== '#' && compactDownloadUrl !== 'undefined');
         
         const rawWebUrl = item.webUrl || item.website || '';
         const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
@@ -259,10 +263,14 @@
                   <h3 class="post-title">${title}</h3>
                 </div>
               </div>
-              <div class="post-footer" onclick="event.stopPropagation()">
+              <div class="post-footer repo-compact-footer" onclick="event.stopPropagation()">
                 ${renderRepoInteractionActions(item)}
-                ${hasWeb ? `<a href="${rawWebUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener" title="Sitio Oficial"><i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Sitio</a>` : ''}
-                ${hasDownload ? `<a href="${rawDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener">Descargar <i data-lucide="download" style="width: 14px; height: 14px;"></i></a>` : ''}
+                <div class="repo-compact-actions">
+                  ${hasWeb ? `<a href="${rawWebUrlTrim}" class="repo-action-btn btn-official" target="_blank" rel="noopener" title="Sitio Oficial"><i data-lucide="external-link" aria-hidden="true"></i><span>Sitio</span></a>` : ''}
+                  ${hasDownload ? (compactDownloads.length > 1
+                    ? `<details class="repo-download-menu repo-compact-download-menu"><summary class="repo-action-btn btn-download"><span>Descargar</span><i data-lucide="download" aria-hidden="true"></i><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${compactDownloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${entry.url.trim()}" target="_blank" rel="noopener" class="repo-download-option">${label}</a>`; }).join('')}</div></details>`
+                    : `<a href="${compactDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener"><span>Descargar</span><i data-lucide="download" aria-hidden="true"></i></a>`) : ''}
+                </div>
               </div>
             </article>
           `;
