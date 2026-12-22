@@ -189,6 +189,62 @@
       flex-shrink: 0;
     }
 
+    /* Acciones alineadas únicamente en las tarjetas de Compacto Moderno */
+    .repos-grid-compact .repo-compact-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .repos-grid-compact .repo-compact-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .repos-grid-compact .repo-compact-actions > .repo-action-btn,
+    .repos-grid-compact .repo-compact-download-menu > summary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 104px;
+      min-height: 38px;
+      padding: 8px 12px;
+      white-space: nowrap;
+      line-height: 1;
+      box-sizing: border-box;
+    }
+    .repos-grid-compact .repo-compact-actions svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+    }
+    .repos-grid-compact .repo-compact-download-menu {
+      position: relative;
+      display: block;
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 0;
+    }
+    .repos-grid-compact .repo-compact-download-menu > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    .repos-grid-compact .repo-compact-download-menu > summary::-webkit-details-marker {
+      display: none;
+    }
+    .repos-grid-compact .repo-compact-download-menu .repo-download-options {
+      left: auto;
+      right: 0;
+      width: max-content;
+      min-width: 180px;
+      max-width: min(280px, 75vw);
+    }
+
     /* Botones de Acción Globales Estilizados */
     .repo-action-btn {
       display: inline-flex;
@@ -338,6 +394,25 @@
         min-height: 42px;
         padding: 10px 8px !important;
         font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .repos-grid-compact .post-card {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px;
+      }
+      .repos-grid-compact .post-card > div:first-child {
+        flex: 1 1 100%;
+      }
+      .repos-grid-compact .repo-compact-footer {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .repos-grid-compact .repo-compact-actions {
+        margin-left: auto;
       }
     }
 
