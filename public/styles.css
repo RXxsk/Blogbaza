@@ -1184,6 +1184,25 @@ body.site-menu-open { overflow: hidden !important; }
 }
 .site-menu-language-control select option { background: #15191f; color: #fff; }
 .site-menu-language-arrow { color: #8993a2; font-size: .65rem; pointer-events: none; }
+/* Selector de idioma: adaptación exclusiva para la apariencia clara. */
+:root[data-theme="light"] .site-menu-language-control {
+  border-color: #d8e2ef;
+  background: linear-gradient(145deg, #ffffff, #f1f5fb);
+  color: #263449;
+  box-shadow: 0 7px 20px rgba(39,65,99,.08), inset 0 1px 1px rgba(255,255,255,.8);
+}
+:root[data-theme="light"] .site-menu-language-control:focus-within {
+  border-color: #aebfda;
+  background: #f8fbff;
+}
+:root[data-theme="light"] .site-menu-language-icon { color: #315f91; }
+:root[data-theme="light"] .site-menu-language-control select { color: #263449; }
+:root[data-theme="light"] .site-menu-language-control select option {
+  background: #ffffff;
+  color: #263449;
+}
+:root[data-theme="light"] .site-menu-language-arrow { color: #71839b; }
+
 #google_translate_element { position: absolute !important; top: -9999px !important; left: -9999px !important; visibility: hidden !important; }
 .goog-te-banner-frame, .skiptranslate, .goog-te-balloon-frame { display: none !important; }
 .goog-te-gadget-icon, .goog-te-gadget-simple { display: none !important; }
