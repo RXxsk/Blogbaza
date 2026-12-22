@@ -2462,3 +2462,22 @@ body.discord-redirecting .mobile-bottom-nav{
   color: #a8f0b0;
 }
 
+
+
+/* Blogbaza: reducir menús de extracción rápida sin bloquear selección de texto. */
+a,
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="option"],
+summary,
+img {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
