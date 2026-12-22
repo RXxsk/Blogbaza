@@ -435,6 +435,18 @@
       selector.addEventListener('change', function () {
         const language = selector.value;
         const domain = window.location.hostname;
+
+        if (language === 'es') {
+          const expired = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+          document.cookie = expired;
+          if (domain) {
+            document.cookie = expired + ' domain=' + domain + ';';
+            document.cookie = expired + ' domain=.' + domain + ';';
+          }
+          window.location.reload();
+          return;
+        }
+
         document.cookie = 'googtrans=/es/' + language + '; path=/;';
         if (domain) {
           document.cookie = 'googtrans=/es/' + language + '; path=/; domain=' + domain + ';';
