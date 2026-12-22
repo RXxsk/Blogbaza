@@ -809,29 +809,6 @@ function validateProfileDrawing(value) {
   return serialized;
 }
 
-function validateProfileImageValue(value, maxBytes, label) {
-  const input = String(value || "").trim();
-  if (!input) return "";
-  if (input.startsWith("data:image/webp;base64,")) {
-    const encoded = input.slice("data:image/webp;base64,".length);
-    if (!encoded || encoded.length > Math.ceil(maxBytes * 4 / 3) + 8 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
-      throw new Error(label + " WebP supera el tamaño permitido o no es válido.");
-    }
-    let bytes;
-    try {
-      const binary = atob(encoded);
-      if (binary.length > maxBytes || binary.length < 12) throw new Error("size");
-      bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-    } catch {
-      throw new Error(label + " WebP no es válido.");
-    }
-    const signature = String.fromCharCode(...bytes.slice(0, 4)) + String.fromCharCode(...bytes.slice(8, 12));
-    if (signature !== "RIFFWEBP") throw new Error(label + " debe ser una imagen WebP real.");
-    return input;
-  }
-  return validateProfileImageUrl(input);
-}
-
 function validateProfileImageUrl(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -1076,19 +1053,13 @@ async function handleDiscordAuth(request, env, path) {
     if (request.method === "PUT") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
-      const body = await readBodyLimited(request, 1100000);
-      if (body?.__tooLarge) return json({success:false,error:"Las imágenes superan el tamaño total permitido. Reduce su tamaño e inténtalo de nuevo."},413);
-      if (!body || typeof body !== "object") return json({success:false,error:"La solicitud no es válida."},400);
+      const body = await readBody(request);
       const profileUsername = String(body?.username || "").trim();
       if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(profileUsername)) {
         return json({ success: false, error: "El nombre debe tener entre 3 y 32 caracteres y solo puede incluir letras, números, puntos, guiones y guiones bajos." }, 400);
       }
       let avatarUrl = "", bannerUrl = "", socials = {};
-      try {
-        avatarUrl = validateProfileImageValue(body?.avatarUrl, 200 * 1024, "El avatar");
-        bannerUrl = validateProfileImageValue(body?.bannerUrl, 500 * 1024, "La portada");
-        socials = validateProfileSocials(body?.socials);
-      }
+      try { avatarUrl = validateProfileImageUrl(body?.avatarUrl); bannerUrl = validateProfileImageUrl(body?.bannerUrl); socials = validateProfileSocials(body?.socials); }
       catch (error) { return json({ success:false, error:error.message || "Uno de los enlaces no es válido." }, 400); }
       const statusText = String(body?.status || "").trim().slice(0,80);
       const statusDuration = ["1h","4h","8h","24h","7d","never"].includes(String(body?.statusDuration || "never")) ? String(body?.statusDuration || "never") : "never";
