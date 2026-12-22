@@ -2506,7 +2506,7 @@ export default {
           }
           if (cleanupStatements.length) await env.DB.batch(cleanupStatements);
           const result = await env.DB.prepare("DELETE FROM repo_reports WHERE status IN ('resolved','dismissed') AND updated_at < ?").bind(cutoff).run();
-          return json({ success: true, deleted: Number(result.meta?.changes) || 0, deletedTickets: ids.length, olderThanDays: days, cutoff });
+          return json({ success: true, deleted: Number(result.meta?.changes) || 0, reportsProcessed: ids.length, olderThanDays: days, cutoff });
         }
 
         if (path === "/api/admin/taxonomy" && (request.method === "GET" || request.method === "POST")) {
