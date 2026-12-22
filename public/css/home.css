@@ -849,6 +849,32 @@
       box-shadow:0 13px 28px rgba(0,0,0,.22),0 0 0 1px rgba(69,198,106,.08);
     }
     .home-page .home-category-chip:hover .home-chip-arrow { transform:translate(2px,-2px); color:#72e394; }
+
+    /* Accesos Emus, Tutoriales, Preservación y Anuncios: paleta para modo Claro */
+    :root[data-theme="light"] .home-page .home-intro-section {
+      background:linear-gradient(180deg,rgba(49,95,145,.055),transparent 78%);
+      border-bottom-color:#e1e8f1;
+    }
+    :root[data-theme="light"] .home-page .home-category-chip {
+      color:#263449;
+      background:linear-gradient(145deg,#ffffff,#f1f5fb);
+      border-color:#d8e2ef;
+      box-shadow:0 6px 18px rgba(39,65,99,.07);
+    }
+    :root[data-theme="light"] .home-page .home-category-chip > svg:first-child {
+      color:#315f91;
+    }
+    :root[data-theme="light"] .home-page .home-category-chip .home-chip-arrow {
+      color:#71839b;
+    }
+    :root[data-theme="light"] .home-page .home-category-chip:hover {
+      border-color:#b8cbe2;
+      background:linear-gradient(145deg,#f8fbff,#e7eff9);
+      box-shadow:0 10px 22px rgba(49,95,145,.12);
+    }
+    :root[data-theme="light"] .home-page .home-category-chip:hover .home-chip-arrow {
+      color:#234b7c;
+    }
     /* Bienvenida panorámica: fondo independiente del encabezado Home */
     .home-welcome-backdrop {
       position:relative; isolation:isolate; overflow:hidden;
