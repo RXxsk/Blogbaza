@@ -630,3 +630,60 @@
   .admin-taxonomy-api-item code { grid-column:2; max-width: min(38vw, 150px); }
   .admin-taxonomy-api-origin { grid-column:1/-1; }
 }
+
+
+/* Emulation Revival: controles aislados de visibilidad por categoría y proyecto. */
+.admin-emulation-categories {
+  display:grid;
+  gap:10px;
+  margin:0 0 22px;
+  padding:16px;
+  border:1px solid var(--border-color, rgba(148,163,184,.2));
+  border-radius:14px;
+  background:var(--surface-secondary, rgba(148,163,184,.045));
+}
+.admin-emulation-heading,
+.admin-emulation-projects-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.admin-emulation-heading strong,
+.admin-emulation-projects-heading strong {
+  color:var(--text-primary, inherit);
+  font-size:.95rem;
+}
+.admin-emulation-heading span,
+.admin-emulation-projects-heading span,
+.admin-emulation-category-info span {
+  color:var(--text-secondary, #94a3b8);
+  font-size:.78rem;
+}
+.admin-emulation-category-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 0;
+  border-top:1px solid var(--border-color, rgba(148,163,184,.14));
+}
+.admin-emulation-category-info {
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.admin-emulation-category-info strong { color:var(--text-primary, inherit); }
+.admin-emulation-projects-heading { margin:0 0 10px; }
+.admin-emulation-project-state {
+  display:block;
+  margin-top:5px;
+  color:var(--text-secondary, #94a3b8);
+  font-size:.78rem;
+}
+.admin-emulation-projects-heading + .item-list-row { margin-top:0; }
+@media(max-width:600px) {
+  .admin-emulation-category-row { align-items:flex-start; }
+  .admin-emulation-category-row .btn-action { max-width:48%; white-space:normal; }
+}
