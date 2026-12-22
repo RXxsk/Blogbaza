@@ -88,16 +88,6 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   const adultKey='bb-profile-adult-warning-dismissed:'+String(p.username||username).toLowerCase();
   let remembered=false;try{remembered=localStorage.getItem(adultKey)==='1';}catch(_){}
   const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
-  const bindImagePreviews=()=>{
-   if(bannerImage&&!bannerImage.hidden&&bannerImage.currentSrc){
-    bannerImage.style.cursor='zoom-in';
-    bannerImage.addEventListener('click',()=>openImagePreview(bannerImage.currentSrc,'Vista previa del banner'));
-   }
-   if(avatarImage&&!avatarImage.hidden&&avatarImage.currentSrc){
-    avatarImage.style.cursor='zoom-in';
-    avatarImage.addEventListener('click',()=>openImagePreview(avatarImage.currentSrc,'Vista previa del avatar'));
-   }
-  };
   const bannerImage=adultImage;
   const closePreview=$('bbPublicImagePreviewClose');
   if(closePreview)closePreview.addEventListener('click',closeImagePreview);
@@ -139,8 +129,8 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
     const response=await fetch('/api/profiles/'+encodeURIComponent(username)+'/banner',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({consent:true}),cache:'no-store'});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cargar el contenido.');
-    if(p.bannerAdult&&data.bannerUrl){setImage(adultImage,data.bannerUrl,null);if(adultImage)adultImage.style.filter='none';if(bannerTrigger)bannerTrigger.hidden=true;}
-    if(p.avatarAdult&&data.avatarUrl){setImage(avatarImage,data.avatarUrl,$('bbPublicAvatarFallback'),true);if(avatarImage)avatarImage.style.filter='none';if(avatarTrigger)avatarTrigger.hidden=true;}
+    if(p.bannerAdult&&data.bannerUrl){if(adultImage)adultImage.dataset.bbAdultAuthorized='1';setImage(adultImage,data.bannerUrl,null);if(adultImage)adultImage.style.filter='none';if(bannerTrigger)bannerTrigger.hidden=true;}
+    if(p.avatarAdult&&data.avatarUrl){if(avatarImage)avatarImage.dataset.bbAdultAuthorized='1';setImage(avatarImage,data.avatarUrl,$('bbPublicAvatarFallback'),true);if(avatarImage)avatarImage.style.filter='none';if(avatarTrigger)avatarTrigger.hidden=true;}
     if(remember){try{localStorage.setItem(adultKey,'1');}catch(_){}}
     if(adultOverlay)adultOverlay.hidden=true;document.body.classList.remove('bb-adult-warning-open');
    }catch(_){if(continueButton)continueButton.disabled=false;if(dismissButton)dismissButton.disabled=false;}
@@ -153,7 +143,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
    image.addEventListener('load',()=>{
     if(!image.hidden&&image.currentSrc&&!image.dataset.bbPreviewBound){
      image.dataset.bbPreviewBound='1';image.style.cursor='zoom-in';
-     image.addEventListener('click',()=>openImagePreview(image.currentSrc,image===avatarImage?'Vista previa del avatar':'Vista previa del banner'));
+     image.addEventListener('click',()=>{if((image===avatarImage&&p.avatarAdult||image===bannerImage&&p.bannerAdult)&&image.dataset.bbAdultAuthorized!=='1')return;openImagePreview(image.currentSrc,image===avatarImage?'Vista previa del avatar':'Vista previa del banner');});
     }
    });
    if(!image.hidden&&image.complete&&image.naturalWidth&&!image.dataset.bbPreviewBound){
