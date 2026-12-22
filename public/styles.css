@@ -3894,6 +3894,9 @@ body.bb-profile-page-shell .mobile-bottom-nav{
 .bb-public-image-preview-actions #bbPublicImagePreviewClose svg,
 .bb-public-image-preview-actions #bbPublicImagePreviewClose svg *{color:#fff!important;stroke:#fff!important;opacity:1!important;}
 .bb-public-image-preview-actions button{transition:background-color .18s ease;}
+.bb-public-image-preview-actions #bbPublicImagePreviewClose:hover,
+.bb-public-image-preview-actions #bbPublicImagePreviewClose:focus,
+.bb-public-image-preview-actions #bbPublicImagePreviewClose:focus-visible{background:rgba(15,18,22,.78);}
 .bb-public-image-preview-actions button:active{background:rgba(45,52,60,.92);}
 .bb-public-image-preview-actions button:disabled{opacity:.55;cursor:wait;}
 .bb-public-image-preview-actions #bbPublicImagePreviewDownload[aria-busy="true"]{position:relative;}
