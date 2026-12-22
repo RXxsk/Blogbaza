@@ -410,6 +410,13 @@
       border: 1px solid rgba(91,211,128,.24);
       border-radius: 12px;
     }
+
+    /* En modo Claro, el icono acompaña la paleta azul de los enlaces de sección. */
+    :root[data-theme="light"] #homeVideosSectionHeader .home-videos-icon {
+      color: #315f91;
+      background: #edf3fb;
+      border-color: #cbd9eb;
+    }
     #homeVideosSectionHeader .home-videos-icon svg {
       width: 21px;
       height: 21px;
