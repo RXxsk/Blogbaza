@@ -80,8 +80,21 @@
       if (!footer) throw new Error('La plantilla del footer no es válida');
 
       const copy = mount.getAttribute('data-footer-copy') || '© 2026 El Tio Baza Blog.';
-      footer.querySelector('[data-footer-copy]').textContent = copy;
-      if (mount.getAttribute('data-footer-variant') === 'repos') footer.classList.add('footer-repos');
+      const copyElement = footer.querySelector('[data-footer-copy]');
+      copyElement.textContent = copy;
+      if (mount.getAttribute('data-footer-variant') === 'repos') {
+        footer.classList.add('footer-repos');
+        const copyParts = copy.split(/\n/, 2);
+        if (copyParts.length === 2) {
+          const brandLine = document.createElement('span');
+          brandLine.className = 'footer-repos-brand';
+          brandLine.textContent = copyParts[0];
+          const description = document.createElement('span');
+          description.className = 'footer-repos-description';
+          description.textContent = copyParts[1];
+          copyElement.replaceChildren(brandLine, description);
+        }
+      }
       if (mount.getAttribute('data-footer-variant') === 'home') {
         try {
           const extraResponse = await fetch('/components/footer-home-extra.html', {
