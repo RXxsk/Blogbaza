@@ -724,16 +724,19 @@
 
     const manageSearch=document.getElementById('manageSearch');
     const manageSort=document.getElementById('manageSort');
+    const manageCategoryFilter=document.getElementById('manageCategoryFilter');
     function filterManageRows() {
       const container=document.getElementById('itemsContainer');
       const query=(manageSearch?.value || '').trim().toLocaleLowerCase('es-MX');
       const rows=Array.from(container.querySelectorAll('.item-list-row'));
-      rows.forEach(row=>{row.hidden=!!query && !row.textContent.toLocaleLowerCase('es-MX').includes(query);});
+      const category=manageCategoryFilter?.value || '';
+      rows.forEach(row=>{const matchesText=!query || row.textContent.toLocaleLowerCase('es-MX').includes(query);const matchesCategory=!category || (row.dataset.category || '')===category;row.hidden=!(matchesText && matchesCategory);});
       const visible=rows.filter(row=>!row.hidden).length;
       const count=document.getElementById('manageResultsCount');
       if(count) count.textContent=visible+' de '+rows.length+' publicaciones';
     }
     manageSearch?.addEventListener('input',filterManageRows);
+    manageCategoryFilter?.addEventListener('change',filterManageRows);
     manageSort?.addEventListener('change',()=>{
       const container=document.getElementById('itemsContainer');
       const rows=Array.from(container.querySelectorAll('.item-list-row'));
@@ -772,7 +775,12 @@
             container.innerHTML = '<p style="color: var(--text-muted)">La API no devolvió emuladores.</p>';
             return;
           }
-          container.innerHTML = items.map(item => {
+          if (manageCategoryFilter) {
+          const categories = [...new Set(items.map(item => String(item.categoria || item.category || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+          manageCategoryFilter.innerHTML = '<option value="">Todas las categorías</option>' + categories.map(value => '<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join('');
+        }
+
+        container.innerHTML = items.map(item => {
             loadedItemsMap[item.id] = item;
             const title = escapeHtml(item.titulo || item.title || 'Sin título');
             const idArg = encodeURIComponent(String(item.id));
@@ -818,7 +826,7 @@
           const dateStr = rawDate ? new Date(rawDate).toLocaleDateString() : 'Sin fecha';
 
           return `
-            <div class="item-list-row" data-sort-date="${escapeHtml(rawDate)}">
+            <div class="item-list-row" data-sort-date="${escapeHtml(rawDate)}" data-category="${escapeHtml(item.categoria || item.category || '')}">
               <div class="item-info">
                 <h4>${title}</h4>
                 <span>ID: <code>${escapeHtml(item.id)}</code> | Autor: <strong>${author}</strong> | Cat: <strong>${category}</strong> | Fecha: <strong>${dateStr}</strong></span>
