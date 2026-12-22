@@ -215,7 +215,8 @@
       const modal = document.getElementById('videoModal');
       const iframe = document.getElementById('youtubeIframe');
 
-      const videoId = rawId || extractYouTubeId(url);
+      const candidateId = String(rawId || extractYouTubeId(url) || '').trim();
+      const videoId = /^[A-Za-z0-9_-]{11}$/.test(candidateId) ? candidateId : '';
 
       if (!modal || !iframe || !videoId) return;
 
