@@ -81,6 +81,7 @@
 
       const copy = mount.getAttribute('data-footer-copy') || '© 2026 El Tio Baza Blog.';
       footer.querySelector('[data-footer-copy]').textContent = copy;
+      if (mount.getAttribute('data-footer-variant') === 'repos') footer.classList.add('footer-repos');
       if (mount.getAttribute('data-footer-variant') === 'home') {
         try {
           const extraResponse = await fetch('/components/footer-home-extra.html', {
