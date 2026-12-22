@@ -3916,10 +3916,31 @@ body.bb-public-preview-open{overflow:hidden;}
 .bb-public-image-preview-actions,
 .bb-public-image-preview-actions button{pointer-events:auto!important;}
 
-/* En escritorio se muestra el banner completo, sin recortar sus bordes. */
+//* En escritorio, el contenedor del banner adopta la proporción real de la imagen,
+   igual que un marco que se ajusta a todo el banner, sin bandas ni recortes. */
 @media (min-width: 701px) {
-  .bb-profile-banner img,
-  .bb-profile-preview-banner img {
+  .bb-public-page .bb-profile-banner {
+    height: auto;
+    min-height: clamp(112px, 16vw, 170px);
+  }
+  .bb-public-page .bb-profile-banner img {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+  .bb-profile-editor-page .bb-profile-preview-banner {
+    height: auto;
+    min-height: 124px;
+  }
+  .bb-profile-editor-page .bb-profile-preview-banner img {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: auto;
     object-fit: contain;
     object-position: center;
   }
