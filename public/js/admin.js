@@ -983,7 +983,12 @@
         document.getElementById('youtubeId').value = item.youtubeId || '';
         document.getElementById('videoDesc').value = item.descripcion || '';
       } else if (type === 'repos') { 
-        document.getElementById('repoCategory').value = item.categoria || item.category || 'xbox';
+        const repoCategorySelect = document.getElementById('repoCategory');
+        const savedRepoCategory = item.categoria || item.category || 'xbox';
+        if (![...repoCategorySelect.options].some(option => option.value === savedRepoCategory)) {
+          repoCategorySelect.add(new Option(savedRepoCategory.replace(/[-_]+/g,' '), savedRepoCategory));
+        }
+        repoCategorySelect.value = savedRepoCategory;
         document.getElementById('repoTags').value = Array.isArray(item.etiquetas) ? item.etiquetas.join(', ') : '';
         document.getElementById('repoVersion').value = item.version || '';
         document.getElementById('repoSize').value = item.size || '';
