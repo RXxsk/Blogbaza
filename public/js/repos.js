@@ -253,7 +253,9 @@
       container.className = currentViewStyle === 'compact' ? 'repos-grid-compact' : 'repos-grid-apps';
 
       const filtered = allRepos.filter(item => {
-        const category = (item.categoria || item.category || 'xbox').toLowerCase();
+        const rawCategory = String(item.categorySlug || item.categoria || item.category || 'xbox').toLowerCase();
+        // Emulation Revival usa "emuladores" en el dato interno, pero el filtro público usa "emulators".
+        const category = rawCategory === 'emuladores' ? 'emulators' : rawCategory;
         const title = (item.titulo || item.title || '').toLowerCase();
         const excerpt = (item.descripcion || item.excerpt || '').toLowerCase();
 
