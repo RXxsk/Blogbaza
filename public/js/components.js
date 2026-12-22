@@ -256,6 +256,9 @@
       loginNoticeButton.disabled = true;
       if (loginNoticeDismiss) loginNoticeDismiss.disabled = true;
       closeLoginNotice();
+      try {
+        window.localStorage.setItem('bbDiscordAchievementPending', String(Date.now()));
+      } catch (storageError) {}
 
       if (redirectOverlay) {
         redirectOverlay.classList.add('is-active');
