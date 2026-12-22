@@ -3945,3 +3945,26 @@ body.bb-public-preview-open{overflow:hidden;}
     object-position: center;
   }
 }
+
+/* Escritorio: amplía moderadamente el espacio del editor y su vista previa.
+   Se limita a la página de edición y no altera el diseño móvil ni otras páginas. */
+@media (min-width: 1200px) {
+  .bb-profile-editor-page {
+    width: min(calc(100% - 48px), 1480px);
+    max-width: 1480px;
+  }
+  .bb-profile-editor-page .bb-profile-editor-layout {
+    grid-template-columns: 196px minmax(0, 1fr) 360px;
+    gap: 28px;
+    padding: 30px 34px 34px;
+  }
+  .bb-profile-editor-page .bb-profile-editor-section {
+    padding: 22px;
+  }
+  .bb-profile-editor-page .bb-profile-preview-card {
+    width: 100%;
+  }
+  .bb-profile-editor-page .bb-profile-preview-banner {
+    min-height: 145px;
+  }
+}
