@@ -2137,7 +2137,7 @@ export default {
         const nowDate = new Date();
         const now = nowDate.toISOString();
         const dayParts = new Intl.DateTimeFormat("en-US", {
-          timeZone: env.REPORTS_TIME_ZONE || "America/Mexico_City",
+          timeZone: "America/Mexico_City",
           year: "numeric", month: "2-digit", day: "2-digit"
         }).formatToParts(nowDate);
         const dayPart = Object.fromEntries(dayParts.map(part => [part.type, part.value]));
