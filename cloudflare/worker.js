@@ -2230,6 +2230,48 @@ export default {
           return json({ success: true, id, status });
         }
 
+        if (path === "/api/admin/maintenance/storage" && request.method === "GET") {
+          const token = env.CLOUDFLARE_API_TOKEN;
+          const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+          const databaseId = env.D1_DATABASE_ID;
+          if (!token || !accountId || !databaseId) {
+            return json({ success: false, configured: false, error: "Falta configurar CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID o D1_DATABASE_ID en el Worker." }, 503);
+          }
+          const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/d1/database/${encodeURIComponent(databaseId)}`, {
+            headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+            signal: AbortSignal.timeout(10000)
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || !payload.success) return json({ success: false, error: "Cloudflare no pudo consultar el almacenamiento D1." }, 502);
+          return json({ success: true, database: payload.result?.name || "blogbaza-db", sizeBytes: Number(payload.result?.file_size) || 0, measuredAt: new Date().toISOString() });
+        }
+
+        if (path === "/api/admin/maintenance/cache-purge" && request.method === "POST") {
+          const token = env.CLOUDFLARE_API_TOKEN;
+          const zoneId = env.CLOUDFLARE_ZONE_ID;
+          if (!token || !zoneId) return json({ success: false, configured: false, error: "Falta configurar CLOUDFLARE_API_TOKEN y CLOUDFLARE_ZONE_ID en el Worker." }, 503);
+          const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zoneId)}/purge_cache`, {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ purge_everything: true }),
+            signal: AbortSignal.timeout(15000)
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || !payload.success) return json({ success: false, error: "Cloudflare no pudo purgar la caché del sitio." }, 502);
+          return json({ success: true, purged: true, message: "La purga de caché de Cloudflare fue solicitada." });
+        }
+
+        if (path === "/api/admin/maintenance/purge-reports" && request.method === "POST") {
+          await ensureRepoReportsTable(env.DB);
+          const body = await readBodyLimited(request, 2048);
+          if (body?.__tooLarge) return json({ success: false, error: "Solicitud demasiado grande." }, 413);
+          const days = Number(body?.olderThanDays);
+          if (![30, 90, 180].includes(days)) return json({ success: false, error: "Selecciona una antigüedad permitida." }, 400);
+          const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+          const result = await env.DB.prepare("DELETE FROM repo_reports WHERE status IN ('resolved','dismissed') AND updated_at < ?").bind(cutoff).run();
+          return json({ success: true, deleted: Number(result.meta?.changes) || 0, olderThanDays: days, cutoff });
+        }
+
         if (path === "/api/admin/taxonomy" && (request.method === "GET" || request.method === "POST")) {
           await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy (
             id TEXT PRIMARY KEY, section TEXT NOT NULL, kind TEXT NOT NULL,
