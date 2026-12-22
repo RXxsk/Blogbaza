@@ -341,6 +341,23 @@
       fallback.hidden = !!imageUrl;
       if (siteMenuAvatarFallback) siteMenuAvatarFallback.hidden = !!imageUrl;
     }
+    function refreshDiscordNotificationBell() {
+      const bell = document.getElementById('discordNotificationsBtn');
+      const countNode = document.getElementById('discordNotificationsCount');
+      if (!bell || !countNode) return;
+      fetch('/api/notifications', { credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then(response => response.ok ? response.json() : null)
+        .then(payload => {
+          if (!payload || !Array.isArray(payload.notifications)) { bell.classList.add('hidden'); return; }
+          const unread = payload.notifications.filter(item => !item.read_at).length;
+          bell.classList.toggle('hidden', unread < 1);
+          countNode.textContent = unread > 99 ? '99+' : String(unread);
+          bell.setAttribute('aria-label', unread + ' notificaciones sin leer');
+          bell.title = unread + ' notificaciones sin leer';
+        })
+        .catch(() => bell.classList.add('hidden'));
+    }
+
     function showAuthenticatedUser(user) {
       if (!user || !user.id || !user.username) return;
       isAuthenticated = true;
@@ -355,6 +372,7 @@
       if (siteMenuUser) siteMenuUser.hidden = false;
       if (siteMenuDisplayName) siteMenuDisplayName.textContent = String(user.globalName || user.username).slice(0, 100);
       if (siteMenuUsername) siteMenuUsername.textContent = '@' + String(user.profile && user.profile.username || user.username).slice(0, 100);
+      refreshDiscordNotificationBell();
     }
 
     avatarButton.addEventListener('click', function (event) {
