@@ -4119,3 +4119,7 @@ body.bb-public-preview-open{overflow:hidden;}
   }
 }
 
+/* El avatar público usa el color de superficie durante la descarga, evitando el destello gris del fondo de tarjeta. */
+.bb-public-page .bb-profile-avatar {
+  background: var(--bg-surface);
+}
