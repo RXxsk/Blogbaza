@@ -48,60 +48,92 @@
       </nav>
 
       <form id="bbProfileForm" class="bb-profile-editor-form" novalidate>
-        <section class="bb-profile-editor-section" id="bbProfileIdentity">
+        <section class="bb-profile-editor-section bb-profile-identity-section" id="bbProfileIdentity">
           <div class="bb-profile-section-title">
             <span class="bb-profile-section-icon"><i data-lucide="user-round"></i></span>
             <div><h2>Identidad</h2><p>Define cómo te reconoce la comunidad.</p></div>
           </div>
-          <div class="bb-profile-identity-pair">
-            <div class="bb-profile-field">
-              <label for="bbProfileAlias">Alias</label>
-              <input id="bbProfileAlias" maxlength="40" placeholder="El nombre que quieres mostrar">
-              <span class="bb-profile-hint">Nombre visible en tu perfil.</span>
-            </div>
-            <div class="bb-profile-field">
-              <label for="bbProfileUsername">Nombre de usuario</label>
-              <input id="bbProfileUsername" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username" required>
-              <span class="bb-profile-hint">De 3 a 32 caracteres. Puedes usar letras, números, puntos, guiones y guiones bajos.</span>
-            </div>
-            <div class="bb-profile-field">
-              <label for="bbProfileStatusInput">Mensaje de estado</label>
-              <input id="bbProfileStatusInput" maxlength="80" placeholder="¿Qué estás haciendo?">
-              <div class="bb-profile-status-controls">
-                <label for="bbProfileStatusDuration">Eliminar estado</label>
-                <select id="bbProfileStatusDuration">
-                  <option value="1h">Después de 1 hora</option>
-                  <option value="4h">Después de 4 horas</option>
-                  <option value="8h">Después de 8 horas</option>
-                  <option value="24h">Después de 24 horas</option>
-                  <option value="7d">Después de 7 días</option>
-                  <option value="never" selected>Nunca</option>
-                </select>
-                <button type="button" id="bbProfileStatusDelete" class="bb-profile-status-delete"><i data-lucide="x"></i> Eliminar estado</button>
+
+          <div class="bb-profile-identity-grid">
+            <article class="bb-profile-identity-card bb-profile-identity-card-main">
+              <div class="bb-profile-identity-card-head">
+                <span class="bb-profile-identity-card-icon"><i data-lucide="id-card"></i></span>
+                <div><span class="bb-profile-identity-kicker">PRESENTACIÓN</span><h3>Tu nombre</h3><p>Así aparecerás en Blogbaza.</p></div>
               </div>
-            </div>
-          </div>
-          <div class="bb-profile-field">
-            <label for="bbProfileBio">Biografía</label>
-            <textarea id="bbProfileBio" rows="4" maxlength="280" placeholder="Cuéntale a la comunidad un poco sobre ti…"></textarea>
-            <span class="bb-profile-hint">Máximo 280 caracteres. No se permite contenido sexual, pornográfico ni lenguaje explícito.</span>
-          </div>
-          <div class="bb-profile-field">
-            <label for="bbProfileAvatarUrl">Avatar <span class="bb-profile-optional">ENLACE HTTPS</span></label>
-            <input id="bbProfileAvatarUrl" type="url" placeholder="https://ejemplo.com/avatar.png">
-          </div>
-          <div class="bb-profile-field">
-            <label for="bbProfileBannerUrl">Imagen de portada <span class="bb-profile-optional">OPCIONAL</span></label>
-            <input id="bbProfileBannerUrl" type="url" placeholder="https://ejemplo.com/banner.jpg">
-          </div>
-          <div class="bb-profile-content-warning">
-            <i data-lucide="shield-alert"></i>
-            <div><strong>Contenido +18</strong><p>Marca las imágenes que sean para adultos. Las imágenes marcadas no se mostrarán públicamente. Los enlaces externos no cuentan con análisis automático.</p>
-              <div class="bb-profile-check-row">
-                <label><input id="bbProfileAvatarAdult" type="checkbox"> Avatar +18</label>
-                <label><input id="bbProfileBannerAdult" type="checkbox"> Portada +18</label>
+              <div class="bb-profile-identity-fields">
+                <div class="bb-profile-field">
+                  <label for="bbProfileAlias">Alias</label>
+                  <input id="bbProfileAlias" maxlength="40" placeholder="El nombre que quieres mostrar">
+                  <span class="bb-profile-hint">Nombre visible en tu perfil.</span>
+                </div>
+                <div class="bb-profile-field">
+                  <label for="bbProfileUsername">Nombre de usuario</label>
+                  <input id="bbProfileUsername" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username" required>
+                  <span class="bb-profile-hint">De 3 a 32 caracteres. Letras, números, puntos, guiones y guiones bajos.</span>
+                </div>
               </div>
-            </div>
+            </article>
+
+            <article class="bb-profile-identity-card bb-profile-identity-card-status">
+              <div class="bb-profile-identity-card-head">
+                <span class="bb-profile-identity-card-icon"><i data-lucide="message-circle"></i></span>
+                <div><span class="bb-profile-identity-kicker">AHORA MISMO</span><h3>Mensaje de estado</h3><p>Comparte qué estás haciendo.</p></div>
+              </div>
+              <div class="bb-profile-field">
+                <label for="bbProfileStatusInput">Tu estado</label>
+                <input id="bbProfileStatusInput" maxlength="80" placeholder="¿Qué estás haciendo?">
+                <div class="bb-profile-status-controls">
+                  <label for="bbProfileStatusDuration">Duración</label>
+                  <select id="bbProfileStatusDuration">
+                    <option value="1h">1 hora</option>
+                    <option value="4h">4 horas</option>
+                    <option value="8h">8 horas</option>
+                    <option value="24h">24 horas</option>
+                    <option value="7d">7 días</option>
+                    <option value="never" selected>No eliminar</option>
+                  </select>
+                  <button type="button" id="bbProfileStatusDelete" class="bb-profile-status-delete"><i data-lucide="x"></i> Eliminar estado</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="bb-profile-identity-card bb-profile-identity-card-bio">
+              <div class="bb-profile-identity-card-head">
+                <span class="bb-profile-identity-card-icon"><i data-lucide="align-left"></i></span>
+                <div><span class="bb-profile-identity-kicker">TU ESPACIO</span><h3>Sobre ti</h3><p>Una breve descripción para que la comunidad te conozca.</p></div>
+              </div>
+              <div class="bb-profile-field">
+                <label for="bbProfileBio">Biografía</label>
+                <textarea id="bbProfileBio" rows="4" maxlength="280" placeholder="Cuéntale a la comunidad un poco sobre ti…"></textarea>
+                <span class="bb-profile-hint">Máximo 280 caracteres. No se permite contenido sexual, pornográfico ni lenguaje explícito.</span>
+              </div>
+            </article>
+
+            <article class="bb-profile-identity-card bb-profile-identity-card-media">
+              <div class="bb-profile-identity-card-head">
+                <span class="bb-profile-identity-card-icon"><i data-lucide="images"></i></span>
+                <div><span class="bb-profile-identity-kicker">IMAGEN DE PERFIL</span><h3>Avatar y portada</h3><p>Personaliza las imágenes que identifican tu perfil.</p></div>
+              </div>
+              <div class="bb-profile-identity-fields">
+                <div class="bb-profile-field">
+                  <label for="bbProfileAvatarUrl">Avatar <span class="bb-profile-optional">ENLACE HTTPS</span></label>
+                  <input id="bbProfileAvatarUrl" type="url" placeholder="https://ejemplo.com/avatar.png">
+                </div>
+                <div class="bb-profile-field">
+                  <label for="bbProfileBannerUrl">Imagen de portada <span class="bb-profile-optional">OPCIONAL</span></label>
+                  <input id="bbProfileBannerUrl" type="url" placeholder="https://ejemplo.com/banner.jpg">
+                </div>
+              </div>
+              <div class="bb-profile-content-warning">
+                <i data-lucide="shield-alert"></i>
+                <div><strong>Contenido +18</strong><p>Marca las imágenes que sean para adultos. Las imágenes marcadas no se mostrarán públicamente. Los enlaces externos no cuentan con análisis automático.</p>
+                  <div class="bb-profile-check-row">
+                    <label><input id="bbProfileAvatarAdult" type="checkbox"> Avatar +18</label>
+                    <label><input id="bbProfileBannerAdult" type="checkbox"> Portada +18</label>
+                  </div>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
