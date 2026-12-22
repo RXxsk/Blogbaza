@@ -359,7 +359,7 @@
                 <div class="repo-compact-actions">
                   ${hasWeb ? `<a href="${rawWebUrlTrim}" class="repo-action-btn btn-official" target="_blank" rel="noopener" title="Sitio Oficial"><i data-lucide="external-link" aria-hidden="true"></i><span>Sitio</span></a>` : ''}
                   ${hasDownload ? (compactDownloads.length > 1
-                    ? `<details class="repo-download-menu repo-compact-download-menu"><summary class="repo-action-btn btn-download"><span>Descargar</span><i data-lucide="download" aria-hidden="true"></i><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${compactDownloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${entry.url.trim()}" target="_blank" rel="noopener" class="repo-download-option">${label}</a>`; }).join('')}</div></details>`
+                    ? `<details class="repo-download-menu repo-compact-download-menu"><summary class="repo-action-btn btn-download"><span>Descargar</span><i data-lucide="download" aria-hidden="true"></i><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${compactDownloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${safeRepoUrl(entry.url)}" target="_blank" rel="noopener" class="repo-download-option">${escapeHTML(label)}</a>`; }).join('')}</div></details>`
                     : `<a href="${compactDownloadUrl}" class="repo-action-btn btn-download" target="_blank" rel="noopener"><span>Descargar</span><i data-lucide="download" aria-hidden="true"></i></a>`) : ''}
                 </div>
               </div>
@@ -467,7 +467,7 @@
           <section class="repo-modal-meta" aria-label="Información del repositorio">
             ${metadata.map(([label,value,type]) => `
               <div class="repo-meta-item">
-                <span class="repo-meta-label">${label}</span>
+                <span class="repo-meta-label">${escapeHTML(label)}</span>
                 <span class="repo-meta-value">${type === 'developer' ? '<span class="repo-developer-chip">DEVELOPER</span> ' : ''}${type === 'chip' ? '<span class="repo-compat-chip">' + value + '</span>' : value}</span>
               </div>`).join('')}
           </section>` : '';
@@ -477,7 +477,7 @@
           : [];
         const downloadUrl = downloads.length === 1 ? downloads[0].url.trim() : rawDownloadUrl;
         const downloadAction = downloads.length > 1
-          ? `<details class="repo-download-menu repo-modal-download-primary"><summary class="repo-action-btn btn-download"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${downloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${entry.url.trim()}" target="_blank" rel="noopener" class="repo-download-option">${label}</a>`; }).join('')}</div></details>`
+          ? `<details class="repo-download-menu repo-modal-download-primary"><summary class="repo-action-btn btn-download"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${downloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${safeRepoUrl(entry.url)}" target="_blank" rel="noopener" class="repo-download-option">${escapeHTML(label)}</a>`; }).join('')}</div></details>`
           : (downloadUrl && downloadUrl !== '#' && downloadUrl !== 'undefined'
             ? `<a href="${downloadUrl}" class="repo-action-btn btn-download repo-modal-download-primary" target="_blank" rel="noopener"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span></a>`
             : '');
