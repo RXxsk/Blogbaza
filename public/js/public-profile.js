@@ -61,48 +61,49 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  const error=$('bbPublicError');
  if(error)error.hidden=true;
  try{
-  setImage($('bbPublicAvatar'),p.avatarUrl,$('bbPublicAvatarFallback'));
+  const avatarImage=$('bbPublicAvatar'),avatarTrigger=$('bbPublicAvatarTrigger'),bannerTrigger=$('bbPublicBannerTrigger');
   const adultOverlay=$('bbPublicAdultOverlay'),adultImage=$('bbPublicBannerImage');
-  if(adultOverlay&&adultOverlay.parentElement!==document.body)document.body.appendChild(adultOverlay);
-  if(adultImage)adultImage.style.filter='none';
-  const revealAdultBanner=async()=>{
-   const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
-   if(continueButton)continueButton.disabled=true;
-   if(dismissButton)dismissButton.disabled=true;
-   try{
-    const response=await fetch('/api/profiles/'+encodeURIComponent(username)+'/banner',{
-     method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-     body:JSON.stringify({consent:true}),cache:'no-store'
-    });
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok||!data.success||!data.bannerUrl)throw new Error(data.error||'No se pudo cargar el banner.');
-    setImage(adultImage,data.bannerUrl,null);
-    if(adultImage)adultImage.style.filter='none';
-    if(adultOverlay)adultOverlay.hidden=true;
-    document.body.classList.remove('bb-adult-warning-open');
-    return true;
-   }catch(_){
-    if(continueButton)continueButton.disabled=false;
-    if(dismissButton)dismissButton.disabled=false;
-    return false;
-   }
+  const adultKey='bb-profile-adult-warning-dismissed:'+String(p.username||username).toLowerCase();
+  let remembered=false;try{remembered=localStorage.getItem(adultKey)==='1';}catch(_){}
+  const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
+  const applyAdultBlur=()=>{
+   if(p.avatarAdult){
+    if(avatarImage){avatarImage.hidden=false;avatarImage.style.filter='blur(8px)';avatarImage.style.transform='scale(1.08)';}
+    if(avatarTrigger)avatarTrigger.hidden=false;
+   }else setImage(avatarImage,p.avatarUrl,$('bbPublicAvatarFallback'));
+   if(p.bannerAdult){
+    if(adultImage){adultImage.hidden=false;adultImage.style.filter='blur(9px)';}
+    if(bannerTrigger)bannerTrigger.hidden=false;
+   }else setImage(adultImage,p.bannerUrl,null);
   };
-  if(p.bannerAdult){
-   if(adultOverlay){
-    adultOverlay.hidden=false;document.body.classList.add('bb-adult-warning-open');
-    const skipKey='bb-profile-adult-warning-dismissed';
-    let dismissed=false;try{dismissed=localStorage.getItem(skipKey)==='1';}catch(_){}
+  const openAdultWarning=()=>{
+   if(!adultOverlay)return;
+   adultOverlay.hidden=false;document.body.classList.add('bb-adult-warning-open');
+  };
+  const revealAdultContent=async(remember)=>{
+   const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
+   if(continueButton)continueButton.disabled=true;if(dismissButton)dismissButton.disabled=true;
+   try{
+    const response=await fetch('/api/profiles/'+encodeURIComponent(username)+'/banner',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({consent:true}),cache:'no-store'});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cargar el contenido.');
+    if(p.bannerAdult&&data.bannerUrl){setImage(adultImage,data.bannerUrl,null);if(adultImage)adultImage.style.filter='none';if(bannerTrigger)bannerTrigger.hidden=true;}
+    if(p.avatarAdult&&data.avatarUrl){setImage(avatarImage,data.avatarUrl,$('bbPublicAvatarFallback'));if(avatarImage)avatarImage.style.filter='none';if(avatarTrigger)avatarTrigger.hidden=true;}
+    if(remember){try{localStorage.setItem(adultKey,'1');}catch(_){}}
+    if(adultOverlay)adultOverlay.hidden=true;document.body.classList.remove('bb-adult-warning-open');
+   }catch(_){if(continueButton)continueButton.disabled=false;if(dismissButton)dismissButton.disabled=false;}
+  };
+  applyAdultBlur();
+  if(adultNeeded){
+   if(remembered)revealAdultContent(false);
+   else{
+    if(bannerTrigger)bannerTrigger.addEventListener('click',openAdultWarning);
+    if(avatarTrigger)avatarTrigger.addEventListener('click',openAdultWarning);
     const continueButton=$('bbPublicAdultContinue'),dismissButton=$('bbPublicAdultDismiss');
-    if(continueButton)continueButton.addEventListener('click',()=>{revealAdultBanner();});
-    if(dismissButton)dismissButton.addEventListener('click',async()=>{
-     if(await revealAdultBanner()){try{localStorage.setItem(skipKey,'1');}catch(_){}}
-    });
-    if(dismissed)revealAdultBanner();
+    if(continueButton)continueButton.addEventListener('click',()=>revealAdultContent(false));
+    if(dismissButton)dismissButton.addEventListener('click',()=>revealAdultContent(true));
    }
-  }else{
-   setImage(adultImage,p.bannerUrl,null);
-   if(adultOverlay)adultOverlay.hidden=true;
-  }
+  }else if(adultOverlay)adultOverlay.hidden=true;
  }catch(_){}
  try{
   const canvas=$('bbPublicDrawing'),ctx=canvas&&canvas.getContext&&canvas.getContext('2d');
