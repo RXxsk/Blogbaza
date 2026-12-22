@@ -9,6 +9,7 @@ database_name = "blogbaza-db"
 database_id = "8d513367-3165-4bdc-b392-3527378e5a7b"
 
 [vars]
+CLOUDFLARE_ACCOUNT_ID = "b99277ebc4f1cb08fdb87c09a8af4f4b"
 DISCORD_CLIENT_ID = "1528994369925939341"
 D1_DATABASE_ID = "8d513367-3165-4bdc-b392-3527378e5a7b"
 
