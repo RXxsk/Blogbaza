@@ -4039,12 +4039,12 @@ body.bb-public-preview-open{overflow:hidden;}
   }
 }
 
-/* PC: amplía otro tramo la altura inferior del banner, manteniendo intacta la imagen. */
+/* PC: conserva el espacio inferior previo; no desplaza el separador. */
 @media (min-width: 701px) {
   .bb-public-page .bb-profile-banner,
   .bb-profile-editor-page .bb-profile-preview-banner {
     box-sizing: content-box;
-    padding-bottom: clamp(112px, 9vw, 152px);
+    padding-bottom: clamp(72px, 7vw, 112px);
   }
   .bb-public-page .bb-profile-identity,
   .bb-profile-editor-page .bb-profile-preview-identity {
