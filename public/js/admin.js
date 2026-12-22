@@ -587,6 +587,9 @@
           const current = select.value;
           const options = items.map(item => '<option value="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</option>');
           if (!items.some(item => item.name.toLocaleLowerCase() === 'general')) options.unshift('<option value="General">General</option>');
+          if (current && !items.some(item => item.name.toLocaleLowerCase() === current.toLocaleLowerCase()) && current.toLocaleLowerCase() !== 'general') {
+            options.push('<option value="' + escapeHtml(current) + '">' + escapeHtml(current) + ' (existente)</option>');
+          }
           select.innerHTML = options.join('');
           if ([...select.options].some(option => option.value === current)) select.value = current;
         }
@@ -594,7 +597,9 @@
           const select = document.getElementById('repoCategory');
           const current = select.value;
           if (items.length) {
-            select.innerHTML = items.map(item => '<option value="' + escapeHtml(item.slug) + '">' + escapeHtml(item.name) + '</option>').join('');
+            const options = items.map(item => '<option value="' + escapeHtml(item.slug) + '">' + escapeHtml(item.name) + '</option>');
+            if (current && !items.some(item => item.slug === current)) options.push('<option value="' + escapeHtml(current) + '">' + escapeHtml(current.replace(/[-_]+/g,' ')) + ' (existente)</option>');
+            select.innerHTML = options.join('');
             if ([...select.options].some(option => option.value === current)) select.value = current;
           }
         }
@@ -656,6 +661,9 @@
         contentLabel.innerHTML = '<i data-lucide="code"></i> Cuerpo del Post / Contenido Extendido (HTML Soportado)';
       }
     });
+
+    // Inicializa los campos según el tipo predeterminado y carga sus categorías.
+    contentType.dispatchEvent(new Event('change'));
 
     // Sincronización del desplegable de Sub-Tag
     newsSubTagSelect.addEventListener('change', () => {
