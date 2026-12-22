@@ -2161,7 +2161,7 @@ export default {
           return json({ success: true, items: result.results || [] });
         }
 
-        const repoReportMatch = path.match(/^\\/api\\/admin\\/repo-reports\\/([a-f0-9-]{36})$/i);
+        const repoReportMatch = path.match(/^\/api\/admin\/repo-reports\/([a-f0-9-]{36})$/i);
         if (repoReportMatch && request.method === "PATCH") {
           await ensureRepoReportsTable(env.DB);
           const body = await readBodyLimited(request, 2048);
