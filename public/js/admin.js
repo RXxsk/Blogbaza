@@ -469,6 +469,9 @@
       const size = document.getElementById('maintenanceDbSize');
       const name = document.getElementById('maintenanceDbName');
       const measured = document.getElementById('maintenanceMeasuredAt');
+      const cacheButton = document.getElementById('maintenancePurgeCache');
+      const cacheStatus = document.getElementById('maintenanceCacheStatus');
+      if (cacheButton) { cacheButton.disabled = true; cacheButton.textContent = 'Comprobando purga…'; }
       if (size) size.textContent = 'Consultando…';
       try {
         const response = await fetch(`${API_URL}/api/admin/maintenance/storage`, {
@@ -481,10 +484,20 @@
         if (name) name.textContent = data.database || 'D1';
         if (measured) measured.textContent = new Date(data.measuredAt).toLocaleTimeString('es-MX');
         if (maintenanceStorageStatus) maintenanceStorageStatus.textContent = 'Tamaño reportado por la API de Cloudflare. La cifra puede actualizarse con unos minutos de retraso.';
+        if (cacheButton) {
+          cacheButton.disabled = !data.cachePurgeAvailable;
+          cacheButton.innerHTML = data.cachePurgeAvailable ? '<i data-lucide="trash-2"></i> Purgar caché del sitio' : '<i data-lucide="ban"></i> Purga no disponible';
+          if (window.lucide) lucide.createIcons();
+        }
+        if (cacheStatus) cacheStatus.textContent = data.cachePurgeAvailable
+          ? 'La purga está configurada para una zona DNS de Cloudflare.'
+          : 'Blogbaza utiliza dominios gratuitos pages.dev y workers.dev, sin una zona DNS propia. La purga global por Zone ID no está disponible; no necesitas crear ese token por ahora.';
       } catch (error) {
         if (size) size.textContent = 'No disponible';
         if (name) name.textContent = '—';
         if (measured) measured.textContent = '—';
+        if (cacheButton) { cacheButton.disabled = true; cacheButton.textContent = 'Purga no verificada'; }
+        if (cacheStatus) cacheStatus.textContent = 'No se pudo verificar la configuración de caché. La acción permanece deshabilitada por seguridad.';
         if (maintenanceStorageStatus) maintenanceStorageStatus.textContent = error.message;
       }
     }
