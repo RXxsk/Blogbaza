@@ -2273,7 +2273,7 @@ export default {
           });
           const payload = await response.json().catch(() => ({}));
           if (!response.ok || !payload.success) return json({ success: false, error: "Cloudflare no pudo consultar el almacenamiento D1." }, 502);
-          return json({ success: true, database: payload.result?.name || "blogbaza-db", sizeBytes: Number(payload.result?.file_size) || 0, measuredAt: new Date().toISOString() });
+          return json({ success: true, database: payload.result?.name || "blogbaza-db", sizeBytes: Number(payload.result?.file_size) || 0, measuredAt: new Date().toISOString(), cachePurgeAvailable: Boolean(env.CLOUDFLARE_CACHE_PURGE_TOKEN && env.CLOUDFLARE_ZONE_ID) });
         }
 
         if (path === "/api/admin/maintenance/cache-purge" && request.method === "POST") {
