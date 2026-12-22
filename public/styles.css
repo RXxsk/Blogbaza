@@ -4148,3 +4148,14 @@ body.bb-public-preview-open{overflow:hidden;}
   object-fit: cover;
   object-position: center;
 }
+
+/* PC: iguala la altura del banner de la vista previa a la del perfil público,
+   manteniendo la imagen a cobertura completa y sin alterar móvil. */
+@media (min-width: 701px) {
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    height: auto;
+    min-height: clamp(240px, 24vw, 340px);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
