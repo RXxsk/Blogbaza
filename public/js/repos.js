@@ -770,7 +770,7 @@
     const repoId = String(item._id || item.id || item.appId || '').trim();
     const repoTitle = String(item.titulo || item.title || 'Repositorio').trim();
     if (!repoId) return alert('No se pudo identificar este repositorio.');
-    const reasonInput = window.prompt('Motivo del reporte:\\n1. Información incorrecta\\n2. Enlace roto\\n3. Posible problema de seguridad\\n4. Otro', '1');
+    const reasonInput = window.prompt('Motivo del reporte:\n1. Información incorrecta\n2. Enlace roto\n3. Posible problema de seguridad\n4. Otro', '1');
     if (reasonInput === null) return;
     const reasons = { '1': 'incorrect_info', '2': 'broken_link', '3': 'security', '4': 'other' };
     const reason = reasons[String(reasonInput).trim()];
