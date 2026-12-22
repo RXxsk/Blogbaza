@@ -14,6 +14,20 @@ function getSocials(){const o={};keys.forEach(k=>o[k]=$('bbSocial'+k[0].toUpperC
 function snapshot(){const values={};ids.forEach(id=>{const el=f[id];values[id]=el.type==='checkbox'?el.checked:el.value;});return JSON.stringify({values,socials:getSocials(),strokes});}
 
 function initProfileTabs(){
+  const previewToggle=$('bbProfilePreviewToggle');
+  const previewPanel=$('bbProfilePreviewPanel');
+  const previewClose=$('bbProfilePreviewClose');
+  function setPreviewOpen(open){
+    previewPanel.hidden=!open;
+    previewToggle.setAttribute('aria-expanded',String(open));
+    previewToggle.setAttribute('aria-label',open?'Ocultar vista previa del perfil':'Mostrar vista previa del perfil');
+    previewToggle.title=open?'Ocultar vista previa':'Vista previa del perfil';
+    if(open&&window.lucide&&window.lucide.createIcons)window.lucide.createIcons();
+  }
+  previewToggle.addEventListener('click',()=>setPreviewOpen(previewPanel.hidden));
+  previewClose.addEventListener('click',()=>setPreviewOpen(false));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!previewPanel.hidden)setPreviewOpen(false);});
+
   const nav=document.querySelector('.bb-profile-settings-nav');
   const links=Array.from(nav.querySelectorAll('a[href^="#"]'));
   const sections=links.map(a=>$(a.getAttribute('href').slice(1))).filter(Boolean);
