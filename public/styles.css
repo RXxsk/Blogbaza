@@ -3755,3 +3755,65 @@ body.bb-profile-page-shell .mobile-bottom-nav{
     max-width:none;
   }
 }
+
+
+/* Perfil: progreso, plantillas y compartir. Todo queda limitado al editor. */
+.bb-profile-editor-page .bb-profile-completion{
+  display:grid;
+  gap:8px;
+  width:min(340px,100%);
+  margin:0 0 0 auto;
+  padding:0 34px 18px;
+}
+.bb-profile-editor-page .bb-profile-completion-copy{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  color:var(--text-secondary);
+  font-size:.7rem;
+}
+.bb-profile-editor-page .bb-profile-completion-copy strong{color:var(--text-primary);font-size:.73rem;font-weight:700}
+.bb-profile-editor-page .bb-profile-completion-track{height:6px;overflow:hidden;border-radius:99px;background:var(--bg-main)}
+.bb-profile-editor-page .bb-profile-completion-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--text-primary);transition:width .2s ease}
+.bb-profile-editor-page .bb-profile-presets{display:grid;gap:9px;margin:0 0 18px}
+.bb-profile-editor-page .bb-profile-presets>span{color:var(--text-secondary);font-size:.7rem;font-weight:650}
+.bb-profile-editor-page .bb-profile-preset-options{display:flex;flex-wrap:wrap;gap:7px}
+.bb-profile-editor-page .bb-profile-preset-options button,
+.bb-profile-editor-page .bb-profile-share-actions button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 11px;
+  border:1px solid var(--border-color);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);
+  font:inherit;font-size:.7rem;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s;
+}
+.bb-profile-editor-page .bb-profile-preset-options button:hover,
+.bb-profile-editor-page .bb-profile-share-actions button:hover{background:var(--bg-card);border-color:var(--text-secondary)}
+.bb-profile-editor-page .bb-profile-preset-options button.is-active{border-color:var(--text-primary);background:var(--bg-card)}
+.bb-profile-editor-page .bb-profile-public-url-copy{display:grid;gap:8px;min-width:0}
+.bb-profile-editor-page .bb-profile-public-url-copy>a{overflow-wrap:anywhere}
+.bb-profile-editor-page .bb-profile-share-actions{display:flex;flex-wrap:wrap;gap:7px}
+.bb-profile-editor-page .bb-profile-share-actions svg{width:14px;height:14px}
+.bb-profile-editor-page .bb-profile-qr-panel{display:grid;justify-items:center;gap:8px;width:max-content;max-width:100%;margin-top:5px;padding:12px;border:1px solid var(--border-color);border-radius:10px;background:#fff;color:#222}
+.bb-profile-editor-page .bb-profile-qr-panel[hidden]{display:none}
+.bb-profile-editor-page #bbProfileQrCode{display:grid;place-items:center;min-width:176px;min-height:176px}
+.bb-profile-editor-page #bbProfileQrCode img,
+.bb-profile-editor-page #bbProfileQrCode canvas{display:block;max-width:100%;height:auto}
+.bb-profile-editor-page .bb-profile-qr-panel>span{font-size:.68rem;text-align:center}
+.bb-profile-editor-page .bb-profile-preview-adult-label{position:absolute;right:9px;bottom:9px;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:6px;background:rgba(15,20,17,.82);color:#fff;font-size:.62rem;font-weight:750}
+.bb-profile-editor-page .bb-profile-preview-adult-label[hidden]{display:none}
+.bb-public-page .bb-profile-banner{height:clamp(112px,16vw,170px)}
+.bb-public-page .bb-profile-identity{align-items:center;gap:13px;margin-top:0;padding:16px 17px 12px}
+.bb-public-page .bb-profile-avatar{flex:0 0 72px;width:72px;height:72px;border-width:4px}
+.bb-public-page .bb-profile-avatar-fallback svg{width:30px;height:30px}
+.bb-public-page .bb-profile-heading{padding-bottom:3px}
+.bb-public-page .bb-profile-heading h1{font-size:1.08rem;line-height:1.2}
+.bb-public-page .bb-profile-heading p{margin-top:0;font-size:.78rem}
+.bb-public-page .bb-public-body{padding:2px 17px 18px}
+.bb-public-page .bb-public-body .bb-profile-preview-bio{font-size:.83rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:700px){
+  .bb-profile-editor-page .bb-profile-completion{width:auto;margin:0;padding:0 16px 16px}
+  .bb-public-page .bb-profile-banner{height:145px}
+}
+@media(max-width:380px){
+  .bb-profile-editor-page .bb-profile-completion{padding-right:13px;padding-left:13px}
+  .bb-profile-editor-page .bb-profile-share-actions button{flex:1 1 auto}
+}
