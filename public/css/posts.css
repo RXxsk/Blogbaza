@@ -459,4 +459,49 @@
       }
     }
     .modal-post-action-buttons{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}.modal-post-action-button{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;background:var(--primary-green);color:#07110a!important;font-weight:700;text-decoration:none!important;transition:transform .2s ease,filter .2s ease;overflow-wrap:anywhere}.modal-post-action-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
-  
+
+/* Identidad compacta de Posts, limitada exclusivamente a esta página. */
+.posts-section-mark {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-height:36px;
+  margin:0 0 15px;
+  padding:0 2px 0 12px;
+  border-left:3px solid var(--primary-green);
+}
+.posts-section-mark > svg {
+  display:block;
+  width:22px;
+  height:22px;
+  flex:0 0 22px;
+  color:var(--primary-green);
+  stroke-width:2.2;
+}
+.posts-section-mark h1 {
+  margin:0;
+  color:var(--text-primary);
+  font-size:1.16rem;
+  font-weight:900;
+  letter-spacing:.055em;
+  line-height:1;
+}
+.posts-section-caption {
+  margin-left:auto;
+  color:var(--text-secondary);
+  font-size:.6rem;
+  font-weight:700;
+  letter-spacing:.14em;
+}
+@media (max-width:600px) {
+  .posts-section-mark {
+    min-height:32px;
+    gap:9px;
+    margin-bottom:12px;
+    padding-left:10px;
+  }
+  .posts-section-mark > svg { width:20px; height:20px; flex-basis:20px; }
+  .posts-section-mark h1 { font-size:1.05rem; }
+  .posts-section-caption { font-size:.55rem; }
+}
+
