@@ -4039,12 +4039,12 @@ body.bb-public-preview-open{overflow:hidden;}
   }
 }
 
-/* PC: aumenta la altura real del área del banner y evita que la identidad se superponga sobre su borde inferior. */
+/* PC: amplía otro tramo la altura inferior del banner, manteniendo intacta la imagen. */
 @media (min-width: 701px) {
   .bb-public-page .bb-profile-banner,
   .bb-profile-editor-page .bb-profile-preview-banner {
     box-sizing: content-box;
-    padding-bottom: clamp(72px, 7vw, 112px);
+    padding-bottom: clamp(112px, 9vw, 152px);
   }
   .bb-public-page .bb-profile-identity,
   .bb-profile-editor-page .bb-profile-preview-identity {
