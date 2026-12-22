@@ -350,9 +350,11 @@
         document.getElementById('tabSources').classList.toggle('hidden', tab !== 'sources');
         document.getElementById('tabTaxonomy').classList.toggle('hidden', tab !== 'taxonomy');
         document.getElementById('tabReports').classList.toggle('hidden', tab !== 'reports');
+        document.getElementById('tabMaintenance').classList.toggle('hidden', tab !== 'maintenance');
         if (tab === 'sources') loadNewsSources();
         if (tab === 'taxonomy') loadTaxonomy();
         if (tab === 'reports') loadRepoReports();
+        if (tab === 'maintenance') loadMaintenanceStorage();
       });
     });
 
@@ -451,6 +453,80 @@
 
     repoReportsStatus?.addEventListener('change', loadRepoReports);
     document.getElementById('repoReportsRefresh')?.addEventListener('click', loadRepoReports);
+
+    // Herramientas de mantenimiento de Cloudflare D1 y caché CDN.
+    const maintenanceStorageStatus = document.getElementById('maintenanceStorageStatus');
+    const maintenanceActionStatus = document.getElementById('maintenanceActionStatus');
+    function formatStorageBytes(value) {
+      const bytes = Math.max(0, Number(value) || 0);
+      if (bytes < 1024) return bytes + ' B';
+      const units = ['KB', 'MB', 'GB', 'TB'];
+      let size = bytes / 1024, unit = 0;
+      while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; }
+      return size.toFixed(2) + ' ' + units[unit];
+    }
+    async function loadMaintenanceStorage() {
+      const size = document.getElementById('maintenanceDbSize');
+      const name = document.getElementById('maintenanceDbName');
+      const measured = document.getElementById('maintenanceMeasuredAt');
+      if (size) size.textContent = 'Consultando…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/maintenance/storage`, {
+          headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) { handleLogout(); return; }
+        if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo consultar el almacenamiento D1.');
+        if (size) size.textContent = formatStorageBytes(data.sizeBytes);
+        if (name) name.textContent = data.database || 'D1';
+        if (measured) measured.textContent = new Date(data.measuredAt).toLocaleTimeString('es-MX');
+        if (maintenanceStorageStatus) maintenanceStorageStatus.textContent = 'Tamaño reportado por la API de Cloudflare. La cifra puede actualizarse con unos minutos de retraso.';
+      } catch (error) {
+        if (size) size.textContent = 'No disponible';
+        if (name) name.textContent = '—';
+        if (measured) measured.textContent = '—';
+        if (maintenanceStorageStatus) maintenanceStorageStatus.textContent = error.message;
+      }
+    }
+    document.getElementById('maintenanceRefresh')?.addEventListener('click', loadMaintenanceStorage);
+    document.getElementById('maintenancePurgeCache')?.addEventListener('click', async event => {
+      if (!window.confirm('¿Purgar toda la caché CDN de Cloudflare para el sitio? No elimina contenido ni datos de D1.')) return;
+      const button = event.currentTarget;
+      button.disabled = true;
+      if (maintenanceActionStatus) maintenanceActionStatus.textContent = 'Solicitando purga de caché…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/maintenance/cache-purge`, {
+          method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) { handleLogout(); return; }
+        if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo purgar la caché.');
+        if (maintenanceActionStatus) maintenanceActionStatus.textContent = data.message || 'Purga de caché solicitada correctamente.';
+      } catch (error) {
+        if (maintenanceActionStatus) maintenanceActionStatus.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+    document.getElementById('maintenancePurgeReports')?.addEventListener('click', async event => {
+      const days = Number(document.getElementById('maintenanceReportAge')?.value || 90);
+      if (!window.confirm('Se eliminarán definitivamente los reportes resueltos o descartados con más de ' + days + ' días. ¿Continuar?')) return;
+      const button = event.currentTarget;
+      button.disabled = true;
+      if (maintenanceActionStatus) maintenanceActionStatus.textContent = 'Limpiando reportes cerrados…';
+      try {
+        const response = await fetch(`${API_URL}/api/admin/maintenance/purge-reports`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${authToken}` },
+          body: JSON.stringify({ olderThanDays: days })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) { handleLogout(); return; }
+        if (!response.ok || !data.success) throw new Error(data.error || 'No se pudieron purgar los reportes.');
+        if (maintenanceActionStatus) maintenanceActionStatus.textContent = 'Limpieza completada: ' + data.deleted + ' reportes eliminados.';
+        await loadRepoReports();
+      } catch (error) {
+        if (maintenanceActionStatus) maintenanceActionStatus.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
 
     // Gestor de categorías y etiquetas editoriales (Cloudflare D1).
     const taxonomyForm = document.getElementById('taxonomyForm');
