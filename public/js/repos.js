@@ -170,13 +170,14 @@
             const taxonomyPayload = await taxonomyResponse.json();
             if (taxonomyPayload.success && Array.isArray(taxonomyPayload.items)) {
               const activeCategorySlugs = new Set(taxonomyPayload.items.map(item => String(item.slug || '').trim().toLowerCase()));
-              const categoryAliases = { emulators: 'emuladores', emulator: 'emuladores' };
+              // Solo estas categorías estáticas corresponden al catálogo manual de Repos.
+              // Los filtros de Emulation Revival/API y los filtros generales no se modifican.
+              const adminManagedStaticSlugs = new Set(['xbox', 'scripts', 'utilidades']);
               const filterBar = document.getElementById('filterBar');
               filterBar?.querySelectorAll('[data-filter]').forEach(button => {
                 const slug = button.dataset.filter;
-                if (slug === 'all' || slug === 'popular') return;
-                const normalizedSlug = categoryAliases[slug] || slug;
-                button.hidden = !activeCategorySlugs.has(slug) && !activeCategorySlugs.has(normalizedSlug);
+                if (!adminManagedStaticSlugs.has(slug)) return;
+                button.hidden = !activeCategorySlugs.has(slug);
               });
               if (currentFilter !== 'all' && currentFilter !== 'popular') {
                 const selectedButton = filterBar?.querySelector('[data-filter="' + currentFilter + '"]');
