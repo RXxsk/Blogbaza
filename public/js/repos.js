@@ -465,15 +465,16 @@
         ].filter(entry => entry[1]) : [];
         const metadataHtml = metadata.length ? `
           <section class="repo-modal-meta" aria-label="Información del repositorio">
-            ${metadata.map(([label,value,type]) => `
-              <div class="repo-meta-item">
-                <span class="repo-meta-label">${escapeHTML(label)}</span>
-                <span class="repo-meta-value">${type === 'developer' ? '<span class="repo-developer-chip">DEVELOPER</span> ' : ''}${type === 'chip' ? '<span class="repo-compat-chip">' + value + '</span>' : value}</span>
-              </div>`).join('')}
+            ${metadata.map(([label,value,type]) => {
+              const safeValue = escapeHTML(toText(value));
+              const valueHtml = type === 'developer' ? '<span class="repo-developer-chip">DEVELOPER</span> ' + safeValue
+                : type === 'chip' ? '<span class="repo-compat-chip">' + safeValue + '</span>' : safeValue;
+              return `<div class="repo-meta-item"><span class="repo-meta-label">${escapeHTML(label)}</span><span class="repo-meta-value">${valueHtml}</span></div>`;
+            }).join('')}
           </section>` : '';
 
         const downloads = Array.isArray(item.downloads)
-          ? item.downloads.filter(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined')
+          ? item.downloads.filter(entry => typeof entry?.url === 'string' && safeRepoUrl(entry.url))
           : [];
         const downloadUrl = downloads.length === 1 ? downloads[0].url.trim() : rawDownloadUrl;
         const downloadAction = downloads.length > 1
