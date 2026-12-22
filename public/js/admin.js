@@ -355,6 +355,7 @@
       taxonomyList.innerHTML = '<p class="admin-helper">Consultando catálogo…</p>';
       try {
         const params = new URLSearchParams({section:taxonomySection.value});
+        if (taxonomyKind.value === 'api-category') params.set('kind','api-category');
         const response = await fetch(`${API_URL}/api/admin/taxonomy?${params}`, {headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
         if (response.status === 401) { handleLogout(); return; }
         const data = await response.json();
