@@ -164,12 +164,30 @@
           }
           const livePayload = await liveResponse.json();
           if (livePayload.success && Array.isArray(livePayload.items)) emulatorItems = livePayload.items;
-          allRepos = allRepos.concat(emulatorItems.map(item => ({
-            ...item,
-            categoria: item.categoria || item.categorySlug || 'emuladores',
-            category: item.categoria || item.categorySlug || 'emuladores',
-            tipo: item.tipo || (item.categorySlug === 'emulators' ? 'emulador' : item.categorySlug)
-          })));
+          const apiCategoryLabels = {
+            apps:'Apps', emulators:'Emulators', emuladores:'Emulators',
+            'experimental-apps':'Experimental Apps', frontends:'Frontends',
+            'gzdoom-mods':'GZDoom Mods', 'media-apps':'Media Apps',
+            ports:'Ports', utilities:'Utilities'
+          };
+          const normalizeApiCategory = value => {
+            const slug=String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[\\s_]+/g,'-');
+            const aliases={app:'apps',application:'apps',emulator:'emuladores',experimental:'experimental-apps','experimental-app':'experimental-apps',frontend:'frontends','gzdoom-mod':'gzdoom-mods','media-app':'media-apps',port:'ports',utility:'utilities'};
+            return aliases[slug] || slug;
+          };
+          allRepos = allRepos.concat(emulatorItems.map(item => {
+            const rawCategory = item.categorySlug || item.categoria || item.category || 'emuladores';
+            const categorySlug = normalizeApiCategory(rawCategory);
+            const categoryKey = categorySlug === 'emulators' ? 'emuladores' : categorySlug;
+            return {
+              ...item,
+              categoria: categoryKey,
+              category: categoryKey,
+              categorySlug,
+              categoryLabel: item.categoryLabel || apiCategoryLabels[categorySlug] || String(rawCategory),
+              tipo: item.tipo || (categorySlug === 'emuladores' || categorySlug === 'emulators' ? 'emulador' : categorySlug)
+            };
+          }));
         } catch (emulatorError) {
           console.warn('No se pudo cargar el catálogo dinámico de emuladores:', emulatorError);
         }
