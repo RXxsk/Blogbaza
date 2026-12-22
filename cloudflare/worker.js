@@ -1891,6 +1891,32 @@ export default {
           if (request.method === "GET") {
             const section = String(url.searchParams.get("section") || "").toLowerCase();
             const kind = String(url.searchParams.get("kind") || "").toLowerCase();
+            // Migración única: incorpora al catálogo las categorías que ya ofrecía
+            // el publicador de Repos, sin duplicarlas ni volver a crearlas si se borran.
+            if (section === "repos" && (!kind || kind === "category")) {
+              await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy_migrations (
+                key TEXT PRIMARY KEY, applied_at TEXT NOT NULL
+              )`).run();
+              const migration = await env.DB.prepare(
+                "SELECT key FROM content_taxonomy_migrations WHERE key='seed_legacy_repo_categories' LIMIT 1"
+              ).first();
+              if (!migration) {
+                const now = new Date().toISOString();
+                const defaults = [
+                  ["legacy-repos-xbox", "Emuladores / Consolas", "xbox"],
+                  ["legacy-repos-scripts", "BIOS & DEP", "scripts"],
+                  ["legacy-repos-utilidades", "Utilidades PC", "utilidades"]
+                ];
+                for (const [id, name, slug] of defaults) {
+                  await env.DB.prepare(
+                    "INSERT OR IGNORE INTO content_taxonomy (id,section,kind,name,slug,created_at) VALUES (?,'repos','category',?,?,?)"
+                  ).bind(id,name,slug,now).run();
+                }
+                await env.DB.prepare(
+                  "INSERT OR IGNORE INTO content_taxonomy_migrations (key,applied_at) VALUES ('seed_legacy_repo_categories',?)"
+                ).bind(now).run();
+              }
+            }
             if (section && !["noticias", "posts", "repos"].includes(section)) return json({success:false,error:"Sección no válida."},400);
             if (kind && !["category", "tag"].includes(kind)) return json({success:false,error:"Tipo de etiqueta no válido."},400);
             const result = await env.DB.prepare(
