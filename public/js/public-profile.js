@@ -33,7 +33,12 @@ function openImagePreview(src,alt){
 async function downloadPreviewImage(){
  if(!currentPreviewImageUrl)return;
  const button=$('bbPublicImagePreviewDownload');
- if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+ if(button){
+  button.disabled=true;button.setAttribute('aria-busy','true');
+  if(!button.querySelector('.bb-public-download-spinner')){
+   const spinner=document.createElement('span');spinner.className='bb-public-download-spinner';spinner.setAttribute('aria-hidden','true');button.appendChild(spinner);
+  }
+ }
  const saveImageBlob=(blob)=>{
   if(!blob||!blob.size)throw new Error('La imagen está vacía.');
   if(!String(blob.type||'').toLowerCase().startsWith('image/'))throw new Error('El recurso no devolvió un archivo de imagen.');
@@ -69,7 +74,7 @@ async function downloadPreviewImage(){
  }catch(error){
   window.alert(error&&error.message?error.message:'No se pudo descargar la imagen. Inténtalo de nuevo.');
  }finally{
-  if(button){button.disabled=false;button.removeAttribute('aria-busy');}
+  if(button){button.disabled=false;button.removeAttribute('aria-busy');const spinner=button.querySelector('.bb-public-download-spinner');if(spinner)spinner.remove();}
  }
 }
 function closeImagePreview(){
