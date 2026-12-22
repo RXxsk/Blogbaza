@@ -171,7 +171,7 @@
             ports:'Ports', utilities:'Utilities'
           };
           const normalizeApiCategory = value => {
-            const slug=String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[\\s_]+/g,'-');
+            const slug=String(value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
             const aliases={app:'apps',application:'apps',emulator:'emuladores',experimental:'experimental-apps','experimental-app':'experimental-apps',frontend:'frontends','gzdoom-mod':'gzdoom-mods','media-app':'media-apps',port:'ports',utility:'utilities'};
             return aliases[slug] || slug;
           };
