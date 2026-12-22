@@ -19,12 +19,13 @@ function setImage(el,url,placeholder,priority=false){
  el.onerror=()=>{el.hidden=true;if(placeholder)placeholder.hidden=false;};
  if(el.src!==safeUrl)el.src=safeUrl;
 }
-let currentPreviewImageUrl='',currentPreviewImageName='blogbaza-imagen';
+let currentPreviewImageUrl='',currentPreviewImageName='blogbaza-imagen',currentPreviewImageKind='banner';
 function openImagePreview(src,alt){
  const modal=$('bbPublicImagePreview'),image=$('bbPublicImagePreviewImage');
  if(!modal||!image||!src)return;
  currentPreviewImageUrl=src;
- currentPreviewImageName=String(alt||'imagen').toLowerCase().includes('avatar')?'blogbaza-avatar':'blogbaza-banner';
+ currentPreviewImageKind=String(alt||'').toLowerCase().includes('avatar')?'avatar':'banner';
+ currentPreviewImageName='blogbaza-'+currentPreviewImageKind;
  image.src=src;image.alt=alt||'Vista previa';
  modal.hidden=false;document.body.classList.add('bb-public-preview-open');
  const close=$('bbPublicImagePreviewClose');if(close)close.focus();
@@ -34,22 +35,28 @@ async function downloadPreviewImage(){
  const button=$('bbPublicImagePreviewDownload');
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  try{
-  const response=await fetch(currentPreviewImageUrl,{mode:'cors',credentials:'omit'});
-  if(!response.ok)throw new Error('No se pudo descargar la imagen.');
+  // La descarga pasa por el mismo origen para evitar las restricciones CORS del
+  // alojamiento externo de la imagen. El Worker vuelve a comprobar privacidad y consentimiento.
+  const response=await fetch('/api/profiles/'+encodeURIComponent(username)+'/image-download',{
+   method:'POST',headers:{'Content-Type':'application/json',Accept:'application/octet-stream,application/json'},
+   body:JSON.stringify({kind:currentPreviewImageKind,consent:true}),cache:'no-store'
+  });
+  if(!response.ok){
+   let message='No se pudo descargar la imagen.';
+   try{const data=await response.json();if(data.error)message=data.error;}catch(_){}
+   throw new Error(message);
+  }
   const blob=await response.blob();
   if(!blob.size)throw new Error('La imagen está vacía.');
+  const type=(blob.type||'').toLowerCase();
+  const extension=type.includes('png')?'png':type.includes('webp')?'webp':type.includes('gif')?'gif':type.includes('svg')?'svg':type.includes('avif')?'avif':type.includes('jpeg')||type.includes('jpg')?'jpg':'jpg';
   const objectUrl=URL.createObjectURL(blob);
   const link=document.createElement('a');
-  const type=(blob.type||'').toLowerCase();
-  const extension=type.includes('png')?'png':type.includes('webp')?'webp':type.includes('gif')?'gif':type.includes('svg')?'svg':type.includes('avif')?'avif':'jpg';
   link.href=objectUrl;link.download=currentPreviewImageName+'.'+extension;
   document.body.appendChild(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
- }catch(_){
-  const link=document.createElement('a');
-  link.href=currentPreviewImageUrl;link.download=currentPreviewImageName;
-  link.target='_blank';link.rel='noopener noreferrer';
-  document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+ }catch(error){
+  window.alert(error&&error.message?error.message:'No se pudo descargar la imagen. Inténtalo de nuevo.');
  }finally{
   if(button){button.disabled=false;button.removeAttribute('aria-busy');}
  }
