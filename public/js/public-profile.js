@@ -19,6 +19,19 @@ function setImage(el,url,placeholder,priority=false){
  el.onerror=()=>{el.hidden=true;if(placeholder)placeholder.hidden=false;};
  if(el.src!==safeUrl)el.src=safeUrl;
 }
+function openImagePreview(src,alt){
+ const modal=$('bbPublicImagePreview'),image=$('bbPublicImagePreviewImage');
+ if(!modal||!image||!src)return;
+ image.src=src;image.alt=alt||'Vista previa';
+ modal.hidden=false;document.body.classList.add('bb-public-preview-open');
+ const close=$('bbPublicImagePreviewClose');if(close)close.focus();
+}
+function closeImagePreview(){
+ const modal=$('bbPublicImagePreview'),image=$('bbPublicImagePreviewImage');
+ if(!modal||modal.hidden)return;
+ modal.hidden=true;document.body.classList.remove('bb-public-preview-open');
+ if(image)image.removeAttribute('src');
+}
 function showError(message){
  const error=$('bbPublicError'),errorText=$('bbPublicErrorText');
  if(errorText)errorText.textContent=message;
@@ -75,6 +88,23 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   const adultKey='bb-profile-adult-warning-dismissed:'+String(p.username||username).toLowerCase();
   let remembered=false;try{remembered=localStorage.getItem(adultKey)==='1';}catch(_){}
   const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
+  const bindImagePreviews=()=>{
+   if(bannerImage&&!bannerImage.hidden&&bannerImage.currentSrc){
+    bannerImage.style.cursor='zoom-in';
+    bannerImage.addEventListener('click',()=>openImagePreview(bannerImage.currentSrc,'Vista previa del banner'));
+   }
+   if(avatarImage&&!avatarImage.hidden&&avatarImage.currentSrc){
+    avatarImage.style.cursor='zoom-in';
+    avatarImage.addEventListener('click',()=>openImagePreview(avatarImage.currentSrc,'Vista previa del avatar'));
+   }
+  };
+  const bannerImage=adultImage;
+  const closePreview=$('bbPublicImagePreviewClose');
+  if(closePreview)closePreview.addEventListener('click',closeImagePreview);
+  const previewModal=$('bbPublicImagePreview');
+  if(previewModal)previewModal.addEventListener('click',event=>{if(event.target&&event.target.hasAttribute('data-bb-preview-close'))closeImagePreview();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeImagePreview();});
+
   const applyAdultBlur=(showAdultPreview=true)=>{
    if(p.avatarAdult){
     const avatarFallback=$('bbPublicAvatarFallback');
@@ -118,6 +148,19 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   // Si la preferencia ya está guardada, no pintar primero la vista bloqueada:
   // cargar directamente el contenido autorizado evita el destello del desenfoque.
   applyAdultBlur(!remembered);
+  [bannerImage,avatarImage].forEach(image=>{
+   if(!image)return;
+   image.addEventListener('load',()=>{
+    if(!image.hidden&&image.currentSrc&&!image.dataset.bbPreviewBound){
+     image.dataset.bbPreviewBound='1';image.style.cursor='zoom-in';
+     image.addEventListener('click',()=>openImagePreview(image.currentSrc,image===avatarImage?'Vista previa del avatar':'Vista previa del banner'));
+    }
+   });
+   if(!image.hidden&&image.complete&&image.naturalWidth&&!image.dataset.bbPreviewBound){
+    image.dataset.bbPreviewBound='1';image.style.cursor='zoom-in';
+    image.addEventListener('click',()=>openImagePreview(image.currentSrc,image===avatarImage?'Vista previa del avatar':'Vista previa del banner'));
+   }
+  });
   if(adultNeeded){
    if(remembered)revealAdultContent(false);
    else{
