@@ -1323,3 +1323,16 @@
 #reposContainer .post-card.clickable-card {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Footer editorial exclusivo de la sección Repos. */
+.footer.footer-repos {
+  padding: 2rem 1.25rem;
+}
+.footer.footer-repos [data-footer-copy] {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
