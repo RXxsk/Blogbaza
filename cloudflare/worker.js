@@ -400,59 +400,31 @@ async function extractPageImages(sourceUrl) {
   }
   return { sourceUrl: current.toString(), images: images.slice(0, 150) };
 }
+const EMULATION_REVIVAL_CATEGORIES = [
+  {slug:"apps",name:"Apps"},{slug:"emulators",name:"Emulators"},{slug:"experimental-apps",name:"Experimental Apps"},
+  {slug:"frontends",name:"Frontends"},{slug:"gzdoom-mods",name:"GZDoom Mods"},{slug:"media-apps",name:"Media Apps"},
+  {slug:"ports",name:"Ports"},{slug:"utilities",name:"Utilities"}
+];
+function normalizeEmulationCategory(item) {
+  const rawSlug=String(item?.categorySlug||"").trim().toLowerCase();
+  const rawName=String(item?.category||"").trim().toLowerCase();
+  let slug=rawSlug||rawName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const aliases={app:"apps",application:"apps",emulator:"emulators",experimental:"experimental-apps","experimental-app":"experimental-apps",frontend:"frontends","gzdoom-mod":"gzdoom-mods","media-app":"media-apps",utility:"utilities"};
+  slug=aliases[slug]||slug;
+  if(item?.isExperimental===true && ["apps","app","application"].includes(slug)) slug="experimental-apps";
+  return EMULATION_REVIVAL_CATEGORIES.find(category=>category.slug===slug)||null;
+}
 async function getEmulatorCatalog() {
-  const sourceUrl = "https://emulationrevival.github.io/api/catalog.json";
-  const upstream = await fetch(sourceUrl, {
-    headers: { Accept: "application/json" },
-    cf: { cacheTtl: 300, cacheEverything: true },
-  });
-
-  if (!upstream.ok) {
-    throw new Error("No se pudo consultar el catálogo de Emulation Revival (HTTP " + upstream.status + ")");
-  }
-
-  const catalog = await upstream.json();
-  const items = (Array.isArray(catalog.items) ? catalog.items : [])
-    .filter((item) => String(item.categorySlug || item.category || "").toLowerCase() === "emulators")
-    .map((item) => ({
-      id: String(item.id || item.appId || ""),
-      titulo: item.title || "Sin título",
-      title: item.title || "Sin título",
-      categoria: "emuladores",
-      category: "emuladores",
-      tipo: "emulador",
-      descripcion: item.description || "",
-      version: item.version || "",
-      fecha: item.releaseDate || "",
-      firstReleaseDate: item.firstReleaseDate || "",
-      releaseTag: item.releaseTag || "",
-      desarrollador: (item.contributors?.developers || []).map((person) => person.name).filter(Boolean).join(", "),
-      by: (item.contributors?.porters || []).map((person) => person.name).filter(Boolean).join(", "),
-      maintainers: (item.contributors?.maintainers || []).map((person) => person.name).filter(Boolean).join(", "),
-      compatibilidad: item.compatibility || "",
-      requisitos: Array.isArray(item.requirements) ? item.requirements.join(" · ") : (item.requirements || ""),
-      features: Array.isArray(item.features) ? item.features.join(" · ") : (item.features || ""),
-      downloads: Array.isArray(item.downloads) ? item.downloads.filter((download) => download?.url).map((download) => ({ label: download.label || "Download", url: download.url })) : [],
-      downloadUrl: item.downloadUrl || item.downloads?.find((download) => download.url)?.url || "",
-      setupGuideUrl: item.setupGuideUrl || "",
-      tutorialUrl: item.tutorialUrl || "",
-      releaseNotesUrl: item.releaseNotesUrl || "",
-      previewUrl: item.previewUrl || "",
-      webUrl: item.sourceCodeUrl || item.pageUrl || "",
-      sourceUrl: item.sourceCodeUrl || item.pageUrl || "",
-      imageUrl: item.imageUrl || "",
-      logoUrl: item.imageUrl || "",
-      bannerUrl: item.imageUrl || "",
-      source: "Emulation Revival",
-      sourcePage: item.pageUrl || "https://emulationrevival.github.io/xbox-dev-mode/emulators.html",
-    }))
-    .filter((item) => item.id && item.title);
-
-  return {
-    source: sourceUrl,
-    updatedAt: catalog.generatedAt || new Date().toISOString(),
-    items,
-  };
+  const sourceUrl="https://emulationrevival.github.io/api/catalog.json";
+  const upstream=await fetch(sourceUrl,{headers:{Accept:"application/json"},cf:{cacheTtl:300,cacheEverything:true}});
+  if(!upstream.ok) throw new Error("No se pudo consultar el catálogo de Emulation Revival (HTTP "+upstream.status+")");
+  const catalog=await upstream.json();
+  const items=(Array.isArray(catalog.items)?catalog.items:[]).map(item=>{
+    const category=normalizeEmulationCategory(item); if(!category) return null;
+    const id=String(item.id||item.appId||"");
+    return {id,titulo:item.title||"Sin título",title:item.title||"Sin título",categoria:category.slug==="emulators"?"emuladores":category.slug,category:category.slug==="emulators"?"emuladores":category.slug,categorySlug:category.slug,categoryLabel:category.name,tipo:category.slug==="emulators"?"emulador":category.slug,descripcion:item.description||"",version:item.version||"",fecha:item.releaseDate||"",firstReleaseDate:item.firstReleaseDate||"",releaseTag:item.releaseTag||"",desarrollador:(item.contributors?.developers||[]).map(person=>person.name).filter(Boolean).join(", "),by:(item.contributors?.porters||[]).map(person=>person.name).filter(Boolean).join(", "),maintainers:(item.contributors?.maintainers||[]).map(person=>person.name).filter(Boolean).join(", "),compatibilidad:item.compatibility||"",requisitos:Array.isArray(item.requirements)?item.requirements.join(" · "):(item.requirements||""),features:Array.isArray(item.features)?item.features.join(" · "):(item.features||""),downloads:Array.isArray(item.downloads)?item.downloads.filter(download=>download?.url).map(download=>({label:download.label||"Download",url:download.url})):[],downloadUrl:item.downloadUrl||item.downloads?.find(download=>download.url)?.url||"",setupGuideUrl:item.setupGuideUrl||"",tutorialUrl:item.tutorialUrl||"",releaseNotesUrl:item.releaseNotesUrl||"",previewUrl:item.previewUrl||"",webUrl:item.sourceCodeUrl||item.pageUrl||"",sourceUrl:item.sourceCodeUrl||item.pageUrl||"",imageUrl:item.imageUrl||"",logoUrl:item.imageUrl||"",bannerUrl:item.imageUrl||"",source:"Emulation Revival",sourcePage:item.pageUrl||"https://emulationrevival.github.io/xbox-dev-mode/"};
+  }).filter(item=>item&&item.id&&item.title);
+  return {source:sourceUrl,updatedAt:catalog.generatedAt||new Date().toISOString(),items};
 }
 
 const YOUTUBE_CHANNEL_ID = "UCdja-Nsn6r0PAznV1yfNLbA";
@@ -568,6 +540,10 @@ async function ensureEmulatorVisibilityTable(db) {
     visible INTEGER NOT NULL DEFAULT 1,
     updated_at TEXT NOT NULL
   )`).run();
+}
+
+async function ensureEmulatorCategoryVisibilityTable(db) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS emulator_category_visibility (category_slug TEXT PRIMARY KEY, visible INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)').run();
 }
 
 function bytesToBase64Url(bytes) {
@@ -1789,10 +1765,15 @@ export default {
         if (path === "/api/emuladores") {
           const catalog = await getEmulatorCatalog();
           await ensureEmulatorVisibilityTable(env.DB);
-          const visibilityResult = await env.DB.prepare("SELECT id, visible FROM emulator_visibility").all();
-          const visibility = new Map((visibilityResult.results || []).map((row) => [row.id, Number(row.visible) === 1]));
-          const items = catalog.items.filter((item) => visibility.get(item.id) !== false);
-          return json({ success: true, source: catalog.source, updatedAt: catalog.updatedAt, total: items.length, items });
+          await ensureEmulatorCategoryVisibilityTable(env.DB);
+          const [itemResult, categoryResult] = await Promise.all([
+            env.DB.prepare("SELECT id, visible FROM emulator_visibility").all(),
+            env.DB.prepare("SELECT category_slug, visible FROM emulator_category_visibility").all()
+          ]);
+          const itemVisibility = new Map((itemResult.results || []).map(row => [row.id, Number(row.visible) === 1]));
+          const categoryVisibility = new Map((categoryResult.results || []).map(row => [row.category_slug, Number(row.visible) === 1]));
+          const items = catalog.items.filter(item => itemVisibility.get(item.id) !== false && categoryVisibility.get(item.categorySlug) !== false);
+          return json({success:true,source:catalog.source,updatedAt:catalog.updatedAt,total:items.length,items});
         }
 
         const typeRoutes = {
@@ -2162,10 +2143,28 @@ export default {
         if (path === "/api/admin/emulators" && request.method === "GET") {
           const catalog = await getEmulatorCatalog();
           await ensureEmulatorVisibilityTable(env.DB);
-          const visibilityResult = await env.DB.prepare("SELECT id, visible FROM emulator_visibility").all();
-          const visibility = new Map((visibilityResult.results || []).map((row) => [row.id, Number(row.visible) === 1]));
-          const items = catalog.items.map((item) => ({ ...item, visible: visibility.get(item.id) !== false }));
-          return json({ success: true, source: catalog.source, updatedAt: catalog.updatedAt, total: items.length, items });
+          await ensureEmulatorCategoryVisibilityTable(env.DB);
+          const [itemResult, categoryResult] = await Promise.all([
+            env.DB.prepare("SELECT id, visible FROM emulator_visibility").all(),
+            env.DB.prepare("SELECT category_slug, visible FROM emulator_category_visibility").all()
+          ]);
+          const itemVisibility = new Map((itemResult.results || []).map(row => [row.id, Number(row.visible) === 1]));
+          const categoryVisibility = new Map((categoryResult.results || []).map(row => [row.category_slug, Number(row.visible) === 1]));
+          const categories = EMULATION_REVIVAL_CATEGORIES.map(category => ({...category,visible:categoryVisibility.get(category.slug)!==false,total:catalog.items.filter(item=>item.categorySlug===category.slug).length}));
+          const items = catalog.items.map(item => ({...item,visible:itemVisibility.get(item.id)!==false,categoryVisible:categoryVisibility.get(item.categorySlug)!==false}));
+          return json({success:true,source:catalog.source,updatedAt:catalog.updatedAt,total:items.length,categories,items});
+        }
+
+        const emulatorCategoryVisibilityMatch = path.match(/^\/api\/admin\/emulator-categories\/([^/]+)\/visibility$/);
+        if (emulatorCategoryVisibilityMatch && request.method === "PUT") {
+          const slug=decodeURIComponent(emulatorCategoryVisibilityMatch[1]);
+          const category=EMULATION_REVIVAL_CATEGORIES.find(item=>item.slug===slug);
+          const body=await readBody(request);
+          if(!category||typeof body?.visible!=="boolean") return json({success:false,error:"Categoría o estado de visibilidad no válido."},400);
+          await ensureEmulatorCategoryVisibilityTable(env.DB);
+          const now=new Date().toISOString();
+          await env.DB.prepare("INSERT INTO emulator_category_visibility (category_slug,visible,updated_at) VALUES (?,?,?) ON CONFLICT(category_slug) DO UPDATE SET visible=excluded.visible,updated_at=excluded.updated_at").bind(slug,body.visible?1:0,now).run();
+          return json({success:true,category:slug,visible:body.visible});
         }
 
         const emulatorVisibilityMatch = path.match(/^\/api\/admin\/emulators\/([^/]+)\/visibility$/);
