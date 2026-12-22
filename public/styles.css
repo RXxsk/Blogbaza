@@ -3125,8 +3125,8 @@ img {
 
 
 /* Perfil: previsualización a pantalla completa y navegación inferior desactivada solo aquí. */
-.bb-profile-editor-page [data-blogbaza-component="mobile-bottom-nav"],
-.bb-profile-editor-page .mobile-bottom-nav{
+body.bb-profile-page-shell [data-blogbaza-component="mobile-bottom-nav"],
+body.bb-profile-page-shell .mobile-bottom-nav{
   display:none!important;
 }
 .bb-profile-editor-page .bb-profile-back-home{
