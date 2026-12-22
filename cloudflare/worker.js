@@ -955,7 +955,13 @@ async function handleDiscordAuth(request, env, path) {
       ]);
     } catch (error) {
       const message = String(error?.message || "");
-      if (/unique|constraint/i.test(message)) return json({success:false,error:"No se pudo reservar ese nombre de usuario. Inténtalo de nuevo."},409);
+      if (/unique|constraint/i.test(message)) {
+        // Si otra petición de la misma sesión habilitó el perfil primero,
+        // responder con el registro existente en lugar de mostrar un falso error.
+        const concurrentProfile = await env.DB.prepare("SELECT id,profile_username FROM discord_profiles WHERE discord_id=? LIMIT 1").bind(discordId).first();
+        if (concurrentProfile) return json({success:true,enabled:true,profileId:concurrentProfile.id,username:concurrentProfile.profile_username,alreadyEnabled:true});
+        return json({success:false,error:"No se pudo reservar ese nombre de usuario. Inténtalo de nuevo."},409);
+      }
       throw error;
     }
     return json({success:true,enabled:true,profileId,username},201);
