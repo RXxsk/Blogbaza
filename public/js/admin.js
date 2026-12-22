@@ -354,6 +354,7 @@
         if (tab === 'sources') loadNewsSources();
         if (tab === 'taxonomy') loadTaxonomy();
         if (tab === 'reports') loadRepoReports();
+        if (tab === 'reports') { loadAdminTickets(); loadAdminNotices(); }
         if (tab === 'maintenance') loadMaintenanceStorage();
       });
     });
