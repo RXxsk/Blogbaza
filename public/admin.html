@@ -134,7 +134,7 @@
 
               <div class="form-group">
                 <label id="categoryLabel"><i data-lucide="tag"></i> Categoría</label>
-                <input type="text" id="itemCategory" class="form-input" placeholder="Tutoriales, Modding, Software...">
+                <input type="text" id="itemCategory" class="form-input" list="editorCategoryOptions" placeholder="Tutoriales, Modding, Software..."><datalist id="editorCategoryOptions"></datalist>
                 
                 <select id="newsSubTagSelect" class="form-select hidden" style="margin-top: 8px;">
                   <option value="📌 Aviso" selected>Aviso</option>
@@ -143,6 +143,10 @@
                   <option value="🎉 Sorteo">Sorteo</option>
                   <option value="custom">✏️ Otro (Especificar arriba)</option>
                 </select>
+              </div>
+              <div class="form-group">
+                <label><i data-lucide="tags"></i> Etiquetas adicionales</label>
+                <input type="text" id="itemTags" class="form-input" placeholder="Xbox, Tutorial, Actualización (separadas por comas)">
               </div>
 
               <div class="form-group" id="coverUrlBox">
@@ -178,6 +182,10 @@
                   <option value="scripts">BIOS & DEP</option>
                   <option value="utilidades">Utilidades PC</option>
                 </select>
+              </div>
+              <div class="form-group">
+                <label><i data-lucide="tags"></i> Etiquetas adicionales</label>
+                <input type="text" id="repoTags" class="form-input" placeholder="Emulador, Windows, Utilidad (separadas por comas)">
               </div>
               <div class="form-group">
                 <label><i data-lucide="git-branch"></i> Versión del Software</label>
