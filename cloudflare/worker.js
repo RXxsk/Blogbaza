@@ -1901,8 +1901,8 @@ export default {
           const body = await readBody(request);
           const section = String(body?.section || "").toLowerCase();
           const kind = String(body?.kind || "").toLowerCase();
-          const name = String(body?.name || "").trim().replace(/\\s+/g," ").slice(0,60);
-          const slug = name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
+          const name = String(body?.name || "").trim().replace(/\s+/g," ").slice(0,60);
+          const slug = name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
           if (!["noticias","posts","repos"].includes(section) || !["category","tag"].includes(kind) || name.length < 2 || !slug) {
             return json({success:false,error:"Sección, tipo o nombre no válido."},400);
           }
@@ -1915,7 +1915,7 @@ export default {
           }
           return json({success:true,item:{id,section,kind,name,slug}},201);
         }
-        const taxonomyMatch = path.match(/^\\/api\\/admin\\/taxonomy\\/([^/]+)$/);
+        const taxonomyMatch = path.match(/^\/api\/admin\/taxonomy\/([^/]+)$/);
         if (taxonomyMatch && (request.method === "PUT" || request.method === "DELETE")) {
           await env.DB.prepare(`CREATE TABLE IF NOT EXISTS content_taxonomy (
             id TEXT PRIMARY KEY, section TEXT NOT NULL, kind TEXT NOT NULL,
@@ -1928,8 +1928,8 @@ export default {
             return result.meta?.changes ? json({success:true,id}) : json({success:false,error:"Elemento no encontrado."},404);
           }
           const body = await readBody(request);
-          const name = String(body?.name || "").trim().replace(/\\s+/g," ").slice(0,60);
-          const slug = name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
+          const name = String(body?.name || "").trim().replace(/\s+/g," ").slice(0,60);
+          const slug = name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
           if (name.length < 2 || !slug) return json({success:false,error:"Nombre no válido."},400);
           try {
             const result = await env.DB.prepare("UPDATE content_taxonomy SET name=?,slug=? WHERE id=?").bind(name,slug,id).run();
