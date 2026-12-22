@@ -790,3 +790,28 @@
   .admin-maintenance-section { padding: 14px; }
   .admin-maintenance-danger { width: 100%; justify-content: center; }
 }
+
+/* Centro de soporte y avisos: estilos aislados del panel existente. */
+.admin-support-subsection{display:grid;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--admin-border,rgba(148,163,184,.16))}
+.admin-support-subsection h3{margin:0;color:#fff;font-size:1rem}
+.repo-report-ticket{align-self:center;border-color:rgba(59,130,246,.4);color:#93c5fd}
+.admin-notice-form{display:grid;gap:12px;max-width:760px}
+.admin-notice-form label,.admin-ticket-reply-form label{display:grid;gap:6px;color:var(--admin-muted,#94a3b8);font-size:.82rem}
+.admin-notice-form .btn-admin{width:fit-content}
+.admin-ticket-row,.admin-notice-row{align-items:center;gap:14px}
+.admin-ticket-row>div,.admin-notice-row>div{display:grid;gap:6px;flex:1;min-width:0}
+.admin-ticket-row p,.admin-notice-row p{margin:0;color:var(--admin-text,#cbd5e1);overflow-wrap:anywhere}
+.admin-ticket-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid rgba(148,163,184,.24);border-radius:18px;background:#111827;color:#f8fafc;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.admin-ticket-dialog::backdrop{background:rgba(2,6,23,.76);backdrop-filter:blur(5px)}
+.admin-ticket-dialog-card{display:grid;gap:14px;padding:20px}
+.admin-ticket-dialog-card h2{margin:4px 0;color:#fff;font-size:1.15rem}
+.admin-ticket-messages{display:grid;gap:10px;max-height:48vh;overflow:auto;padding:4px}
+.admin-ticket-message{max-width:88%;padding:12px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(148,163,184,.08)}
+.admin-ticket-message.is-user{justify-self:end;background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.3)}
+.admin-ticket-message strong{font-size:.75rem;color:#93c5fd}
+.admin-ticket-message p{margin:6px 0;color:#e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-ticket-message time{font-size:.7rem;color:#94a3b8}
+.admin-ticket-reply-form{display:grid;gap:10px}
+.admin-ticket-dialog-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-ticket-dialog-actions>*{width:auto!important;margin:0}
+@media(max-width:600px){.admin-ticket-dialog-card{padding:14px}.admin-ticket-message{max-width:96%}.admin-ticket-dialog-actions>*{flex:1}}
