@@ -3,7 +3,7 @@
 
     const container = document.getElementById('reposContainer');
     const searchInput = document.getElementById('searchInput');
-    const filterBtns = document.querySelectorAll('#filterBar > .filter-btn');
+    const filterBar = document.getElementById('filterBar');
     const viewStyleBtns = document.querySelectorAll('.view-style-btn');
     const clearBtn = document.getElementById('clearSearchBtn');
     const modal = document.getElementById('repoModal');
@@ -15,6 +15,8 @@
     let currentRepoTag = 'all';
     let currentViewStyle = 'apps'; // 'apps' o 'compact'
     let repoInteractions = Object.create(null);
+    let adminRepoCategories = [];
+    let adminRepoCategoriesLoaded = false;
 
     // Escapa texto dinámico antes de insertarlo en el HTML de los filtros.
     function escapeHTML(value) {
@@ -169,23 +171,8 @@
           if (taxonomyResponse.ok) {
             const taxonomyPayload = await taxonomyResponse.json();
             if (taxonomyPayload.success && Array.isArray(taxonomyPayload.items)) {
-              const activeCategorySlugs = new Set(taxonomyPayload.items.map(item => String(item.slug || '').trim().toLowerCase()));
-              // Solo estas categorías estáticas corresponden al catálogo manual de Repos.
-              // Los filtros de Emulation Revival/API y los filtros generales no se modifican.
-              const adminManagedStaticSlugs = new Set(['xbox', 'scripts', 'utilidades']);
-              const filterBar = document.getElementById('filterBar');
-              filterBar?.querySelectorAll('[data-filter]').forEach(button => {
-                const slug = button.dataset.filter;
-                if (!adminManagedStaticSlugs.has(slug)) return;
-                button.hidden = !activeCategorySlugs.has(slug);
-              });
-              if (currentFilter !== 'all' && currentFilter !== 'popular') {
-                const selectedButton = filterBar?.querySelector('[data-filter="' + currentFilter + '"]');
-                if (!selectedButton || selectedButton.hidden) {
-                  currentFilter = 'all';
-                  filterBar?.querySelectorAll('[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === 'all'));
-                }
-              }
+              adminRepoCategories = taxonomyPayload.items;
+              adminRepoCategoriesLoaded = true;
             }
           }
         } catch (taxonomyError) {
@@ -232,6 +219,7 @@
           console.warn('No se pudo cargar el catálogo dinámico de emuladores:', emulatorError);
         }
 
+        renderCategoryFilters();
         renderRepos();
         updateCounters();
         const interactionsReady = loadRepoInteractions();
@@ -590,6 +578,83 @@
       if (event.target === modal) closeModal();
     });
 
+    // Genera filtros de categorías únicamente cuando están activas y tienen contenido visible.
+    function renderCategoryFilters() {
+      if (!filterBar) return;
+      const categories = new Map();
+      const normalizeSlug = value => String(value || '').trim().toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const apiIcons = {
+        apps: 'grid-2x2', emulators: 'gamepad-2', emuladores: 'gamepad-2',
+        'experimental-apps': 'flask-conical', frontends: 'panels-top-left',
+        'gzdoom-mods': 'gamepad-2', 'media-apps': 'play-square',
+        ports: 'package', utilities: 'wrench'
+      };
+
+      // Categorías manuales: solo las habilitadas en el panel Admin y con publicaciones.
+      if (adminRepoCategoriesLoaded) {
+        adminRepoCategories.forEach(category => {
+          const slug = normalizeSlug(category.slug);
+          if (!slug) return;
+          const count = allRepos.filter(item =>
+            item.source !== 'Emulation Revival' &&
+            normalizeSlug(item.categoria || item.category || item.categorySlug) === slug
+          ).length;
+          if (!count) return;
+          const sample = allRepos.find(item =>
+            item.source !== 'Emulation Revival' &&
+            normalizeSlug(item.categoria || item.category || item.categorySlug) === slug
+          );
+          const label = category.name || category.nombre || category.label || category.title ||
+            sample?.categoryLabel || sample?.categoria || sample?.category || slug;
+          categories.set(slug, { slug, label: String(label), count, icon: 'folder' });
+        });
+      }
+
+      // Categorías del catálogo Emulation Revival: la API ya excluye las categorías ocultas.
+      allRepos.filter(item => item.source === 'Emulation Revival' || item.categorySlug).forEach(item => {
+        const slug = normalizeSlug(item.categorySlug || item.categoria || item.category);
+        if (!slug) return;
+        const existing = categories.get(slug);
+        if (existing) {
+          existing.count += 1;
+          return;
+        }
+        categories.set(slug, {
+          slug,
+          label: String(item.categoryLabel || item.categoria || item.category || slug),
+          count: 1,
+          icon: apiIcons[slug] || 'folder'
+        });
+      });
+
+      const dynamicButtons = [...categories.values()].map(category =>
+        '<button type="button" class="filter-btn" data-filter="' + escapeHTML(category.slug) + '">' +
+          '<i data-lucide="' + escapeHTML(category.icon) + '"></i> ' +
+          escapeHTML(category.label) + ' <span class="filter-count">' + category.count + '</span>' +
+        '</button>'
+      ).join('');
+
+      filterBar.querySelectorAll('[data-dynamic-category]').forEach(button => button.remove());
+      if (dynamicButtons) {
+        const holder = document.createElement('div');
+        holder.innerHTML = dynamicButtons;
+        [...holder.children].forEach(button => {
+          button.dataset.dynamicCategory = 'true';
+          filterBar.appendChild(button);
+        });
+      }
+
+      const selectedButton = filterBar.querySelector('[data-filter="' + currentFilter + '"]');
+      if (currentFilter !== 'all' && currentFilter !== 'popular' && !selectedButton) {
+        currentFilter = 'all';
+      }
+      filterBar.querySelectorAll('.filter-btn[data-filter]').forEach(button => {
+        button.classList.toggle('active', button.dataset.filter === currentFilter);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
     // 4. ACTUALIZAR CONTADORES DE LOS BOTONES DE FILTRO
     function updateCounters() {
       document.getElementById('countAll').textContent = allRepos.length;
@@ -598,18 +663,6 @@
         return (state.hearts || 0) + (2 * (state.votes || 0)) > 0;
       }).length;
       document.getElementById('countPopular').textContent = popularCount;
-      const emulatorCount = allRepos.filter(i => (i.categoria || i.category) === 'emuladores').length;
-      document.getElementById('countEmulators').textContent = emulatorCount;
-      const emulatorFilterButton = document.querySelector('#filterBar [data-filter="emuladores"]');
-      if (emulatorFilterButton) emulatorFilterButton.hidden = emulatorCount === 0;
-      document.getElementById('countApiApps').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'apps').length;
-      document.getElementById('countApiExperimental').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'experimental-apps').length;
-      document.getElementById('countApiFrontends').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'frontends').length;
-      document.getElementById('countApiGzdoom').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'gzdoom-mods').length;
-      document.getElementById('countApiMedia').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'media-apps').length;
-      document.getElementById('countApiPorts').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'ports').length;
-      document.getElementById('countApiUtilities').textContent = allRepos.filter(item => String(item.categorySlug || item.categoria || item.category || '').trim().toLowerCase() === 'utilities').length;
-
       const tagBar = document.getElementById('repoTagFilterBar');
       const tags = [...new Set(allRepos.flatMap(item => Array.isArray(item.etiquetas) ? item.etiquetas : []).map(tag => String(tag || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
       if (tagBar) {
@@ -633,14 +686,13 @@
       searchInput.focus();
     });
 
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.getAttribute('data-filter');
-        document.getElementById('filterBar')?.querySelectorAll('[data-extra-category]').forEach(item => item.classList.remove('active'));
-        renderRepos();
-      });
+    filterBar.addEventListener('click', event => {
+      const btn = event.target.closest('.filter-btn[data-filter]');
+      if (!btn || !filterBar.contains(btn)) return;
+      filterBar.querySelectorAll('.filter-btn[data-filter]').forEach(button => button.classList.toggle('active', button === btn));
+      currentFilter = btn.dataset.filter || 'all';
+      filterBar.querySelectorAll('[data-extra-category]').forEach(item => item.classList.remove('active'));
+      renderRepos();
     });
 
     viewStyleBtns.forEach(btn => {
