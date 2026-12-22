@@ -1283,6 +1283,10 @@
   gap: 7px;
   align-items: stretch;
 }
+/* Respeta el atributo hidden usado por la sincronización de categorías del Admin. */
+#filterBar > .filter-btn[hidden] {
+  display: none !important;
+}
 #filterBar > .filter-btn {
   width: 100%;
   min-width: 0;
