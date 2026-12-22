@@ -19,12 +19,40 @@ function setImage(el,url,placeholder,priority=false){
  el.onerror=()=>{el.hidden=true;if(placeholder)placeholder.hidden=false;};
  if(el.src!==safeUrl)el.src=safeUrl;
 }
+let currentPreviewImageUrl='',currentPreviewImageName='blogbaza-imagen';
 function openImagePreview(src,alt){
  const modal=$('bbPublicImagePreview'),image=$('bbPublicImagePreviewImage');
  if(!modal||!image||!src)return;
+ currentPreviewImageUrl=src;
+ currentPreviewImageName=String(alt||'imagen').toLowerCase().includes('avatar')?'blogbaza-avatar':'blogbaza-banner';
  image.src=src;image.alt=alt||'Vista previa';
  modal.hidden=false;document.body.classList.add('bb-public-preview-open');
  const close=$('bbPublicImagePreviewClose');if(close)close.focus();
+}
+async function downloadPreviewImage(){
+ if(!currentPreviewImageUrl)return;
+ const button=$('bbPublicImagePreviewDownload');
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+ try{
+  const response=await fetch(currentPreviewImageUrl,{mode:'cors',credentials:'omit'});
+  if(!response.ok)throw new Error('No se pudo descargar la imagen.');
+  const blob=await response.blob();
+  if(!blob.size)throw new Error('La imagen está vacía.');
+  const objectUrl=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  const type=(blob.type||'').toLowerCase();
+  const extension=type.includes('png')?'png':type.includes('webp')?'webp':type.includes('gif')?'gif':type.includes('svg')?'svg':type.includes('avif')?'avif':'jpg';
+  link.href=objectUrl;link.download=currentPreviewImageName+'.'+extension;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+ }catch(_){
+  const link=document.createElement('a');
+  link.href=currentPreviewImageUrl;link.download=currentPreviewImageName;
+  link.target='_blank';link.rel='noopener noreferrer';
+  document.body.appendChild(link);link.click();link.remove();
+ }finally{
+  if(button){button.disabled=false;button.removeAttribute('aria-busy');}
+ }
 }
 function closeImagePreview(){
  const modal=$('bbPublicImagePreview'),image=$('bbPublicImagePreviewImage');
@@ -89,6 +117,8 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
   let remembered=false;try{remembered=localStorage.getItem(adultKey)==='1';}catch(_){}
   const adultNeeded=!!(p.bannerAdult||p.avatarAdult);
   const bannerImage=adultImage;
+  const downloadPreview=$('bbPublicImagePreviewDownload');
+  if(downloadPreview)downloadPreview.addEventListener('click',downloadPreviewImage);
   const closePreview=$('bbPublicImagePreviewClose');
   if(closePreview)closePreview.addEventListener('click',closeImagePreview);
   const previewModal=$('bbPublicImagePreview');
