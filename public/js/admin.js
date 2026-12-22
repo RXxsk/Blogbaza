@@ -368,10 +368,10 @@
           const isApiCategory = kind === 'api-category';
           const title = kind === 'category' ? 'Categorías' : kind === 'tag' ? 'Etiquetas' : 'Categorías de API';
           return `<section class="admin-taxonomy-group"><div class="admin-taxonomy-group-title"><strong>${title}</strong><span>${group.length}</span></div><div class="admin-taxonomy-items">${group.length ? group.map(item => `
-            <div class="admin-taxonomy-item" data-taxonomy-id="${escapeHtml(item.id)}">
+            <div class="admin-taxonomy-item${isApiCategory ? ' admin-taxonomy-api-item' : ''}" data-taxonomy-id="${escapeHtml(item.id)}">
               <span class="admin-taxonomy-item-name">${escapeHtml(item.name)}</span>
               <code>${escapeHtml(item.slug)}</code>
-              ${isApiCategory ? '<span class="admin-helper">Origen: API / RSS</span>' : `<div class="admin-taxonomy-actions">
+              ${isApiCategory ? '<span class="admin-taxonomy-api-origin">Origen: API / RSS</span>' : `<div class="admin-taxonomy-actions">
                 <button type="button" class="btn-action edit" data-taxonomy-edit="${escapeHtml(item.id)}" title="Renombrar"><i data-lucide="pencil"></i></button>
                 <button type="button" class="btn-action delete" data-taxonomy-delete="${escapeHtml(item.id)}" title="Eliminar"><i data-lucide="trash-2"></i></button>
               </div>`}
