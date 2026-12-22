@@ -592,13 +592,17 @@
           requests.push(fetch(`${API_URL}/api/admin/taxonomy?section=repos&kind=api-category`, {headers}));
         }
         const responses = await Promise.all(requests);
-        if (responses.some(response => response.status === 401)) { handleLogout(); return; }
-        const payloads = await Promise.all(responses.map(response => response.json()));
-        if (responses.some((response,index) => !response.ok || !payloads[index].success)) return;
-        let items = Array.isArray(payloads[0].items) ? payloads[0].items : [];
-        if (section === 'repos' && Array.isArray(payloads[1]?.items)) {
+        if (responses[0].status === 401 || responses.some(response => response.status === 401)) { handleLogout(); return; }
+        const primaryPayload = await responses[0].json();
+        if (!responses[0].ok || !primaryPayload.success) return;
+        let items = Array.isArray(primaryPayload.items) ? primaryPayload.items : [];
+        let apiItemsPayload = null;
+        if (section === 'repos' && responses[1]?.ok) {
+          apiItemsPayload = await responses[1].json().catch(() => null);
+        }
+        if (section === 'repos' && Array.isArray(apiItemsPayload?.items)) {
           const aliases = {app:'apps',application:'apps',emulator:'emuladores',emulators:'emuladores',experimental:'experimental-apps','experimental-app':'experimental-apps',frontend:'frontends','gzdoom-mod':'gzdoom-mods','media-app':'media-apps',port:'ports',utility:'utilities'};
-          const apiItems = payloads[1].items.map(item => {
+          const apiItems = apiItemsPayload.items.map(item => {
             const rawSlug = String(item.slug || item.name || '').trim().toLowerCase();
             const slug = aliases[rawSlug] || rawSlug;
             const labels = {apps:'Apps',emuladores:'Emulators','experimental-apps':'Experimental Apps',frontends:'Frontends','gzdoom-mods':'GZDoom Mods','media-apps':'Media Apps',ports:'Ports',utilities:'Utilities'};
