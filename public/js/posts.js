@@ -1,5 +1,6 @@
   let allPostsData = [];
   let activePostCategory = 'all';
+  let activePostTag = 'all';
   let activeViewStyle = 'detailed';
 
   const AVATAR_FRONTEND_MAP = {
@@ -82,17 +83,38 @@
   }
 
   function updatePostCategoryCounts(postsList) {
-    const counts = { all: postsList.length, Tutoriales: 0, Guías: 0, Desarrollo: 0 };
+    const categories = [...new Set(postsList.map(post => String(post.categoria || post.category || '').trim()).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+    const bar = document.getElementById('postsFilterBar');
+    if (bar) {
+      const values = ['all', ...categories];
+      if (activePostCategory !== 'all' && !categories.some(value => value.toLocaleLowerCase() === activePostCategory.toLocaleLowerCase())) activePostCategory = 'all';
+      bar.innerHTML = values.map(value => {
+        const count = value === 'all' ? postsList.length : postsList.filter(post => String(post.categoria || post.category || '').toLocaleLowerCase() === value.toLocaleLowerCase()).length;
+        const active = value.toLocaleLowerCase() === activePostCategory.toLocaleLowerCase();
+        const label = value === 'all' ? 'Todos' : value;
+        return '<button type="button" class="filter-btn' + (active ? ' active' : '') + '" data-category="' + escapeHTML(value) + '" aria-pressed="' + active + '">' + escapeHTML(label) + ' <span class="filter-count">' + count + '</span></button>';
+      }).join('');
+      bar.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => selectPostFilter(button.dataset.category || 'all', button)));
+    }
 
-    postsList.forEach(post => {
-      const cat = post.categoria || post.category;
-      if (cat && counts.hasOwnProperty(cat)) counts[cat]++;
-    });
-
-    Object.keys(counts).forEach(cat => {
-      const badge = document.getElementById(`count-${cat}`);
-      if (badge) badge.textContent = counts[cat];
-    });
+    const tagBar = document.getElementById('postsTagFilterBar');
+    const tags = [...new Set(postsList.flatMap(post => Array.isArray(post.etiquetas) ? post.etiquetas : []).map(tag => String(tag || '').trim()).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+    if (tagBar) {
+      if (activePostTag !== 'all' && !tags.some(value => value.toLocaleLowerCase() === activePostTag.toLocaleLowerCase())) activePostTag = 'all';
+      tagBar.hidden = tags.length === 0;
+      tagBar.innerHTML = tags.length ? ['all', ...tags].map(value => {
+        const active = value.toLocaleLowerCase() === activePostTag.toLocaleLowerCase();
+        const label = value === 'all' ? 'Todas las etiquetas' : value;
+        return '<button type="button" class="filter-btn' + (active ? ' active' : '') + '" data-tag="' + escapeHTML(value) + '" aria-pressed="' + active + '">' + escapeHTML(label) + '</button>';
+      }).join('') : '';
+      tagBar.querySelectorAll('[data-tag]').forEach(button => button.addEventListener('click', () => {
+        activePostTag = button.dataset.tag || 'all';
+        tagBar.querySelectorAll('[data-tag]').forEach(item => { item.classList.toggle('active', item === button); item.setAttribute('aria-pressed', String(item === button)); });
+        applyPostFilters();
+      }));
+    }
   }
 
   function selectPostFilter(category, btnElement) {
@@ -134,9 +156,11 @@
       const title = (post.titulo || post.title || '').toLowerCase();
       
       const matchesCat = (activePostCategory === 'all') || (category.toLowerCase() === activePostCategory.toLowerCase());
+      const postTags = Array.isArray(post.etiquetas) ? post.etiquetas.map(tag => String(tag || '').toLocaleLowerCase()) : [];
+      const matchesTag = activePostTag === 'all' || postTags.includes(activePostTag.toLocaleLowerCase());
       const matchesSearch = !searchTerm || title.includes(searchTerm);
 
-      return matchesCat && matchesSearch;
+      return matchesCat && matchesTag && matchesSearch;
     });
 
     if (resultsText) {
