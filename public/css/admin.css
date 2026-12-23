@@ -1654,3 +1654,60 @@
  .bb-admin-page #adminTicketDialog .bb-ticket-compose-row button span{display:none}
  .bb-admin-page #adminTicketDialog .bb-ticket-reply-actions{align-items:flex-start;flex-direction:column;gap:5px}
 }
+
+
+/* Chat de Tickets: mismas reglas y estructura visual que el chat de Notificaciones. */
+.bb-admin-page dialog.bb-ticket-dialog[open]{position:fixed;inset:0;width:min(900px,calc(100vw - 28px));height:min(760px,calc(100dvh - 36px));max-width:none;max-height:calc(100dvh - 36px);margin:auto;padding:0;overflow:hidden;border:1px solid rgba(96,165,250,.25);border-radius:19px;background:var(--bg-surface,#111827);color:var(--text-primary,#f8fafc);box-shadow:0 28px 100px rgba(0,0,0,.58);box-sizing:border-box}
+.bb-admin-page dialog.bb-ticket-dialog::backdrop{background:rgba(2,6,23,.78);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.bb-admin-page .bb-ticket-chat{display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0}
+.bb-admin-page .bb-ticket-panel-heading{flex:0 0 auto;margin:0;padding:15px 19px;border-bottom:1px solid var(--border-color,rgba(148,163,184,.15));background:var(--bg-surface,#111827)}
+.bb-admin-page .bb-ticket-chat-identity{display:flex;align-items:center;gap:11px;min-width:0}
+.bb-admin-page .bb-ticket-chat-avatar{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:rgba(59,130,246,.15);color:#60a5fa}
+.bb-admin-page .bb-ticket-chat-avatar svg{width:20px;height:20px}
+.bb-admin-page .bb-ticket-chat-identity h2{margin:3px 0;font-size:.98rem;overflow-wrap:anywhere}
+.bb-admin-page .bb-ticket-back{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--border-color,rgba(148,163,184,.18));border-radius:10px;background:rgba(148,163,184,.07);color:var(--text-primary,#f8fafc);cursor:pointer}
+.bb-admin-page .bb-ticket-back svg{width:18px;height:18px}
+.bb-admin-page .bb-ticket-messages{flex:1;min-height:0;overflow:auto;padding:18px clamp(14px,4vw,32px);display:flex;flex-direction:column;gap:11px;background:rgba(2,6,23,.13);overscroll-behavior:contain}
+.bb-admin-page .bb-ticket-message{max-width:min(78%,620px);padding:10px 13px;border:1px solid var(--border-color,rgba(148,163,184,.13));border-radius:14px;background:rgba(148,163,184,.07)}
+.bb-admin-page .bb-ticket-message.is-user{align-self:flex-end;border-color:rgba(59,130,246,.25);background:rgba(37,99,235,.14);border-bottom-right-radius:5px}
+.bb-admin-page .bb-ticket-message.is-admin{align-self:flex-start;border-bottom-left-radius:5px}
+.bb-admin-page .bb-ticket-message>span{font-size:.68rem;font-weight:800;color:#60a5fa}
+.bb-admin-page .bb-ticket-message p{margin:5px 0;color:var(--text-primary,#e2e8f0);font-size:.84rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.bb-admin-page .bb-ticket-message time{font-size:.63rem;color:var(--text-secondary,#94a3b8)}
+.bb-admin-page .bb-ticket-reply{flex:0 0 auto;margin:0;padding:12px 16px;border-top:1px solid var(--border-color,rgba(148,163,184,.15));background:var(--bg-surface,#111827)}
+.bb-admin-page .bb-ticket-compose-label{display:block;margin-bottom:7px;color:var(--text-secondary,#94a3b8);font-size:.7rem;font-weight:700}
+.bb-admin-page .bb-ticket-compose-row{display:flex;align-items:flex-end;gap:9px}
+.bb-admin-page .bb-ticket-compose-row textarea{flex:1;min-width:0;min-height:44px;max-height:120px;resize:vertical;padding:11px 12px;border:1px solid var(--border-color,rgba(148,163,184,.2));border-radius:12px;background:rgba(2,6,23,.25);color:var(--text-primary,#f8fafc);font:inherit;font-size:.84rem}
+.bb-admin-page .bb-ticket-compose-row button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 15px;border:0;border-radius:12px;background:#2563eb;color:white;font:700 .8rem system-ui,sans-serif;cursor:pointer}
+.bb-admin-page .bb-ticket-compose-row button svg{width:16px;height:16px}
+.bb-admin-page .bb-ticket-compose-row button:disabled{opacity:.55;cursor:wait}
+.bb-admin-page .bb-ticket-reply-actions{margin-top:7px}
+.bb-admin-page .bb-ticket-secondary{padding:5px 0;border:0;background:transparent;color:#60a5fa;font-size:.7rem;font-weight:700;cursor:pointer}
+.bb-admin-page #adminTicketFeedback{margin:5px 0 0;font-size:.7rem;color:var(--text-secondary,#94a3b8)}
+.bb-admin-page .bb-ticket-closed{margin:0;padding:16px;color:var(--text-secondary,#94a3b8);text-align:center;font-size:.8rem}
+@media(max-width:650px){.bb-admin-page dialog.bb-ticket-dialog[open]{inset:0;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}.bb-admin-page .bb-ticket-panel-heading{padding:12px 13px}.bb-admin-page .bb-ticket-chat-avatar{width:36px;height:36px;flex-basis:36px}.bb-admin-page .bb-ticket-messages{padding:13px 11px}.bb-admin-page .bb-ticket-message{max-width:88%;padding:9px 11px}.bb-admin-page .bb-ticket-reply{padding:10px 10px max(10px,env(safe-area-inset-bottom))}.bb-admin-page .bb-ticket-compose-row{gap:7px}.bb-admin-page .bb-ticket-compose-row button{min-width:44px;padding:0 11px}.bb-admin-page .bb-ticket-compose-row button span{display:none}}
+
+/* Alineación consistente de las seis secciones del panel, sin cambiar su identidad visual. */
+.bb-admin-page,.bb-admin-page *{box-sizing:border-box}
+.bb-admin-page .admin-wrapper{width:min(100%,1440px);padding-inline:clamp(10px,2vw,24px)}
+.bb-admin-page #dashboardSection,.bb-admin-page .admin-workspace,.bb-admin-page .admin-workspace-content,.bb-admin-page .admin-workspace-content>.tab-content,.bb-admin-page .admin-workspace-content>.tab-content>.admin-card{width:100%;min-width:0;max-width:100%}
+.bb-admin-page .admin-workspace{align-items:start;grid-template-columns:minmax(190px,238px) minmax(0,1fr);gap:16px}
+.bb-admin-page .admin-workspace-content{padding:0;align-self:stretch}
+.bb-admin-page .admin-workspace-content>.tab-content>.admin-card{margin:0 0 16px;padding:clamp(14px,1.8vw,22px);overflow:hidden}
+.bb-admin-page .admin-section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;min-width:0}
+.bb-admin-page .admin-section-heading>h3,.bb-admin-page .admin-section-heading>div{min-width:0;max-width:100%}
+.bb-admin-page .admin-section-heading h3{overflow-wrap:anywhere;line-height:1.35}
+.bb-admin-page .admin-section-heading>.form-select{width:min(100%,220px)}
+.bb-admin-page .admin-manage-tools,.bb-admin-page .admin-maintenance-grid,.bb-admin-page .admin-taxonomy-form,.bb-admin-page .admin-notice-publisher-grid,.bb-admin-page .admin-publisher-grid{min-width:0}
+.bb-admin-page .admin-manage-tools>*,.bb-admin-page .admin-maintenance-grid>*,.bb-admin-page .admin-taxonomy-form>*,.bb-admin-page .admin-notice-publisher-grid>*,.bb-admin-page .admin-publisher-grid>*{min-width:0;max-width:100%}
+.bb-admin-page .admin-taxonomy-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.bb-admin-page .admin-taxonomy-toolbar>*{min-width:0}
+.bb-admin-page .admin-support-subsection,.bb-admin-page .admin-maintenance-section{min-width:0}
+.bb-admin-page .admin-support-subsection>.admin-section-heading{align-items:center}
+.bb-admin-page .admin-maintenance-section .form-select{width:100%;max-width:360px}
+.bb-admin-page .admin-card input,.bb-admin-page .admin-card select,.bb-admin-page .admin-card textarea,.bb-admin-page .admin-card img,.bb-admin-page .admin-card video,.bb-admin-page .admin-card iframe{max-width:100%}
+.bb-admin-page .item-list-row,.bb-admin-page .admin-taxonomy-row,.bb-admin-page .admin-ticket-row,.bb-admin-page .admin-notice-row{min-width:0;max-width:100%}
+.bb-admin-page .item-info,.bb-admin-page .admin-ticket-row>div,.bb-admin-page .admin-notice-row>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1100px){.bb-admin-page .admin-workspace{grid-template-columns:210px minmax(0,1fr);gap:12px}.bb-admin-page .admin-publisher-grid,.bb-admin-page .admin-notice-publisher-grid{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-live-preview,.bb-admin-page .admin-notice-live-preview{position:static}}
+@media(max-width:900px){.bb-admin-page .admin-workspace{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-workspace-content{padding:0}.bb-admin-page .admin-workspace-content>.tab-content>.admin-card{width:100%;margin-inline:0}.bb-admin-page .admin-section-heading{align-items:center}.bb-admin-page .admin-section-heading>.form-select{width:100%;max-width:none}.bb-admin-page .admin-taxonomy-form{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-admin-page .admin-taxonomy-name{grid-column:1/-1}.bb-admin-page .admin-taxonomy-submit{width:100%}.bb-admin-page .admin-maintenance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.bb-admin-page .admin-wrapper{padding-inline:10px}.bb-admin-page .admin-workspace-content>.tab-content>.admin-card{padding:13px;border-radius:13px}.bb-admin-page .admin-section-heading{align-items:stretch}.bb-admin-page .admin-section-heading>h3{flex:1 1 100%}.bb-admin-page .admin-section-heading>.btn-admin,.bb-admin-page .admin-section-heading>.admin-tool-btn{width:100%;max-width:none}.bb-admin-page .admin-taxonomy-form,.bb-admin-page .admin-maintenance-grid{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-taxonomy-name{grid-column:auto}.bb-admin-page .admin-taxonomy-submit{width:100%}.bb-admin-page .admin-maintenance-section .form-select{max-width:none}.bb-admin-page .admin-manage-tools{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-editor-toolbar{display:flex;flex-wrap:wrap}.bb-admin-page .admin-editor-toolbar .admin-tool-btn{flex:1 1 calc(50% - 6px);min-width:0}.bb-admin-page .admin-cover-url-controls{display:flex;flex-wrap:wrap}.bb-admin-page .admin-cover-url-controls .form-input{flex:1 1 100%;min-width:0}.bb-admin-page .admin-notice-publisher-actions{align-items:stretch;flex-direction:column}.bb-admin-page .admin-notice-publisher-actions .btn-admin{width:100%}.bb-admin-page .admin-ticket-row,.bb-admin-page .admin-notice-row{align-items:flex-start;flex-wrap:wrap}.bb-admin-page .admin-ticket-row .item-actions,.bb-admin-page .admin-notice-row .item-actions{width:100%;justify-content:flex-start}}
