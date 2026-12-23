@@ -4741,3 +4741,41 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     padding: 6px 15px 17px;
   }
 }
+
+
+/* Perfil en PC: marco de portada de tamaño estable. La imagen se escala
+   manteniendo su proporción y se recorta dentro del marco, nunca lo estira. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-banner,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(240px, 20vw, 320px) !important;
+    min-height: 240px !important;
+    max-height: 320px !important;
+    overflow: hidden !important;
+  }
+
+  .bb-public-page .bb-profile-banner img,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    object-fit: cover !important;
+    object-position: var(--bb-banner-x, 50%) var(--bb-banner-y, 50%) !important;
+    transform: scale(var(--bb-banner-zoom, 1));
+    transform-origin: center;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    height: clamp(240px, 20vw, 320px) !important;
+    min-height: 240px !important;
+    max-height: 320px !important;
+  }
+}
