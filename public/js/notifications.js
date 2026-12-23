@@ -179,28 +179,77 @@
     $('ticketsList').querySelectorAll('[data-ticket-open]').forEach(button => button.addEventListener('click', () => openTicket(button.dataset.ticketOpen)));
     refreshIcons();
   }
+  let ticketPollTimer=null, ticketPollBusy=false;
+  function appendTicketMessages(messages, forceBottom=false) {
+    const list=$('ticketMessages');
+    if(!list) return;
+    const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<90;
+    const known=new Set(Array.from(list.querySelectorAll('[data-ticket-message-id]')).map(node=>node.dataset.ticketMessageId));
+    let added=0;
+    if(!messages.length && !list.children.length) {
+      showEmpty(list,'El historial de conversación ya no está disponible.');
+      return;
+    }
+    list.querySelector('.bb-notifications-empty-text')?.remove();
+    for(const message of messages) {
+      if(!message.id || known.has(String(message.id))) continue;
+      const article=document.createElement('article');
+      article.className='bb-ticket-message '+(message.sender_type==='user'?'is-user':'is-admin');
+      article.dataset.ticketMessageId=String(message.id);
+      article.innerHTML='<span>'+(message.sender_type==='user'?'Tú':'Equipo Blogbaza')+'</span><p>'+escapeHtml(message.body)+'</p><time>'+escapeHtml(dateLabel(message.created_at))+'</time>';
+      list.appendChild(article);
+      known.add(String(message.id));
+      added++;
+    }
+    if(added && (forceBottom || nearBottom)) list.scrollTop=list.scrollHeight;
+    return added;
+  }
+  async function pollTicketMessages() {
+    if(!currentTicketId || ticketPollBusy || document.visibilityState==='hidden' || !$('ticketPanel')?.open) return;
+    const id=currentTicketId;
+    ticketPollBusy=true;
+    try {
+      const data=await request('/tickets/'+encodeURIComponent(id));
+      if(currentTicketId!==id || !$('ticketPanel')?.open) return;
+      ticketCache=data;
+      appendTicketMessages(data.messages||[]);
+      $('ticketStatus').textContent=data.ticket.status==='open'?'Abierto':'Cerrado';
+      $('ticketStatus').classList.toggle('is-closed',data.ticket.status!=='open');
+      $('ticketReplyForm').hidden=data.ticket.status!=='open';
+      $('ticketClosedNotice').hidden=data.ticket.status==='open';
+    } catch(error) {
+      if(error.message==='AUTH_REQUIRED') {
+        $('notificationsGuest').hidden=false;
+        $('notificationsApp').hidden=true;
+      }
+    } finally { ticketPollBusy=false; }
+  }
+  function startTicketPolling() {
+    if(ticketPollTimer) clearInterval(ticketPollTimer);
+    ticketPollTimer=setInterval(pollTicketMessages,3000);
+  }
   async function openTicket(id) {
     currentTicketId = id;
     const data = await request('/tickets/'+encodeURIComponent(id));
+    if(currentTicketId!==id) return;
     ticketCache = data;
     const ticketDialog=$('ticketPanel');
     if(ticketDialog && !ticketDialog.open) ticketDialog.showModal();
     $('ticketTitle').textContent = data.ticket.subject || 'Ticket de soporte';
     $('ticketStatus').textContent = data.ticket.status === 'open' ? 'Abierto' : 'Cerrado';
     $('ticketStatus').classList.toggle('is-closed',data.ticket.status !== 'open');
-    $('ticketMessages').innerHTML = (data.messages || []).length ? data.messages.map(message => `
-      <article class="bb-ticket-message ${message.sender_type === 'user' ? 'is-user' : 'is-admin'}">
-        <span>${message.sender_type === 'user' ? 'Tú' : 'Equipo Blogbaza'}</span>
-        <p>${escapeHtml(message.body)}</p><time>${escapeHtml(dateLabel(message.created_at))}</time>
-      </article>`).join('') : '<p class="bb-notifications-empty-text">El historial de conversación ya no está disponible.</p>';
+    $('ticketMessages').innerHTML='';
+    appendTicketMessages(data.messages || [],true);
     $('ticketReplyForm').hidden = data.ticket.status !== 'open';
     $('ticketClosedNotice').hidden = data.ticket.status === 'open';
     $('ticketFeedback').textContent = '';
     $('ticketReply').value = '';
-    $('ticketMessages').scrollTop=$('ticketMessages').scrollHeight;
     refreshIcons();
+    startTicketPolling();
     await refreshBell();
   }
+  $('ticketPanel')?.addEventListener('close',()=>{if(ticketPollTimer){clearInterval(ticketPollTimer);ticketPollTimer=null;}currentTicketId='';});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollTicketMessages();});
   $('ticketReplyForm').addEventListener('submit', async event => {
     event.preventDefault();
     const field=$('ticketReply'),button=$('ticketSend'),message=field.value.trim();
