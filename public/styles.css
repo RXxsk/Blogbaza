@@ -4246,3 +4246,15 @@ body.bb-public-preview-open{overflow:hidden;}
   margin-right:0;
 }
 .discord-notifications-btn svg { width:17px; height:17px; }
+
+
+/* Evita conservar el resaltado hover de la campana al volver desde otra página. */
+html.bb-reset-bell-hover .discord-notifications-btn,
+html.bb-reset-bell-hover .discord-notifications-btn:hover,
+html.bb-reset-bell-hover .discord-notifications-btn:focus,
+html.bb-reset-bell-hover .discord-notifications-btn:active{
+  border-color:var(--border-color,rgba(148,163,184,.22));
+  background:var(--bg-surface,rgba(30,41,59,.72));
+  transform:none;
+  outline:none;
+}
