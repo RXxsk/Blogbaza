@@ -4492,3 +4492,37 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     object-position: center;
   }
 }
+
+
+/* Vista previa del perfil en PC: iguala el ancho de la tarjeta al banner
+   para quitar las franjas laterales vacías sin recortar la imagen. */
+@media (min-width: 701px) {
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-column {
+    width: min(100%, 1200px);
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-card {
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    display: block;
+    width: 100%;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    flex: 0 0 100%;
+    object-fit: contain;
+  }
+}
