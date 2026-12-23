@@ -3,6 +3,20 @@
 
 
 
+  // Al regresar con el historial, evita que el puntero deje la campana visualmente resaltada.
+  window.addEventListener('pageshow', function () {
+    const bell = document.getElementById('discordNotificationsBtn');
+    if (!bell) return;
+    bell.blur();
+    document.documentElement.classList.add('bb-reset-bell-hover');
+  });
+  window.addEventListener('pointermove', function () {
+    document.documentElement.classList.remove('bb-reset-bell-hover');
+  }, { once: true, passive: true });
+  window.addEventListener('pointerdown', function () {
+    document.documentElement.classList.remove('bb-reset-bell-hover');
+  }, { once: true, passive: true });
+
   async function loadMobileBottomNav() {
     const mount = document.querySelector('[data-blogbaza-component="mobile-bottom-nav"]');
     if (!mount || mount.dataset.loading === 'true') return;
