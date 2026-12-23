@@ -602,7 +602,7 @@
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudo enviar la respuesta.');
         field.value='';
-        document.getElementById('adminTicketFeedback').textContent='Respuesta enviada y notificación creada.';
+        document.getElementById('adminTicketFeedback').textContent='Respuesta enviada';
         await openAdminTicket(activeAdminTicketId);await loadAdminTickets();
       } catch(error){document.getElementById('adminTicketFeedback').textContent=error.message;}
       finally{button.disabled=false;}
