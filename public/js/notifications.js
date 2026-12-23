@@ -242,7 +242,8 @@
   }
   function closeNoticePreview(){const dialog=$('bbNoticePreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else dialog?.removeAttribute('open');}
   function closeReportPreview(){const dialog=$('bbReportPreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else{dialog?.removeAttribute('open');unlockReportPreviewBackground();}}
-  $('bbReportPreview')?.addEventListener('close',unlockReportPreviewBackground);\n  $('bbReportPreviewClose')?.addEventListener('click',closeReportPreview);
+  $('bbReportPreview')?.addEventListener('close',unlockReportPreviewBackground);
+  $('bbReportPreviewClose')?.addEventListener('click',closeReportPreview);
   $('bbReportPreview')?.addEventListener('click',event=>{if(event.target===$('bbReportPreview'))closeReportPreview();});
   $('bbNoticePreviewClose')?.addEventListener('click',closeNoticePreview);
   $('bbNoticePreviewDone')?.addEventListener('click',closeNoticePreview);
