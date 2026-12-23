@@ -593,6 +593,7 @@
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudieron actualizar los mensajes.');
         if(activeAdminTicketId!==id||!dialog.open)return;
         appendAdminTicketMessages(data.messages||[]);
+        document.getElementById('adminTicketTypingIndicator').hidden=!data.typing;
         const open=data.ticket.status==='open';
         const headerStatus=document.getElementById('adminTicketHeaderStatus');
         if(headerStatus){headerStatus.textContent=open?'Abierto':'Cerrado';headerStatus.classList.toggle('is-closed',!open);}
@@ -621,6 +622,7 @@
         const list=document.getElementById('adminTicketMessages');
         list.innerHTML='';
         appendAdminTicketMessages(data.messages||[],true);
+        document.getElementById('adminTicketTypingIndicator').hidden=true;
         const open=data.ticket.status==='open';
         document.getElementById('adminTicketReplyForm').hidden=!open;
         document.getElementById('adminTicketClose').hidden=!open;
@@ -631,13 +633,36 @@
         startAdminTicketPolling();
       } catch(error) { alert(error.message); }
     }
-    document.getElementById('adminTicketDialog')?.addEventListener('close',()=>{if(adminTicketPollTimer){clearInterval(adminTicketPollTimer);adminTicketPollTimer=null;}activeAdminTicketId='';});
+    let adminTypingHeartbeat=null,adminTypingStopTimer=null,adminTypingActive=false;
+    async function setAdminTyping(typing) {
+      if(!activeAdminTicketId)return;
+      try{await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/typing`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({typing})});}catch{}
+    }
+    function stopAdminTyping() {
+      if(adminTypingHeartbeat){clearInterval(adminTypingHeartbeat);adminTypingHeartbeat=null;}
+      if(adminTypingStopTimer){clearTimeout(adminTypingStopTimer);adminTypingStopTimer=null;}
+      if(adminTypingActive){adminTypingActive=false;setAdminTyping(false);}
+    }
+    function updateAdminTyping() {
+      const field=document.getElementById('adminTicketReply');
+      if(!activeAdminTicketId||!document.getElementById('adminTicketDialog')?.open||!field)return;
+      if(field.value.trim()) {
+        if(!adminTypingActive){adminTypingActive=true;setAdminTyping(true);}
+        if(adminTypingHeartbeat)clearInterval(adminTypingHeartbeat);
+        adminTypingHeartbeat=setInterval(()=>{if(adminTypingActive)setAdminTyping(true);},3000);
+        if(adminTypingStopTimer)clearTimeout(adminTypingStopTimer);
+        adminTypingStopTimer=setTimeout(stopAdminTyping,3800);
+      } else stopAdminTyping();
+    }
+    document.getElementById('adminTicketReply')?.addEventListener('input',updateAdminTyping);
+    document.getElementById('adminTicketDialog')?.addEventListener('close',()=>{stopAdminTyping();document.getElementById('adminTicketTypingIndicator').hidden=true;if(adminTicketPollTimer){clearInterval(adminTicketPollTimer);adminTicketPollTimer=null;}activeAdminTicketId='';});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollAdminTicketMessages();});
     document.getElementById('adminTicketDialogClose')?.addEventListener('click',()=>document.getElementById('adminTicketDialog').close());
     document.getElementById('adminTicketReplyForm')?.addEventListener('submit',async event=>{
       event.preventDefault();
       const field=document.getElementById('adminTicketReply'),button=document.getElementById('adminTicketSend'),message=field.value.trim();
       if(!activeAdminTicketId||!message)return;
+      stopAdminTyping();
       button.disabled=true;
       try {
         const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/messages`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({message})});
