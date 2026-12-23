@@ -14,6 +14,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 
 1. [Auditoría general y registro consolidado de hallazgos](./01-auditoria-general-y-hallazgos.md)
 2. [Auditoría de autenticación, sesiones y perfiles](./02-autenticacion-sesiones-y-perfiles.md)
+3. [Renderizado, contenido externo y endpoints públicos](./03-renderizado-y-endpoints-publicos.md)
 
 ## Convenciones de severidad
 
