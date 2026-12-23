@@ -160,13 +160,20 @@
           startX = event.clientX;
           startScrollLeft = desktopNav.scrollLeft;
           desktopNav.classList.add('is-dragging');
-          if (desktopNav.setPointerCapture) desktopNav.setPointerCapture(event.pointerId);
+          // No capturar el puntero en un clic normal: hacerlo aquí puede
+          // cambiar el destino del evento click e impedir que los enlaces naveguen.
         });
 
         desktopNav.addEventListener('pointermove', function (event) {
           if (!isDragging || event.pointerId !== activePointerId) return;
           const distance = event.clientX - startX;
-          if (Math.abs(distance) > 5) moved = true;
+          if (Math.abs(distance) > 5) {
+            moved = true;
+            // Capturar solo cuando ya existe un arrastre real.
+            if (desktopNav.setPointerCapture && !desktopNav.hasPointerCapture(event.pointerId)) {
+              desktopNav.setPointerCapture(event.pointerId);
+            }
+          }
           if (moved) {
             desktopNav.scrollLeft = startScrollLeft - distance;
             event.preventDefault();
@@ -191,8 +198,8 @@
           }
         };
 
-        desktopNav.addEventListener('pointerup', stopDragging);
-        desktopNav.addEventListener('pointercancel', stopDragging);
+        document.addEventListener('pointerup', stopDragging);
+        document.addEventListener('pointercancel', stopDragging);
         desktopNav.addEventListener('lostpointercapture', stopDragging);
         desktopNav.addEventListener('click', function (event) {
           if (desktopNav.dataset.suppressClick === 'true') {
