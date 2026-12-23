@@ -116,3 +116,135 @@
   background:rgba(248,113,113,.12);
   color:#fca5a5;
 }
+
+
+/* Vista previa completa del reporte: estilos aislados de la página de notificaciones. */
+.bb-notifications-page-shell dialog.bb-report-preview[open]{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  width:calc(100vw - 36px);
+  max-width:1440px;
+  height:calc(100dvh - 36px);
+  max-height:calc(100dvh - 36px);
+  margin:auto;
+  padding:0;
+  overflow:hidden;
+  border:1px solid rgba(96,165,250,.24);
+  border-radius:20px;
+  background:var(--bg-surface,#111827);
+  color:var(--text-primary,#f8fafc);
+  box-shadow:0 28px 100px rgba(0,0,0,.55);
+  box-sizing:border-box;
+}
+.bb-notifications-page-shell .bb-report-preview::backdrop{
+  background:rgba(2,6,23,.78);
+  -webkit-backdrop-filter:blur(9px);
+  backdrop-filter:blur(9px);
+}
+.bb-report-preview-panel{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.bb-report-preview-header{
+  position:sticky;
+  top:0;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:22px 26px;
+  border-bottom:1px solid var(--border-color,rgba(148,163,184,.16));
+  background:var(--bg-surface,#111827);
+}
+.bb-report-preview-header h2{
+  margin:6px 0 0;
+  color:var(--text-primary,#f8fafc);
+  font-size:clamp(1.15rem,2vw,1.55rem);
+}
+.bb-report-preview-close{
+  display:grid;
+  place-items:center;
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  border:1px solid var(--border-color,rgba(148,163,184,.22));
+  border-radius:12px;
+  background:rgba(148,163,184,.08);
+  color:var(--text-primary,#f8fafc);
+  cursor:pointer;
+  transition:background .18s ease,transform .18s ease;
+}
+.bb-report-preview-close:hover{background:rgba(248,113,113,.15);transform:scale(1.04)}
+.bb-report-preview-close svg{width:20px;height:20px}
+.bb-report-preview-content{
+  display:grid;
+  align-content:start;
+  gap:18px;
+  width:min(100%,1080px);
+  margin:0 auto;
+  padding:clamp(18px,3vw,38px);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.bb-report-preview-summary{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.bb-report-preview-status,.bb-report-preview-block{
+  min-width:0;
+  padding:18px;
+  border:1px solid var(--border-color,rgba(148,163,184,.16));
+  border-radius:14px;
+  background:rgba(148,163,184,.055);
+}
+.bb-report-preview-status{display:grid;gap:7px}
+.bb-report-preview-status span,.bb-report-preview-block>span{
+  color:var(--text-secondary,#94a3b8);
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.bb-report-preview-status strong{color:var(--text-primary,#f8fafc);font-size:1rem}
+.bb-report-preview-block h3{
+  margin:8px 0 5px;
+  color:var(--text-primary,#f8fafc);
+  font-size:1.2rem;
+  overflow-wrap:anywhere;
+}
+.bb-report-preview-block p{
+  margin:9px 0 0;
+  color:var(--text-primary,#e2e8f0);
+  font-size:.94rem;
+  line-height:1.75;
+  overflow-wrap:anywhere;
+}
+.bb-report-preview-block small,.bb-report-preview-date{
+  color:var(--text-secondary,#94a3b8);
+  font-size:.76rem;
+}
+.bb-report-preview-details{white-space:pre-wrap}
+@media(max-width:650px){
+  .bb-notifications-page-shell dialog.bb-report-preview[open]{
+    inset:0;
+    width:calc(100vw - 12px);
+    height:calc(100dvh - 12px);
+    max-height:calc(100dvh - 12px);
+    border-radius:15px;
+  }
+  .bb-report-preview-header{padding:15px 14px;gap:10px}
+  .bb-report-preview-close{width:38px;height:38px;flex-basis:38px;border-radius:11px}
+  .bb-report-preview-content{gap:11px;padding:14px}
+  .bb-report-preview-summary{grid-template-columns:minmax(0,1fr);gap:9px}
+  .bb-report-preview-status,.bb-report-preview-block{padding:14px;border-radius:12px}
+  .bb-report-preview-block p{font-size:.86rem;line-height:1.6}
+}
