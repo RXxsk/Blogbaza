@@ -412,3 +412,33 @@
   .bb-notifications-page-shell .bb-report-sheet{padding-bottom:7px}
   .bb-notifications-page-shell .bb-report-sheet-footer{margin-top:5px;padding-top:5px}
 }
+
+
+/* El contenedor externo se ajusta a la altura real del reporte, sin estirarse. */
+.bb-notifications-page-shell dialog.bb-report-preview[open]{
+  height:fit-content;
+  min-height:0;
+  max-height:none;
+  align-self:center;
+}
+.bb-notifications-page-shell .bb-report-preview-panel{
+  height:fit-content;
+  min-height:0;
+  max-height:none;
+  flex:0 0 auto;
+}
+.bb-notifications-page-shell .bb-report-preview-content{
+  flex:0 0 auto;
+  min-height:0;
+  margin:0;
+  padding-bottom:4px;
+}
+.bb-notifications-page-shell .bb-report-sheet{
+  margin:0;
+}
+@media(max-width:650px){
+  .bb-notifications-page-shell dialog.bb-report-preview[open]{
+    height:fit-content;
+    max-height:calc(100dvh - 24px);
+  }
+}
