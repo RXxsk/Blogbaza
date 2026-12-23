@@ -977,6 +977,10 @@ async function ensureSupportTables(db) {
     id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL, sender_type TEXT NOT NULL,
     sender_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL
   )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS report_ticket_typing (
+    ticket_id TEXT NOT NULL, sender_type TEXT NOT NULL, updated_at TEXT NOT NULL,
+    PRIMARY KEY(ticket_id,sender_type)
+  )`).run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS admin_notices (
     id TEXT PRIMARY KEY, title TEXT NOT NULL, message TEXT NOT NULL, url TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL, expires_at TEXT NOT NULL
@@ -2251,8 +2255,25 @@ export default {
         const ticket=await env.DB.prepare("SELECT id,report_id,subject,status,created_at,updated_at,closed_at FROM report_tickets WHERE id=? AND discord_id=? LIMIT 1").bind(userTicket[1],viewer.sub).first();
         if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
         const messages=await env.DB.prepare("SELECT id,sender_type,body,created_at FROM report_ticket_messages WHERE ticket_id=? ORDER BY created_at ASC LIMIT 200").bind(ticket.id).all();
+        const adminTyping=await env.DB.prepare("SELECT updated_at FROM report_ticket_typing WHERE ticket_id=? AND sender_type='admin' LIMIT 1").bind(ticket.id).first();
+        const typing=Boolean(adminTyping?.updated_at && Date.now()-Date.parse(adminTyping.updated_at)<7000);
         await env.DB.prepare("UPDATE site_notifications SET read_at=COALESCE(read_at,?) WHERE discord_id=? AND ticket_id=?").bind(new Date().toISOString(),viewer.sub,ticket.id).run();
-        return json({success:true,ticket,messages:messages.results||[]});
+        return json({success:true,ticket,messages:messages.results||[],typing});
+      }
+      const userTicketTyping=path.match(/^\/api\/tickets\/([a-f0-9-]{36})\/typing$/i);
+      if(userTicketTyping && request.method==="POST") {
+        const origin=request.headers.get("Origin"); if(origin && origin!==BLOGBAZA_ORIGIN) return json({success:false,error:"Origen no permitido."},403);
+        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
+        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
+        await ensureSupportTables(env.DB);
+        const ticket=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE id=? AND discord_id=? LIMIT 1").bind(userTicketTyping[1],viewer.sub).first();
+        if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
+        if(ticket.status!=="open") return json({success:false,error:"Este ticket está cerrado."},409);
+        const body=await readBodyLimited(request,1024);
+        if(body?.__tooLarge) return json({success:false,error:"Solicitud demasiado grande."},413);
+        if(body?.typing===true) await env.DB.prepare("INSERT INTO report_ticket_typing(ticket_id,sender_type,updated_at) VALUES(?,'user',?) ON CONFLICT(ticket_id,sender_type) DO UPDATE SET updated_at=excluded.updated_at").bind(ticket.id,new Date().toISOString()).run();
+        else await env.DB.prepare("DELETE FROM report_ticket_typing WHERE ticket_id=? AND sender_type='user'").bind(ticket.id).run();
+        return json({success:true});
       }
       const userTicketMessages=path.match(/^\/api\/tickets\/([a-f0-9-]{36})\/messages$/i);
       if(userTicketMessages && request.method==="POST") {
@@ -2350,7 +2371,20 @@ export default {
           const ticket=await env.DB.prepare("SELECT t.*,r.repo_title,r.repo_id,d.username AS discord_username,d.global_name AS discord_global_name,d.avatar AS discord_avatar FROM report_tickets t LEFT JOIN repo_reports r ON r.id=t.report_id LEFT JOIN discord_users d ON d.discord_id=t.discord_id WHERE t.id=? LIMIT 1").bind(adminTicket[1]).first();
           if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
           const messages=await env.DB.prepare("SELECT id,sender_type,sender_id,body,created_at FROM report_ticket_messages WHERE ticket_id=? ORDER BY created_at ASC LIMIT 200").bind(ticket.id).all();
-          return json({success:true,ticket,messages:messages.results||[]});
+          const userTyping=await env.DB.prepare("SELECT updated_at FROM report_ticket_typing WHERE ticket_id=? AND sender_type='user' LIMIT 1").bind(ticket.id).first();
+          const typing=Boolean(userTyping?.updated_at && Date.now()-Date.parse(userTyping.updated_at)<7000);
+          return json({success:true,ticket,messages:messages.results||[],typing});
+        }
+        const adminTicketTyping=path.match(/^\/api\/admin\/tickets\/([a-f0-9-]{36})\/typing$/i);
+        if(adminTicketTyping && request.method==="POST") {
+          const ticket=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE id=? LIMIT 1").bind(adminTicketTyping[1]).first();
+          if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
+          if(ticket.status!=="open") return json({success:false,error:"Este ticket está cerrado."},409);
+          const body=await readBodyLimited(request,1024);
+          if(body?.__tooLarge) return json({success:false,error:"Solicitud demasiado grande."},413);
+          if(body?.typing===true) await env.DB.prepare("INSERT INTO report_ticket_typing(ticket_id,sender_type,updated_at) VALUES(?,'admin',?) ON CONFLICT(ticket_id,sender_type) DO UPDATE SET updated_at=excluded.updated_at").bind(ticket.id,new Date().toISOString()).run();
+          else await env.DB.prepare("DELETE FROM report_ticket_typing WHERE ticket_id=? AND sender_type='admin'").bind(ticket.id).run();
+          return json({success:true});
         }
         const adminTicketMessages=path.match(/^\/api\/admin\/tickets\/([a-f0-9-]{36})\/messages$/i);
         if(adminTicketMessages && request.method==="POST") {
@@ -2375,6 +2409,7 @@ export default {
           await env.DB.batch([
             env.DB.prepare("DELETE FROM report_ticket_messages WHERE ticket_id=?").bind(ticket.id),
             env.DB.prepare("DELETE FROM site_notifications WHERE ticket_id=?").bind(ticket.id),
+            env.DB.prepare("DELETE FROM report_ticket_typing WHERE ticket_id=?").bind(ticket.id),
             env.DB.prepare("UPDATE report_tickets SET status='closed',updated_at=?,closed_at=? WHERE id=?").bind(now,now,ticket.id)
           ]);
           return json({success:true,closed:true,conversationDeleted:true});
