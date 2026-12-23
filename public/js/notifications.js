@@ -212,12 +212,21 @@
   async function refreshBell() {
     const bell=document.getElementById('discordNotificationsBtn'),count=document.getElementById('discordNotificationsCount');
     if(!bell || !count) return;
+    bell.classList.remove('hidden');
+    count.hidden=true;
+    count.textContent='';
+    bell.setAttribute('aria-label','Abrir notificaciones');
+    bell.title='Notificaciones';
+    // Mantener la campana disponible, pero sin contador mientras se consulta esta sección.
+    if(document.body.classList.contains('bb-notifications-page-shell')) return;
     try {
       const data=await request('/notifications');
       const unread=(data.notifications||[]).filter(item=>!item.read_at).length;
-      bell.classList.toggle('hidden',unread<1);
       count.textContent=unread>99?'99+':String(unread);
-    } catch { bell.classList.add('hidden'); }
+      count.hidden=unread<1;
+      bell.setAttribute('aria-label',unread?unread+' notificaciones sin leer':'Abrir notificaciones');
+      bell.title=unread?unread+' notificaciones sin leer':'Notificaciones';
+    } catch { count.hidden=true; count.textContent=''; }
   }
   $('notificationsBack')?.addEventListener('click',()=>{if(history.length>1)history.back();else location.assign('/');});
   let reportPreviewScrollLock=null;
