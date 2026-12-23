@@ -53,6 +53,15 @@
       </section>
     </div>
   </main>
+  <dialog id="bbReportPreview" class="bb-report-preview" aria-labelledby="bbReportPreviewTitle">
+    <section class="bb-report-preview-panel">
+      <header class="bb-report-preview-header">
+        <div><span class="bb-notifications-eyebrow">DETALLES DEL REPORTE</span><h2 id="bbReportPreviewTitle">Reporte de repositorio</h2></div>
+        <button type="button" id="bbReportPreviewClose" class="bb-report-preview-close" aria-label="Cerrar vista previa"><i data-lucide="x"></i></button>
+      </header>
+      <div id="bbReportPreviewContent" class="bb-report-preview-content" aria-live="polite"><p class="bb-notifications-empty-text">Cargando reporte…</p></div>
+    </section>
+  </dialog>
   <dialog id="bbNoticePreview" class="bb-notice-preview" aria-labelledby="bbNoticePreviewTitle">
     <article class="bb-notice-preview-card"><div class="bb-notice-preview-heading"><span class="bb-notice-preview-icon"><i data-lucide="megaphone"></i></span><button type="button" id="bbNoticePreviewClose" class="bb-notice-preview-close" aria-label="Cerrar aviso"><i data-lucide="x"></i></button></div><span class="bb-notifications-eyebrow">AVISO DE BLOGBAZA</span><h2 id="bbNoticePreviewTitle"></h2><time id="bbNoticePreviewDate"></time><div id="bbNoticePreviewMessage" class="bb-notice-preview-message"></div><a id="bbNoticePreviewLink" class="bb-notice-preview-link" href="#" target="_blank" rel="noopener noreferrer" hidden><i data-lucide="external-link"></i> Abrir enlace relacionado</a><button type="button" id="bbNoticePreviewDone" class="bb-notice-preview-done">Entendido</button></article>
   </dialog>
