@@ -4853,3 +4853,106 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     white-space: normal;
   }
 }
+
+
+/* Editor de portada: estructura uniforme y ordenada en escritorio y móvil.
+   Cada ajuste agrupa su etiqueta con su propio deslizador para impedir que
+   las reglas generales de los campos alteren el orden o el tamaño de otros controles. */
+.bb-profile-editor-page .bb-profile-banner-adjust {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-top: 12px !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 11px !important;
+  background: var(--bg-main) !important;
+  overflow: visible !important;
+}
+
+.bb-profile-editor-page .bb-profile-banner-adjust > * {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.bb-profile-editor-page .bb-profile-banner-adjust > .bb-profile-hint {
+  display: block !important;
+  line-height: 1.45 !important;
+  overflow-wrap: anywhere;
+}
+
+.bb-profile-editor-page .bb-profile-banner-adjust .bb-profile-banner-control {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 7px 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.bb-profile-editor-page .bb-profile-banner-adjust .bb-profile-banner-control > label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  grid-column: 1 / -1 !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  color: var(--text-secondary) !important;
+  font-size: .76rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.bb-profile-editor-page .bb-profile-banner-adjust .bb-profile-banner-control output {
+  flex: 0 0 auto !important;
+  color: var(--text-primary) !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-profile-editor-page .bb-profile-banner-adjust .bb-profile-banner-control input[type="range"] {
+  display: block !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  accent-color: var(--primary-green);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.bb-profile-editor-page .bb-profile-banner-adjust > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  margin: 2px 0 0 !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+}
