@@ -561,6 +561,53 @@
         refreshAdminIcons();
       } catch(error) { list.innerHTML='<p class="admin-helper">'+escapeHtml(error.message)+'</p>'; }
     }
+    let adminTicketPollTimer=null, adminTicketPollBusy=false;
+    function appendAdminTicketMessages(messages, forceBottom=false) {
+      const list=document.getElementById('adminTicketMessages');
+      if(!list) return;
+      const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<90;
+      const known=new Set(Array.from(list.querySelectorAll('[data-ticket-message-id]')).map(node=>node.dataset.ticketMessageId));
+      let added=0;
+      if(!messages.length&&!list.children.length){list.innerHTML='<p class="admin-helper">El historial de conversación ya no está disponible.</p>';return;}
+      list.querySelector('.admin-helper')?.remove();
+      for(const message of messages) {
+        if(!message.id||known.has(String(message.id))) continue;
+        const fromUser=message.sender_type==='user';
+        const article=document.createElement('article');
+        article.className='bb-ticket-message '+(fromUser?'is-user':'is-admin');
+        article.dataset.ticketMessageId=String(message.id);
+        article.innerHTML='<span>'+(fromUser?'Tú':'Equipo Blogbaza')+'</span><p>'+escapeHtml(message.body)+'</p><time>'+escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))+'</time>';
+        list.appendChild(article);known.add(String(message.id));added++;
+      }
+      if(added&&(forceBottom||nearBottom))list.scrollTop=list.scrollHeight;
+      return added;
+    }
+    async function pollAdminTicketMessages() {
+      const dialog=document.getElementById('adminTicketDialog');
+      if(!activeAdminTicketId||adminTicketPollBusy||document.visibilityState==='hidden'||!dialog?.open)return;
+      const id=activeAdminTicketId;adminTicketPollBusy=true;
+      try {
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(id)}`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){handleLogout();return;}
+        if(!response.ok||!data.success)throw new Error(data.error||'No se pudieron actualizar los mensajes.');
+        if(activeAdminTicketId!==id||!dialog.open)return;
+        appendAdminTicketMessages(data.messages||[]);
+        const open=data.ticket.status==='open';
+        const headerStatus=document.getElementById('adminTicketHeaderStatus');
+        if(headerStatus){headerStatus.textContent=open?'Abierto':'Cerrado';headerStatus.classList.toggle('is-closed',!open);}
+        document.getElementById('adminTicketReplyForm').hidden=!open;
+        document.getElementById('adminTicketClose').hidden=!open;
+        document.getElementById('adminTicketClosed').hidden=open;
+      } catch(error) {
+        const feedback=document.getElementById('adminTicketFeedback');
+        if(feedback)feedback.textContent=error.message;
+      } finally {adminTicketPollBusy=false;}
+    }
+    function startAdminTicketPolling() {
+      if(adminTicketPollTimer)clearInterval(adminTicketPollTimer);
+      adminTicketPollTimer=setInterval(pollAdminTicketMessages,3000);
+    }
     async function openAdminTicket(id) {
       try {
         const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(id)}`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
@@ -571,16 +618,9 @@
         document.getElementById('adminTicketTitle').textContent=data.ticket.subject||'Ticket';
         const headerStatus=document.getElementById('adminTicketHeaderStatus');
         if(headerStatus){headerStatus.textContent=data.ticket.status==='open'?'Abierto':'Cerrado';headerStatus.classList.toggle('is-closed',data.ticket.status!=='open');}
-        document.getElementById('adminTicketMessages').innerHTML=(data.messages||[]).length?data.messages.map(message=>{
-          const fromUser=message.sender_type==='user';
-          return `
-          <article class="bb-ticket-message ${fromUser?'is-user':'is-admin'}">
-            <span>${fromUser?'Tú':'Equipo Blogbaza'}</span>
-            <p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time>
-          </article>`;
-        }).join(''):'<p class="admin-helper">El historial de conversación ya no está disponible.</p>';
-        const messageList=document.getElementById('adminTicketMessages');
-        if(messageList) messageList.scrollTop=messageList.scrollHeight;
+        const list=document.getElementById('adminTicketMessages');
+        list.innerHTML='';
+        appendAdminTicketMessages(data.messages||[],true);
         const open=data.ticket.status==='open';
         document.getElementById('adminTicketReplyForm').hidden=!open;
         document.getElementById('adminTicketClose').hidden=!open;
@@ -588,8 +628,11 @@
         const ticketDialog=document.getElementById('adminTicketDialog');
         if(!ticketDialog.open) ticketDialog.showModal();
         refreshAdminIcons();
+        startAdminTicketPolling();
       } catch(error) { alert(error.message); }
     }
+    document.getElementById('adminTicketDialog')?.addEventListener('close',()=>{if(adminTicketPollTimer){clearInterval(adminTicketPollTimer);adminTicketPollTimer=null;}activeAdminTicketId='';});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollAdminTicketMessages();});
     document.getElementById('adminTicketDialogClose')?.addEventListener('click',()=>document.getElementById('adminTicketDialog').close());
     document.getElementById('adminTicketReplyForm')?.addEventListener('submit',async event=>{
       event.preventDefault();
