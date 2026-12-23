@@ -831,3 +831,94 @@
 .admin-notice-preview-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#bfdbfe;font-size:.78rem;font-weight:750}.admin-notice-preview-top span{display:inline-flex;align-items:center;gap:7px}.admin-notice-preview-top svg{width:15px;height:15px}.admin-notice-preview-top small{color:#94a3b8;font-size:.66rem;font-weight:500}
 .admin-notice-preview-card{display:grid;gap:10px;padding:15px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:#0b1423;color:#e2e8f0}.admin-notice-preview-tag{display:inline-flex;align-items:center;gap:6px;color:#60a5fa;font-size:.64rem;font-weight:800;letter-spacing:.08em}.admin-notice-preview-tag svg{width:14px;height:14px}.admin-notice-preview-card h4{margin:0;color:#fff;font-size:1.02rem;line-height:1.35;overflow-wrap:anywhere}.admin-notice-preview-card p{margin:0;color:#cbd5e1;font-size:.83rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.admin-notice-preview-card>a{display:inline-flex;align-items:center;gap:6px;width:fit-content;color:#93c5fd;font-size:.75rem;text-decoration:none;overflow-wrap:anywhere}.admin-notice-preview-card>a[hidden]{display:none!important}.admin-notice-preview-card>a svg{width:13px;height:13px}.admin-notice-preview-card>span:last-child{padding-top:8px;border-top:1px solid rgba(148,163,184,.13);color:#94a3b8;font-size:.68rem}
 @media(max-width:900px){.admin-notice-publisher-grid{grid-template-columns:1fr}.admin-notice-live-preview{position:static}}@media(max-width:600px){.admin-notice-form{padding:12px}.admin-notice-publisher-grid{gap:12px}.admin-notice-preview-card{padding:12px}.admin-notice-field-meta{font-size:.64rem}}
+
+
+/* Panel admin compacto con navegación lateral; reglas limitadas a esta página. */
+.bb-admin-page .mobile-bottom-nav,.bb-admin-page [data-blogbaza-component="mobile-bottom-nav"]{display:none!important}
+.bb-admin-page .admin-wrapper{max-width:1580px;margin:18px auto 48px;padding:0 18px}
+.bb-admin-page #dashboardSection{display:block}
+.bb-admin-page .admin-header-panel{margin-bottom:14px;padding:15px 19px;border-radius:15px}
+.bb-admin-page .admin-header-panel h1{font-size:1.35rem!important}
+.bb-admin-page .admin-overview{gap:10px;margin-bottom:14px}
+.bb-admin-page .admin-stat{padding:12px 14px;gap:10px;border-radius:12px;min-width:0}
+.bb-admin-page .admin-stat-icon{width:35px;height:35px;border-radius:10px}
+.bb-admin-page .admin-stat strong{font-size:1.2rem}.bb-admin-page .admin-stat span{font-size:.74rem}
+.bb-admin-page .admin-workspace{display:grid;grid-template-columns:238px minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+.bb-admin-page .admin-sidebar{position:sticky;top:14px;min-width:0;padding:12px;border:1px solid rgba(148,163,184,.15);border-radius:16px;background:linear-gradient(165deg,rgba(13,20,36,.96),rgba(5,10,20,.97));box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.bb-admin-page .admin-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 13px;border-bottom:1px solid rgba(148,163,184,.13)}
+.bb-admin-page .admin-sidebar-heading-copy{display:grid;gap:3px;min-width:0}
+.bb-admin-page .admin-sidebar-kicker{color:var(--admin-neon);font:700 .62rem 'Share Tech Mono',monospace;letter-spacing:.14em}
+.bb-admin-page .admin-sidebar-heading-copy strong{color:#f8fafc;font:700 .92rem 'Comfortaa',cursive}
+.bb-admin-page .admin-sidebar-collapse{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border:1px solid rgba(148,163,184,.17);border-radius:9px;background:rgba(15,23,42,.65);color:#aebbd0;cursor:pointer}
+.bb-admin-page .admin-sidebar-collapse svg{width:16px;height:16px}
+.bb-admin-page .admin-sidebar-label{padding:14px 8px 8px;color:#64748b;font:700 .61rem 'Share Tech Mono',monospace;letter-spacing:.1em}
+.bb-admin-page .admin-tabs{display:grid;gap:5px;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.bb-admin-page .tab-btn{width:100%;min-width:0;justify-content:flex-start;gap:10px;padding:10px 11px;border:1px solid transparent;border-radius:10px;background:transparent;box-shadow:none;text-align:left;font:600 .78rem 'Afacad Flux',sans-serif;letter-spacing:0;text-transform:none;backdrop-filter:none}
+.bb-admin-page .tab-btn svg{width:17px;height:17px;flex:0 0 17px}
+.bb-admin-page .tab-btn:hover{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.13);color:#f8fafc}
+.bb-admin-page .tab-btn.active{background:rgba(16,255,117,.1);border-color:rgba(16,255,117,.26);color:var(--admin-neon);box-shadow:inset 3px 0 var(--admin-neon);font-weight:750}
+.bb-admin-page .admin-workspace-content{min-width:0}.bb-admin-page .admin-workspace-content>.tab-content{min-width:0}
+.bb-admin-page .admin-card{padding:21px;border-radius:15px}
+.bb-admin-page .admin-section-heading{margin-bottom:15px}.bb-admin-page .admin-section-heading h3{font-size:1.05rem}
+.bb-admin-page .form-group{margin-bottom:13px}.bb-admin-page .form-group label{margin-bottom:6px;font-size:.82rem}
+.bb-admin-page .form-input,.bb-admin-page .form-select{min-height:40px;padding:9px 11px;font-size:.88rem}
+.bb-admin-page .form-textarea{min-height:150px;padding:11px;font-size:.9rem;line-height:1.55}
+.bb-admin-page .btn-admin{min-height:42px;padding:10px 15px;border-radius:11px;font-size:.88rem;letter-spacing:.35px}
+.bb-admin-page .admin-helper{font-size:.78rem;line-height:1.5}
+.bb-admin-page .admin-editor-toolbar{gap:5px;padding:7px}.bb-admin-page .admin-tool-btn{min-height:34px;padding:7px 9px;font-size:.76rem}
+.bb-admin-page .admin-publisher-grid{gap:15px}.bb-admin-page .admin-live-preview{padding:14px;border-radius:14px}
+.bb-admin-page .admin-preview-post-inner{padding:13px}.bb-admin-page .admin-preview-post h2{font-size:1.18rem}
+.bb-admin-page .admin-sidebar-mobile-toggle{display:none}
+.bb-admin-page .admin-workspace.is-sidebar-collapsed{grid-template-columns:66px minmax(0,1fr)}
+.bb-admin-page .admin-workspace.is-sidebar-collapsed .admin-sidebar{padding:10px 7px}
+.bb-admin-page .admin-workspace.is-sidebar-collapsed .admin-sidebar-heading{justify-content:center}
+.bb-admin-page .admin-workspace.is-sidebar-collapsed .admin-sidebar-heading-copy,.bb-admin-page .admin-workspace.is-sidebar-collapsed .admin-sidebar-label,.bb-admin-page .admin-workspace.is-sidebar-collapsed .tab-btn span{display:none}
+.bb-admin-page .admin-workspace.is-sidebar-collapsed .admin-sidebar-collapse{transform:rotate(180deg)}
+.bb-admin-page .admin-workspace.is-sidebar-collapsed .tab-btn{justify-content:center;padding:11px 5px}
+.bb-admin-page .admin-workspace.is-sidebar-collapsed .tab-btn.active{box-shadow:inset 0 -3px var(--admin-neon)}
+@media(max-width:1100px){.bb-admin-page .admin-workspace{grid-template-columns:210px minmax(0,1fr);gap:12px}.bb-admin-page .admin-card{padding:17px}.bb-admin-page .admin-publisher-grid{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-live-preview{position:static}}
+@media(max-width:900px){
+ .bb-admin-page .admin-wrapper{margin:12px auto 34px;padding:0 12px}
+ .bb-admin-page .admin-header-panel{flex-direction:row;align-items:center;text-align:left;padding:13px 14px;gap:10px}
+ .bb-admin-page .admin-header-panel h1{font-size:1.18rem!important}
+ .bb-admin-page .admin-header-panel #logoutBtn{width:auto;min-height:36px;padding:8px 10px;font-size:.72rem}
+ .bb-admin-page .admin-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .bb-admin-page .admin-stat{padding:9px 8px;gap:7px;align-items:flex-start}
+ .bb-admin-page .admin-stat-icon{width:29px;height:29px}.bb-admin-page .admin-stat-icon svg{width:15px;height:15px}
+ .bb-admin-page .admin-stat strong{font-size:1rem}.bb-admin-page .admin-stat span{font-size:.65rem;line-height:1.3}
+ .bb-admin-page .admin-workspace{grid-template-columns:minmax(0,1fr);gap:9px}
+ .bb-admin-page .admin-sidebar-mobile-toggle{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:42px;padding:9px 12px;border:1px solid rgba(148,163,184,.17);border-radius:11px;background:rgba(13,20,36,.92);color:#e2e8f0;font:700 .83rem 'Afacad Flux',sans-serif}
+ .bb-admin-page .admin-sidebar-mobile-toggle>svg:first-child{width:17px;height:17px;color:var(--admin-neon)}
+ .bb-admin-page .admin-sidebar-toggle-chevron{width:16px;height:16px;margin-left:auto;transition:transform .18s ease}
+ .bb-admin-page .admin-workspace.is-sidebar-open .admin-sidebar-toggle-chevron{transform:rotate(180deg)}
+ .bb-admin-page .admin-sidebar{display:none;position:static;top:auto;padding:10px}
+ .bb-admin-page .admin-workspace.is-sidebar-open .admin-sidebar{display:block}
+ .bb-admin-page .admin-sidebar-collapse{display:none}
+ .bb-admin-page .admin-sidebar-heading{padding-bottom:9px}.bb-admin-page .admin-sidebar-label{padding:10px 7px 6px}
+ .bb-admin-page .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .bb-admin-page .tab-btn{padding:9px 10px;font-size:.78rem}
+ .bb-admin-page .admin-workspace-content{min-width:0}
+ .bb-admin-page .admin-card{padding:15px;border-radius:13px}
+ .bb-admin-page .admin-section-heading{gap:9px;margin-bottom:12px}.bb-admin-page .admin-section-heading h3{font-size:.98rem}
+ .bb-admin-page .form-group{margin-bottom:11px}.bb-admin-page .form-textarea{min-height:120px}
+ .bb-admin-page .admin-ticket-dialog-card{width:min(100% - 20px,620px);padding:14px}
+}
+@media(max-width:560px){
+ .bb-admin-page .admin-wrapper{padding:0 9px}
+ .bb-admin-page .admin-header-panel{padding:11px;border-radius:12px}
+ .bb-admin-page .admin-header-panel>div{min-width:0}
+ .bb-admin-page .admin-header-panel h1{font-size:1.02rem!important}
+ .bb-admin-page .admin-header-panel span{font-size:.68rem!important}
+ .bb-admin-page .admin-header-panel #logoutBtn{font-size:0;gap:0;width:36px;height:36px;min-width:36px;padding:0;justify-content:center}
+ .bb-admin-page .admin-header-panel #logoutBtn svg{width:17px;height:17px}
+ .bb-admin-page .admin-overview{gap:5px}
+ .bb-admin-page .admin-stat{display:grid;grid-template-columns:25px minmax(0,1fr);padding:8px 6px;gap:5px}
+ .bb-admin-page .admin-stat-icon{width:25px;height:25px}
+ .bb-admin-page .admin-stat strong{font-size:.9rem}.bb-admin-page .admin-stat span{font-size:.59rem}
+ .bb-admin-page .tab-btn{gap:7px;padding:9px 7px;font-size:.72rem}
+ .bb-admin-page .tab-btn svg{width:15px;height:15px;flex-basis:15px}
+ .bb-admin-page .admin-card{padding:12px}
+ .bb-admin-page .admin-section-heading{align-items:flex-start}
+ .bb-admin-page .admin-section-heading>.form-select{width:100%!important}
+ .bb-admin-page .admin-stat span{overflow-wrap:anywhere}
+}
