@@ -2451,7 +2451,10 @@ export default {
           const result = await env.DB.prepare("UPDATE repo_reports SET status=?,updated_at=? WHERE id=?")
             .bind(status,new Date().toISOString(),id).run();
           if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
-          if(previous && ["resolved","dismissed"].includes(status) && previous.status!==status) await createSiteNotification(env.DB,{discordId:previous.discord_id,type:"report_status",title:status==="resolved"?"Tu reporte fue resuelto":"Tu reporte fue revisado",message:"El estado de tu reporte de "+previous.repo_title+" cambió a "+(status==="resolved"?"Resuelto":"Descartado")+".",url:"/notifications.html"});
+          if(previous && ["reviewing","resolved","dismissed"].includes(status) && previous.status!==status) {
+            const statusLabels={reviewing:"En revisión",resolved:"Resuelto",dismissed:"Descartado"};
+            await createSiteNotification(env.DB,{discordId:previous.discord_id,type:"report_status",title:"Reporte "+statusLabels[status],message:"El estado de tu reporte de "+previous.repo_title+" cambió a "+statusLabels[status]+".",url:"/notifications.html"});
+          }
           return json({ success: true, id, status });
         }
 
