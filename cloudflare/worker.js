@@ -2211,7 +2211,16 @@ export default {
       }
 
 
-      const userReportPreview=path.match(/^\\/api\\/reports\\/([a-f0-9-]{36})$/i);\n      if(userReportPreview && request.method==="GET") {\n        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);\n        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);\n        const report=await env.DB.prepare("SELECT id,repo_id,repo_title,reason,details,status,created_at,updated_at FROM repo_reports WHERE id=? AND discord_id=? LIMIT 1").bind(userReportPreview[1],viewer.sub).first();\n        if(!report) return json({success:false,error:"No se encontró el reporte o no tienes permiso para verlo."},404);\n        return json({success:true,report});\n      }\n\n      if (path === "/api/notifications" && request.method === "GET") {
+      const userReportPreview=path.match(/^\/api\/reports\/([a-f0-9-]{36})$/i);
+      if(userReportPreview && request.method==="GET") {
+        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
+        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
+        const report=await env.DB.prepare("SELECT id,repo_id,repo_title,reason,details,status,created_at,updated_at FROM repo_reports WHERE id=? AND discord_id=? LIMIT 1").bind(userReportPreview[1],viewer.sub).first();
+        if(!report) return json({success:false,error:"No se encontró el reporte o no tienes permiso para verlo."},404);
+        return json({success:true,report});
+      }
+
+      if (path === "/api/notifications" && request.method === "GET") {
         const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
         if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord.",code:"AUTH_REQUIRED"},401);
         await ensureSupportTables(env.DB); await cleanupSupportData(env.DB);
