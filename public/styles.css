@@ -4431,3 +4431,31 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     margin-top: 4px;
   }
 }
+
+
+/* Perfil en PC: limita la altura de las portadas para evitar que la proporción
+   natural de imágenes panorámicas convierta el banner en una sección gigante.
+   La imagen cubre el área disponible; los estilos móviles permanecen intactos. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-banner,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    box-sizing: border-box;
+    height: clamp(190px, 18vw, 280px);
+    min-height: 0;
+    max-height: 280px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .bb-public-page .bb-profile-banner img,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    object-position: center;
+  }
+}
