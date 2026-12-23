@@ -107,11 +107,13 @@
         await request('/notifications/'+encodeURIComponent(item.id)+'/read',{method:'POST'});
         if (item.type === 'admin_notice') {
           openNoticePreview(item);
+        } else if (item.type === 'ticket_reply' && item.ticket_id) {
+          // Las respuestas del equipo deben llevar directamente a la conversación del ticket.
+          await openTicket(item.ticket_id);
         } else if (item.type === 'report_status' || item.report_id) {
           await openReportPreview(item);
         } else if (item.ticket_id) {
-          // Los avisos de tickets creados desde un reporte deben abrir primero
-          // la ficha del reporte, no desplegar la conversación debajo de la lista.
+          // Los avisos de apertura de ticket desde un reporte conservan la vista del reporte.
           const ticketData = await request('/tickets/'+encodeURIComponent(item.ticket_id));
           if (ticketData.ticket?.report_id) {
             await openReportPreview(Object.assign({},item,{report_id:ticketData.ticket.report_id}));
