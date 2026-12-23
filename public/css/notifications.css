@@ -84,3 +84,35 @@
 .bb-notice-preview-link[hidden]{display:none!important}.bb-notice-preview-link svg{width:15px;height:15px}
 .bb-notice-preview-done{min-height:40px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:700 .85rem system-ui,sans-serif;cursor:pointer}
 @media(max-width:650px){.bb-notifications-page{padding:12px 12px 34px}.bb-notifications-heading{margin-bottom:18px;padding:16px;border-radius:14px}.bb-notifications-heading h1{font-size:1.35rem}.bb-notifications-heading p{font-size:.82rem;line-height:1.5}.bb-notification-section{margin:18px 0}.bb-notification-section-heading{margin-bottom:9px}.bb-notification-section-heading h2{font-size:1.05rem}.bb-notification-card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px 10px;padding:11px}.bb-notification-copy{grid-column:2;grid-row:1}.bb-notification-icon{grid-column:1;grid-row:1;width:32px;height:32px;flex-basis:32px}.bb-notification-actions{grid-column:1/-1;width:100%;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}.bb-notification-actions button{min-height:32px;padding:6px 8px;font-size:.74rem}.bb-ticket-card{gap:8px;padding:10px}.bb-ticket-card-main>span{font-size:.76rem}.bb-ticket-state{padding:4px 7px;font-size:.66rem}.bb-ticket-panel{margin:18px 0;padding:12px}.bb-notice-preview-card{padding:17px;gap:10px}}
+
+
+/* Estado del reporte: etiqueta visible y legible dentro de cada notificación. */
+.bb-notifications-page .bb-report-status-badge{
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  margin:6px 0 1px;
+  padding:4px 9px;
+  border:1px solid rgba(96,165,250,.28);
+  border-radius:999px;
+  background:rgba(59,130,246,.12);
+  color:#93c5fd;
+  font-size:.7rem;
+  font-weight:800;
+  line-height:1.2;
+}
+.bb-notifications-page .bb-report-status-badge.is-reviewing{
+  border-color:rgba(245,158,11,.3);
+  background:rgba(245,158,11,.12);
+  color:#fbbf24;
+}
+.bb-notifications-page .bb-report-status-badge.is-resolved{
+  border-color:rgba(34,197,94,.3);
+  background:rgba(34,197,94,.12);
+  color:#4ade80;
+}
+.bb-notifications-page .bb-report-status-badge.is-dismissed{
+  border-color:rgba(248,113,113,.3);
+  background:rgba(248,113,113,.12);
+  color:#fca5a5;
+}
