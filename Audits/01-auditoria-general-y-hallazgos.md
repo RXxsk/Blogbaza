@@ -38,6 +38,9 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-013 | Rutas heredadas de `server.js` con controles más débiles que el Worker | Condicional | Verificar despliegue |
 | BB-SEC-014 | Contexto JavaScript inseguro en tarjetas de vídeos | Media potencial | Pendiente |
 | BB-SEC-015 | Paginación pública de YouTube susceptible a abuso upstream | Media potencial | Pendiente |
+| BB-SEC-016 | Cuerpos JSON sin límite en varias rutas autenticadas | Baja-media | Pendiente |
+| BB-SEC-017 | Actualizaciones de contenido destacado no atómicas | Baja-media | Pendiente |
+| BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Pendiente |
 
 ## 3. Detalle de hallazgos
 
@@ -265,3 +268,8 @@ Estos puntos se detectaron en fases anteriores y ya cuentan con cambios en el hi
 ## 10. Auditoría adicional de renderizado y endpoints públicos
 
 La tercera fase está archivada en [03-renderizado-y-endpoints-publicos.md](./03-renderizado-y-endpoints-publicos.md). Añade BB-SEC-014 y BB-SEC-015, y precisa el alcance de BB-SEC-006.
+
+
+## 11. Auditoría de rutas administrativas, D1 y concurrencia
+
+La cuarta fase está archivada en [04-rutas-admin-d1-y-concurrencia.md](./04-rutas-admin-d1-y-concurrencia.md). Revisa la matriz de autorización administrativa, los límites de cuerpos JSON, el uso de consultas parametrizadas, las operaciones compuestas y los riesgos de consistencia BB-SEC-016 a BB-SEC-018. La inspección no encontró evidencia estática de SQL injection en las consultas dinámicas examinadas y confirmó que las rutas administrativas pasan por el control central de rol y revocación.
