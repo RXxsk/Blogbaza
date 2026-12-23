@@ -4181,7 +4181,7 @@ body.bb-public-preview-open{overflow:hidden;}
 }
 
 
-/* Campana de notificaciones: solo aparece en sesiones de Discord con avisos pendientes. */
+/* Campana de notificaciones: acceso permanente para usuarios autenticados. */
 .discord-notifications-btn {
   position: relative;
   display: inline-flex;
@@ -4227,6 +4227,7 @@ body.bb-public-preview-open{overflow:hidden;}
   font: 700 10px/1 system-ui,sans-serif;
 }
 .discord-notifications-btn.hidden { display: none !important; }
+.discord-notifications-btn span[hidden] { display: none !important; }
 
 
 /* Ajuste del grupo campana + avatar: ambos caben en el espacio reservado del encabezado. */
