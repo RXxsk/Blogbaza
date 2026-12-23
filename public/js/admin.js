@@ -572,19 +572,24 @@
         document.getElementById('adminTicketTitle').textContent=data.ticket.subject||'Ticket de soporte';
         const identityNode=document.getElementById('adminTicketUser');
         if(identityNode) identityNode.innerHTML=`${identity.avatar}<span><strong>${escapeHtml(identity.name)}</strong><small>@${escapeHtml(identity.username)} · Discord</small></span>`;
+        const headerAvatar=document.getElementById('adminTicketHeaderAvatar');
+        if(headerAvatar) headerAvatar.innerHTML=identity.avatar;
+        const headerStatus=document.getElementById('adminTicketHeaderStatus');
+        if(headerStatus){headerStatus.textContent=data.ticket.status==='open'?'Abierto':'Cerrado';headerStatus.classList.toggle('is-closed',data.ticket.status!=='open');}
         document.getElementById('adminTicketMessages').innerHTML=(data.messages||[]).length?data.messages.map(message=>{
           const fromUser=message.sender_type==='user';
-          const sender=fromUser?identity:{name:'Soporte Blogbaza',username:'Administración',avatar:'<span class="admin-ticket-user-avatar admin-ticket-support-avatar"><i data-lucide="headset"></i></span>'};
+          const sender=fromUser?identity:{name:'Soporte Blogbaza',username:'Administración'};
           return `
-          <article class="admin-ticket-message ${fromUser?'is-user':'is-admin'}">
-            ${fromUser?sender.avatar:''}
-            <div class="admin-ticket-message-content"><strong>${escapeHtml(sender.name)}</strong><p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time></div>
+          <article class="bb-ticket-message ${fromUser?'is-admin':'is-user'}">
+            <span>${escapeHtml(sender.name)}</span>
+            <p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time>
           </article>`;
         }).join(''):'<p class="admin-helper">No hay mensajes. El ticket fue cerrado y la conversación se eliminó.</p>';
         const messageList=document.getElementById('adminTicketMessages');
         if(messageList) messageList.scrollTop=messageList.scrollHeight;
         const open=data.ticket.status==='open';
         document.getElementById('adminTicketReplyForm').hidden=!open;
+        document.getElementById('adminTicketClose').hidden=!open;
         document.getElementById('adminTicketClosed').hidden=open;
         const ticketDialog=document.getElementById('adminTicketDialog');
         if(!ticketDialog.open) ticketDialog.showModal();
