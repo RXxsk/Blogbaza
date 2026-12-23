@@ -1392,3 +1392,108 @@
     padding-top:12px;
   }
 }
+
+/* Vista previa de avisos: acceso junto al título y diálogo independiente. */
+.bb-admin-page #tabReports > .admin-card > .admin-section-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.bb-admin-page #tabReports .admin-notice-preview-open{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:35px;
+  width:auto;
+  padding:7px 11px;
+  border-color:rgba(96,165,250,.32);
+  color:#bfdbfe;
+  font-size:.75rem;
+  white-space:nowrap;
+}
+.bb-admin-page .admin-notice-preview-dialog{
+  width:min(620px,calc(100vw - 28px));
+  max-width:620px;
+  max-height:calc(100dvh - 32px);
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  border:1px solid rgba(148,163,184,.24);
+  border-radius:16px;
+  background:#111827;
+  color:#f8fafc;
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+.bb-admin-page .admin-notice-preview-dialog[open]{
+  position:fixed;
+  inset:0;
+}
+.bb-admin-page .admin-notice-preview-dialog::backdrop{
+  background:rgba(2,6,23,.76);
+  -webkit-backdrop-filter:blur(9px);
+  backdrop-filter:blur(9px);
+}
+.bb-admin-page .admin-notice-preview-dialog-panel{
+  display:grid;
+  gap:16px;
+  padding:18px;
+}
+.bb-admin-page .admin-notice-preview-dialog-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.bb-admin-page .admin-notice-preview-dialog-header>div{
+  min-width:0;
+}
+.bb-admin-page .admin-notice-preview-dialog-kicker{
+  color:#60a5fa;
+  font-size:.65rem;
+  font-weight:800;
+  letter-spacing:.12em;
+}
+.bb-admin-page .admin-notice-preview-dialog-header h3{
+  margin:4px 0;
+  color:#f8fafc;
+  font-size:1rem;
+}
+.bb-admin-page .admin-notice-preview-dialog-header p{
+  margin:0;
+  color:#94a3b8;
+  font-size:.75rem;
+}
+.bb-admin-page .admin-notice-preview-dialog-header>button{
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  padding:6px;
+}
+.bb-admin-page .admin-notice-preview-dialog .admin-notice-preview-card{
+  width:100%;
+  box-sizing:border-box;
+  margin:0;
+}
+@media(max-width:560px){
+  .bb-admin-page #tabReports > .admin-card > .admin-section-heading{
+    align-items:center;
+  }
+  .bb-admin-page #tabReports .admin-notice-preview-open{
+    min-height:34px;
+    padding:7px 9px;
+    font-size:.7rem;
+  }
+  .bb-admin-page .admin-notice-preview-dialog{
+    width:calc(100vw - 20px);
+    max-width:none;
+    max-height:calc(100dvh - 20px);
+    border-radius:14px;
+  }
+  .bb-admin-page .admin-notice-preview-dialog-panel{
+    gap:12px;
+    padding:13px;
+  }
+}
