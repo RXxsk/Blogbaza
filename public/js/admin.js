@@ -549,6 +549,20 @@
       finally{button.disabled=false;}
     });
     document.getElementById('adminTicketsRefresh')?.addEventListener('click',loadAdminTickets);
+    // Vista previa y contadores del publicador de avisos; no modifica el flujo de publicación.
+    const noticeTitleField=document.getElementById('adminNoticeTitle'),noticeMessageField=document.getElementById('adminNoticeMessage'),noticeUrlField=document.getElementById('adminNoticeUrl'),noticeExpiryField=document.getElementById('adminNoticeExpiry');
+    function updateAdminNoticePreview(){
+      const title=noticeTitleField?.value.trim()||'Título del aviso',message=noticeMessageField?.value.trim()||'Aquí aparecerá el mensaje completo del aviso conforme lo escribas.';
+      const titleCount=document.getElementById('adminNoticeTitleCount'),messageCount=document.getElementById('adminNoticeMessageCount');
+      const previewTitle=document.getElementById('adminNoticePreviewTitle'),previewMessage=document.getElementById('adminNoticePreviewMessage'),previewUrl=document.getElementById('adminNoticePreviewUrl'),previewExpiry=document.getElementById('adminNoticePreviewExpiry');
+      if(titleCount)titleCount.textContent=(noticeTitleField?.value.length||0)+'/120';if(messageCount)messageCount.textContent=(noticeMessageField?.value.length||0)+'/1500';
+      if(previewTitle)previewTitle.textContent=title;if(previewMessage)previewMessage.textContent=message;if(previewExpiry)previewExpiry.textContent='Vigencia: '+(noticeExpiryField?.value||30)+' días';
+      if(previewUrl){const raw=(noticeUrlField?.value||'').trim();let safe='';if(raw.startsWith('/')&&!raw.startsWith('//'))safe=raw;else if(raw){try{const parsed=new URL(raw);if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password)safe=parsed.href;}catch(error){}}
+        previewUrl.hidden=!safe;if(safe)previewUrl.href=safe;else previewUrl.removeAttribute('href');}
+    }
+    [noticeTitleField,noticeMessageField,noticeUrlField,noticeExpiryField].forEach(field=>field?.addEventListener('input',updateAdminNoticePreview));
+    noticeExpiryField?.addEventListener('change',updateAdminNoticePreview);updateAdminNoticePreview();
+
     document.getElementById('adminNoticeForm')?.addEventListener('submit',async event=>{
       event.preventDefault();
       const form=event.currentTarget,button=document.getElementById('adminNoticeSubmit'),status=document.getElementById('adminNoticeStatus');
@@ -559,7 +573,7 @@
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudo publicar el aviso.');
         status.textContent='Aviso publicado para '+data.recipients+' cuentas de Discord.';
-        form.reset();await loadAdminNotices();
+        form.reset();updateAdminNoticePreview();await loadAdminNotices();
       } catch(error){status.textContent=error.message;}
       finally{button.disabled=false;}
     });
