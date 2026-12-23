@@ -4606,3 +4606,138 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     display: none !important;
   }
 }
+
+
+/* Ajustes de portada también disponibles en móvil; se mantienen aislados
+   del resto de formularios y de las demás páginas. */
+@media (max-width: 700px) {
+  .bb-profile-editor-page .bb-profile-banner-adjust {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 9px 12px;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    background: var(--bg-main);
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust > .bb-profile-hint,
+  .bb-profile-editor-page .bb-profile-banner-adjust input[type="range"],
+  .bb-profile-editor-page .bb-profile-banner-adjust button {
+    grid-column: 1 / -1;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: .74rem;
+    font-weight: 700;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust output {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust input[type="range"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    margin: 0;
+    accent-color: var(--primary-green);
+    touch-action: pan-y;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust button {
+    justify-self: stretch;
+    min-height: 40px;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    height: clamp(230px, 66vw, 320px) !important;
+    min-height: 230px;
+    max-height: 320px;
+    overflow: hidden;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--bb-banner-x, 50%) var(--bb-banner-y, 50%);
+    transform: scale(var(--bb-banner-zoom, 1));
+    transform-origin: center;
+  }
+}
+
+/* La vista previa del perfil gana un poco de presencia en PC: banner,
+   avatar, nombre, alias y estado crecen en conjunto para conservar equilibrio. */
+@media (min-width: 701px) {
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    height: clamp(220px, 18vw, 290px) !important;
+    min-height: 220px;
+    max-height: 290px;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-identity {
+    gap: 14px;
+    margin-top: -39px;
+    padding: 0 20px 17px;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-avatar {
+    flex-basis: 82px;
+    width: 82px;
+    height: 82px;
+    border-width: 5px;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-heading h3 {
+    font-size: 1.12rem;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-heading p {
+    font-size: .78rem;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-heading .bb-profile-preview-status {
+    font-size: .8rem;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-body {
+    padding: 7px 20px 19px;
+  }
+}
+
+@media (max-width: 700px) {
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-identity {
+    gap: 12px;
+    margin-top: -34px;
+    padding: 0 14px 14px;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-avatar {
+    flex-basis: 72px;
+    width: 72px;
+    height: 72px;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-heading h3 {
+    font-size: 1.04rem;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-heading p {
+    font-size: .74rem;
+  }
+
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-body {
+    padding: 6px 15px 17px;
+  }
+}
