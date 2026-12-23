@@ -1623,8 +1623,8 @@
 .bb-admin-page #adminTicketDialog .admin-ticket-dialog-user small{color:var(--text-secondary,#94a3b8);font-size:.65rem}
 .bb-admin-page #adminTicketDialog .bb-ticket-messages{display:flex;flex:1 1 auto;flex-direction:column;gap:11px;min-height:0;overflow:auto;padding:18px clamp(14px,4vw,32px);background:rgba(2,6,23,.13);overscroll-behavior:contain}
 .bb-admin-page #adminTicketDialog .bb-ticket-message{flex:0 0 auto;max-width:min(78%,620px);padding:10px 13px;border:1px solid var(--border-color,rgba(148,163,184,.13));border-radius:14px;background:rgba(148,163,184,.07)}
-.bb-admin-page #adminTicketDialog .bb-ticket-message.is-user{align-self:flex-end;border-color:rgba(59,130,246,.25);background:rgba(37,99,235,.14);border-bottom-right-radius:5px}
-.bb-admin-page #adminTicketDialog .bb-ticket-message.is-admin{align-self:flex-start;border-bottom-left-radius:5px}
+.bb-admin-page #adminTicketDialog .bb-ticket-message.is-user{align-self:flex-start;border-bottom-left-radius:5px}
+.bb-admin-page #adminTicketDialog .bb-ticket-message.is-admin{align-self:flex-end;border-color:rgba(59,130,246,.25);background:rgba(37,99,235,.14);border-bottom-right-radius:5px}
 .bb-admin-page #adminTicketDialog .bb-ticket-message>span{font-size:.68rem;font-weight:800;color:#60a5fa}
 .bb-admin-page #adminTicketDialog .bb-ticket-message p{margin:5px 0;color:var(--text-primary,#e2e8f0);font-size:.84rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .bb-admin-page #adminTicketDialog .bb-ticket-message time{font-size:.63rem;color:var(--text-secondary,#94a3b8)}
@@ -1682,7 +1682,11 @@
 .bb-admin-page .bb-ticket-compose-row button svg{width:16px;height:16px}
 .bb-admin-page .bb-ticket-compose-row button:disabled{opacity:.55;cursor:wait}
 .bb-admin-page .bb-ticket-reply-actions{margin-top:7px}
-.bb-admin-page .bb-ticket-secondary{padding:5px 0;border:0;background:transparent;color:#60a5fa;font-size:.7rem;font-weight:700;cursor:pointer}
+.bb-admin-page .bb-ticket-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid rgba(96,165,250,.38);border-radius:10px;background:rgba(37,99,235,.13);color:#93c5fd;font:700 .74rem system-ui,sans-serif;text-align:center;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.bb-admin-page .bb-ticket-secondary:hover{background:rgba(37,99,235,.23);border-color:rgba(96,165,250,.65)}
+.bb-admin-page .bb-ticket-secondary:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
+.bb-admin-page .bb-ticket-secondary:active{transform:translateY(1px)}
+@media(max-width:650px){.bb-admin-page .bb-ticket-secondary{width:100%;min-height:42px;padding:9px 12px}}
 .bb-admin-page #adminTicketFeedback{margin:5px 0 0;font-size:.7rem;color:var(--text-secondary,#94a3b8)}
 .bb-admin-page .bb-ticket-closed{margin:0;padding:16px;color:var(--text-secondary,#94a3b8);text-align:center;font-size:.8rem}
 @media(max-width:650px){.bb-admin-page dialog.bb-ticket-dialog[open]{inset:0;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}.bb-admin-page .bb-ticket-panel-heading{padding:12px 13px}.bb-admin-page .bb-ticket-chat-avatar{width:36px;height:36px;flex-basis:36px}.bb-admin-page .bb-ticket-messages{padding:13px 11px}.bb-admin-page .bb-ticket-message{max-width:88%;padding:9px 11px}.bb-admin-page .bb-ticket-reply{padding:10px 10px max(10px,env(safe-area-inset-bottom))}.bb-admin-page .bb-ticket-compose-row{gap:7px}.bb-admin-page .bb-ticket-compose-row button{min-width:44px;padding:0 11px}.bb-admin-page .bb-ticket-compose-row button span{display:none}}
