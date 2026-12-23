@@ -101,13 +101,46 @@
     $('notificationsList').querySelectorAll('[data-notification-view]').forEach(button => button.addEventListener('click', async () => {
       const item = items.find(entry => entry.id === button.dataset.notificationView);
       if (!item) return;
-      await request('/notifications/'+encodeURIComponent(item.id)+'/read',{method:'POST'});
-      if (item.type === 'admin_notice') openNoticePreview(item);
-      else if (item.type === 'report_status') await openReportPreview(item);
-      else if (item.ticket_id) await openTicket(item.ticket_id);
-      else if (item.url && item.url !== '/notifications.html') location.href = item.url;
-      else { button.closest('.bb-notification-card')?.classList.remove('is-unread'); }
-      await refreshBell();
+      button.disabled = true;
+      try {
+        await request('/notifications/'+encodeURIComponent(item.id)+'/read',{method:'POST'});
+        if (item.type === 'admin_notice') {
+          openNoticePreview(item);
+        } else if (item.type === 'report_status' || item.report_id) {
+          await openReportPreview(item);
+        } else if (item.ticket_id) {
+          // Los avisos de tickets creados desde un reporte deben abrir primero
+          // la ficha del reporte, no desplegar la conversación debajo de la lista.
+          const ticketData = await request('/tickets/'+encodeURIComponent(item.ticket_id));
+          if (ticketData.ticket?.report_id) {
+            await openReportPreview(Object.assign({},item,{report_id:ticketData.ticket.report_id}));
+          } else {
+            await openTicket(item.ticket_id);
+          }
+        } else if (item.url && item.url !== '/notifications.html') {
+          location.href = item.url;
+        } else {
+          button.closest('.bb-notification-card')?.classList.remove('is-unread');
+        }
+        await refreshBell();
+      } catch (error) {
+        if (error.message === 'AUTH_REQUIRED') {
+          $('notificationsGuest').hidden = false;
+          $('notificationsApp').hidden = true;
+        } else {
+          const content=$('bbReportPreviewContent');
+          const dialog=$('bbReportPreview');
+          if (dialog && content && item.type !== 'admin_notice') {
+            $('bbReportPreviewTitle').textContent='Reporte de repositorio';
+            content.innerHTML='<section class="bb-report-preview-block"><h3>No se pudo abrir el reporte</h3><p>'+escapeHtml(error.message)+'</p></section>';
+            if(!dialog.open) dialog.showModal();
+          } else {
+            alert(error.message);
+          }
+        }
+      } finally {
+        button.disabled = false;
+      }
     }));
     $('notificationsList').querySelectorAll('[data-notification-ack]').forEach(button => button.addEventListener('click', async () => {
       button.disabled = true;
