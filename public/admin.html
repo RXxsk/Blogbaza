@@ -421,24 +421,30 @@
 
   </main>
 
-  <dialog id="adminTicketDialog" class="admin-ticket-dialog">
-    <div class="admin-ticket-dialog-card">
-      <div class="admin-section-heading"><div><span class="admin-helper">CONVERSACIÓN PRIVADA</span><h2 id="adminTicketTitle">Ticket de soporte</h2></div><button type="button" id="adminTicketDialogClose" class="admin-tool-btn" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
-      <div id="adminTicketUser" class="admin-ticket-dialog-user" aria-label="Usuario de Discord"></div>
-      <div id="adminTicketMessages" class="admin-ticket-messages" aria-live="polite"></div>
-      <form id="adminTicketReplyForm" class="admin-ticket-reply-form">
-        <div class="admin-ticket-composer">
-          <label class="admin-ticket-composer-label" for="adminTicketReply">Escribe un mensaje</label>
-          <textarea id="adminTicketReply" class="form-textarea" rows="2" maxlength="2000" required placeholder="Escribe tu respuesta…" aria-label="Mensaje para el usuario"></textarea>
-          <button type="submit" id="adminTicketSend" class="btn-admin admin-ticket-send"><i data-lucide="send"></i><span>Enviar</span></button>
+  <dialog id="adminTicketDialog" class="bb-ticket-dialog admin-ticket-dialog" aria-labelledby="adminTicketTitle">
+    <section class="bb-ticket-chat">
+      <header class="bb-ticket-panel-heading">
+        <div class="bb-ticket-chat-identity">
+          <span class="bb-ticket-chat-avatar" id="adminTicketHeaderAvatar"><i data-lucide="user-round"></i></span>
+          <div><span class="bb-notifications-eyebrow">CONVERSACIÓN DE SOPORTE</span><h2 id="adminTicketTitle">Ticket de soporte</h2><span id="adminTicketHeaderStatus" class="bb-ticket-status"></span></div>
         </div>
-        <div class="admin-ticket-footer-actions">
-          <p id="adminTicketFeedback" class="admin-helper" role="status" aria-live="polite"></p>
-          <button type="button" id="adminTicketClose" class="admin-tool-btn admin-maintenance-danger">Cerrar ticket y eliminar conversación</button>
+        <button type="button" id="adminTicketDialogClose" class="bb-ticket-back" aria-label="Cerrar conversación"><i data-lucide="x"></i></button>
+      </header>
+      <div id="adminTicketUser" class="admin-ticket-dialog-user" aria-label="Usuario de Discord"></div>
+      <div id="adminTicketMessages" class="bb-ticket-messages admin-ticket-messages" aria-live="polite"></div>
+      <form id="adminTicketReplyForm" class="bb-ticket-reply admin-ticket-reply-form">
+        <label class="bb-ticket-compose-label" for="adminTicketReply">Mensaje</label>
+        <div class="bb-ticket-compose-row">
+          <textarea id="adminTicketReply" maxlength="2000" rows="2" required placeholder="Escribe tu mensaje…" aria-label="Mensaje para el usuario"></textarea>
+          <button type="submit" id="adminTicketSend" aria-label="Enviar mensaje"><i data-lucide="send"></i><span>Enviar</span></button>
+        </div>
+        <div class="bb-ticket-reply-actions admin-ticket-footer-actions">
+          <p id="adminTicketFeedback" role="status" aria-live="polite"></p>
+          <button type="button" id="adminTicketClose" class="bb-ticket-secondary admin-ticket-close-action">Cerrar ticket y eliminar conversación</button>
         </div>
       </form>
-      <p id="adminTicketClosed" class="admin-helper" hidden>Ticket cerrado. El historial de mensajes y sus notificaciones ya fueron eliminados.</p>
-    </div>
+      <p id="adminTicketClosed" class="bb-ticket-closed" hidden>Ticket cerrado. El historial de mensajes y sus notificaciones ya fueron eliminados.</p>
+    </section>
   </dialog>
 
 
