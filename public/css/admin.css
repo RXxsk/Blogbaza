@@ -944,3 +944,12 @@
 .bb-admin-page .admin-avatar-logout svg{width:16px;height:16px}
 .bb-admin-page .admin-avatar-logout:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){.bb-admin-page .admin-header-panel{padding:8px 11px;min-height:48px}.bb-admin-page .admin-avatar-btn{width:38px;height:38px}}
+
+
+/* Avatar administrativo integrado en el encabezado global junto a las acciones. */
+.bb-admin-page .nav-container{gap:14px}
+.bb-admin-page .nav-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;min-width:max-content}
+.bb-admin-page .admin-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.bb-admin-page .admin-header-actions .icon-btn{display:grid;place-items:center}
+.bb-admin-page .admin-account-menu{margin-left:0}
+@media(max-width:560px){.bb-admin-page .nav-container{gap:8px}.bb-admin-page .admin-header-actions{gap:7px}.bb-admin-page .admin-avatar-btn{width:38px;height:38px}}
