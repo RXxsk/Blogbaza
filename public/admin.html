@@ -16,7 +16,7 @@
 
   <link rel="stylesheet" href="/css/admin.css">
 </head>
-<body>
+<body class="bb-admin-page">
 
   <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
   <div data-blogbaza-component="header" data-page="admin"></div>
@@ -64,7 +64,12 @@
 
       <!-- TABS DE NAVEGACIÓN SUPERIOR CENTRADAS -->
       <div class="admin-overview" aria-label="Resumen del panel"><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="file-text"></i></div><div><strong id="statPosts">—</strong><span>Publicaciones cargadas</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="layers"></i></div><div><strong>4</strong><span>Tipos de contenido</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="shield-check"></i></div><div><strong>Activo</strong><span>Panel y sesión</span></div></div></div>
-      <div class="admin-tabs">
+      <div class="admin-workspace">
+        <button type="button" id="adminSidebarToggle" class="admin-sidebar-mobile-toggle" aria-expanded="false" aria-controls="adminSidebar"><i data-lucide="panel-left"></i><span>Secciones</span><i data-lucide="chevron-down" class="admin-sidebar-toggle-chevron"></i></button>
+        <aside id="adminSidebar" class="admin-sidebar" aria-label="Navegación del panel administrativo">
+          <div class="admin-sidebar-heading"><div class="admin-sidebar-heading-copy"><span class="admin-sidebar-kicker">BLOGBAZA</span><strong>Administración</strong></div><button type="button" id="adminSidebarCollapse" class="admin-sidebar-collapse" aria-label="Plegar menú" aria-expanded="true"><i data-lucide="panel-left-close"></i></button></div>
+          <div class="admin-sidebar-label">MENÚ PRINCIPAL</div>
+          <nav class="admin-tabs" aria-label="Secciones del panel">
         <button id="tabBtnCreate" class="tab-btn active" data-tab="create">
           <i data-lucide="circle-plus"></i> <span id="tabCreateText">Publicar Nuevo</span>
         </button>
@@ -85,6 +90,9 @@
         </button>
       </div>
 
+          </nav>
+        </aside>
+        <div class="admin-workspace-content">
       <!-- TAB 1: FORMULARIO DE CREACIÓN / EDICIÓN -->
       <div id="tabCreate" class="tab-content">
         <div class="admin-card">
@@ -413,6 +421,8 @@
         </div>
       </div>
 
+        </div>
+      </div>
     </section>
 
   </main>
@@ -430,9 +440,6 @@
       <p id="adminTicketClosed" class="admin-helper" hidden>Ticket cerrado. El historial de mensajes y sus notificaciones ya fueron eliminados.</p>
     </div>
   </dialog>
-
-  <!-- NAVEGACIÓN MÓVIL INFERIOR -->
-  <div class="mobile-only" data-blogbaza-component="mobile-bottom-nav" data-page="admin"></div>
 
   <!-- FOOTER -->
   <div data-blogbaza-component="footer" data-footer-copy="© 2026 El Tio Baza Blog. Panel de Administración."></div>
