@@ -1989,3 +1989,15 @@
   background-color:#0d1b32 !important;
   box-shadow:0 0 0 3px rgba(59,130,246,.22),inset 0 2px 8px rgba(0,0,0,.3) !important;
 }
+
+
+/* Oculta solo la barra del historial de mensajes del ticket en el panel Admin. */
+.bb-admin-page #adminTicketDialog .bb-ticket-messages{
+  scrollbar-width:none !important;
+  -ms-overflow-style:none !important;
+}
+.bb-admin-page #adminTicketDialog .bb-ticket-messages::-webkit-scrollbar{
+  display:none !important;
+  width:0 !important;
+  height:0 !important;
+}
