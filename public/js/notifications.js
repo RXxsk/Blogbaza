@@ -30,6 +30,34 @@
     refreshIcons();
   }
   function showEmpty(container, text) { container.innerHTML = '<p class="bb-notifications-empty-text">'+escapeHtml(text)+'</p>'; }
+  function reportStatusText(status) {
+    return ({open:'Recibido',reviewing:'En revisión',resolved:'Resuelto',dismissed:'Descartado'})[String(status||'').toLowerCase()] || 'Actualización';
+  }
+  function reportReasonText(reason) {
+    const value=String(reason||'').replace(/[_-]+/g,' ').trim();
+    return value ? value.charAt(0).toLocaleUpperCase('es-MX')+value.slice(1) : 'No especificado';
+  }
+  async function openReportPreview(item) {
+    const dialog=$('bbReportPreview'),content=$('bbReportPreviewContent');
+    if(!dialog||!content) return;
+    $('bbReportPreviewTitle').textContent='Reporte de '+(item.title||'repositorio').replace(/^Reporte\s*/i,'');
+    content.innerHTML='<p class="bb-notifications-empty-text">Cargando los detalles del reporte…</p>';
+    if(typeof dialog.showModal==='function'&&!dialog.open) dialog.showModal(); else dialog.setAttribute('open','');
+    refreshIcons();
+    if(!item.report_id) {
+      content.innerHTML='<div class="bb-report-preview-status"><span>Estado</span><strong>'+escapeHtml(reportStatusLabel(item)||'Actualización del reporte')+'</strong></div><section class="bb-report-preview-block"><h3>Actualización</h3><p>'+escapeHtml(item.message||'No hay más detalles disponibles para este aviso.')+'</p></section><p class="bb-report-preview-date">'+escapeHtml(dateLabel(item.created_at))+'</p>';
+      return;
+    }
+    try {
+      const data=await request('/reports/'+encodeURIComponent(item.report_id));
+      const report=data.report||{};
+      const status=reportStatusText(report.status);
+      content.innerHTML='<div class="bb-report-preview-summary"><div class="bb-report-preview-status"><span>Estado actual</span><strong>'+escapeHtml(status)+'</strong></div><div class="bb-report-preview-status"><span>Fecha del reporte</span><strong>'+escapeHtml(dateLabel(report.created_at)||'—')+'</strong></div></div><section class="bb-report-preview-block"><span>Repositorio</span><h3>'+escapeHtml(report.repo_title||'Repositorio sin nombre')+'</h3><small>ID: '+escapeHtml(report.repo_id||'—')+'</small></section><section class="bb-report-preview-block"><span>Motivo del reporte</span><p>'+escapeHtml(reportReasonText(report.reason))+'</p></section><section class="bb-report-preview-block"><span>Descripción y detalles</span><p class="bb-report-preview-details">'+escapeHtml(report.details||'No se proporcionaron detalles adicionales.')+'</p></section>';
+    } catch(error) {
+      content.innerHTML='<section class="bb-report-preview-block"><h3>No se pudo cargar el reporte</h3><p>'+escapeHtml(error.message==='AUTH_REQUIRED'?'Tu sesión de Discord ya no está activa.':error.message)+'</p><p class="bb-report-preview-details">'+escapeHtml(item.message||'')+'</p></section>';
+    }
+    refreshIcons();
+  }
   function reportStatusLabel(item) {
     if (item.type !== 'report_status') return '';
     const text = String((item.title || '') + ' ' + (item.message || '')).toLocaleLowerCase('es-MX');
@@ -75,6 +103,7 @@
       if (!item) return;
       await request('/notifications/'+encodeURIComponent(item.id)+'/read',{method:'POST'});
       if (item.type === 'admin_notice') openNoticePreview(item);
+      else if (item.type === 'report_status') await openReportPreview(item);
       else if (item.ticket_id) await openTicket(item.ticket_id);
       else if (item.url && item.url !== '/notifications.html') location.href = item.url;
       else { button.closest('.bb-notification-card')?.classList.remove('is-unread'); }
@@ -156,6 +185,9 @@
   }
   $('notificationsBack')?.addEventListener('click',()=>{if(history.length>1)history.back();else location.assign('/');});
   function closeNoticePreview(){const dialog=$('bbNoticePreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else dialog?.removeAttribute('open');}
+  function closeReportPreview(){const dialog=$('bbReportPreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else dialog?.removeAttribute('open');}
+  $('bbReportPreviewClose')?.addEventListener('click',closeReportPreview);
+  $('bbReportPreview')?.addEventListener('click',event=>{if(event.target===$('bbReportPreview'))closeReportPreview();});
   $('bbNoticePreviewClose')?.addEventListener('click',closeNoticePreview);
   $('bbNoticePreviewDone')?.addEventListener('click',closeNoticePreview);
   $('bbNoticePreview')?.addEventListener('click',event=>{if(event.target===$('bbNoticePreview'))closeNoticePreview();});
