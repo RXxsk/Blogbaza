@@ -442,3 +442,19 @@
     max-height:calc(100dvh - 24px);
   }
 }
+
+/* Pulido de esquinas y bloqueo del desplazamiento de la página de fondo. */
+.bb-notifications-page-shell dialog.bb-report-preview[open]{
+  overflow:hidden;
+  background-clip:padding-box;
+  isolation:isolate;
+}
+.bb-notifications-page-shell .bb-report-preview-panel{
+  overflow:hidden;
+  border-radius:inherit;
+  background:var(--bg-surface,#111827);
+}
+.bb-notifications-page-shell .bb-report-preview-header{
+  border-top-left-radius:inherit;
+  border-top-right-radius:inherit;
+}
