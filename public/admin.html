@@ -51,19 +51,24 @@
     <section id="dashboardSection" class="hidden">
       
       <div class="admin-header-panel">
-        <div>
-          <h1 style="font-family: 'Comfortaa', cursive; margin: 0 0 4px 0; font-size: 1.6rem; color: #fff;">Panel de Control</h1>
-          <span style="color: var(--admin-neon); font-family: 'Share Tech Mono', monospace; font-size: 0.85rem; text-shadow: 0 0 8px var(--admin-neon-glow);">
-            <i data-lucide="circle-check"></i> Sesión Segura Activa
-          </span>
+        <div class="admin-header-copy">
+          <h1>Panel de Control</h1>
+          <span><i data-lucide="circle-check"></i> Sesión Segura Activa</span>
         </div>
-        <button id="logoutBtn" class="btn-action delete">
-          <i data-lucide="log-out"></i> Cerrar Sesión
-        </button>
+        <div class="admin-account-menu" id="adminAccountMenu">
+          <button type="button" id="adminAvatarBtn" class="admin-avatar-btn" aria-label="Abrir menú de administración" aria-controls="adminAvatarMenu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 6v5.5c0 4.8-3.2 8-8 9.5-4.8-1.5-8-4.7-8-9.5V6l8-3Z"/><path d="M12 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/><path d="M7.8 17c.8-1.7 2.2-2.5 4.2-2.5s3.4.8 4.2 2.5"/></svg>
+          </button>
+          <div class="admin-avatar-menu" id="adminAvatarMenu" aria-hidden="true">
+            <div class="admin-avatar-menu-summary">
+              <span class="admin-avatar-menu-icon"><i data-lucide="shield-check"></i></span>
+              <span><strong>Administración</strong><small>Sesión segura activa</small></span>
+            </div>
+            <div class="admin-avatar-menu-divider"></div>
+            <button type="button" id="logoutBtn" class="admin-avatar-logout"><i data-lucide="log-out"></i><span>Cerrar sesión</span></button>
+          </div>
+        </div>
       </div>
-
-      <!-- TABS DE NAVEGACIÓN SUPERIOR CENTRADAS -->
-      <div class="admin-overview" aria-label="Resumen del panel"><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="file-text"></i></div><div><strong id="statPosts">—</strong><span>Publicaciones cargadas</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="layers"></i></div><div><strong>4</strong><span>Tipos de contenido</span></div></div><div class="admin-stat"><div class="admin-stat-icon"><i data-lucide="shield-check"></i></div><div><strong>Activo</strong><span>Panel y sesión</span></div></div></div>
       <div class="admin-workspace">
         <button type="button" id="adminSidebarToggle" class="admin-sidebar-mobile-toggle" aria-expanded="false" aria-controls="adminSidebar"><i data-lucide="panel-left"></i><span>Secciones</span><i data-lucide="chevron-down" class="admin-sidebar-toggle-chevron"></i></button>
         <aside id="adminSidebar" class="admin-sidebar" aria-label="Navegación del panel administrativo">
