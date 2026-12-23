@@ -105,10 +105,16 @@
       button.disabled = true;
       try {
         await request('/notifications/'+encodeURIComponent(item.id)+'/read',{method:'POST'});
+        const isTicketReplyNotice = Boolean(item.ticket_id) && (
+          item.type === 'ticket_reply' ||
+          String(item.title || '').trim().toLocaleLowerCase('es-MX') === 'nueva respuesta de blogbaza'
+        );
         if (item.type === 'admin_notice') {
           openNoticePreview(item);
-        } else if (item.type === 'ticket_reply' && item.ticket_id) {
-          // Las respuestas del equipo deben llevar directamente a la conversación del ticket.
+        } else if (isTicketReplyNotice) {
+          // Una respuesta del equipo siempre abre el chat; nunca la ficha de detalles del reporte.
+          const reportDialog = $('bbReportPreview');
+          if (reportDialog?.open) reportDialog.close();
           await openTicket(item.ticket_id);
         } else if (item.type === 'report_status' || item.report_id) {
           await openReportPreview(item);
@@ -133,7 +139,11 @@
         } else {
           const content=$('bbReportPreviewContent');
           const dialog=$('bbReportPreview');
-          if (dialog && content && item.type !== 'admin_notice') {
+          const isTicketReplyNotice = Boolean(item.ticket_id) && (
+            item.type === 'ticket_reply' ||
+            String(item.title || '').trim().toLocaleLowerCase('es-MX') === 'nueva respuesta de blogbaza'
+          );
+          if (dialog && content && item.type !== 'admin_notice' && !isTicketReplyNotice) {
             $('bbReportPreviewTitle').textContent='Reporte de repositorio';
             content.innerHTML='<section class="bb-report-preview-block"><h3>No se pudo abrir el reporte</h3><p>'+escapeHtml(error.message)+'</p></section>';
             if(!dialog.open) dialog.showModal();
