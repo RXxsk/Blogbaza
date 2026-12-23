@@ -581,6 +581,8 @@
             <div class="admin-ticket-message-content"><strong>${escapeHtml(sender.name)}</strong><p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time></div>
           </article>`;
         }).join(''):'<p class="admin-helper">No hay mensajes. El ticket fue cerrado y la conversación se eliminó.</p>';
+        const messageList=document.getElementById('adminTicketMessages');
+        if(messageList) messageList.scrollTop=messageList.scrollHeight;
         const open=data.ticket.status==='open';
         document.getElementById('adminTicketReplyForm').hidden=!open;
         document.getElementById('adminTicketClosed').hidden=open;
