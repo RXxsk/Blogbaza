@@ -53,7 +53,7 @@
 
 
 /* Página de notificaciones: navegación y composición compactas, aisladas de otras páginas. */
-.bb-notifications-page-shell [data-blogbaza-component="mobile-bottom-nav],
+.bb-notifications-page-shell [data-blogbaza-component="mobile-bottom-nav"],
 .bb-notifications-page-shell .mobile-bottom-nav { display:none!important; }
 .bb-notifications-page{max-width:900px;padding-top:20px;padding-bottom:48px}
 .bb-notifications-topbar{display:flex;justify-content:flex-start;margin:0 0 12px}
