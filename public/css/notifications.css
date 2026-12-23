@@ -527,3 +527,13 @@
   width:0 !important;
   height:0 !important;
 }
+
+
+/* Indicador de escritura del chat de soporte. */
+.bb-ticket-typing{display:flex;align-items:center;gap:9px;min-height:30px;padding:4px 8px;color:#a7b8cc;font:500 .76rem system-ui,sans-serif}
+.bb-ticket-typing[hidden]{display:none!important}
+.bb-ticket-typing-bubble{display:inline-flex;align-items:center;gap:4px;padding:9px 11px;border-radius:13px;background:rgba(148,163,184,.13);border:1px solid rgba(148,163,184,.16);position:relative}
+.bb-ticket-typing-bubble:after{content:"";position:absolute;left:7px;bottom:-4px;width:8px;height:8px;background:rgba(148,163,184,.13);border-left:1px solid rgba(148,163,184,.16);border-bottom:1px solid rgba(148,163,184,.16);transform:rotate(-35deg);border-bottom-left-radius:3px}
+.bb-ticket-typing-bubble i{display:block;width:5px;height:5px;border-radius:50%;background:#9fb2c9;animation:bb-ticket-typing-dot 1.15s infinite ease-in-out}
+.bb-ticket-typing-bubble i:nth-child(2){animation-delay:.16s}.bb-ticket-typing-bubble i:nth-child(3){animation-delay:.32s}
+@keyframes bb-ticket-typing-dot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
