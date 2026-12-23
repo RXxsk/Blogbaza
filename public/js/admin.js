@@ -574,7 +574,7 @@
         document.getElementById('adminTicketMessages').innerHTML=(data.messages||[]).length?data.messages.map(message=>{
           const fromUser=message.sender_type==='user';
           return `
-          <article class="bb-ticket-message ${fromUser?'is-user':'is-admin'}">
+          <article class="bb-ticket-message ${fromUser?'is-admin':'is-user'}">
             <span>${fromUser?'Tú':'Equipo Blogbaza'}</span>
             <p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time>
           </article>`;
