@@ -144,6 +144,71 @@
       margin-top: 16px;
     }
 
+    /* Responsivo de PC: distribuir las acciones de Apps en filas estables
+       para que no se compriman ni sobresalgan en tarjetas estrechas. */
+    .repos-grid-apps .post-card {
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .repos-grid-apps .post-footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px 8px;
+      min-width: 0;
+    }
+    .repos-grid-apps .post-footer > .repo-interaction-actions {
+      min-width: 0;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .repos-grid-apps .post-footer > .repo-interaction-actions .repo-interaction-btn {
+      min-width: 0;
+      padding: 6px 8px;
+      white-space: nowrap;
+    }
+    .repos-grid-apps .post-footer > .read-time {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+    .repos-grid-apps .post-footer > div:last-child {
+      grid-column: 1 / -1;
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px !important;
+      width: 100%;
+      min-width: 0;
+    }
+    .repos-grid-apps .post-footer > div:last-child > .repo-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      box-sizing: border-box;
+      padding: 8px 9px;
+      white-space: nowrap;
+      line-height: 1.15;
+      text-align: center;
+    }
+    .repos-grid-apps .post-footer > div:last-child > .repo-action-btn svg {
+      flex: 0 0 14px;
+      width: 14px;
+      height: 14px;
+    }
+    @media (min-width: 769px) and (max-width: 1100px) {
+      .repos-grid-apps {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+        gap: 18px;
+      }
+      .repos-grid-apps .post-card {
+        padding: 18px;
+      }
+    }
+
     /* Estilo 2: Compacto Moderno */
     .repos-grid-compact {
       display: flex;
