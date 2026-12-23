@@ -351,6 +351,8 @@
       bell.title = 'Notificaciones';
       countNode.hidden = true;
       countNode.textContent = '';
+      // En la bandeja ya se están consultando los avisos: no mostrar el contador allí.
+      if (document.body.classList.contains('bb-notifications-page-shell')) return;
       fetch('/api/notifications', { credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store' })
         .then(response => response.ok ? response.json() : null)
         .then(payload => {
