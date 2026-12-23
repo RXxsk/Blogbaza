@@ -116,6 +116,10 @@
           const reportDialog = $('bbReportPreview');
           if (reportDialog?.open) reportDialog.close();
           await openTicket(item.ticket_id);
+          // Al abrir correctamente la conversación, el aviso se da por enterado
+          // usando la misma acción del botón "Enterado" (se elimina de pendientes).
+          await request('/notifications/'+encodeURIComponent(item.id)+'/ack',{method:'POST'});
+          await loadInbox();
         } else if (item.type === 'report_status' || item.report_id) {
           await openReportPreview(item);
         } else if (item.ticket_id) {
