@@ -2337,16 +2337,17 @@ export default {
         await cleanupSupportData(env.DB);
         if(path==="/api/admin/tickets" && request.method==="GET") {
           const result=await env.DB.prepare(`SELECT t.id,t.report_id,t.discord_id,t.subject,t.status,t.created_at,t.updated_at,t.closed_at,
-            r.repo_title,r.repo_id,
+            r.repo_title,r.repo_id,d.username AS discord_username,d.global_name AS discord_global_name,d.avatar AS discord_avatar,
             (SELECT m.body FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
             (SELECT m.sender_type FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_sender
             FROM report_tickets t LEFT JOIN repo_reports r ON r.id=t.report_id
+            LEFT JOIN discord_users d ON d.discord_id=t.discord_id
             ORDER BY CASE WHEN t.status='open' THEN 0 ELSE 1 END,t.updated_at DESC LIMIT 200`).all();
           return json({success:true,items:result.results||[]});
         }
         const adminTicket=path.match(/^\/api\/admin\/tickets\/([a-f0-9-]{36})$/i);
         if(adminTicket && request.method==="GET") {
-          const ticket=await env.DB.prepare("SELECT t.*,r.repo_title,r.repo_id FROM report_tickets t LEFT JOIN repo_reports r ON r.id=t.report_id WHERE t.id=? LIMIT 1").bind(adminTicket[1]).first();
+          const ticket=await env.DB.prepare("SELECT t.*,r.repo_title,r.repo_id,d.username AS discord_username,d.global_name AS discord_global_name,d.avatar AS discord_avatar FROM report_tickets t LEFT JOIN repo_reports r ON r.id=t.report_id LEFT JOIN discord_users d ON d.discord_id=t.discord_id WHERE t.id=? LIMIT 1").bind(adminTicket[1]).first();
           if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
           const messages=await env.DB.prepare("SELECT id,sender_type,sender_id,body,created_at FROM report_ticket_messages WHERE ticket_id=? ORDER BY created_at ASC LIMIT 200").bind(ticket.id).all();
           return json({success:true,ticket,messages:messages.results||[]});
