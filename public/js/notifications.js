@@ -52,7 +52,7 @@
       const data=await request('/reports/'+encodeURIComponent(item.report_id));
       const report=data.report||{};
       const status=reportStatusText(report.status);
-      content.innerHTML='<div class="bb-report-preview-summary"><div class="bb-report-preview-status"><span>Estado actual</span><strong>'+escapeHtml(status)+'</strong></div><div class="bb-report-preview-status"><span>Fecha del reporte</span><strong>'+escapeHtml(dateLabel(report.created_at)||'—')+'</strong></div></div><section class="bb-report-preview-block"><span>Repositorio</span><h3>'+escapeHtml(report.repo_title||'Repositorio sin nombre')+'</h3><small>ID: '+escapeHtml(report.repo_id||'—')+'</small></section><section class="bb-report-preview-block"><span>Motivo del reporte</span><p>'+escapeHtml(reportReasonText(report.reason))+'</p></section><section class="bb-report-preview-block"><span>Descripción y detalles</span><p class="bb-report-preview-details">'+escapeHtml(report.details||'No se proporcionaron detalles adicionales.')+'</p></section>';
+      content.innerHTML='<article class="bb-report-sheet"><div class="bb-report-sheet-brand"><span class="bb-report-sheet-mark"><i data-lucide="file-text"></i></span><div><span>DOCUMENTO DE SOPORTE</span><strong>Blogbaza · Reporte de repositorio</strong></div></div><div class="bb-report-sheet-title"><div><span>REPORTE</span><h3>'+escapeHtml(report.repo_title||'Repositorio sin nombre')+'</h3></div><span class="bb-report-sheet-status">'+escapeHtml(status)+'</span></div><dl class="bb-report-sheet-meta"><div><dt>Folio</dt><dd>'+escapeHtml(report.id||'—')+'</dd></div><div><dt>Fecha de envío</dt><dd>'+escapeHtml(dateLabel(report.created_at)||'—')+'</dd></div><div><dt>ID del repositorio</dt><dd>'+escapeHtml(report.repo_id||'—')+'</dd></div><div><dt>Motivo</dt><dd>'+escapeHtml(reportReasonText(report.reason))+'</dd></div></dl><section class="bb-report-sheet-description"><h4>Descripción del reporte</h4><p>'+escapeHtml(report.details||'No se proporcionaron detalles adicionales.')+'</p></section><footer class="bb-report-sheet-footer">Este documento muestra la información registrada en tu reporte.</footer></article>';
     } catch(error) {
       content.innerHTML='<section class="bb-report-preview-block"><h3>No se pudo cargar el reporte</h3><p>'+escapeHtml(error.message==='AUTH_REQUIRED'?'Tu sesión de Discord ya no está activa.':error.message)+'</p><p class="bb-report-preview-details">'+escapeHtml(item.message||'')+'</p></section>';
     }
@@ -154,6 +154,7 @@
     if (!items.length) return showEmpty($('ticketsList'),'Todavía no tienes tickets de soporte.');
     $('ticketsList').innerHTML = items.map(item => `
       <button type="button" class="bb-ticket-card" data-ticket-open="${escapeHtml(item.id)}">
+        <span class="bb-ticket-card-avatar"><i data-lucide="headset"></i><i data-lucide="message-circle"></i></span>
         <span class="bb-ticket-card-main"><strong>${escapeHtml(item.subject)}</strong><span>${escapeHtml(item.last_message || 'Conversación sin mensajes')}</span><time>${escapeHtml(dateLabel(item.updated_at))}</time></span>
         <span class="bb-ticket-state ${item.status === 'open' ? 'is-open' : 'is-closed'}">${item.status === 'open' ? 'Abierto' : 'Cerrado'}</span>
         <i data-lucide="chevron-right"></i>
@@ -165,7 +166,8 @@
     currentTicketId = id;
     const data = await request('/tickets/'+encodeURIComponent(id));
     ticketCache = data;
-    $('ticketPanel').hidden = false;
+    const ticketDialog=$('ticketPanel');
+    if(ticketDialog && !ticketDialog.open) ticketDialog.showModal();
     $('ticketTitle').textContent = data.ticket.subject || 'Ticket de soporte';
     $('ticketStatus').textContent = data.ticket.status === 'open' ? 'Abierto' : 'Cerrado';
     $('ticketStatus').classList.toggle('is-closed',data.ticket.status !== 'open');
@@ -178,7 +180,7 @@
     $('ticketClosedNotice').hidden = data.ticket.status === 'open';
     $('ticketFeedback').textContent = '';
     $('ticketReply').value = '';
-    $('ticketPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    $('ticketMessages').scrollTop=$('ticketMessages').scrollHeight;
     refreshIcons();
     await refreshBell();
   }
@@ -203,7 +205,7 @@
   });
   $('ticketBack').addEventListener('click', () => {
     currentTicketId='';
-    $('ticketPanel').hidden=true;
+    if($('ticketPanel')?.open) $('ticketPanel').close();
     const url=new URL(location.href); url.searchParams.delete('ticket'); history.replaceState({},'',url);
   });
   async function refreshBell() {
