@@ -4526,3 +4526,83 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     object-fit: contain;
   }
 }
+
+
+/* Encuadre configurable de portada: solo escritorio y solo perfiles.
+   La altura predeterminada es más compacta; los controles ajustan zoom y foco. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-banner,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    position: relative;
+    height: clamp(190px, 16vw, 250px) !important;
+    min-height: 0 !important;
+    max-height: 250px;
+    padding: 0 !important;
+    overflow: hidden;
+    background-position: center;
+  }
+
+  .bb-public-page .bb-profile-banner img,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    object-fit: cover;
+    object-position: var(--bb-banner-x, 50%) var(--bb-banner-y, 50%);
+    transform: scale(var(--bb-banner-zoom, 1));
+    transform-origin: center;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 8px 14px;
+    margin-top: 12px;
+    padding: 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    background: var(--bg-main);
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust > .bb-profile-hint {
+    grid-column: 1 / -1;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-secondary);
+    font-size: .75rem;
+    font-weight: 700;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust output {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    accent-color: var(--primary-green);
+    cursor: pointer;
+  }
+
+  .bb-profile-editor-page .bb-profile-banner-adjust button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 700px) {
+  .bb-profile-editor-page .bb-profile-banner-adjust {
+    display: none !important;
+  }
+}
