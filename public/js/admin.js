@@ -525,9 +525,9 @@
       const username=String(profile.discord_username||'').trim();
       const displayName=String(profile.discord_global_name||username||'Usuario de Discord').trim();
       let avatarUrl='';
-      if (/^\\d{17,20}$/.test(id) && /^[a-f0-9]{32}$/i.test(String(profile.discord_avatar||''))) {
+      if (/^\d{17,20}$/.test(id) && /^[a-f0-9]{32}$/i.test(String(profile.discord_avatar||''))) {
         avatarUrl=`https://cdn.discordapp.com/avatars/${id}/${profile.discord_avatar}.png?size=96`;
-      } else if (/^\\d{17,20}$/.test(id)) {
+      } else if (/^\d{17,20}$/.test(id)) {
         try { avatarUrl=`https://cdn.discordapp.com/embed/avatars/${(BigInt(id)>>22n)%6n}.png`; } catch(error) {}
       }
       const avatar=avatarUrl
