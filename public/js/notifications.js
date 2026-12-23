@@ -30,6 +30,14 @@
     refreshIcons();
   }
   function showEmpty(container, text) { container.innerHTML = '<p class="bb-notifications-empty-text">'+escapeHtml(text)+'</p>'; }
+  function reportStatusLabel(item) {
+    if (item.type !== 'report_status') return '';
+    const text = String((item.title || '') + ' ' + (item.message || '')).toLocaleLowerCase('es-MX');
+    if (/\b(en revisión|revisión|reviewing)\b/.test(text)) return 'En revisión';
+    if (/\b(descartado|dismissed)\b/.test(text)) return 'Descartado';
+    if (/\b(resuelto|resolved)\b/.test(text)) return 'Resuelto';
+    return 'Actualización del reporte';
+  }
   async function loadInbox() {
     try {
       const data = await request('/notifications');
@@ -56,7 +64,7 @@
     $('notificationsList').innerHTML = items.map(item => `
       <article class="bb-notification-card ${item.read_at ? '' : 'is-unread'}" data-notification-id="${escapeHtml(item.id)}">
         <div class="bb-notification-icon"><i data-lucide="${item.type === 'admin_notice' ? 'megaphone' : item.type === 'report_status' ? 'flag' : 'messages-square'}"></i></div>
-        <div class="bb-notification-copy"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.message)}</p><time>${escapeHtml(dateLabel(item.created_at))}</time></div>
+        <div class="bb-notification-copy"><strong>${escapeHtml(item.title)}</strong>${reportStatusLabel(item) ? '<span class="bb-report-status-badge '+(reportStatusLabel(item)==='En revisión'?'is-reviewing':reportStatusLabel(item)==='Resuelto'?'is-resolved':reportStatusLabel(item)==='Descartado'?'is-dismissed':'')+'">'+escapeHtml(reportStatusLabel(item))+'</span>' : ''}<p>${escapeHtml(item.message)}</p><time>${escapeHtml(dateLabel(item.created_at))}</time></div>
         <div class="bb-notification-actions">
           <button type="button" data-notification-view="${escapeHtml(item.id)}">Ver</button>
           <button type="button" class="is-secondary" data-notification-ack="${escapeHtml(item.id)}">Enterado</button>
