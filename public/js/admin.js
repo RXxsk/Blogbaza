@@ -343,8 +343,8 @@
     const adminSidebarToggle=document.getElementById('adminSidebarToggle');
     const adminSidebarCollapse=document.getElementById('adminSidebarCollapse');
     function setAdminSidebarOpen(open){if(!adminWorkspace)return;adminWorkspace.classList.toggle('is-sidebar-open',open);adminSidebarToggle?.setAttribute('aria-expanded',String(open));}
-    adminSidebarToggle?.addEventListener('click',()=>{if(window.matchMedia('(max-width: 900px)').matches)setAdminSidebarOpen(!adminWorkspace?.classList.contains('is-sidebar-open'));else adminWorkspace?.classList.toggle('is-sidebar-collapsed');});
-    adminSidebarCollapse?.addEventListener('click',()=>{if(window.matchMedia('(max-width: 900px)').matches)setAdminSidebarOpen(false);else adminWorkspace?.classList.toggle('is-sidebar-collapsed');});
+    adminSidebarToggle?.addEventListener('click',()=>{if(window.matchMedia('(max-width: 900px)').matches)setAdminSidebarOpen(!adminWorkspace?.classList.contains('is-sidebar-open'));else {const collapsed=adminWorkspace?.classList.toggle('is-sidebar-collapsed');adminSidebarCollapse?.setAttribute('aria-expanded',String(!collapsed));}});
+    adminSidebarCollapse?.addEventListener('click',()=>{if(window.matchMedia('(max-width: 900px)').matches)setAdminSidebarOpen(false);else {const collapsed=adminWorkspace?.classList.toggle('is-sidebar-collapsed');adminSidebarCollapse?.setAttribute('aria-expanded',String(!collapsed));}});
     document.addEventListener('keydown',event=>{if(event.key==='Escape')setAdminSidebarOpen(false);});
     document.addEventListener('click',event=>{if(!window.matchMedia('(max-width: 900px)').matches||!adminWorkspace?.classList.contains('is-sidebar-open'))return;if(!event.target.closest('.admin-sidebar')&&!event.target.closest('#adminSidebarToggle'))setAdminSidebarOpen(false);});
 
