@@ -230,3 +230,31 @@ El orden puede cambiar si una prueba controlada demuestra un impacto mayor o si 
 - Pruebas D1: no ejecutadas.
 - Despliegue: no realizado.
 - Código de la aplicación modificado: no.
+
+
+## 7. Hallazgos históricos y correcciones previas
+
+Estos puntos se detectaron en fases anteriores y ya cuentan con cambios en el historial de `version2`. Se conservan aquí para que el archivo de auditoría incluya también el seguimiento de lo corregido.
+
+| Tema | Cambio registrado | Referencia | Estado de auditoría |
+|---|---|---|---|
+| Confusión entre JWT administrativo y sesión Discord | `requireAdmin` exige rol `admin` y rechaza proveedor Discord; login exige usuario admin | `8f82bd1ebae0b8f61809b9f782b1b1d219e759e1` | Corregido en código; falta prueba runtime |
+| Sanitización del catálogo en repositorios | Se añadió validación de URLs y sanitización HTML con allowlist | `ca3c3cd495b4f520cc13a67715d84513344980bb`, `96630ab40918e187bb5904faeaa826de00b0928f` | Corregido en código; falta prueba navegador |
+| Intentos repetidos de login admin | Rate limit en D1 por IP/usuario, ventana de 15 minutos y limpieza tras login válido | `b5adfd93ab6bcda3f34a8845cacf3c112eb97825` | Corregido en código; falta prueba D1 real |
+| Revocación de sesión administrativa | Tabla de revocaciones y ruta de logout que registra hash del token | Implementación presente antes del commit de referencia | Corregido en código; falta prueba D1/browser |
+
+**Importante:** “Corregido en código” significa que el cambio está presente en la rama inspeccionada. No significa que se haya validado en el Worker desplegado ni que exista una prueba de integración satisfactoria.
+
+## 8. Observaciones revisadas que no se clasifican como XSS confirmada
+
+- **Noticias e imágenes:** `public/js/news.js` inserta una URL de imagen en el HTML generado, pero el flujo revisado pasa por `getNewsImageUrl` en `public/js/news-preview.js`, que parsea la URL y solo acepta protocolos HTTP/HTTPS antes de devolverla. Se mantiene como punto de endurecimiento, pero no se clasifica como XSS confirmada con la evidencia actual.
+- **Vista previa HTML del panel:** existen zonas que renderizan HTML enriquecido introducido para publicaciones. El uso de HTML parece intencional; su seguridad depende de la ruta exacta de sanitización y del origen del contenido. No se eleva a vulnerabilidad confirmada sin completar esa trazabilidad.
+- **Tarjetas de publicaciones:** `public/js/posts.js` usa `innerHTML` para construir tarjetas, pero escapa varios campos de texto y mantiene un sanitizador separado para contenido enriquecido del modal. Los IDs se interpolan en manejadores inline; conviene migrarlos a eventos DOM, aunque no se ha demostrado que un atacante externo pueda controlar esos IDs en el flujo revisado.
+
+## 9. Próximas áreas de auditoría
+
+- Revisar en detalle todos los campos HTML enriquecidos de publicaciones y noticias, desde el punto de entrada administrativo hasta el render público.
+- Trazar cada dato de catálogo externo que termina en atributos HTML, CSS, URL o manejadores de eventos.
+- Completar la matriz de autenticación/autorización de todas las rutas Worker y Pages, incluyendo métodos HTTP no esperados.
+- Verificar límites y rate limits en endpoints públicos y autenticados.
+- Revisar cabeceras reales de despliegue y confirmar si `server.js` tiene algún uso activo.
