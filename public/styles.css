@@ -4956,3 +4956,82 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
   box-sizing: border-box !important;
   white-space: normal !important;
 }
+
+
+/* Sección "Avatar y portada": alinear encabezado, campos y aviso en escritorio.
+   El editor de portada necesita todo el ancho de la columna de contenido;
+   no debe compartir una fila estrecha con el campo de avatar. */
+@media (min-width: 681px) {
+  .bb-profile-editor-page .bb-profile-identity-card-media {
+    grid-template-columns: minmax(190px, .62fr) minmax(0, 1.38fr) !important;
+    align-items: start !important;
+    column-gap: clamp(18px, 3vw, 36px) !important;
+    row-gap: 14px !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-card-media > .bb-profile-identity-card-head {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-card-media > .bb-profile-identity-fields {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-field {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-field > label,
+  .bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-field > input[type="url"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-card-media .bb-profile-banner-adjust {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 10px 0 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-card-media > .bb-profile-content-warning {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .bb-profile-editor-page .bb-profile-identity-card-media > .bb-profile-identity-card-head,
+  .bb-profile-editor-page .bb-profile-identity-card-media > .bb-profile-identity-fields,
+  .bb-profile-editor-page .bb-profile-identity-card-media > .bb-profile-content-warning {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
