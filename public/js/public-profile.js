@@ -146,7 +146,7 @@ fetch('/api/profiles/'+encodeURIComponent(username),{headers:{Accept:'applicatio
  if(banner){
   const hasBannerImage=!!(p.bannerUrl||p.bannerAdult);
   banner.style.background=hasBannerImage?'transparent':'linear-gradient(120deg,'+(p.bannerColor||'#315f91')+','+(p.bannerGradient||'#6686aa')+')';
-  banner.style.setProperty('--bb-profile-accent',p.accentColor||'#107c10');
+  banner.style.setProperty('--bb-profile-accent',p.accentColor||'#107c10');banner.style.setProperty('--bb-banner-x',(Number.isFinite(Number(p.bannerPositionX))?Math.min(100,Math.max(0,Number(p.bannerPositionX))):50)+'%');banner.style.setProperty('--bb-banner-y',(Number.isFinite(Number(p.bannerPositionY))?Math.min(100,Math.max(0,Number(p.bannerPositionY))):50)+'%');banner.style.setProperty('--bb-banner-zoom',String(Math.min(2,Math.max(1,Number(p.bannerZoom)||1))));
  }
  // Los datos principales bastan para mostrar el perfil; los adornos se cargan aparte.
  card.hidden=false;
