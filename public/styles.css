@@ -4750,7 +4750,9 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
   .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
     position: relative;
     box-sizing: border-box;
-    width: 100%;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
     height: clamp(250px, 21vw, 340px) !important;
     min-height: 250px !important;
     max-height: 340px !important;
@@ -4763,11 +4765,13 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     inset: 0 !important;
     display: block;
     width: 100% !important;
+    min-width: 100% !important;
     height: 100% !important;
     max-width: none !important;
+    box-sizing: border-box !important;
     max-height: none !important;
     margin: 0 !important;
-    object-fit: contain !important;
+    object-fit: cover !important;
     object-position: var(--bb-banner-x, 50%) var(--bb-banner-y, 50%) !important;
     transform: scale(var(--bb-banner-zoom, 1));
     transform-origin: center;
