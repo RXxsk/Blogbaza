@@ -4231,7 +4231,18 @@ body.bb-public-preview-open{overflow:hidden;}
 
 
 /* Ajuste del grupo campana + avatar: ambos caben en el espacio reservado del encabezado. */
-.discord-auth.is-authenticated { padding-left:8px; }
+.discord-auth.is-authenticated {
+  padding-left:0;
+  flex:0 0 90px;
+  width:90px;
+  min-width:90px;
+  gap:10px;
+}
 .discord-auth.is-authenticated #discordAvatarBtn { width:36px; height:36px; }
-.discord-notifications-btn { width:32px; height:32px; flex:0 0 32px; margin-right:6px; }
+.discord-auth.is-authenticated .discord-notifications-btn {
+  width:32px;
+  height:32px;
+  flex:0 0 32px;
+  margin-right:0;
+}
 .discord-notifications-btn svg { width:17px; height:17px; }
