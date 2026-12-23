@@ -4751,9 +4751,9 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     position: relative;
     box-sizing: border-box;
     width: 100%;
-    height: clamp(240px, 20vw, 320px) !important;
-    min-height: 240px !important;
-    max-height: 320px !important;
+    height: clamp(250px, 21vw, 340px) !important;
+    min-height: 250px !important;
+    max-height: 340px !important;
     overflow: hidden !important;
   }
 
@@ -4767,14 +4767,14 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     max-width: none !important;
     max-height: none !important;
     margin: 0 !important;
-    object-fit: cover !important;
+    object-fit: contain !important;
     object-position: var(--bb-banner-x, 50%) var(--bb-banner-y, 50%) !important;
     transform: scale(var(--bb-banner-zoom, 1));
     transform-origin: center;
   }
 
   .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
-    height: clamp(240px, 20vw, 320px) !important;
+    height: clamp(250px, 21vw, 340px) !important;
     min-height: 240px !important;
     max-height: 320px !important;
   }
