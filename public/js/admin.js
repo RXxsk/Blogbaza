@@ -601,6 +601,15 @@
     }
     [noticeTitleField,noticeMessageField,noticeUrlField,noticeExpiryField].forEach(field=>field?.addEventListener('input',updateAdminNoticePreview));
     noticeExpiryField?.addEventListener('change',updateAdminNoticePreview);updateAdminNoticePreview();
+    const noticePreviewDialog=document.getElementById('adminNoticePreviewDialog');
+    document.getElementById('adminNoticePreviewOpen')?.addEventListener('click',()=>{
+      updateAdminNoticePreview();
+      if(noticePreviewDialog&&!noticePreviewDialog.open)noticePreviewDialog.showModal();
+      refreshAdminIcons();
+    });
+    document.getElementById('adminNoticePreviewClose')?.addEventListener('click',()=>{if(noticePreviewDialog?.open)noticePreviewDialog.close();});
+    noticePreviewDialog?.addEventListener('click',event=>{if(event.target===noticePreviewDialog)noticePreviewDialog.close();});
+
 
     document.getElementById('adminNoticeForm')?.addEventListener('submit',async event=>{
       event.preventDefault();
