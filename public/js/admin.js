@@ -520,6 +520,21 @@
 
 
     let activeAdminTicketId='';
+    function adminTicketIdentity(profile) {
+      const id=String(profile.discord_id||'');
+      const username=String(profile.discord_username||'').trim();
+      const displayName=String(profile.discord_global_name||username||'Usuario de Discord').trim();
+      let avatarUrl='';
+      if (/^\\d{17,20}$/.test(id) && /^[a-f0-9]{32}$/i.test(String(profile.discord_avatar||''))) {
+        avatarUrl=`https://cdn.discordapp.com/avatars/${id}/${profile.discord_avatar}.png?size=96`;
+      } else if (/^\\d{17,20}$/.test(id)) {
+        try { avatarUrl=`https://cdn.discordapp.com/embed/avatars/${(BigInt(id)>>22n)%6n}.png`; } catch(error) {}
+      }
+      const avatar=avatarUrl
+        ? `<img class="admin-ticket-user-avatar" src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+        : '<span class="admin-ticket-user-avatar admin-ticket-user-avatar-fallback"><i data-lucide="user-round"></i></span>';
+      return {name:displayName,username:username||id||'sin usuario',avatar};
+    }
     async function loadAdminTickets() {
       const list=document.getElementById('adminTicketsList');
       if(!list) return;
@@ -530,11 +545,18 @@
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success) throw new Error(data.error||'No se pudieron cargar los tickets.');
         const items=Array.isArray(data.items)?data.items:[];
-        list.innerHTML=items.length?items.map(item=>`
+        list.innerHTML=items.length?items.map(item=>{
+          const identity=adminTicketIdentity(item);
+          return `
           <article class="admin-taxonomy-item admin-ticket-row">
-            <div><strong>${escapeHtml(item.subject||item.repo_title||'Ticket')} ${item.status==='open'&&item.last_sender==='user'?'<span class="admin-ticket-new-message">Nuevo mensaje</span>':''}</strong><span class="repo-report-meta">${escapeHtml(item.repo_title||'Reporte eliminado')} · Discord: ${escapeHtml(item.discord_id)} · ${item.status==='open'?'Abierto':'Cerrado'}</span><p>${escapeHtml(item.last_message||'Conversación eliminada')}</p></div>
+            <div class="admin-ticket-row-main">
+              <div class="admin-ticket-userline">${identity.avatar}<span><strong>${escapeHtml(identity.name)}</strong><small>@${escapeHtml(identity.username)}</small></span></div>
+              <strong class="admin-ticket-subject">${escapeHtml(item.subject||item.repo_title||'Ticket')} ${item.status==='open'&&item.last_sender==='user'?'<span class="admin-ticket-new-message">Nuevo mensaje</span>':''}</strong>
+              <span class="repo-report-meta">${escapeHtml(item.repo_title||'Reporte eliminado')} · ${item.status==='open'?'Abierto':'Cerrado'}</span><p>${escapeHtml(item.last_message||'Conversación eliminada')}</p>
+            </div>
             <button type="button" class="admin-tool-btn" data-admin-ticket-open="${escapeHtml(item.id)}">Ver conversación</button>
-          </article>`).join(''):'<p class="admin-helper">Todavía no hay tickets.</p>';
+          </article>`;
+        }).join(''):'<p class="admin-helper">Todavía no hay tickets.</p>';
         list.querySelectorAll('[data-admin-ticket-open]').forEach(button=>button.addEventListener('click',()=>openAdminTicket(button.dataset.adminTicketOpen)));
         refreshAdminIcons();
       } catch(error) { list.innerHTML='<p class="admin-helper">'+escapeHtml(error.message)+'</p>'; }
@@ -546,9 +568,19 @@
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success) throw new Error(data.error||'No se pudo abrir el ticket.');
         activeAdminTicketId=id;
+        const identity=adminTicketIdentity(data.ticket);
         document.getElementById('adminTicketTitle').textContent=data.ticket.subject||'Ticket de soporte';
-        document.getElementById('adminTicketMessages').innerHTML=(data.messages||[]).length?data.messages.map(message=>`
-          <article class="admin-ticket-message ${message.sender_type==='user'?'is-user':'is-admin'}"><strong>${message.sender_type==='user'?'Usuario':'Administración'}</strong><p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time></article>`).join(''):'<p class="admin-helper">No hay mensajes. El ticket fue cerrado y la conversación se eliminó.</p>';
+        const identityNode=document.getElementById('adminTicketUser');
+        if(identityNode) identityNode.innerHTML=`${identity.avatar}<span><strong>${escapeHtml(identity.name)}</strong><small>@${escapeHtml(identity.username)} · Discord</small></span>`;
+        document.getElementById('adminTicketMessages').innerHTML=(data.messages||[]).length?data.messages.map(message=>{
+          const fromUser=message.sender_type==='user';
+          const sender=fromUser?identity:{name:'Soporte Blogbaza',username:'Administración',avatar:'<span class="admin-ticket-user-avatar admin-ticket-support-avatar"><i data-lucide="headset"></i></span>'};
+          return `
+          <article class="admin-ticket-message ${fromUser?'is-user':'is-admin'}">
+            ${fromUser?sender.avatar:''}
+            <div class="admin-ticket-message-content"><strong>${escapeHtml(sender.name)}</strong><p>${escapeHtml(message.body)}</p><time>${escapeHtml(new Date(message.created_at).toLocaleString('es-MX'))}</time></div>
+          </article>`;
+        }).join(''):'<p class="admin-helper">No hay mensajes. El ticket fue cerrado y la conversación se eliminó.</p>';
         const open=data.ticket.status==='open';
         document.getElementById('adminTicketReplyForm').hidden=!open;
         document.getElementById('adminTicketClosed').hidden=open;
