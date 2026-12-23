@@ -298,6 +298,7 @@
             <h3 style="margin:0;color:#fff;font-family:'Comfortaa',cursive;font-size:1.2rem;display:flex;align-items:center;gap:9px;">
               <i data-lucide="flag"></i> Reportes de Repositorios
             </h3>
+            <button type="button" id="adminNoticePreviewOpen" class="admin-tool-btn admin-notice-preview-open" aria-haspopup="dialog" aria-controls="adminNoticePreviewDialog"><i data-lucide="eye"></i> Vista previa del aviso</button>
             <span class="admin-status"><i data-lucide="database"></i> Cloudflare D1</span>
           </div>
           <p class="admin-helper">Revisa avisos de información incorrecta, enlaces rotos y posibles problemas de seguridad enviados por la comunidad.</p>
@@ -331,8 +332,17 @@
                 <label>Vigencia<select id="adminNoticeExpiry" class="form-select"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option></select></label>
                 <div class="admin-notice-publisher-actions"><span>Se enviará a las cuentas de Discord registradas.</span><button type="submit" id="adminNoticeSubmit" class="btn-admin"><i data-lucide="send"></i> Publicar aviso</button></div>
               </form>
-              <aside class="admin-notice-live-preview" aria-live="polite"><div class="admin-notice-preview-top"><span><i data-lucide="eye"></i> Vista previa</span><small>Así lo verá el usuario</small></div><article class="admin-notice-preview-card"><span class="admin-notice-preview-tag"><i data-lucide="megaphone"></i> AVISO DE BLOGBAZA</span><h4 id="adminNoticePreviewTitle">Título del aviso</h4><p id="adminNoticePreviewMessage">Aquí aparecerá el mensaje completo del aviso conforme lo escribas.</p><a id="adminNoticePreviewUrl" href="#" target="_blank" rel="noopener noreferrer" hidden>Ver enlace relacionado <i data-lucide="external-link"></i></a><span id="adminNoticePreviewExpiry">Vigencia: 30 días</span></article></aside>
+              
             </div>
+            <dialog id="adminNoticePreviewDialog" class="admin-notice-preview-dialog" aria-labelledby="adminNoticePreviewDialogTitle">
+              <div class="admin-notice-preview-dialog-panel">
+                <div class="admin-notice-preview-dialog-header">
+                  <div><span class="admin-notice-preview-dialog-kicker">BLOGBAZA</span><h3 id="adminNoticePreviewDialogTitle">Vista previa del aviso</h3><p>Así lo verá el usuario.</p></div>
+                  <button type="button" id="adminNoticePreviewClose" class="admin-tool-btn" aria-label="Cerrar vista previa"><i data-lucide="x"></i></button>
+                </div>
+                <article class="admin-notice-preview-card"><span class="admin-notice-preview-tag"><i data-lucide="megaphone"></i> AVISO DE BLOGBAZA</span><h4 id="adminNoticePreviewTitle">Título del aviso</h4><p id="adminNoticePreviewMessage">Aquí aparecerá el mensaje completo del aviso conforme lo escribas.</p><a id="adminNoticePreviewUrl" href="#" target="_blank" rel="noopener noreferrer" hidden>Ver enlace relacionado <i data-lucide="external-link"></i></a><span id="adminNoticePreviewExpiry">Vigencia: 30 días</span></article>
+              </div>
+            </dialog>
             <p id="adminNoticeStatus" class="admin-helper" role="status" aria-live="polite"></p>
             <div id="adminNoticeHistory" class="admin-taxonomy-list"></div>
           </div>
