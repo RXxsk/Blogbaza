@@ -1715,3 +1715,39 @@
 @media(max-width:1100px){.bb-admin-page .admin-workspace{grid-template-columns:210px minmax(0,1fr);gap:12px}.bb-admin-page .admin-publisher-grid,.bb-admin-page .admin-notice-publisher-grid{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-live-preview,.bb-admin-page .admin-notice-live-preview{position:static}}
 @media(max-width:900px){.bb-admin-page .admin-workspace{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-workspace-content{padding:0}.bb-admin-page .admin-workspace-content>.tab-content>.admin-card{width:100%;margin-inline:0}.bb-admin-page .admin-section-heading{align-items:center}.bb-admin-page .admin-section-heading>.form-select{width:100%;max-width:none}.bb-admin-page .admin-taxonomy-form{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-admin-page .admin-taxonomy-name{grid-column:1/-1}.bb-admin-page .admin-taxonomy-submit{width:100%}.bb-admin-page .admin-maintenance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.bb-admin-page .admin-wrapper{padding-inline:10px}.bb-admin-page .admin-workspace-content>.tab-content>.admin-card{padding:13px;border-radius:13px}.bb-admin-page .admin-section-heading{align-items:stretch}.bb-admin-page .admin-section-heading>h3{flex:1 1 100%}.bb-admin-page .admin-section-heading>.btn-admin,.bb-admin-page .admin-section-heading>.admin-tool-btn{width:100%;max-width:none}.bb-admin-page .admin-taxonomy-form,.bb-admin-page .admin-maintenance-grid{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-taxonomy-name{grid-column:auto}.bb-admin-page .admin-taxonomy-submit{width:100%}.bb-admin-page .admin-maintenance-section .form-select{max-width:none}.bb-admin-page .admin-manage-tools{grid-template-columns:minmax(0,1fr)}.bb-admin-page .admin-editor-toolbar{display:flex;flex-wrap:wrap}.bb-admin-page .admin-editor-toolbar .admin-tool-btn{flex:1 1 calc(50% - 6px);min-width:0}.bb-admin-page .admin-cover-url-controls{display:flex;flex-wrap:wrap}.bb-admin-page .admin-cover-url-controls .form-input{flex:1 1 100%;min-width:0}.bb-admin-page .admin-notice-publisher-actions{align-items:stretch;flex-direction:column}.bb-admin-page .admin-notice-publisher-actions .btn-admin{width:100%}.bb-admin-page .admin-ticket-row,.bb-admin-page .admin-notice-row{align-items:flex-start;flex-wrap:wrap}.bb-admin-page .admin-ticket-row .item-actions,.bb-admin-page .admin-notice-row .item-actions{width:100%;justify-content:flex-start}}
+
+/* Corrección de texto vertical en reportes: mantiene el flujo horizontal en escritorio.
+   Se limita al listado de reportes para no alterar las demás secciones. */
+.bb-admin-page #tabReports .repo-report-item,
+.bb-admin-page #tabReports .repo-report-main,
+.bb-admin-page #tabReports .repo-report-main > strong,
+.bb-admin-page #tabReports .repo-report-main > p,
+.bb-admin-page #tabReports .repo-report-main > .repo-report-meta {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  word-break: normal;
+}
+.bb-admin-page #tabReports .repo-report-main {
+  width:100%;
+  min-width:0;
+}
+.bb-admin-page #tabReports .repo-report-main > strong,
+.bb-admin-page #tabReports .repo-report-main > p,
+.bb-admin-page #tabReports .repo-report-main > .repo-report-meta {
+  overflow-wrap:break-word;
+  white-space:normal;
+}
+.bb-admin-page #tabReports .repo-report-main > code {
+  writing-mode:horizontal-tb;
+  word-break:break-all;
+  overflow-wrap:anywhere;
+}
+@media (min-width:901px) and (max-width:1200px) {
+  .bb-admin-page #tabReports .repo-report-item {
+    grid-template-columns:minmax(0,1fr) minmax(135px,155px) auto auto;
+  }
+  .bb-admin-page #tabReports .repo-report-main {
+    min-width:240px;
+  }
+}
+
