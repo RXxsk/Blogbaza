@@ -618,8 +618,8 @@
     .repo-discord-notice-card::-webkit-scrollbar { display:none; width:0; height:0; }
     .repo-discord-notice.is-open .repo-discord-notice-card { transform:translateY(0) scale(1); }
     .repo-discord-notice-card::before { content:""; position:absolute; inset:0 0 auto; height:3px; border-radius:17px 17px 0 0; background:linear-gradient(90deg,#5865f2,#91a0ff); }
-    .repo-discord-notice-icon { width:40px; height:40px; display:grid; place-items:center; margin:0 auto 10px; border-radius:12px; background:rgba(88,101,242,.2); color:#aebaff; border:1px solid rgba(135,151,255,.28); }
-    .repo-discord-notice-icon svg { width:23px; height:23px; }
+    .repo-discord-notice-icon { width:42px; height:42px; display:grid; place-items:center; margin:0 auto 10px; border-radius:12px; background:#5865f2; color:#fff; border:1px solid #5865f2; box-shadow:0 7px 18px rgba(88,101,242,.28); }
+    .repo-discord-notice-icon svg { width:25px; height:25px; }
     .repo-discord-notice h2 { margin:0 0 7px; text-align:center; font-size:1.08rem; line-height:1.25; letter-spacing:-.02em; }
     .repo-discord-notice-intro { margin:0 0 12px; color:#d0d5f4; text-align:center; line-height:1.45; font-size:.82rem; }
     .repo-discord-notice-list { display:grid; gap:8px; margin:0 0 11px; padding:11px 12px; list-style:none; border:1px solid rgba(148,163,255,.16); border-radius:11px; background:rgba(9,12,32,.27); }
@@ -628,7 +628,7 @@
     .repo-discord-notice-foot { margin:0 0 13px; color:#b8c0e2; font-size:.74rem; line-height:1.42; text-align:center; }
     .repo-discord-notice-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .repo-discord-notice-actions button { min-width:0; min-height:38px; border-radius:9px; padding:8px 11px; font:inherit; font-size:.81rem; font-weight:700; cursor:pointer; transition:filter .16s ease,transform .16s ease; }
-    .repo-discord-notice-login { border:1px solid #6877ff; background:#5865f2; color:#fff; box-shadow:0 4px 12px rgba(88,101,242,.2); }
+    .repo-discord-notice-login { border:1px solid #5865f2; background:#5865f2; color:#fff; box-shadow:0 5px 14px rgba(88,101,242,.22); }
     .repo-discord-notice-dismiss { border:1px solid rgba(174,180,216,.3); background:rgba(255,255,255,.045); color:#e6e8fa; }
     .repo-discord-notice-actions button:hover { filter:brightness(1.1); transform:translateY(-1px); }
     @media (max-width:480px) {
