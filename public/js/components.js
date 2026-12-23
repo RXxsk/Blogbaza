@@ -345,17 +345,27 @@
       const bell = document.getElementById('discordNotificationsBtn');
       const countNode = document.getElementById('discordNotificationsCount');
       if (!bell || !countNode) return;
+      // La campana es un acceso permanente para cualquier usuario autenticado.
+      bell.classList.remove('hidden');
+      bell.setAttribute('aria-label', 'Abrir notificaciones');
+      bell.title = 'Notificaciones';
+      countNode.hidden = true;
+      countNode.textContent = '';
       fetch('/api/notifications', { credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store' })
         .then(response => response.ok ? response.json() : null)
         .then(payload => {
-          if (!payload || !Array.isArray(payload.notifications)) { bell.classList.add('hidden'); return; }
+          if (!payload || !Array.isArray(payload.notifications)) return;
           const unread = payload.notifications.filter(item => !item.read_at).length;
-          bell.classList.toggle('hidden', unread < 1);
           countNode.textContent = unread > 99 ? '99+' : String(unread);
-          bell.setAttribute('aria-label', unread + ' notificaciones sin leer');
-          bell.title = unread + ' notificaciones sin leer';
+          countNode.hidden = unread < 1;
+          bell.setAttribute('aria-label', unread ? unread + ' notificaciones sin leer' : 'Abrir notificaciones');
+          bell.title = unread ? unread + ' notificaciones sin leer' : 'Notificaciones';
         })
-        .catch(() => bell.classList.add('hidden'));
+        .catch(() => {
+          // El acceso sigue disponible aunque falle temporalmente la consulta del contador.
+          countNode.hidden = true;
+          countNode.textContent = '';
+        });
     }
 
     function showAuthenticatedUser(user) {
