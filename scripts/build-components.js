@@ -24,8 +24,9 @@ function renderHeader(page) {
     const href = key === 'index' ? 'index.html' : key + '.html';
     return '<a href="' + href + '" class="nav-link' + (active ? ' active' : '') + '">' + iconMarkup + label + '</a>';
   }).join('');
+  const adminAccountMenu = '<div class="admin-account-menu" id="adminAccountMenu"><button type="button" id="adminAvatarBtn" class="admin-avatar-btn" aria-label="Abrir menú de administración" aria-controls="adminAvatarMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 6v5.5c0 4.8-3.2 8-8 9.5-4.8-1.5-8-4.7-8-9.5V6l8-3Z"/><path d="M12 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/><path d="M7.8 17c.8-1.7 2.2-2.5 4.2-2.5s3.4.8 4.2 2.5"/></svg></button><div class="admin-avatar-menu" id="adminAvatarMenu" aria-hidden="true"><div class="admin-avatar-menu-summary"><span class="admin-avatar-menu-icon"><i data-lucide="shield-check"></i></span><span><strong>Administración</strong><small>Sesión segura activa</small></span></div><div class="admin-avatar-menu-divider"></div><button type="button" id="logoutBtn" class="admin-avatar-logout"><i data-lucide="log-out"></i><span>Cerrar sesión</span></button></div></div>';
   const actions = pageConfig.admin
-    ? '<div style="display:flex;align-items:center;gap:10px;"><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a></div>'
+    ? '<div class="admin-header-actions"><a href="index.html" class="icon-btn desktop-only" title="Volver al inicio"><i class="fa-solid fa-arrow-left"></i></a>' + adminAccountMenu + '</div>'
     : (pageConfig.menu ? actionsTemplate : '');
   const brand = '<img src="/img/logo.jpg" alt="Logo de El Tio Baza Blog" class="nav-brand-image" style="width:28px;height:28px;object-fit:contain;border-radius:4px;display:block;">';
   const header = headerTemplate.replace('{{BRAND_IMAGE}}', brand).replace('{{BRAND_NAME}}', pageConfig.admin ? 'Admin' : 'Blood').replace('{{NAV_LINKS}}', links).replace('{{ACTIONS}}', actions);
