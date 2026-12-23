@@ -1059,3 +1059,25 @@
  .bb-admin-page .admin-notice-publisher-actions .btn-admin{width:100%}
  .bb-admin-page .admin-ticket-dialog-card{padding:12px}
 }
+
+/* Vista previa de publicación: elimina el marco interno duplicado y aprovecha
+   el espacio del panel sin alterar el contenedor general ni otros apartados. */
+.bb-admin-page #adminLivePreviewPanel .admin-preview-post{
+  width:100%;
+  max-width:none;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  overflow:visible;
+}
+.bb-admin-page #adminLivePreviewPanel .admin-preview-post-inner{
+  width:100%;
+  box-sizing:border-box;
+  padding:12px 0 0;
+}
+.bb-admin-page #adminLivePreviewPanel .admin-preview-post-cover{
+  width:100%;
+  max-width:100%;
+  border-radius:10px;
+}
