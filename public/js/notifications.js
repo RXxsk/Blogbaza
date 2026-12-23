@@ -213,6 +213,7 @@
       if(currentTicketId!==id || !$('ticketPanel')?.open) return;
       ticketCache=data;
       appendTicketMessages(data.messages||[]);
+      $('ticketTypingIndicator').hidden=!data.typing;
       $('ticketStatus').textContent=data.ticket.status==='open'?'Abierto':'Cerrado';
       $('ticketStatus').classList.toggle('is-closed',data.ticket.status!=='open');
       $('ticketReplyForm').hidden=data.ticket.status!=='open';
@@ -244,16 +245,40 @@
     $('ticketClosedNotice').hidden = data.ticket.status === 'open';
     $('ticketFeedback').textContent = '';
     $('ticketReply').value = '';
+    $('ticketTypingIndicator').hidden=true;
     refreshIcons();
     startTicketPolling();
     await refreshBell();
   }
-  $('ticketPanel')?.addEventListener('close',()=>{if(ticketPollTimer){clearInterval(ticketPollTimer);ticketPollTimer=null;}currentTicketId='';});
+  $('ticketPanel')?.addEventListener('close',()=>{stopUserTyping();$('ticketTypingIndicator').hidden=true;if(ticketPollTimer){clearInterval(ticketPollTimer);ticketPollTimer=null;}currentTicketId='';});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollTicketMessages();});
+  let userTypingHeartbeat=null,userTypingStopTimer=null,userTypingActive=false;
+  async function setUserTyping(typing) {
+    if(!currentTicketId)return;
+    try{await request('/tickets/'+encodeURIComponent(currentTicketId)+'/typing',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({typing})});}catch{}
+  }
+  function stopUserTyping() {
+    if(userTypingHeartbeat){clearInterval(userTypingHeartbeat);userTypingHeartbeat=null;}
+    if(userTypingStopTimer){clearTimeout(userTypingStopTimer);userTypingStopTimer=null;}
+    if(userTypingActive){userTypingActive=false;setUserTyping(false);}
+  }
+  function updateUserTyping() {
+    const field=$('ticketReply');
+    if(!currentTicketId||!$('ticketPanel')?.open||!field)return;
+    if(field.value.trim()) {
+      if(!userTypingActive){userTypingActive=true;setUserTyping(true);}
+      if(userTypingHeartbeat)clearInterval(userTypingHeartbeat);
+      userTypingHeartbeat=setInterval(()=>{if(userTypingActive)setUserTyping(true);},3000);
+      if(userTypingStopTimer)clearTimeout(userTypingStopTimer);
+      userTypingStopTimer=setTimeout(stopUserTyping,3800);
+    } else stopUserTyping();
+  }
+  $('ticketReply')?.addEventListener('input',updateUserTyping);
   $('ticketReplyForm').addEventListener('submit', async event => {
     event.preventDefault();
     const field=$('ticketReply'),button=$('ticketSend'),message=field.value.trim();
     if(!currentTicketId || !message) return;
+    stopUserTyping();
     button.disabled=true;
     $('ticketFeedback').textContent='Enviando mensaje…';
     try {
