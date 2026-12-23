@@ -1816,3 +1816,99 @@
   }
 }
 
+
+
+/* Reportes y tickets: usar todo el ancho de la columna del panel.
+   La clase compartida .admin-taxonomy-list crea dos columnas por defecto;
+   aquí cada elemento debe ocupar una fila completa en todos los tamaños. */
+.bb-admin-page #tabReports #repoReportsList,
+.bb-admin-page #tabReports #adminTicketsList{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.bb-admin-page #tabReports #repoReportsList > *,
+.bb-admin-page #tabReports #adminTicketsList > *{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.bb-admin-page #tabReports .repo-report-item{
+  grid-template-columns:minmax(0,1fr) minmax(140px,160px) minmax(110px,130px);
+}
+.bb-admin-page #tabReports .repo-report-item .repo-report-ticket,
+.bb-admin-page #tabReports .repo-report-item .repo-report-delete{
+  width:100%;
+  min-width:0;
+  min-height:39px;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.bb-admin-page #tabReports .repo-report-main,
+.bb-admin-page #tabReports .admin-ticket-row-main{
+  width:100%;
+  min-width:0;
+}
+.bb-admin-page #tabReports .repo-report-main > strong,
+.bb-admin-page #tabReports .repo-report-main > .repo-report-meta,
+.bb-admin-page #tabReports .repo-report-main > p,
+.bb-admin-page #tabReports .repo-report-main > code,
+.bb-admin-page #tabReports .admin-ticket-row-main > *,
+.bb-admin-page #tabReports .admin-ticket-userline > span{
+  max-width:100%;
+  min-width:0;
+  writing-mode:horizontal-tb;
+  text-orientation:mixed;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.bb-admin-page #tabReports .admin-ticket-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px 16px;
+  width:100%;
+}
+.bb-admin-page #tabReports .admin-ticket-row-main{
+  grid-column:1;
+}
+.bb-admin-page #tabReports .admin-ticket-row > .admin-tool-btn{
+  grid-column:2;
+  justify-self:end;
+  width:auto;
+  min-width:145px;
+  min-height:39px;
+  white-space:nowrap;
+}
+@media(max-width:560px){
+  .bb-admin-page #tabReports .repo-report-item{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+  .bb-admin-page #tabReports .repo-report-status-field{
+    grid-column:1 / -1;
+  }
+  .bb-admin-page #tabReports .repo-report-ticket,
+  .bb-admin-page #tabReports .repo-report-delete{
+    grid-column:auto;
+    width:100%;
+    min-width:0;
+  }
+  .bb-admin-page #tabReports .admin-ticket-row{
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+  }
+  .bb-admin-page #tabReports .admin-ticket-row-main,
+  .bb-admin-page #tabReports .admin-ticket-row > .admin-tool-btn{
+    grid-column:1;
+  }
+  .bb-admin-page #tabReports .admin-ticket-row > .admin-tool-btn{
+    width:100%;
+    min-width:0;
+    justify-self:stretch;
+  }
+}
