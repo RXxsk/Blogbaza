@@ -1912,3 +1912,21 @@
     justify-self:stretch;
   }
 }
+
+
+/* Alineación definitiva del chat administrativo: usuario a la izquierda,
+   equipo de soporte a la derecha. Limitado al diálogo de tickets. */
+.bb-admin-page #adminTicketDialog .bb-ticket-message.is-user{
+  align-self:flex-start;
+  border-color:var(--border-color,rgba(148,163,184,.13));
+  background:rgba(148,163,184,.07);
+  border-bottom-left-radius:5px;
+  border-bottom-right-radius:14px;
+}
+.bb-admin-page #adminTicketDialog .bb-ticket-message.is-admin{
+  align-self:flex-end;
+  border-color:rgba(59,130,246,.25);
+  background:rgba(37,99,235,.14);
+  border-bottom-right-radius:5px;
+  border-bottom-left-radius:14px;
+}
