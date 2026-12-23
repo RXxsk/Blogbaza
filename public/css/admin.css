@@ -1081,3 +1081,38 @@
   max-width:100%;
   border-radius:10px;
 }
+
+/* Vista previa bajo demanda: diálogo amplio con fondo desenfocado, aislado al admin. */
+.bb-admin-page .admin-create-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1 1 auto}
+.bb-admin-page .admin-create-heading h3{min-width:0}
+.bb-admin-page .admin-preview-open-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;min-height:38px;padding:8px 13px;border:1px solid rgba(16,255,117,.34);border-radius:10px;background:rgba(16,255,117,.09);color:var(--admin-neon);font:700 .8rem 'Afacad Flux',sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.bb-admin-page .admin-preview-open-btn:hover{background:rgba(16,255,117,.16);border-color:var(--admin-neon);transform:translateY(-1px)}
+.bb-admin-page .admin-preview-open-btn svg{width:17px;height:17px}
+.bb-admin-page .admin-preview-dialog{width:min( min(1080px, calc(100vw - 40px)), calc(100vw - 40px));max-width:1080px;max-height:calc(100dvh - 40px);padding:0;border:1px solid rgba(16,255,117,.28);border-radius:20px;background:linear-gradient(155deg,#101b2d,#060c18);color:#e5e7eb;box-shadow:0 28px 90px rgba(0,0,0,.62);overflow:hidden}
+.bb-admin-page .admin-preview-dialog::backdrop{background:rgba(2,6,16,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bb-admin-page .admin-preview-dialog-panel{display:flex;flex-direction:column;max-height:calc(100dvh - 42px);min-height:0}
+.bb-admin-page .admin-preview-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid rgba(148,163,184,.15);background:rgba(5,12,24,.72)}
+.bb-admin-page .admin-preview-dialog-header>div{min-width:0}
+.bb-admin-page .admin-preview-dialog-kicker{color:var(--admin-neon);font:700 .64rem 'Share Tech Mono',monospace;letter-spacing:.13em}
+.bb-admin-page .admin-preview-dialog-header h2{display:flex;align-items:center;gap:9px;margin:5px 0;color:#f8fafc;font:700 1.08rem 'Comfortaa',cursive}
+.bb-admin-page .admin-preview-dialog-header h2 svg{width:19px;height:19px;color:var(--admin-neon)}
+.bb-admin-page .admin-preview-dialog-header p{margin:0;color:#94a3b8;font-size:.78rem}
+.bb-admin-page .admin-preview-close-btn{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(148,163,184,.2);border-radius:11px;background:rgba(148,163,184,.08);color:#e2e8f0;cursor:pointer}
+.bb-admin-page .admin-preview-close-btn:hover{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.12);color:#fca5a5}
+.bb-admin-page .admin-preview-close-btn svg{width:18px;height:18px}
+.bb-admin-page #adminPreviewDialog .admin-live-preview{display:block;position:static;min-width:0;overflow:auto;overscroll-behavior:contain;flex:1 1 auto;padding:clamp(16px,3vw,34px);border:0;border-radius:0;background:transparent;box-shadow:none}
+.bb-admin-page #adminPreviewDialog .admin-preview-post{width:min(100%,850px);margin:0 auto;border:1px solid rgba(148,163,184,.17);border-radius:16px;background:#080f1d;overflow:hidden}
+.bb-admin-page #adminPreviewDialog .admin-preview-post-inner{padding:clamp(18px,3vw,34px)}
+.bb-admin-page #adminPreviewDialog .admin-preview-post h2{font-size:clamp(1.25rem,2.4vw,2rem)}
+.bb-admin-page #adminPreviewDialog .admin-preview-content{font-size:clamp(.9rem,1.2vw,1rem);line-height:1.8}
+@media(max-width:560px){
+ .bb-admin-page .admin-create-heading{align-items:flex-start;flex-wrap:wrap}
+ .bb-admin-page .admin-create-heading h3{font-size:1.02rem!important;line-height:1.35}
+ .bb-admin-page .admin-preview-open-btn{min-height:35px;padding:7px 10px}
+ .bb-admin-page .admin-preview-dialog{width:calc(100vw - 14px);max-width:none;max-height:calc(100dvh - 14px);border-radius:14px}
+ .bb-admin-page .admin-preview-dialog-panel{max-height:calc(100dvh - 16px)}
+ .bb-admin-page .admin-preview-dialog-header{padding:13px}
+ .bb-admin-page .admin-preview-dialog-header h2{font-size:.92rem}
+ .bb-admin-page #adminPreviewDialog .admin-live-preview{padding:12px}
+ .bb-admin-page #adminPreviewDialog .admin-preview-post{border-radius:11px}
+}
