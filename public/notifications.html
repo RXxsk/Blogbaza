@@ -9,9 +9,10 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="/css/notifications.css">
 </head>
-<body>
+<body class="bb-notifications-page-shell">
   <div data-blogbaza-component="header" data-page="notifications"></div>
   <main class="content-section bb-notifications-page">
+    <div class="bb-notifications-topbar"><button type="button" id="notificationsBack" class="bb-notifications-back"><i data-lucide="arrow-left"></i><span>Volver Atrás</span></button></div>
     <header class="bb-notifications-heading">
       <span class="bb-notifications-eyebrow">TU ESPACIO PERSONAL</span>
       <h1>Notificaciones y soporte</h1>
@@ -57,7 +58,9 @@
       </section>
     </div>
   </main>
-  <div class="mobile-only" data-blogbaza-component="mobile-bottom-nav" data-page="notifications"></div>
+  <dialog id="bbNoticePreview" class="bb-notice-preview" aria-labelledby="bbNoticePreviewTitle">
+    <article class="bb-notice-preview-card"><div class="bb-notice-preview-heading"><span class="bb-notice-preview-icon"><i data-lucide="megaphone"></i></span><button type="button" id="bbNoticePreviewClose" class="bb-notice-preview-close" aria-label="Cerrar aviso"><i data-lucide="x"></i></button></div><span class="bb-notifications-eyebrow">AVISO DE BLOGBAZA</span><h2 id="bbNoticePreviewTitle"></h2><time id="bbNoticePreviewDate"></time><div id="bbNoticePreviewMessage" class="bb-notice-preview-message"></div><a id="bbNoticePreviewLink" class="bb-notice-preview-link" href="#" target="_blank" rel="noopener noreferrer" hidden><i data-lucide="external-link"></i> Abrir enlace relacionado</a><button type="button" id="bbNoticePreviewDone" class="bb-notice-preview-done">Entendido</button></article>
+  </dialog>
   <div data-blogbaza-component="footer" data-footer-copy="© 2026 El Tio Baza Blog. Notificaciones y soporte."></div>
   <script src="/js/notifications.js"></script>
   <script src="/js/components.js"></script>
