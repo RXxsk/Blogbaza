@@ -552,7 +552,7 @@
             <div class="admin-ticket-row-main">
               <div class="admin-ticket-userline">${identity.avatar}<span><strong>${escapeHtml(identity.name)}</strong><small>@${escapeHtml(identity.username)}</small></span></div>
               <strong class="admin-ticket-subject">${escapeHtml(item.subject||item.repo_title||'Ticket')} ${item.status==='open'&&item.last_sender==='user'?'<span class="admin-ticket-new-message">Nuevo mensaje</span>':''}</strong>
-              <span class="repo-report-meta">${escapeHtml(item.repo_title||'Reporte eliminado')} · ${item.status==='open'?'Abierto':'Cerrado'}</span><p>${escapeHtml(item.last_message||'Conversación eliminada')}</p>
+              <span class="repo-report-meta">${escapeHtml(item.repo_title||'Reporte eliminado')} · Ticket de @${escapeHtml(identity.username)} · ${item.status==='open'?'Abierto':'Cerrado'}</span><p>${escapeHtml(item.last_message||'Conversación eliminada')}</p>
             </div>
             <button type="button" class="admin-tool-btn" data-admin-ticket-open="${escapeHtml(item.id)}">Ver conversación</button>
           </article>`;
