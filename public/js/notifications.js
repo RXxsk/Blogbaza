@@ -19,6 +19,16 @@
     return data;
   }
   function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
+  function openNoticePreview(item) {
+    const dialog=$('bbNoticePreview'); if(!dialog) return;
+    $('bbNoticePreviewTitle').textContent=item.title||'Aviso de Blogbaza';
+    $('bbNoticePreviewDate').textContent=dateLabel(item.created_at);
+    $('bbNoticePreviewMessage').textContent=item.message||'';
+    const link=$('bbNoticePreviewLink');
+    if(item.url){link.href=item.url;link.hidden=false;}else{link.removeAttribute('href');link.hidden=true;}
+    if(typeof dialog.showModal==='function'&&!dialog.open) dialog.showModal(); else dialog.setAttribute('open','');
+    refreshIcons();
+  }
   function showEmpty(container, text) { container.innerHTML = '<p class="bb-notifications-empty-text">'+escapeHtml(text)+'</p>'; }
   async function loadInbox() {
     try {
@@ -56,7 +66,8 @@
       const item = items.find(entry => entry.id === button.dataset.notificationView);
       if (!item) return;
       await request('/notifications/'+encodeURIComponent(item.id)+'/read',{method:'POST'});
-      if (item.ticket_id) await openTicket(item.ticket_id);
+      if (item.type === 'admin_notice') openNoticePreview(item);
+      else if (item.ticket_id) await openTicket(item.ticket_id);
       else if (item.url && item.url !== '/notifications.html') location.href = item.url;
       else { button.closest('.bb-notification-card')?.classList.remove('is-unread'); }
       await refreshBell();
@@ -135,5 +146,10 @@
       count.textContent=unread>99?'99+':String(unread);
     } catch { bell.classList.add('hidden'); }
   }
+  $('notificationsBack')?.addEventListener('click',()=>{if(history.length>1)history.back();else location.assign('/');});
+  function closeNoticePreview(){const dialog=$('bbNoticePreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else dialog?.removeAttribute('open');}
+  $('bbNoticePreviewClose')?.addEventListener('click',closeNoticePreview);
+  $('bbNoticePreviewDone')?.addEventListener('click',closeNoticePreview);
+  $('bbNoticePreview')?.addEventListener('click',event=>{if(event.target===$('bbNoticePreview'))closeNoticePreview();});
   document.addEventListener('DOMContentLoaded',loadInbox,{once:true});
 })();
