@@ -4459,3 +4459,36 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     object-position: center;
   }
 }
+
+
+/* Perfil en PC: conserva toda la imagen del banner y limita su ancho visual.
+   Se usa altura natural (sin cover) para que nunca se recorte ni se deforme. */
+@media (min-width: 701px) {
+  .bb-public-page .bb-profile-banner,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .bb-public-page .bb-profile-banner img,
+  .bb-profile-editor-page .bb-profile-preview-drawer .bb-profile-preview-banner img {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    max-width: 1200px;
+    height: auto;
+    max-height: none;
+    margin: 0 auto;
+    object-fit: contain;
+    object-position: center;
+  }
+}
