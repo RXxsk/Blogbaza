@@ -394,3 +394,21 @@
   .bb-notifications-page-shell .bb-report-sheet-description p{font-size:.75rem;line-height:1.45}
   .bb-notifications-page-shell .bb-report-sheet-footer{font-size:.61rem}
 }
+
+
+/* Ajuste fino del espacio inferior en el documento de reporte. */
+.bb-notifications-page-shell .bb-report-preview-content{
+  padding-bottom:5px;
+}
+.bb-notifications-page-shell .bb-report-sheet{
+  padding-bottom:9px;
+}
+.bb-notifications-page-shell .bb-report-sheet-footer{
+  margin-top:6px;
+  padding-top:6px;
+}
+@media(max-width:650px){
+  .bb-notifications-page-shell .bb-report-preview-content{padding-bottom:4px}
+  .bb-notifications-page-shell .bb-report-sheet{padding-bottom:7px}
+  .bb-notifications-page-shell .bb-report-sheet-footer{margin-top:5px;padding-top:5px}
+}
