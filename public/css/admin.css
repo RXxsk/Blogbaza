@@ -1497,3 +1497,30 @@
     padding:13px;
   }
 }
+
+
+/* Identidad de Discord y conversación tipo chat: limitado a Tickets de soporte. */
+.bb-admin-page #tabReports .admin-ticket-row{align-items:center}
+.bb-admin-page #tabReports .admin-ticket-row-main{display:grid;gap:6px;min-width:0;flex:1}
+.bb-admin-page #tabReports .admin-ticket-userline,
+.bb-admin-page .admin-ticket-dialog-user{display:flex;align-items:center;gap:10px;min-width:0}
+.bb-admin-page .admin-ticket-userline>span,
+.bb-admin-page .admin-ticket-dialog-user>span{display:grid;gap:2px;min-width:0}
+.bb-admin-page .admin-ticket-userline small,
+.bb-admin-page .admin-ticket-dialog-user small{color:var(--admin-muted,#94a3b8);font-size:.72rem;overflow-wrap:anywhere}
+.bb-admin-page .admin-ticket-user-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.24)}
+.bb-admin-page .admin-ticket-user-avatar-fallback,
+.bb-admin-page .admin-ticket-support-avatar{display:grid;place-items:center;color:#bfdbfe}
+.bb-admin-page .admin-ticket-dialog-user{padding:10px 12px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(148,163,184,.06)}
+.bb-admin-page .admin-ticket-dialog-user .admin-ticket-user-avatar{width:42px;height:42px;flex-basis:42px}
+.bb-admin-page .admin-ticket-message{display:flex;align-items:flex-end;gap:8px;max-width:90%;padding:0;border:0;background:transparent}
+.bb-admin-page .admin-ticket-message.is-user{justify-self:start;flex-direction:row}
+.bb-admin-page .admin-ticket-message.is-admin{justify-self:end}
+.bb-admin-page .admin-ticket-message-content{min-width:0;padding:10px 12px;border:1px solid rgba(148,163,184,.2);border-radius:14px;background:rgba(148,163,184,.08)}
+.bb-admin-page .admin-ticket-message.is-user .admin-ticket-message-content{border-top-left-radius:5px;background:rgba(148,163,184,.1)}
+.bb-admin-page .admin-ticket-message.is-admin .admin-ticket-message-content{border-top-right-radius:5px;background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.28)}
+.bb-admin-page .admin-ticket-message-content strong{display:block;color:#bfdbfe;font-size:.76rem}
+.bb-admin-page .admin-ticket-message-content p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.bb-admin-page .admin-ticket-message-content time{font-size:.68rem;color:#94a3b8}
+.bb-admin-page .admin-ticket-message>.admin-ticket-user-avatar{width:30px;height:30px;flex-basis:30px}
+@media(max-width:600px){.bb-admin-page .admin-ticket-message{max-width:98%}.bb-admin-page .admin-ticket-row{align-items:flex-start}}
