@@ -964,9 +964,10 @@ async function ensureRepoReportsTable(db) {
 async function ensureSupportTables(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS site_notifications (
     id TEXT PRIMARY KEY, discord_id TEXT NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL,
-    message TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', ticket_id TEXT, notice_id TEXT,
+    message TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', ticket_id TEXT, notice_id TEXT, report_id TEXT,
     read_at TEXT, created_at TEXT NOT NULL, expires_at TEXT
   )`).run();
+  try { await db.prepare("ALTER TABLE site_notifications ADD COLUMN report_id TEXT").run(); } catch { /* La columna ya existe. */ }
   await db.prepare(`CREATE TABLE IF NOT EXISTS report_tickets (
     id TEXT PRIMARY KEY, report_id TEXT NOT NULL UNIQUE, discord_id TEXT NOT NULL,
     subject TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL,
@@ -990,11 +991,11 @@ async function ensureSupportTables(db) {
 }
 async function createSiteNotification(db, v) {
   await db.prepare(`INSERT INTO site_notifications
-    (id,discord_id,type,title,message,url,ticket_id,notice_id,created_at,expires_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(
+    (id,discord_id,type,title,message,url,ticket_id,notice_id,report_id,created_at,expires_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(
       crypto.randomUUID(),String(v.discordId),String(v.type),String(v.title).slice(0,120),
       String(v.message).slice(0,1600),String(v.url||"").slice(0,500),
-      v.ticketId||null,v.noticeId||null,new Date().toISOString(),
+      v.ticketId||null,v.noticeId||null,v.reportId||null,new Date().toISOString(),
       v.expiresAt||new Date(Date.now()+90*86400000).toISOString()
     ).run();
 }
@@ -2210,12 +2211,12 @@ export default {
       }
 
 
-      if (path === "/api/notifications" && request.method === "GET") {
+      const userReportPreview=path.match(/^\\/api\\/reports\\/([a-f0-9-]{36})$/i);\n      if(userReportPreview && request.method==="GET") {\n        const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);\n        if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);\n        const report=await env.DB.prepare("SELECT id,repo_id,repo_title,reason,details,status,created_at,updated_at FROM repo_reports WHERE id=? AND discord_id=? LIMIT 1").bind(userReportPreview[1],viewer.sub).first();\n        if(!report) return json({success:false,error:"No se encontró el reporte o no tienes permiso para verlo."},404);\n        return json({success:true,report});\n      }\n\n      if (path === "/api/notifications" && request.method === "GET") {
         const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
         if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord.",code:"AUTH_REQUIRED"},401);
         await ensureSupportTables(env.DB); await cleanupSupportData(env.DB);
         const [notices,tickets]=await Promise.all([
-          env.DB.prepare("SELECT id,type,title,message,url,ticket_id,read_at,created_at,expires_at FROM site_notifications WHERE discord_id=? ORDER BY created_at DESC LIMIT 100").bind(viewer.sub).all(),
+          env.DB.prepare("SELECT id,type,title,message,url,ticket_id,notice_id,report_id,read_at,created_at,expires_at FROM site_notifications WHERE discord_id=? ORDER BY created_at DESC LIMIT 100").bind(viewer.sub).all(),
           env.DB.prepare(`SELECT t.id,t.report_id,t.subject,t.status,t.created_at,t.updated_at,
             (SELECT m.body FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
             (SELECT m.sender_type FROM report_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_sender
@@ -2447,13 +2448,13 @@ export default {
           if (body?.__tooLarge) return json({ success: false, error: "Solicitud demasiado grande." }, 413);
           const status = String(body?.status || "").toLowerCase();
           if (!["open", "reviewing", "resolved", "dismissed"].includes(status)) return json({ success: false, error: "Estado no válido." }, 400);
-          const previous = await env.DB.prepare("SELECT discord_id,repo_title,status FROM repo_reports WHERE id=? LIMIT 1").bind(id).first();
+          const previous = await env.DB.prepare("SELECT id,discord_id,repo_title,status FROM repo_reports WHERE id=? LIMIT 1").bind(id).first();
           const result = await env.DB.prepare("UPDATE repo_reports SET status=?,updated_at=? WHERE id=?")
             .bind(status,new Date().toISOString(),id).run();
           if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
           if(previous && ["reviewing","resolved","dismissed"].includes(status) && previous.status!==status) {
             const statusLabels={reviewing:"En revisión",resolved:"Resuelto",dismissed:"Descartado"};
-            await createSiteNotification(env.DB,{discordId:previous.discord_id,type:"report_status",title:"Reporte "+statusLabels[status],message:"El estado de tu reporte de "+previous.repo_title+" cambió a "+statusLabels[status]+".",url:"/notifications.html"});
+            await createSiteNotification(env.DB,{discordId:previous.discord_id,type:"report_status",title:"Reporte "+statusLabels[status],message:"El estado de tu reporte de "+previous.repo_title+" cambió a "+statusLabels[status]+".",url:"/notifications.html",reportId:previous.id});
           }
           return json({ success: true, id, status });
         }
