@@ -515,27 +515,15 @@
 }
 
 
-/* Scrollbar verde del historial de mensajes: réplica del panel Admin,
-   limitada exclusivamente al área desplazable del chat de tickets. */
+
+
+/* Oculta solo la barra del historial de mensajes del chat de tickets. */
 .bb-notifications-page-shell #ticketPanel .bb-ticket-messages{
-  scrollbar-width:thin;
-  scrollbar-color:rgba(16,255,117,.25) rgba(3,7,18,.95);
+  scrollbar-width:none !important;
+  -ms-overflow-style:none !important;
 }
 .bb-notifications-page-shell #ticketPanel .bb-ticket-messages::-webkit-scrollbar{
-  width:6px;
-  height:6px;
-}
-.bb-notifications-page-shell #ticketPanel .bb-ticket-messages::-webkit-scrollbar-track{
-  background:rgba(3,7,18,.95);
-  border-radius:10px;
-}
-.bb-notifications-page-shell #ticketPanel .bb-ticket-messages::-webkit-scrollbar-thumb{
-  background:rgba(16,255,117,.25);
-  border:2px solid rgba(3,7,18,.95);
-  border-radius:10px;
-  transition:background .2s ease;
-}
-.bb-notifications-page-shell #ticketPanel .bb-ticket-messages::-webkit-scrollbar-thumb:hover{
-  background:#10ff75;
-  box-shadow:0 0 10px #10ff75;
+  display:none !important;
+  width:0 !important;
+  height:0 !important;
 }
