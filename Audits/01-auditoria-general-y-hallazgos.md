@@ -1,0 +1,232 @@
+# Auditoría general de seguridad y registro consolidado
+
+**Proyecto:** Blogbaza  
+**Rama revisada:** `version2`  
+**Commit de referencia:** `fdd69a63f4c91a55daa68d98fdad7e67e0528b67`  
+**Fecha de revisión:** 23 de diciembre de 2026  
+**Tipo:** auditoría estática del código fuente
+
+## 1. Alcance y límites
+
+Se revisaron el Worker de Cloudflare, funciones de Pages, scripts públicos, panel de administración, páginas HTML, configuración de proyecto y archivos relacionados con perfiles, repositorios, publicaciones, vídeos, noticias, notificaciones y tickets.
+
+La revisión no incluyó:
+- explotación activa ni pruebas contra usuarios;
+- pruebas de navegador o automatización E2E;
+- integración real con Cloudflare D1;
+- revisión de secretos o ajustes privados del Dashboard de Cloudflare;
+- confirmación de que el antiguo `server.js` esté desplegado o expuesto públicamente.
+
+Por tanto, los hallazgos de este documento son resultados de inspección estática. No se afirma que una vulnerabilidad haya sido explotada en producción.
+
+## 2. Resumen de prioridades
+
+| ID | Hallazgo | Prioridad | Estado |
+|---|---|---:|---|
+| BB-SEC-001 | XSS en el modal de repositorios de la página principal por datos externos insertados como HTML | Alta | Pendiente |
+| BB-SEC-002 | Contexto JavaScript inseguro en acción inline del panel admin al usar el ID externo de catálogo | Alta potencial | Pendiente |
+| BB-SEC-003 | Inserción de datos de vídeos en manejadores inline con escape HTML insuficiente para JavaScript | Media potencial | Pendiente |
+| BB-SEC-004 | URL de banner +18 disponible antes de aceptar la advertencia | Media | Pendiente |
+| BB-SEC-005 | Sesiones Discord sin revocación server-side | Media | Pendiente |
+| BB-SEC-006 | Cuerpos de petición sin límite en varias rutas, incluidas rutas de perfil e interacciones | Media | Pendiente |
+| BB-SEC-007 | Descarga pública de imágenes sin limitación específica de frecuencia | Media | Pendiente |
+| BB-SEC-008 | Respuesta RSS completa en memoria antes de comprobar el máximo de 5 MB | Media | Pendiente |
+| BB-SEC-009 | Endpoint de salud expone nombres de tablas D1 | Baja | Pendiente |
+| BB-SEC-010 | Falta de política CSP y cabeceras de seguridad visible en el repositorio | Configuración pendiente | Por verificar |
+| BB-SEC-011 | Dependencia Lucide cargada desde CDN con etiqueta `latest` y sin SRI visible | Baja / defensa en profundidad | Pendiente |
+| BB-SEC-012 | Riesgos de atomicidad y concurrencia en operaciones compuestas de tickets/reportes | Media / integridad | Por validar |
+| BB-SEC-013 | Rutas heredadas de `server.js` con controles más débiles que el Worker | Condicional | Verificar despliegue |
+
+## 3. Detalle de hallazgos
+
+### BB-SEC-001 — XSS en el modal de repositorios de la página principal
+
+**Prioridad:** Alta  
+**Tipo:** defecto estático con explotación potencial dependiente de una fuente externa.
+
+**Ubicación principal:** `public/js/home.js`, aproximadamente líneas 710–787; datos obtenidos desde `/api/emuladores`. El Worker reenvía campos del catálogo externo en `cloudflare/worker.js`, función `getEmulatorCatalog`, aproximadamente líneas 410–430.
+
+**Observación:** el modal construye HTML dinámico con valores del catálogo, incluidos título, descripción extendida, autor, metadatos, enlaces e imágenes. Parte de esos valores se interpolan en `innerHTML` sin una sanitización contextual suficiente.
+
+**Impacto posible:** si el catálogo remoto entrega contenido malicioso o se compromete la fuente, un visitante podría ejecutar JavaScript en el origen de Blogbaza. El impacto sería especialmente importante si una sesión administrativa está abierta en ese navegador.
+
+**Condición:** requiere que el atacante consiga influir en el contenido remoto consumido por la aplicación. No se ha reproducido una carga útil.
+
+**Dirección de corrección:** construir nodos con `textContent` y propiedades DOM; para contenido enriquecido, aplicar un sanitizador de allowlist robusto en el punto de entrada y evitar interpolar contenido no confiable en HTML.
+
+### BB-SEC-002 — Contexto JavaScript inseguro en acción inline del panel de administración
+
+**Prioridad:** Alta potencial  
+**Tipo:** defecto estático; explotación depende de la posibilidad de controlar un ID externo.
+
+**Ubicación:** `public/js/admin.js`, aproximadamente líneas 1371–1374.
+
+**Observación:** el ID de un elemento del catálogo externo se procesa con `encodeURIComponent` y después se inserta dentro de una cadena JavaScript delimitada por comillas simples en un atributo `onclick`. `encodeURIComponent` no codifica el apóstrofo (`'`), por lo que no es un escape seguro para ese contexto.
+
+**Impacto posible:** un ID externo especialmente manipulado podría romper la cadena del manejador inline y ejecutar código al abrir la gestión del catálogo en el panel administrativo.
+
+**Condición:** requiere que el ID controlado por la fuente externa llegue al panel. No se ha probado en navegador.
+
+**Dirección de corrección:** eliminar manejadores inline generados con datos. Crear botones mediante DOM, guardar el ID en `dataset` y asociar eventos con `addEventListener`.
+
+### BB-SEC-003 — Datos de vídeos insertados en manejadores inline
+
+**Prioridad:** Media potencial  
+**Ubicación:** `public/js/videos.js`, aproximadamente líneas 175–180 y 242–249.
+
+**Observación:** valores relacionados con vídeos se insertan en atributos `onclick` usando un escape HTML. El escape HTML no protege el contexto de una cadena JavaScript delimitada por comillas. La validación del ID se realiza más tarde, al ejecutar la acción.
+
+**Impacto posible:** ejecución de código si un valor de origen externo puede contener caracteres que rompan el manejador inline.
+
+**Condición:** la explotabilidad depende de los valores que realmente devuelva la API de YouTube y de si pueden controlarse. No se considera XSS confirmada.
+
+**Dirección de corrección:** quitar los manejadores inline, validar los IDs antes de renderizar y conectar los eventos con `addEventListener`.
+
+### BB-SEC-004 — La URL de banner +18 se entrega antes de aceptar la advertencia
+
+**Prioridad:** Media  
+**Ubicación:** `cloudflare/worker.js`, ruta GET de perfiles, aproximadamente líneas 1226–1227; consumo en `public/js/public-profile.js`.
+
+**Observación:** cuando el banner está marcado como adulto y no es privado, la respuesta pública incluye `bannerPreviewUrl`. El cliente aplica desenfoque mediante CSS y muestra una advertencia, pero la URL ya está disponible en la respuesta de red y el navegador puede cargar el recurso antes de que la persona confirme.
+
+Además, la ruta POST `/api/profiles/:username/banner` devuelve las URLs completas cuando recibe `consent: true`, sin autenticación ni verificación de edad.
+
+**Impacto:** la advertencia funciona como aviso de interfaz, no como control real de acceso ni como comprobación de edad. No es una exposición de perfiles configurados como privados: la consulta sigue comprobando la visibilidad del perfil y del campo.
+
+**Dirección de corrección:** definir primero el objetivo del control. Si es una advertencia visual, documentar que no es una barrera de acceso. Si se pretende restringir el recurso, no entregar la URL ni cargar el contenido antes de aplicar un mecanismo de autorización apropiado. Una casilla de consentimiento no constituye verificación de edad.
+
+### BB-SEC-005 — Las sesiones Discord no tienen revocación del lado del servidor
+
+**Prioridad:** Media  
+**Ubicación:** `cloudflare/worker.js`, funciones `createDiscordSession` y `verifyDiscordSession`, aproximadamente líneas 760–781; logout en 1383–1390.
+
+**Observación:** la sesión Discord es un JWT firmado con expiración de 30 días. El logout elimina la cookie del navegador, pero no invalida el token en el servidor ni mantiene una lista de revocación para sesiones Discord.
+
+**Impacto:** si alguien roba una cookie de sesión, podría reutilizarla hasta que expire, incluso después de que la persona legítima cierre sesión en su propio navegador.
+
+**Controles positivos observados:** cookie `HttpOnly`, `Secure`, `SameSite=Lax`; validación OAuth de `state`; operaciones de escritura del perfil protegidas con comprobación de origen.
+
+**Dirección de corrección:** introducir revocación o rotación server-side de sesiones Discord, con un diseño compatible con el volumen y el almacenamiento D1. Revisar expiración y limpieza de registros.
+
+### BB-SEC-006 — Cuerpos de petición sin límite de tamaño en rutas seleccionadas
+
+**Prioridad:** Media  
+**Ubicaciones principales:**
+- `cloudflare/worker.js`: PUT `/api/auth/profile`, aproximadamente línea 1297, usa `readBody(request)`.
+- POST `/api/profiles/:username/banner`, aproximadamente línea 1199.
+- POST `/api/profiles/:username/image-download`, aproximadamente línea 1136.
+- POST `/api/repos/interactions/heart` y `vote`, aproximadamente línea 2319.
+- Hay rutas que sí usan `readBodyLimited`, como login, reportes y mensajes de tickets.
+
+**Observación:** `readBody` consume y parsea el JSON completo sin comprobar un máximo de bytes. Algunas de las rutas son accesibles públicamente o mediante una sesión normal.
+
+**Impacto posible:** consumo excesivo de memoria y CPU mediante solicitudes con cuerpos enormes. En el caso de las rutas de consentimiento, los datos útiles del cuerpo son mínimos.
+
+**Dirección de corrección:** usar `readBodyLimited` con límites proporcionales a cada endpoint, devolver 413 al excederlos y validar tipos/campos después del parseo.
+
+### BB-SEC-007 — Descarga pública de imágenes sin límite específico de frecuencia
+
+**Prioridad:** Media  
+**Ubicación:** `cloudflare/worker.js`, POST `/api/profiles/:username/image-download`, aproximadamente líneas 1131–1192.
+
+**Observación:** la ruta permite descargar imágenes asociadas a perfiles públicos. Tiene límites de redirección y un límite de 15 MB para la respuesta, lo cual es positivo, pero no se observa un límite de frecuencia por IP o usuario.
+
+**Impacto posible:** abuso del ancho de banda, memoria y solicitudes salientes del Worker mediante descargas repetidas. La ruta obtiene URLs guardadas en perfiles; no se ha demostrado un bypass de validación de URL ni acceso a redes internas.
+
+**Dirección de corrección:** valorar rate limit por IP y por recurso, conservar el límite de bytes y aplicar timeout/controles de contenido adecuados. No convertir la ruta en un proxy genérico.
+
+### BB-SEC-008 — Límite RSS comprobado después de descargar el cuerpo completo
+
+**Prioridad:** Media  
+**Ubicación:** `cloudflare/worker.js`, función `fetchRssNewsFeed`.
+
+**Observación:** la respuesta se lee completa mediante `arrayBuffer()` y después se comprueba si supera 5 MB. El límite no evita que el cuerpo completo se haya descargado y reservado en memoria.
+
+**Impacto posible:** presión de memoria si una fuente RSS devuelve un cuerpo excesivo.
+
+**Dirección de corrección:** comprobar `Content-Length` cuando esté disponible y leer el stream por fragmentos con un máximo duro antes de acumular el contenido.
+
+### BB-SEC-009 — El endpoint de salud expone nombres de tablas D1
+
+**Prioridad:** Baja  
+**Ubicación:** `cloudflare/worker.js`, `/api/health`, aproximadamente líneas 2020–2030.
+
+**Observación:** la respuesta incluye nombres de tablas obtenidos de `sqlite_master`.
+
+**Impacto:** facilita reconocimiento de la estructura interna de la base de datos. No revela por sí solo los registros.
+
+**Dirección de corrección:** devolver únicamente el estado de salud necesario para el monitoreo público y reservar diagnósticos detallados para una ruta protegida.
+
+### BB-SEC-010 — Política CSP y cabeceras de seguridad no visibles en el repositorio
+
+**Prioridad:** Configuración pendiente  
+**Observación:** en el árbol revisado no se encontró un archivo `_headers` con CSP, `X-Content-Type-Options`, `Referrer-Policy` o política de frame. Tampoco se identificó una política equivalente en el código inspeccionado.
+
+**Importante:** Cloudflare puede estar configurando estas cabeceras desde el Dashboard o una regla externa. No se afirma que estén ausentes en producción.
+
+**Dirección de verificación:** revisar las respuestas HTTP reales de Pages y Worker y los ajustes del Dashboard antes de introducir una política. Una CSP debe probarse primero en modo report-only o en un entorno de pruebas para no romper recursos legítimos.
+
+### BB-SEC-011 — Dependencia Lucide desde CDN con etiqueta latest y sin SRI visible
+
+**Prioridad:** Baja / defensa en profundidad  
+**Observación:** se detectó una referencia a una versión flotante de Lucide desde CDN. No se observó integridad SRI en el HTML revisado.
+
+**Impacto posible:** la versión servida podría cambiar sin un cambio explícito del repositorio. El riesgo depende del CDN y de la forma de carga.
+
+**Dirección de corrección:** fijar una versión concreta y valorar alojar el recurso localmente o añadir SRI si el proveedor y el método de carga lo permiten.
+
+### BB-SEC-012 — Atomicidad y concurrencia en operaciones compuestas de tickets/reportes
+
+**Prioridad:** Media / integridad  
+**Observación:** hay operaciones de mantenimiento y limpieza que afectan varias tablas o registros. Algunas se agrupan con `DB.batch`, mientras que otras se ejecutan en pasos separados. El alta de tickets también debe revisarse frente a solicitudes simultáneas y restricciones únicas.
+
+**Impacto posible:** registros huérfanos o estados parcialmente actualizados si una operación falla entre pasos; posibles errores de concurrencia.
+
+**Estado:** no se declara un fallo confirmado. Hace falta revisar las restricciones e índices D1 y probar los flujos con fallos controlados.
+
+**Dirección de corrección:** transacciones/batches donde proceda, restricciones únicas como última defensa y pruebas de idempotencia y concurrencia.
+
+### BB-SEC-013 — Servidor heredado con controles diferentes
+
+**Prioridad:** Condicional  
+**Ubicación:** `server.js`.
+
+**Observación:** el servidor heredado presenta CORS abierto, middleware JWT sin una comprobación explícita de rol en el punto revisado, rutas administrativas con nombres de archivo dinámicos y ausencia del rate limit de login que sí se añadió al Worker.
+
+**Condición:** no se ha demostrado que `server.js` esté desplegado o expuesto. La configuración principal revisada apunta a Pages/Worker.
+
+**Dirección de verificación:** confirmar si existe algún proceso, hosting o servicio que ejecute `npm start`/ `server.js`. Si no se utiliza, planificar su retirada solo después de comprobar que ningún entorno depende de él.
+
+## 4. Controles positivos observados
+
+- `requireAdmin` exige rol `admin`, rechaza sesiones Discord y consulta revocaciones de tokens administrativos.
+- El login administrativo tiene rate limit en D1.
+- Las rutas administrativas revisadas pasan por autenticación administrativa.
+- Los tickets de usuario consultan el ticket por ID y por el Discord ID de la sesión.
+- La lectura de reportes de usuario limita la consulta al propietario.
+- Las operaciones de escritura de perfil verifican el origen de la petición.
+- La validación de enlaces sociales limita dominios y exige HTTPS.
+- La descarga de imágenes limita redirecciones y bytes recibidos.
+
+Estos controles deben preservarse durante las correcciones.
+
+## 5. Orden recomendado de corrección
+
+1. BB-SEC-001 y BB-SEC-002: XSS con impacto potencial sobre visitantes y administración.
+2. BB-SEC-003: eliminar el contexto JavaScript inline inseguro.
+3. BB-SEC-004 y BB-SEC-005: aclarar el control +18 y mejorar revocación de sesión.
+4. BB-SEC-006 y BB-SEC-007: límites de cuerpos y abuso de recursos.
+5. BB-SEC-008: lectura RSS acotada.
+6. BB-SEC-009 a BB-SEC-013: endurecimiento, configuración y validación adicional.
+
+El orden puede cambiar si una prueba controlada demuestra un impacto mayor o si una dependencia técnica obliga a corregir primero otro componente.
+
+## 6. Estado de ejecución
+
+- Inspección estática: realizada.
+- Pruebas de explotación: no realizadas.
+- Pruebas de navegador: no realizadas.
+- Build: no ejecutado durante esta auditoría.
+- Pruebas D1: no ejecutadas.
+- Despliegue: no realizado.
+- Código de la aplicación modificado: no.
