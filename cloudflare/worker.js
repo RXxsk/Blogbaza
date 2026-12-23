@@ -810,6 +810,9 @@ async function ensureProfileCustomizationTable(db) {
   const names = new Set((columns.results || []).map(column => column.name));
   if (!names.has("status_expires_at")) await db.prepare("ALTER TABLE discord_profile_customizations ADD COLUMN status_expires_at TEXT").run();
   if (!names.has("status_duration")) await db.prepare("ALTER TABLE discord_profile_customizations ADD COLUMN status_duration TEXT NOT NULL DEFAULT 'never'").run();
+  if (!names.has("banner_zoom")) await db.prepare("ALTER TABLE discord_profile_customizations ADD COLUMN banner_zoom REAL NOT NULL DEFAULT 1").run();
+  if (!names.has("banner_position_x")) await db.prepare("ALTER TABLE discord_profile_customizations ADD COLUMN banner_position_x REAL NOT NULL DEFAULT 50").run();
+  if (!names.has("banner_position_y")) await db.prepare("ALTER TABLE discord_profile_customizations ADD COLUMN banner_position_y REAL NOT NULL DEFAULT 50").run();
   if (!names.has("alias")) await db.prepare("ALTER TABLE discord_profile_customizations ADD COLUMN alias TEXT NOT NULL DEFAULT ''").run();
   for (const column of ["bio_visibility","status_visibility","socials_visibility","avatar_visibility","banner_visibility"]) {
     if (!names.has(column)) await db.prepare(`ALTER TABLE discord_profile_customizations ADD COLUMN ${column} TEXT NOT NULL DEFAULT 'public'`).run();
@@ -1211,7 +1214,7 @@ async function handleDiscordAuth(request, env, path) {
     if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({ success:false, error:"Perfil no encontrado." }, 404);
     // Las tablas de perfiles se preparan al habilitar/guardar el perfil; no repetir migraciones en cada visita pública.
     await ensureDiscordUsersTable(env.DB);
-    const row = await env.DB.prepare("SELECT p.discord_id,p.profile_username,p.avatar_url,p.banner_url,du.avatar AS discord_avatar,c.status_text,c.status_expires_at,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,c.alias,c.bio_visibility,c.status_visibility,c.socials_visibility,c.avatar_visibility,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_users du ON du.discord_id=p.discord_id LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
+    const row = await env.DB.prepare("SELECT p.discord_id,p.profile_username,p.avatar_url,p.banner_url,du.avatar AS discord_avatar,c.status_text,c.status_expires_at,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.banner_zoom,c.banner_position_x,c.banner_position_y,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,c.alias,c.bio_visibility,c.status_visibility,c.socials_visibility,c.avatar_visibility,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_users du ON du.discord_id=p.discord_id LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE lower(p.profile_username)=lower(?) LIMIT 1").bind(username).first();
     if (!row) return json({ success:false, error:"Perfil no encontrado." }, 404);
     if (row.visibility === "private") return json({ success:false, code:"PROFILE_PRIVATE", error:"Este perfil es privado." }, 403);
     const expired = row.status_expires_at && Date.parse(row.status_expires_at) <= Date.now();
@@ -1221,7 +1224,7 @@ async function handleDiscordAuth(request, env, path) {
       ? "https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(row.discord_id)) + "/" + encodeURIComponent(String(row.discord_avatar)) + (String(row.discord_avatar).startsWith("a_") ? ".gif" : ".png") + "?size=256"
       : "";
     return json({ success:true, profile:{ username:row.profile_username, alias:row.alias || "", avatarUrl:Number(row.avatar_adult) || row.avatar_visibility === "private" ? "" : (row.avatar_url || discordAvatarUrl), bannerUrl:Number(row.banner_adult) || row.banner_visibility === "private" ? "" : (row.banner_url || ""),
-      bannerPreviewUrl:Number(row.banner_adult) && row.banner_visibility !== "private" ? (row.banner_url || "") : "", status:row.status_visibility === "private" || expired ? "" : (row.status_text || ""), statusExpiresAt:row.status_visibility === "private" || expired ? null : (row.status_expires_at || null), bio:row.bio_visibility === "private" ? "" : (row.bio || ""), bannerColor:row.banner_color || "#315f91", bannerGradient:row.banner_gradient || "#6686aa", bannerDrawing:row.banner_visibility === "private" ? "[]" : (row.banner_drawing || "[]"), accentColor:row.accent_color || "#107c10", socials:row.socials_visibility === "private" ? {} : socials, bioPrivate:row.bio_visibility === "private", avatarAdult:Boolean(row.avatar_adult), bannerAdult:row.banner_visibility === "private" ? false : Boolean(row.banner_adult) } });
+      bannerPreviewUrl:Number(row.banner_adult) && row.banner_visibility !== "private" ? (row.banner_url || "") : "", status:row.status_visibility === "private" || expired ? "" : (row.status_text || ""), statusExpiresAt:row.status_visibility === "private" || expired ? null : (row.status_expires_at || null), bio:row.bio_visibility === "private" ? "" : (row.bio || ""), bannerColor:row.banner_color || "#315f91", bannerGradient:row.banner_gradient || "#6686aa", bannerDrawing:row.banner_visibility === "private" ? "[]" : (row.banner_drawing || "[]"), bannerZoom:Math.min(2,Math.max(1,Number(row.banner_zoom)||1)), bannerPositionX:Math.min(100,Math.max(0,Number(row.banner_position_x)||50)), bannerPositionY:Math.min(100,Math.max(0,Number(row.banner_position_y)||50)), accentColor:row.accent_color || "#107c10", socials:row.socials_visibility === "private" ? {} : socials, bioPrivate:row.bio_visibility === "private", avatarAdult:Boolean(row.avatar_adult), bannerAdult:row.banner_visibility === "private" ? false : Boolean(row.banner_adult) } });
   }
   if (path === "/api/auth/profile/status" && request.method === "DELETE") {
     const session = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
@@ -1321,6 +1324,9 @@ async function handleDiscordAuth(request, env, path) {
       const bannerColor = validateProfileColor(body?.bannerColor,"#315f91");
       const bannerGradient = validateProfileColor(body?.bannerGradient,"#6686aa");
       const accentColor = validateProfileColor(body?.accentColor,"#107c10");
+      const bannerZoom = Math.min(2,Math.max(1,Number.isFinite(Number(body?.bannerZoom))?Number(body.bannerZoom):1));
+      const bannerPositionX = Math.min(100,Math.max(0,Number.isFinite(Number(body?.bannerPositionX))?Number(body.bannerPositionX):50));
+      const bannerPositionY = Math.min(100,Math.max(0,Number.isFinite(Number(body?.bannerPositionY))?Number(body.bannerPositionY):50));
       let bannerDrawing = "[]";
       try { bannerDrawing = validateProfileDrawing(body?.bannerDrawing); }
       catch(error) { return json({success:false,error:error.message || "El dibujo del banner no es válido."},400); }
@@ -1337,19 +1343,19 @@ async function handleDiscordAuth(request, env, path) {
         await env.DB.batch([
           env.DB.prepare("UPDATE discord_profiles SET profile_username=?,avatar_url=?,banner_url=?,updated_at=? WHERE discord_id=?")
             .bind(profileUsername,avatarUrl || null,bannerUrl || null,now,String(session.sub)),
-          env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,status_expires_at,status_duration,bio,banner_color,banner_gradient,banner_drawing,accent_color,socials_json,visibility,avatar_adult,banner_adult,alias,bio_visibility,status_visibility,socials_visibility,avatar_visibility,banner_visibility,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET status_text=excluded.status_text,status_expires_at=excluded.status_expires_at,status_duration=excluded.status_duration,bio=excluded.bio,banner_color=excluded.banner_color,banner_gradient=excluded.banner_gradient,banner_drawing=excluded.banner_drawing,accent_color=excluded.accent_color,socials_json=excluded.socials_json,visibility=excluded.visibility,avatar_adult=excluded.avatar_adult,banner_adult=excluded.banner_adult,alias=excluded.alias,bio_visibility=excluded.bio_visibility,status_visibility=excluded.status_visibility,socials_visibility=excluded.socials_visibility,avatar_visibility=excluded.avatar_visibility,banner_visibility=excluded.banner_visibility,updated_at=excluded.updated_at")
-            .bind(String(session.sub),statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,JSON.stringify(socials),visibility,body?.avatarAdult?1:0,body?.bannerAdult?1:0,alias,bioVisibility,statusVisibility,socialsVisibility,avatarVisibility,bannerVisibility,now)
+          env.DB.prepare("INSERT INTO discord_profile_customizations (discord_id,status_text,status_expires_at,status_duration,bio,banner_color,banner_gradient,banner_drawing,banner_zoom,banner_position_x,banner_position_y,accent_color,socials_json,visibility,avatar_adult,banner_adult,alias,bio_visibility,status_visibility,socials_visibility,avatar_visibility,banner_visibility,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET status_text=excluded.status_text,status_expires_at=excluded.status_expires_at,status_duration=excluded.status_duration,bio=excluded.bio,banner_color=excluded.banner_color,banner_gradient=excluded.banner_gradient,banner_drawing=excluded.banner_drawing,banner_zoom=excluded.banner_zoom,banner_position_x=excluded.banner_position_x,banner_position_y=excluded.banner_position_y,accent_color=excluded.accent_color,socials_json=excluded.socials_json,visibility=excluded.visibility,avatar_adult=excluded.avatar_adult,banner_adult=excluded.banner_adult,alias=excluded.alias,bio_visibility=excluded.bio_visibility,status_visibility=excluded.status_visibility,socials_visibility=excluded.socials_visibility,avatar_visibility=excluded.avatar_visibility,banner_visibility=excluded.banner_visibility,updated_at=excluded.updated_at")
+            .bind(String(session.sub),statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,bannerZoom,bannerPositionX,bannerPositionY,accentColor,JSON.stringify(socials),visibility,body?.avatarAdult?1:0,body?.bannerAdult?1:0,alias,bioVisibility,statusVisibility,socialsVisibility,avatarVisibility,bannerVisibility,now)
         ]);
       } catch (error) {
         const message = String(error?.message || "");
         if (/unique|constraint/i.test(message)) return json({ success: false, error: "Ese nombre de usuario ya está en uso. Prueba con otro." }, 409);
         throw error;
       }
-      return json({success:true,profile:{id:enabledProfile.id,username:profileUsername,alias,avatarUrl,bannerUrl,status:statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,accentColor,socials,visibility,avatarAdult:Boolean(body?.avatarAdult),bannerAdult:Boolean(body?.bannerAdult)}});
+      return json({success:true,profile:{id:enabledProfile.id,username:profileUsername,alias,avatarUrl,bannerUrl,status:statusText,statusExpiresAt,statusDuration,bio,bannerColor,bannerGradient,bannerDrawing,bannerZoom,bannerPositionX,bannerPositionY,accentColor,socials,visibility,avatarAdult:Boolean(body?.avatarAdult),bannerAdult:Boolean(body?.bannerAdult)}});
     }
     await ensureDiscordProfilesTable(env.DB);
     await ensureProfileCustomizationTable(env.DB);
-    const row = await env.DB.prepare("SELECT p.id,p.profile_username,p.avatar_url,p.banner_url,c.status_text,c.status_expires_at,c.status_duration,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,c.alias,c.bio_visibility,c.status_visibility,c.socials_visibility,c.avatar_visibility,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE p.discord_id = ?")
+    const row = await env.DB.prepare("SELECT p.id,p.profile_username,p.avatar_url,p.banner_url,c.status_text,c.status_expires_at,c.status_duration,c.bio,c.banner_color,c.banner_gradient,c.banner_drawing,c.banner_zoom,c.banner_position_x,c.banner_position_y,c.accent_color,c.socials_json,c.visibility,c.avatar_adult,c.banner_adult,c.alias,c.bio_visibility,c.status_visibility,c.socials_visibility,c.avatar_visibility,c.banner_visibility FROM discord_profiles p LEFT JOIN discord_profile_customizations c ON c.discord_id=p.discord_id WHERE p.discord_id = ?")
       .bind(String(session.sub)).first();
     const statusExpired = row?.status_expires_at && Date.parse(row.status_expires_at) <= Date.now();
     if (statusExpired) await env.DB.prepare("UPDATE discord_profile_customizations SET status_text='',status_expires_at=NULL,status_duration='never' WHERE discord_id=?").bind(String(session.sub)).run();
@@ -1367,7 +1373,7 @@ async function handleDiscordAuth(request, env, path) {
       defaultAvatarUrl: discordAvatar,
       status:statusExpired ? "" : (row.status_text || ""), statusExpiresAt:statusExpired ? null : (row.status_expires_at || null), statusDuration:statusExpired ? "never" : (row.status_duration || "never"), bio:row.bio || "",
       bannerColor:row.banner_color || "#315f91", bannerGradient:row.banner_gradient || "#6686aa",
-      bannerDrawing:row.banner_drawing || "[]", accentColor:row.accent_color || "#107c10",
+      bannerDrawing:row.banner_drawing || "[]", bannerZoom:Math.min(2,Math.max(1,Number(row.banner_zoom)||1)), bannerPositionX:Math.min(100,Math.max(0,Number(row.banner_position_x)||50)), bannerPositionY:Math.min(100,Math.max(0,Number(row.banner_position_y)||50)), accentColor:row.accent_color || "#107c10",
       socials, visibility:row.visibility || "public",
       bioVisibility:row.bio_visibility || "public", statusVisibility:row.status_visibility || "public", socialsVisibility:row.socials_visibility || "public", avatarVisibility:row.avatar_visibility || "public", bannerVisibility:row.banner_visibility || "public",
       avatarAdult:Boolean(row.avatar_adult), bannerAdult:Boolean(row.banner_adult)
