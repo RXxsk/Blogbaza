@@ -34,23 +34,27 @@
         </div>
         <div id="ticketsList" class="bb-tickets-list" aria-live="polite"></div>
       </section>
-      <section id="ticketPanel" class="bb-ticket-panel" hidden>
-        <div class="bb-ticket-panel-heading">
-          <div><span class="bb-notifications-eyebrow">CONVERSACIÓN PRIVADA</span><h2 id="ticketTitle">Ticket</h2><span id="ticketStatus" class="bb-ticket-status"></span></div>
-          <button type="button" id="ticketBack" class="bb-ticket-back"><i data-lucide="arrow-left"></i> Volver</button>
+    </div>
+  </main>
+  <dialog id="ticketPanel" class="bb-ticket-dialog" aria-labelledby="ticketTitle">
+    <section class="bb-ticket-chat">
+      <header class="bb-ticket-panel-heading">
+        <div class="bb-ticket-chat-identity"><span class="bb-ticket-chat-avatar"><i data-lucide="headset"></i></span><div><span class="bb-notifications-eyebrow">SOPORTE TÉCNICO BLOGBAZA</span><h2 id="ticketTitle">Ticket</h2><span id="ticketStatus" class="bb-ticket-status"></span></div></div>
+        <button type="button" id="ticketBack" class="bb-ticket-back" aria-label="Cerrar conversación"><i data-lucide="x"></i></button>
+      </header>
+      <div id="ticketMessages" class="bb-ticket-messages" aria-live="polite"></div>
+      <form id="ticketReplyForm" class="bb-ticket-reply">
+        <label class="bb-ticket-compose-label" for="ticketReply">Mensaje</label>
+        <div class="bb-ticket-compose-row">
+          <textarea id="ticketReply" maxlength="2000" rows="2" placeholder="Escribe tu mensaje…" required></textarea>
+          <button type="submit" id="ticketSend" aria-label="Enviar mensaje"><i data-lucide="send"></i><span>Enviar</span></button>
         </div>
-        <div id="ticketMessages" class="bb-ticket-messages" aria-live="polite"></div>
-        <form id="ticketReplyForm" class="bb-ticket-reply">
-          <label for="ticketReply">Tu mensaje</label>
-          <textarea id="ticketReply" maxlength="2000" rows="3" placeholder="Escribe una respuesta o cuéntanos si el problema ya quedó solucionado…" required></textarea>
-          <div class="bb-ticket-reply-actions">
-            <button type="button" id="ticketResolvedText" class="bb-ticket-secondary">Indicar que quedó solucionado</button>
-            <button type="submit" id="ticketSend"><i data-lucide="send"></i> Enviar mensaje</button>
-          </div>
-          <p id="ticketFeedback" role="status" aria-live="polite"></p>
-        </form>
-        <p id="ticketClosedNotice" class="bb-ticket-closed" hidden>Este ticket está cerrado. La conversación se eliminó después del cierre y ya no admite respuestas.</p>
-      </section>
+        <div class="bb-ticket-reply-actions"><button type="button" id="ticketResolvedText" class="bb-ticket-secondary">Indicar que quedó solucionado</button></div>
+        <p id="ticketFeedback" role="status" aria-live="polite"></p>
+      </form>
+      <p id="ticketClosedNotice" class="bb-ticket-closed" hidden>Este ticket está cerrado. La conversación se eliminó después del cierre y ya no admite respuestas.</p>
+    </section>
+  </dialog>
     </div>
   </main>
   <dialog id="bbReportPreview" class="bb-report-preview" aria-labelledby="bbReportPreviewTitle">
