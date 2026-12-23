@@ -129,13 +129,19 @@
                   <label for="bbProfileBannerUrl">Imagen de portada <span class="bb-profile-optional">OPCIONAL</span></label>
                   <input id="bbProfileBannerUrl" type="url" placeholder="https://ejemplo.com/banner.jpg">
                   <div class="bb-profile-banner-adjust" id="bbProfileBannerAdjust">
-                    <span class="bb-profile-hint">Ajusta cómo se verá tu portada en PC. Arrastra los controles y observa la vista previa.</span>
-                    <label for="bbProfileBannerZoom">Tamaño de imagen <output id="bbProfileBannerZoomValue">100%</output></label>
-                    <input id="bbProfileBannerZoom" type="range" min="100" max="200" step="1" value="100">
-                    <label for="bbProfileBannerX">Posición horizontal <output id="bbProfileBannerXValue">50%</output></label>
-                    <input id="bbProfileBannerX" type="range" min="0" max="100" step="1" value="50">
-                    <label for="bbProfileBannerY">Posición vertical <output id="bbProfileBannerYValue">50%</output></label>
-                    <input id="bbProfileBannerY" type="range" min="0" max="100" step="1" value="50">
+                    <span class="bb-profile-hint">Ajusta cómo se verá tu portada. Arrastra los controles y observa la vista previa.</span>
+                    <div class="bb-profile-banner-control">
+                      <label for="bbProfileBannerZoom">Tamaño de imagen <output id="bbProfileBannerZoomValue">100%</output></label>
+                      <input id="bbProfileBannerZoom" type="range" min="100" max="200" step="1" value="100">
+                    </div>
+                    <div class="bb-profile-banner-control">
+                      <label for="bbProfileBannerX">Posición horizontal <output id="bbProfileBannerXValue">50%</output></label>
+                      <input id="bbProfileBannerX" type="range" min="0" max="100" step="1" value="50">
+                    </div>
+                    <div class="bb-profile-banner-control">
+                      <label for="bbProfileBannerY">Posición vertical <output id="bbProfileBannerYValue">50%</output></label>
+                      <input id="bbProfileBannerY" type="range" min="0" max="100" step="1" value="50">
+                    </div>
                     <button type="button" id="bbProfileBannerReset" class="bb-profile-cancel">Restablecer encuadre</button>
                   </div>
                 </div>
