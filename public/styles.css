@@ -4258,3 +4258,176 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
   transform:none;
   outline:none;
 }
+
+
+/* Perfil: distribución exclusiva para escritorio.
+   Mantiene intactos los breakpoints y la composición móvil existentes. */
+@media (min-width: 1001px) {
+  .bb-profile-editor-page {
+    width: min(calc(100% - 56px), 1540px);
+    max-width: 1540px;
+    margin: 30px auto 64px;
+  }
+
+  .bb-profile-editor-page .bb-profile-editor-layout,
+  .bb-profile-editor-page .bb-profile-editor-layout.is-nav-expanded {
+    display: grid;
+    grid-template-columns: minmax(196px, 224px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(24px, 2.2vw, 36px);
+    padding: 30px clamp(26px, 3vw, 42px) 38px;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-nav {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 94px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: start;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-main);
+    overflow: visible;
+  }
+
+  .bb-profile-editor-page .bb-profile-nav-toggle {
+    display: none !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-nav > .bb-profile-back-home,
+  .bb-profile-editor-page .bb-profile-editor-layout:not(.is-nav-expanded) .bb-profile-back-home {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0 0 5px;
+    padding: 0 11px;
+    white-space: normal;
+  }
+
+  .bb-profile-editor-page .bb-profile-editor-layout:not(.is-nav-expanded) .bb-profile-back-home span {
+    display: inline;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-nav .bb-profile-nav-caption {
+    display: block !important;
+    padding: 8px 10px 4px;
+    color: var(--text-secondary);
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-nav .bb-profile-nav-divider {
+    display: block !important;
+    height: 1px;
+    margin: 8px 7px;
+    background: var(--border-color);
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-links > a,
+  .bb-profile-editor-page .bb-profile-editor-layout:not(.is-nav-expanded) .bb-profile-settings-links > a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--text-secondary);
+    font-size: .82rem;
+    font-weight: 650;
+    white-space: normal;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-links > a span,
+  .bb-profile-editor-page .bb-profile-editor-layout:not(.is-nav-expanded) .bb-profile-settings-links > a span {
+    display: inline;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-links > a svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-links > a:hover,
+  .bb-profile-editor-page .bb-profile-settings-links > a.is-current {
+    border-color: rgba(93,139,188,.2);
+    background: rgba(69,115,164,.12);
+    color: var(--text-primary);
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-links > a.is-current {
+    box-shadow: inset 3px 0 #6d9bc8;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-nav > .bb-profile-preview-toggle,
+  .bb-profile-editor-page .bb-profile-editor-layout:not(.is-nav-expanded) .bb-profile-settings-nav > .bb-profile-preview-toggle {
+    display: inline-flex;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-height: 42px;
+    margin: 2px 0 0;
+    padding: 0 11px;
+    font-size: .78rem;
+  }
+
+  .bb-profile-editor-page .bb-profile-settings-nav > .bb-profile-preview-toggle span,
+  .bb-profile-editor-page .bb-profile-editor-layout:not(.is-nav-expanded) .bb-profile-settings-nav > .bb-profile-preview-toggle span {
+    display: inline;
+  }
+
+  .bb-profile-editor-page .bb-profile-editor-form {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    gap: 20px;
+  }
+
+  .bb-profile-editor-page .bb-profile-editor-section {
+    min-width: 0;
+    padding: clamp(22px, 2vw, 30px);
+  }
+
+  .bb-profile-editor-page .bb-profile-section-title {
+    margin-bottom: 20px;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-card {
+    min-width: 0;
+    height: 100%;
+  }
+
+  .bb-profile-editor-page .bb-profile-form-actions {
+    margin-top: 4px;
+  }
+}
