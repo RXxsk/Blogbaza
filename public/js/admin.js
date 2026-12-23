@@ -309,10 +309,30 @@
       }
     });
 
-    // Cerrar Sesión
-    logoutBtn.addEventListener('click', handleLogout);
+    // Menú de cuenta administrativa: avatar, desplegable y cierre de sesión.
+    const adminAvatarBtn = document.getElementById('adminAvatarBtn');
+    const adminAvatarMenu = document.getElementById('adminAvatarMenu');
+    const adminAccountMenu = document.getElementById('adminAccountMenu');
+    function setAdminAccountMenuOpen(open) {
+      adminAccountMenu?.classList.toggle('is-open', open);
+      adminAvatarBtn?.setAttribute('aria-expanded', String(open));
+      adminAvatarMenu?.setAttribute('aria-hidden', String(!open));
+    }
+    adminAvatarBtn?.addEventListener('click', event => {
+      event.stopPropagation();
+      setAdminAccountMenuOpen(!adminAccountMenu?.classList.contains('is-open'));
+    });
+    adminAvatarMenu?.addEventListener('click', event => event.stopPropagation());
+    document.addEventListener('click', event => {
+      if (adminAccountMenu && !adminAccountMenu.contains(event.target)) setAdminAccountMenuOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') setAdminAccountMenuOpen(false);
+    });
+    logoutBtn?.addEventListener('click', handleLogout);
 
     async function handleLogout() {
+      setAdminAccountMenuOpen(false);
       const tokenToRevoke = authToken;
       if (tokenToRevoke) {
         try {
