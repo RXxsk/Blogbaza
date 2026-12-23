@@ -295,6 +295,7 @@
     $('ticketReply').focus();
   });
   $('ticketBack').addEventListener('click', () => {
+    stopUserTyping();
     currentTicketId='';
     if($('ticketPanel')?.open) $('ticketPanel').close();
     const url=new URL(location.href); url.searchParams.delete('ticket'); history.replaceState({},'',url);
