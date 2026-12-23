@@ -331,13 +331,16 @@
           <div class="admin-support-subsection">
             <h3>Avisos generales</h3>
             <p class="admin-helper">Publica un aviso privado para las cuentas de Discord registradas. Los avisos vencen automáticamente.</p>
-            <form id="adminNoticeForm" class="admin-notice-form">
-              <label>Título<input id="adminNoticeTitle" class="form-input" maxlength="120" required placeholder="Ej. Mantenimiento programado"></label>
-              <label>Mensaje<textarea id="adminNoticeMessage" class="form-textarea" rows="3" maxlength="1500" required placeholder="Escribe el aviso para la comunidad…"></textarea></label>
-              <label>Enlace opcional<input id="adminNoticeUrl" class="form-input" type="url" maxlength="500" placeholder="https://… o déjalo vacío"></label>
-              <label>Vigencia<select id="adminNoticeExpiry" class="form-select"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option></select></label>
-              <button type="submit" id="adminNoticeSubmit" class="btn-admin"><i data-lucide="send"></i> Publicar aviso</button>
-            </form>
+            <div class="admin-notice-publisher-grid">
+              <form id="adminNoticeForm" class="admin-notice-form">
+                <label>Título<input id="adminNoticeTitle" class="form-input" maxlength="120" required placeholder="Ej. Mantenimiento programado"><span class="admin-notice-field-meta"><span>Un título claro y directo</span><span id="adminNoticeTitleCount">0/120</span></span></label>
+                <label>Mensaje<textarea id="adminNoticeMessage" class="form-textarea" rows="5" maxlength="1500" required placeholder="Explica qué sucede, a quién afecta y qué debe hacer la comunidad…"></textarea><span class="admin-notice-field-meta"><span>El mensaje se mostrará completo en la vista del usuario</span><span id="adminNoticeMessageCount">0/1500</span></span></label>
+                <label>Enlace relacionado (opcional)<input id="adminNoticeUrl" class="form-input" type="url" maxlength="500" placeholder="https://… o déjalo vacío"></label>
+                <label>Vigencia<select id="adminNoticeExpiry" class="form-select"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option></select></label>
+                <div class="admin-notice-publisher-actions"><span>Se enviará a las cuentas de Discord registradas.</span><button type="submit" id="adminNoticeSubmit" class="btn-admin"><i data-lucide="send"></i> Publicar aviso</button></div>
+              </form>
+              <aside class="admin-notice-live-preview" aria-live="polite"><div class="admin-notice-preview-top"><span><i data-lucide="eye"></i> Vista previa</span><small>Así lo verá el usuario</small></div><article class="admin-notice-preview-card"><span class="admin-notice-preview-tag"><i data-lucide="megaphone"></i> AVISO DE BLOGBAZA</span><h4 id="adminNoticePreviewTitle">Título del aviso</h4><p id="adminNoticePreviewMessage">Aquí aparecerá el mensaje completo del aviso conforme lo escribas.</p><a id="adminNoticePreviewUrl" href="#" target="_blank" rel="noopener noreferrer" hidden>Ver enlace relacionado <i data-lucide="external-link"></i></a><span id="adminNoticePreviewExpiry">Vigencia: 30 días</span></article></aside>
+            </div>
             <p id="adminNoticeStatus" class="admin-helper" role="status" aria-live="polite"></p>
             <div id="adminNoticeHistory" class="admin-taxonomy-list"></div>
           </div>
