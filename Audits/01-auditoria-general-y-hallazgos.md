@@ -36,6 +36,8 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-011 | Dependencia Lucide cargada desde CDN con etiqueta `latest` y sin SRI visible | Baja / defensa en profundidad | Pendiente |
 | BB-SEC-012 | Riesgos de atomicidad y concurrencia en operaciones compuestas de tickets/reportes | Media / integridad | Por validar |
 | BB-SEC-013 | Rutas heredadas de `server.js` con controles más débiles que el Worker | Condicional | Verificar despliegue |
+| BB-SEC-014 | Contexto JavaScript inseguro en tarjetas de vídeos | Media potencial | Pendiente |
+| BB-SEC-015 | Paginación pública de YouTube susceptible a abuso upstream | Media potencial | Pendiente |
 
 ## 3. Detalle de hallazgos
 
@@ -258,3 +260,8 @@ Estos puntos se detectaron en fases anteriores y ya cuentan con cambios en el hi
 - Completar la matriz de autenticación/autorización de todas las rutas Worker y Pages, incluyendo métodos HTTP no esperados.
 - Verificar límites y rate limits en endpoints públicos y autenticados.
 - Revisar cabeceras reales de despliegue y confirmar si `server.js` tiene algún uso activo.
+
+
+## 10. Auditoría adicional de renderizado y endpoints públicos
+
+La tercera fase está archivada en [03-renderizado-y-endpoints-publicos.md](./03-renderizado-y-endpoints-publicos.md). Añade BB-SEC-014 y BB-SEC-015, y precisa el alcance de BB-SEC-006.
