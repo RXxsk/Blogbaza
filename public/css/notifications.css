@@ -326,3 +326,71 @@
  .bb-ticket-compose-row button{min-width:44px;padding:0 11px}
  .bb-ticket-compose-row button span{display:none}
 }
+
+
+/* Vista previa de reportes: formato más compacto y contenido visible sin scroll interno. */
+.bb-notifications-page-shell dialog.bb-report-preview[open]{
+  width:min(620px,calc(100vw - 32px));
+  height:auto;
+  max-height:calc(100dvh - 32px);
+  overflow:visible;
+  border-radius:15px;
+}
+.bb-notifications-page-shell .bb-report-preview-panel{
+  height:auto;
+  max-height:none;
+  overflow:visible;
+}
+.bb-notifications-page-shell .bb-report-preview-header{
+  flex:0 0 auto;
+  padding:12px 16px;
+}
+.bb-notifications-page-shell .bb-report-preview-header h2{font-size:1rem}
+.bb-notifications-page-shell .bb-report-preview-close{
+  flex-basis:36px;
+  width:36px;
+  height:36px;
+  border-radius:10px;
+}
+.bb-notifications-page-shell .bb-report-preview-content{
+  flex:0 1 auto;
+  width:100%;
+  max-height:none;
+  padding:12px;
+  overflow:visible;
+}
+.bb-notifications-page-shell .bb-report-sheet{
+  padding:16px;
+  border-radius:11px;
+}
+.bb-notifications-page-shell .bb-report-sheet-brand{
+  gap:8px;
+  padding-bottom:10px;
+}
+.bb-notifications-page-shell .bb-report-sheet-mark{
+  width:30px;
+  height:30px;
+  border-radius:9px;
+}
+.bb-notifications-page-shell .bb-report-sheet-title{padding:13px 0 10px}
+.bb-notifications-page-shell .bb-report-sheet-title h3{font-size:1.05rem}
+.bb-notifications-page-shell .bb-report-sheet-meta div{padding:8px 0}
+.bb-notifications-page-shell .bb-report-sheet-description{padding-top:11px}
+.bb-notifications-page-shell .bb-report-sheet-description p{font-size:.79rem;line-height:1.5}
+.bb-notifications-page-shell .bb-report-sheet-footer{margin-top:12px;padding-top:8px}
+@media(max-width:650px){
+  .bb-notifications-page-shell dialog.bb-report-preview[open]{
+    width:calc(100vw - 24px);
+    height:auto;
+    max-height:calc(100dvh - 24px);
+    border-radius:13px;
+  }
+  .bb-notifications-page-shell .bb-report-preview-header{padding:10px 12px}
+  .bb-notifications-page-shell .bb-report-preview-content{padding:8px}
+  .bb-notifications-page-shell .bb-report-sheet{padding:12px}
+  .bb-notifications-page-shell .bb-report-sheet-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .bb-notifications-page-shell .bb-report-sheet-title{padding:10px 0 8px}
+  .bb-notifications-page-shell .bb-report-sheet-title h3{font-size:.98rem}
+  .bb-notifications-page-shell .bb-report-sheet-description p{font-size:.75rem;line-height:1.45}
+  .bb-notifications-page-shell .bb-report-sheet-footer{font-size:.61rem}
+}
