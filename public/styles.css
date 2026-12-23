@@ -5150,3 +5150,71 @@ html.bb-reset-bell-hover .discord-notifications-btn:active{
     padding: 2px 17px 18px !important;
   }
 }
+
+
+/* Perfil / Identidad en PC: la biografía ocupa una fila completa y
+   mantiene su descripción y editor en columnas alineadas e independientes. */
+@media (min-width: 761px) {
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(190px, .72fr) minmax(0, 1.65fr) !important;
+    align-items: start !important;
+    column-gap: clamp(18px, 3vw, 34px) !important;
+    row-gap: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio > .bb-profile-identity-card-head {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio > .bb-profile-field {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: start !important;
+    align-items: start !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio > .bb-profile-field > label,
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio > .bb-profile-field > textarea,
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio > .bb-profile-field > .bb-profile-hint {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio > .bb-profile-field > textarea {
+    min-height: 150px !important;
+    padding: 12px 13px !important;
+    resize: vertical !important;
+    line-height: 1.55 !important;
+  }
+
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio > .bb-profile-field > .bb-profile-hint {
+    line-height: 1.45 !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .bb-profile-editor-page .bb-profile-identity-section .bb-profile-identity-card-bio {
+    grid-column: auto !important;
+  }
+}
