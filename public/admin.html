@@ -427,10 +427,15 @@
       <div id="adminTicketUser" class="admin-ticket-dialog-user" aria-label="Usuario de Discord"></div>
       <div id="adminTicketMessages" class="admin-ticket-messages" aria-live="polite"></div>
       <form id="adminTicketReplyForm" class="admin-ticket-reply-form">
-        <label for="adminTicketReply">Responder al usuario</label>
-        <textarea id="adminTicketReply" class="form-textarea" rows="3" maxlength="2000" required placeholder="Escribe tu respuesta…"></textarea>
-        <div class="admin-ticket-dialog-actions"><button type="submit" id="adminTicketSend" class="btn-admin">Enviar respuesta</button><button type="button" id="adminTicketClose" class="admin-tool-btn admin-maintenance-danger">Cerrar ticket y eliminar conversación</button></div>
-        <p id="adminTicketFeedback" class="admin-helper" role="status" aria-live="polite"></p>
+        <div class="admin-ticket-composer">
+          <label class="admin-ticket-composer-label" for="adminTicketReply">Escribe un mensaje</label>
+          <textarea id="adminTicketReply" class="form-textarea" rows="2" maxlength="2000" required placeholder="Escribe tu respuesta…" aria-label="Mensaje para el usuario"></textarea>
+          <button type="submit" id="adminTicketSend" class="btn-admin admin-ticket-send"><i data-lucide="send"></i><span>Enviar</span></button>
+        </div>
+        <div class="admin-ticket-footer-actions">
+          <p id="adminTicketFeedback" class="admin-helper" role="status" aria-live="polite"></p>
+          <button type="button" id="adminTicketClose" class="admin-tool-btn admin-maintenance-danger">Cerrar ticket y eliminar conversación</button>
+        </div>
       </form>
       <p id="adminTicketClosed" class="admin-helper" hidden>Ticket cerrado. El historial de mensajes y sus notificaciones ya fueron eliminados.</p>
     </div>
