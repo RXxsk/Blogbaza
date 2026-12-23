@@ -80,9 +80,9 @@
       <!-- TAB 1: FORMULARIO DE CREACIÓN / EDICIÓN -->
       <div id="tabCreate" class="tab-content">
         <div class="admin-card">
-          <div class="admin-section-heading"><h3 id="formCardTitle" style="margin-top:0; font-family: 'Comfortaa', cursive; color: var(--admin-neon); font-size: 1.3rem; margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
+          <div class="admin-section-heading"><div class="admin-create-heading"><h3 id="formCardTitle" style="margin-top:0; font-family: 'Comfortaa', cursive; color: var(--admin-neon); font-size: 1.3rem; margin-bottom: 0; display: flex; align-items: center; gap: 10px;">
             <i data-lucide="square-pen"></i> Crear Nueva Publicación
-          </h3><span class="admin-status"><i data-lucide="shield-check"></i> Editor de contenido</span></div>
+          </h3><button type="button" id="adminPreviewOpen" class="admin-preview-open-btn" aria-haspopup="dialog" aria-controls="adminPreviewDialog"><i data-lucide="eye"></i><span>Vista previa</span></button></div><span class="admin-status"><i data-lucide="shield-check"></i> Editor de contenido</span></div>
           <p class="admin-helper">Completa los campos de la publicación. Puedes revisar el contenido antes de guardarlo.</p>
           <div class="admin-publisher-grid"><div class="admin-publisher-form-column"><form id="createForm">
             <input type="hidden" id="editingItemId" value="">
@@ -230,7 +230,7 @@
             <button type="button" id="cancelEditBtn" class="btn-admin btn-cancel hidden" onclick="resetFormState()">
               <i data-lucide="x"></i> Cancelar Edición
             </button>
-          </form></div><aside class="admin-live-preview" id="adminLivePreviewPanel" aria-live="polite"><h3><i data-lucide="eye"></i> Vista previa de la publicación</h3><p class="admin-live-preview-note">Se actualiza automáticamente mientras editas.</p><div class="admin-preview-post"><img id="adminPreviewCover" class="admin-preview-post-cover" alt="" hidden><div class="admin-preview-post-inner"><div class="admin-preview-meta"><span id="adminPreviewCategory" class="admin-preview-category">General</span><span id="adminPreviewDate">Ahora</span></div><h2 id="adminPreviewTitle">Título de tu publicación</h2><p id="adminPreviewSubtitle" class="admin-preview-subtitle" hidden></p><div id="adminPreviewContent" class="admin-preview-content">El contenido de tu publicación aparecerá aquí.</div><div id="adminPreviewButtons" class="admin-preview-buttons"></div></div></div></aside></div>
+          </form></div></div><dialog id="adminPreviewDialog" class="admin-preview-dialog" aria-labelledby="adminPreviewDialogTitle"><div class="admin-preview-dialog-panel"><header class="admin-preview-dialog-header"><div><span class="admin-preview-dialog-kicker">BLOGBAZA · EDITOR</span><h2 id="adminPreviewDialogTitle"><i data-lucide="eye"></i> Vista previa de la publicación</h2><p>Se actualiza automáticamente mientras editas.</p></div><button type="button" id="adminPreviewClose" class="admin-preview-close-btn" aria-label="Cerrar vista previa"><i data-lucide="x"></i></button></header><div class="admin-live-preview" id="adminLivePreviewPanel" aria-live="polite"><div class="admin-preview-post"><img id="adminPreviewCover" class="admin-preview-post-cover" alt="" hidden><div class="admin-preview-post-inner"><div class="admin-preview-meta"><span id="adminPreviewCategory" class="admin-preview-category">General</span><span id="adminPreviewDate">Ahora</span></div><h2 id="adminPreviewTitle">Título de tu publicación</h2><p id="adminPreviewSubtitle" class="admin-preview-subtitle" hidden></p><div id="adminPreviewContent" class="admin-preview-content">El contenido de tu publicación aparecerá aquí.</div><div id="adminPreviewButtons" class="admin-preview-buttons"></div></div></div></div></div></dialog>
         </div>
       </div>
 
