@@ -1116,3 +1116,39 @@
  .bb-admin-page #adminPreviewDialog .admin-live-preview{padding:12px}
  .bb-admin-page #adminPreviewDialog .admin-preview-post{border-radius:11px}
 }
+
+/* Centrado real del diálogo de vista previa, incluido el viewport móvil. */
+.bb-admin-page dialog.admin-preview-dialog[open]{
+  position:fixed;
+  inset:0;
+  margin:auto;
+  box-sizing:border-box;
+  max-height:calc(100dvh - 32px);
+}
+.bb-admin-page .admin-preview-dialog-panel{
+  height:auto;
+  max-height:calc(100dvh - 34px);
+  min-height:0;
+}
+@media(max-width:560px){
+  .bb-admin-page dialog.admin-preview-dialog[open]{
+    inset:0;
+    width:calc(100vw - 24px);
+    max-width:none;
+    max-height:calc(100dvh - 24px);
+    margin:auto;
+    border-radius:14px;
+  }
+  .bb-admin-page .admin-preview-dialog-panel{
+    max-height:calc(100dvh - 26px);
+  }
+  .bb-admin-page .admin-preview-dialog-header{
+    flex:0 0 auto;
+  }
+  .bb-admin-page #adminPreviewDialog .admin-live-preview{
+    min-height:0;
+    max-height:calc(100dvh - 100px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+}
