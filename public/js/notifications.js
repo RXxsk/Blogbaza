@@ -27,6 +27,7 @@
     const link=$('bbNoticePreviewLink');
     if(item.url){link.href=item.url;link.hidden=false;}else{link.removeAttribute('href');link.hidden=true;}
     if(typeof dialog.showModal==='function'&&!dialog.open) dialog.showModal(); else dialog.setAttribute('open','');
+    lockReportPreviewBackground();
     refreshIcons();
   }
   function showEmpty(container, text) { container.innerHTML = '<p class="bb-notifications-empty-text">'+escapeHtml(text)+'</p>'; }
@@ -219,9 +220,29 @@
     } catch { bell.classList.add('hidden'); }
   }
   $('notificationsBack')?.addEventListener('click',()=>{if(history.length>1)history.back();else location.assign('/');});
+  let reportPreviewScrollLock=null;
+  function lockReportPreviewBackground(){
+    if(reportPreviewScrollLock) return;
+    const body=document.body;
+    reportPreviewScrollLock={scrollY:window.scrollY,style:body.getAttribute('style')};
+    body.style.position='fixed';
+    body.style.top=(-reportPreviewScrollLock.scrollY)+'px';
+    body.style.left='0';
+    body.style.right='0';
+    body.style.width='100%';
+    body.style.overflow='hidden';
+  }
+  function unlockReportPreviewBackground(){
+    if(!reportPreviewScrollLock) return;
+    const saved=reportPreviewScrollLock;
+    reportPreviewScrollLock=null;
+    if(saved.style===null) document.body.removeAttribute('style');
+    else document.body.setAttribute('style',saved.style);
+    window.scrollTo(0,saved.scrollY);
+  }
   function closeNoticePreview(){const dialog=$('bbNoticePreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else dialog?.removeAttribute('open');}
-  function closeReportPreview(){const dialog=$('bbReportPreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else dialog?.removeAttribute('open');}
-  $('bbReportPreviewClose')?.addEventListener('click',closeReportPreview);
+  function closeReportPreview(){const dialog=$('bbReportPreview');if(dialog?.open&&typeof dialog.close==='function')dialog.close();else{dialog?.removeAttribute('open');unlockReportPreviewBackground();}}
+  $('bbReportPreview')?.addEventListener('close',unlockReportPreviewBackground);\n  $('bbReportPreviewClose')?.addEventListener('click',closeReportPreview);
   $('bbReportPreview')?.addEventListener('click',event=>{if(event.target===$('bbReportPreview'))closeReportPreview();});
   $('bbNoticePreviewClose')?.addEventListener('click',closeNoticePreview);
   $('bbNoticePreviewDone')?.addEventListener('click',closeNoticePreview);
