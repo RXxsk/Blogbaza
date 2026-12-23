@@ -501,3 +501,15 @@
     font-size:16px !important;
   }
 }
+
+
+/* Oculta únicamente la barra de desplazamiento del campo de escritura del ticket. */
+.bb-notifications-page-shell #ticketPanel .bb-ticket-compose-row textarea#ticketReply{
+  scrollbar-width:none !important;
+  -ms-overflow-style:none !important;
+}
+.bb-notifications-page-shell #ticketPanel .bb-ticket-compose-row textarea#ticketReply::-webkit-scrollbar{
+  display:none !important;
+  width:0 !important;
+  height:0 !important;
+}
