@@ -9,13 +9,14 @@
     if (!bell) return;
     bell.blur();
     document.documentElement.classList.add('bb-reset-bell-hover');
+    const clearBellReset = function () {
+      document.documentElement.classList.remove('bb-reset-bell-hover');
+      window.removeEventListener('pointermove', clearBellReset);
+      window.removeEventListener('pointerdown', clearBellReset);
+    };
+    window.addEventListener('pointermove', clearBellReset, { once: true, passive: true });
+    window.addEventListener('pointerdown', clearBellReset, { once: true, passive: true });
   });
-  window.addEventListener('pointermove', function () {
-    document.documentElement.classList.remove('bb-reset-bell-hover');
-  }, { once: true, passive: true });
-  window.addEventListener('pointerdown', function () {
-    document.documentElement.classList.remove('bb-reset-bell-hover');
-  }, { once: true, passive: true });
 
   async function loadMobileBottomNav() {
     const mount = document.querySelector('[data-blogbaza-component="mobile-bottom-nav"]');
