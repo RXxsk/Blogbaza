@@ -271,7 +271,7 @@ async function extractPageImages(sourceUrl) {
   }
   const declaredLength = Number(response.headers.get("Content-Length") || 0);
   if (declaredLength > 4 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
-  const html = await response.text();
+  const html = await readResponseTextLimited(response, 4 * 1024 * 1024);
   if (html.length > 4 * 1024 * 1024) throw new Error("La página es demasiado grande para analizarla.");
 
   const images = [];
@@ -383,7 +383,7 @@ async function extractPageImages(sourceUrl) {
       if (!styleResponse.ok) return;
       const styleLength = Number(styleResponse.headers.get("Content-Length") || 0);
       if (styleLength > 700 * 1024) return;
-      const cssText = await styleResponse.text();
+      const cssText = await readResponseTextLimited(styleResponse, 700 * 1024);
       if (cssText.length > 700 * 1024) return;
       const urls = cssText.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi);
       for (const match of urls) {
@@ -418,7 +418,7 @@ async function getEmulatorCatalog() {
   const sourceUrl="https://emulationrevival.github.io/api/catalog.json";
   const upstream=await fetch(sourceUrl,{headers:{Accept:"application/json"},cf:{cacheTtl:300,cacheEverything:true}});
   if(!upstream.ok) throw new Error("No se pudo consultar el catálogo de Emulation Revival (HTTP "+upstream.status+")");
-  const catalog=await upstream.json();
+  const catalog=await readResponseJsonLimited(upstream, 5 * 1024 * 1024);
   const items=(Array.isArray(catalog.items)?catalog.items:[]).map(item=>{
     const category=normalizeEmulationCategory(item); if(!category) return null;
     const id=String(item.id||item.appId||"");
@@ -516,7 +516,7 @@ function findYoutubeContinuation(data) {
 async function getYoutubeVideoPage(continuation) {
   const pageResponse = await fetch(YOUTUBE_CHANNEL_URL, { headers: { "User-Agent":"Mozilla/5.0 (compatible; Blogbaza/1.0)", "Accept-Language":"es-MX,es;q=0.9,en;q=0.8" }, cf: { cacheTtl:900, cacheEverything:true } });
   if (!pageResponse.ok) throw new Error("YouTube respondió HTTP " + pageResponse.status);
-  const html = await pageResponse.text();
+  const html = await readResponseTextLimited(pageResponse, 5 * 1024 * 1024);
   const apiKey = findJsonValue(html, "INNERTUBE_API_KEY");
   const clientVersion = findJsonValue(html, "INNERTUBE_CLIENT_VERSION");
   const initialData = extractAssignedJson(html, "ytInitialData");
@@ -638,6 +638,50 @@ async function verifyPassword(password, stored) {
   }
 }
 
+async function readResponseBytesLimited(response, maxBytes) {
+  const limit = Number(maxBytes);
+  if (!response?.body || !Number.isSafeInteger(limit) || limit < 0) throw new Error('Respuesta upstream sin stream válido.');
+  const declaredHeader = response.headers.get('Content-Length');
+  if (declaredHeader !== null) {
+    const declared = Number(declaredHeader);
+    if (Number.isFinite(declared) && declared > limit) throw new Error('La respuesta upstream supera el tamaño permitido.');
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!(value instanceof Uint8Array)) throw new Error('Chunk upstream no válido.');
+      total += value.byteLength;
+      if (total > limit) {
+        try { await reader.cancel(); } catch {}
+        throw new Error('La respuesta upstream supera el tamaño permitido.');
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    try { await reader.cancel(); } catch {}
+    throw error;
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+  const output = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.byteLength; }
+  return output;
+}
+
+async function readResponseTextLimited(response, maxBytes) {
+  const bytes = await readResponseBytesLimited(response, maxBytes);
+  return new TextDecoder().decode(bytes);
+}
+
+async function readResponseJsonLimited(response, maxBytes) {
+  const text = await readResponseTextLimited(response, maxBytes);
+  return JSON.parse(text);
+}
 async function readBody(request) {
   try {
     return await request.json();
@@ -1630,7 +1674,7 @@ async function fetchRssNewsFeed(feedUrl) {
     url=validateRssFeedUrl(new URL(location,url).toString());
   }
   if(!response?.ok)throw new Error("El RSS respondió HTTP "+(response?.status||"desconocido")+".");
-  const rssBytes = new Uint8Array(await response.arrayBuffer());
+  const rssBytes = await readResponseBytesLimited(response, 5 * 1024 * 1024);
   if(rssBytes.byteLength>5*1024*1024)throw new Error("El RSS supera el tamaño permitido.");
   const xml=decodeRssResponseText(rssBytes,response.headers.get("Content-Type") || "");
   if(!/<(?:rss|feed|rdf:RDF)\b/i.test(xml))throw new Error("La dirección no devolvió un documento RSS o Atom reconocible.");
@@ -1674,7 +1718,7 @@ async function fetchXProfileTimeline(handle, options = {}) {
     try {
       const response = await fetch(endpoint, { headers, signal:AbortSignal.timeout(12000), cf:{ cacheTtl:0, cacheEverything:false } });
       if (!response.ok) throw new Error(response.status === 429 ? "X limitó temporalmente las consultas (HTTP 429)." : "X respondió HTTP " + response.status + ".");
-      const html = await response.text();
+      const html = await readResponseTextLimited(response, 5 * 1024 * 1024);
       if (html.length > 5 * 1024 * 1024) throw new Error("La respuesta de X superó el tamaño permitido.");
       return { ...parseXProfileTimeline(html), provider:"x-syndication" };
     } catch (error) {
@@ -1714,7 +1758,7 @@ async function fetchXProfileTimeline(handle, options = {}) {
             cf:{ cacheTtl:0, cacheEverything:false }
           });
           if (!response.ok) throw new Error("HTTP " + response.status);
-          const body = await response.text();
+          const body = await readResponseTextLimited(response, 5 * 1024 * 1024);
           if (body.length > 5 * 1024 * 1024) throw new Error("La respuesta superó el tamaño permitido.");
           let tweets = [];
           const trimmed = body.trim();
@@ -2672,7 +2716,7 @@ export default {
                 cf:{cacheTtl:300,cacheEverything:true}
               });
               if (!upstream.ok) return json({success:false,error:"No se pudo consultar el catálogo API de Repositorios."},502);
-              const catalog = await upstream.json();
+              const catalog = await readResponseJsonLimited(upstream, 5 * 1024 * 1024);
               const unique = new Map();
               for (const item of Array.isArray(catalog.items) ? catalog.items : []) {
                 const rawName = String(item.category || item.categorySlug || "").trim();
