@@ -168,3 +168,8 @@ La apertura de ticket agrupa la creación del ticket y su primer mensaje en un b
 ## Actualización de remediación — BB-SEC-018
 
 El renombrado de categorías manuales de Repos ahora prepara los IDs afectados y ejecuta la actualización de `content_taxonomy` junto con la actualización JSON de todos los payloads mediante una única llamada `env.DB.batch([...])`. D1 ejecuta el batch en una transacción y revierte el conjunto si una sentencia falla. La actualización de payload usa `json_set` sobre el valor actual para cambiar solo `categoria`, `category` y `categorySlug`, sin serializar de nuevo el objeto leído ni sobrescribir otros campos concurrentes. Se conserva el filtro de tipos históricos `resource/repos/repo` y la normalización anterior de coincidencia. El informe 33 documenta el cambio; las pruebas de rollback/concurrencia contra D1 real siguen pendientes.
+
+
+### Evidencia adicional de prueba local
+
+Se ejecutó una simulación con SQLite/JSON1 que confirma que `json_each(?)` + `json_set` actualiza únicamente los IDs/tipos seleccionados y conserva otros campos del payload. Se añadió un trigger de fallo forzado en la tabla de contenido; la transacción revirtió también la actualización previa de taxonomía. Esta prueba local valida la semántica SQL/JSON1, pero no sustituye una prueba de integración contra Cloudflare D1 ni una prueba de concurrencia distribuida.
