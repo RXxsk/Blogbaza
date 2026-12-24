@@ -23,6 +23,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 10. [Límites efectivos de entrada y respuestas upstream](./10-limites-efectivos-de-entrada-y-respuestas-upstream.md)
 11. [Autorización, aislamiento entre cuentas y D1](./11-autorizacion-aislamiento-entre-cuentas-y-d1.md)
 12. [Métodos HTTP, CSRF, cookies y OAuth](./12-metodos-http-csrf-cookies-y-oauth.md)
+13. [Trazabilidad HTML, sanitizadores y renderizado](./13-trazabilidad-html-sanitizadores-y-renderizado.md)
 
 ## Convenciones
 
@@ -39,3 +40,7 @@ La fase 11 revisó autorización y aislamiento entre cuentas en el Worker. No se
 ## Estado de la fase 12
 
 La fase 12 revisó métodos HTTP, CSRF, cookies, CORS, OAuth de Discord y proxies de Pages. No se identificó un bypass OAuth ni CSRF confirmado. Se documentó una observación de endurecimiento en `POST /api/repos/interactions/heart` y `vote`: se rechaza un `Origin` incorrecto, pero se admite la ausencia de `Origin` sin comprobar `Sec-Fetch-Site`. Se recomienda unificar esa validación. No se modificó código funcional, no se ejecutaron pruebas dinámicas ni se desplegó.
+
+## Estado de la fase 13
+
+La fase 13 trazó el HTML dinámico en Inicio, Repos, Posts y Noticias. Amplió la evidencia de BB-SEC-001: el modal de repositorios de Inicio interpola descripción, metadatos, etiquetas y URLs del catálogo externo sin sanitización contextual. Los renderizadores de Repos, Posts y Noticias muestran controles positivos estáticos; BB-SEC-020 y otros manejadores inline siguen pendientes. No se ejecutaron pruebas de navegador ni se modificó código funcional.
