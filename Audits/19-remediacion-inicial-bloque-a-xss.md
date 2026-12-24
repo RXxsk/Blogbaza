@@ -15,6 +15,7 @@ Archivo: `public/js/home.js`
 - Se escaparon título, autor, versión, metadatos y etiquetas de descargas antes de insertarlos en el HTML.
 - Se validan las URLs de descarga, sitio web, notas de versión, portada y logo.
 - Se escapa el ID utilizado en los atributos `data-repo-id` del modal de interacciones.
+- También se escapa el resumen de noticias de Inicio después de retirar etiquetas HTML, para que el texto resultante no vuelva a entrar sin codificación en un contexto HTML.
 - Se mantiene el formato editorial básico y la estructura visual existente.
 
 Commits:
