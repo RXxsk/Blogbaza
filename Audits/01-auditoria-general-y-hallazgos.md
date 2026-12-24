@@ -43,6 +43,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Pendiente |
 | BB-SEC-019 | Vista previa administrativa inserta HTML sin sanitizar | Media potencial | Pendiente |
 | BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |\n| BB-SEC-021 | Enlaces del catálogo externo sin validación de protocolo en el modal de Inicio | Media potencial | Pendiente |
+| BB-SEC-022 | Dependencias Node heredadas con versiones afectadas por avisos de seguridad; exposición condicionada a server.js | Alta condicional | Pendiente de confirmar despliegue y corregir si aplica |
 
 ## 3. Detalle de hallazgos
 
@@ -285,3 +286,10 @@ La quinta fase está archivada en [05-renderizado-html-y-contextos-inseguros.md]
 ## 14. Auditoría de rutas API, autorización y Pages
 
 La séptima fase está archivada en [07-rutas-api-autorizacion-y-pages.md](./07-rutas-api-autorizacion-y-pages.md). Se revisaron las rutas del Worker y los proxies de Cloudflare Pages. No se elevó un nuevo hallazgo de autorización/IDOR: las rutas administrativas están protegidas por `requireAdmin()`, las operaciones de perfil exigen sesión y origen confiable, y los recursos de usuario se consultan asociados a `session.sub`. Se mantienen pendientes los riesgos ya registrados sobre sesiones Discord, límites de cuerpo, rate limiting, RSS, health endpoint, CSP, concurrencia y server.js legacy. Esta conclusión es estática; no hubo pruebas HTTP, D1 ni navegador.
+
+
+## 15. Auditoría de configuración Cloudflare y cadena de suministro
+
+La octava fase está archivada en [08-configuracion-cloudflare-y-cadena-suministro.md](./08-configuracion-cloudflare-y-cadena-suministro.md). Añade **BB-SEC-022**: el lockfile fija `body-parser@1.20.6`, afectado por GHSA-27r3-jxmh-p828 / CVE-2026-111181, y `server.js` activa `express.json()` sin opciones. La severidad alta aplica si el servidor Node heredado está desplegado y expuesto; esa exposición no se ha confirmado. También se documentan `proxy-addr@2.0.7` y `qs@6.15.3` como dependencias que requieren actualización/revisión de alcanzabilidad, sin afirmar explotación actual. No se encontraron workflows de GitHub Actions, configuración de Dependabot ni archivo `_headers` en el árbol. La ausencia de `_headers` no demuestra que falten cabeceras en producción, porque pueden configurarse desde Cloudflare Dashboard.
+
+Esta fase fue estática: no se ejecutó `npm audit`, `npm ci`, build, pruebas de runtime ni acceso al Dashboard. No se modificó código funcional ni se desplegó.
