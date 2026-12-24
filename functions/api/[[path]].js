@@ -14,7 +14,8 @@ export async function onRequest({ request }) {
         status: 502,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "no-store"
+          "Cache-Control": "no-store",
+          "Strict-Transport-Security": "max-age=31536000"
         }
       }
     );
