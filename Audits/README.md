@@ -40,6 +40,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 27. [Minimización de información en el endpoint de salud](./27-remediacion-endpoint-health-minimo.md)
 28. [Remediación de atomicidad en contenido destacado](./28-remediacion-atomicidad-contenido-destacado.md)
 29. [Remediación de operaciones compuestas de tickets y reportes](./29-remediacion-atomicidad-tickets-reportes.md)
+30. [Remediación de caché y límite de entrada del resumen público de interacciones](./30-remediacion-cache-resumen-interacciones.md)
 
 ## Convenciones
 
@@ -125,3 +126,8 @@ El informe 28 documenta la sustitución del bucle de escrituras por una sentenci
 ## Estado de remediación — tickets y reportes
 
 El informe 29 documenta la creación atómica de ticket+mensaje inicial y el borrado atómico de datos relacionados+reporte. Los conflictos de apertura duplicada devuelven 409. Las pruebas de rollback/concurrencia contra D1 siguen pendientes y la notificación posterior a la apertura continúa siendo una operación separada.
+
+
+## Estado de remediación — resumen público de interacciones
+
+El informe 30 documenta una mitigación parcial de BB-SEC-027: límite de tamaño bruto del parámetro y caché compartida corta solo para agregados anónimos. Las respuestas con sesión se mantienen privadas/no-store. No es un rate limit duro por IP; la confirmación de caché efectiva, pruebas HTTP/D1 y posible regla de rate limiting en Cloudflare siguen pendientes. No se desplegó.
