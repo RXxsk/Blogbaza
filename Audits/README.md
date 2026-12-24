@@ -44,6 +44,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 31. [Remediación de caché de páginas públicas de YouTube](./31-remediacion-cache-youtube.md)
 32. [Remediación parcial del timeout de descarga de imágenes de perfil](./32-remediacion-timeout-descarga-imagenes.md)
 33. [Remediación de atomicidad al renombrar taxonomía](./33-remediacion-atomicidad-renombrado-taxonomia.md)
+34. [Revisión complementaria de cadena de suministro y recursos de terceros](./34-revision-cadena-suministro-lucide.md)
 
 ## Convenciones
 
