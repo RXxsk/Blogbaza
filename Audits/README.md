@@ -6,7 +6,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 
 - **Última revisión documentada:** 23 de diciembre de 2026.
 - **Método:** inspección estática del código fuente y revisión de flujos. No se han ejecutado pruebas de explotación ni pruebas integradas contra Cloudflare D1.
-- **Cambios de producto:** esta auditoría no modifica código de la aplicación. Solo incorpora documentación de auditoría.
+- **Remediación:** iniciada; la primera tanda del bloque A está archivada en el informe 19. Los cambios están aplicados en código, pero las pruebas dinámicas siguen pendientes.
 - **Despliegue:** no realizado.
 
 ## Informes
@@ -29,6 +29,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 16. [Ciclo de vida de credenciales administrativas](./16-ciclo-de-vida-credenciales-admin.md)
 17. [Higiene de secretos y configuración Git](./17-higiene-de-secretos-y-configuracion-git.md)
 18. [Cierre, priorización y plan de remediación](./18-cierre-priorizacion-y-plan-de-remediacion.md)
+19. [Remediación inicial del bloque A — XSS y contextos inseguros](./19-remediacion-inicial-bloque-a-xss.md)
 
 ## Convenciones
 
@@ -69,3 +70,8 @@ La fase 17 inspeccionó el árbol completo y configuración versionada. No se en
 ## Cierre de auditoría estática
 
 La fase 18 consolida los resultados de las 17 fases, ordena la remediación por dependencias y define la evidencia necesaria para cerrar cada hallazgo. El inventario registra BB-SEC-001 a BB-SEC-030; BB-SEC-013 y BB-SEC-022 no aplican al runtime Cloudflare activo y permanecen como legado. La auditoría estática queda cerrada como inventario/plan. La validación dinámica, pruebas D1/E2E, escaneo especializado de secretos y despliegue siguen pendientes.
+
+
+## Estado de remediación — bloque A
+
+La primera tanda de correcciones de XSS se documenta en [19-remediacion-inicial-bloque-a-xss.md](./19-remediacion-inicial-bloque-a-xss.md). Se modificaron Inicio, Admin, Posts y Vídeos para sanitizar contenido enriquecido, validar URLs y eliminar manejadores inline que interpolaban IDs o valores externos. Los cambios están presentes en `version2`; no se han ejecutado pruebas dinámicas, build ni despliegue. Los hallazgos permanecen pendientes de validación.
