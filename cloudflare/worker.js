@@ -2574,8 +2574,16 @@ export default {
           const existing=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE report_id=? LIMIT 1").bind(report.id).first();
           if(existing) return json({success:false,error:existing.status==="open"?"Este reporte ya tiene un ticket abierto.":"Este reporte ya tuvo un ticket cerrado.",ticketId:existing.id},409);
           const id=crypto.randomUUID(),now=new Date().toISOString();
-          await env.DB.prepare("INSERT INTO report_tickets (id,report_id,discord_id,subject,status,created_at,updated_at) VALUES (?,?,?,?,'open',?,?)").bind(id,report.id,report.discord_id,"Seguimiento: "+report.repo_title,now,now).run();
-          await env.DB.prepare("INSERT INTO report_ticket_messages (id,ticket_id,sender_type,sender_id,body,created_at) VALUES (?,?,'admin','admin',?,?)").bind(crypto.randomUUID(),id,opening,now).run();
+          try {
+            await env.DB.batch([
+              env.DB.prepare("INSERT INTO report_tickets (id,report_id,discord_id,subject,status,created_at,updated_at) VALUES (?,?,?,?,'open',?,?)").bind(id,report.id,report.discord_id,"Seguimiento: "+report.repo_title,now,now),
+              env.DB.prepare("INSERT INTO report_ticket_messages (id,ticket_id,sender_type,sender_id,body,created_at) VALUES (?,?,'admin','admin',?,?)").bind(crypto.randomUUID(),id,opening,now)
+            ]);
+          } catch (error) {
+            const racedTicket = await env.DB.prepare("SELECT id,status FROM report_tickets WHERE report_id=? LIMIT 1").bind(report.id).first();
+            if (racedTicket) return json({success:false,error:racedTicket.status==="open"?"Este reporte ya tiene un ticket abierto.":"Este reporte ya tuvo un ticket cerrado.",ticketId:racedTicket.id},409);
+            throw error;
+          }
           await createSiteNotification(env.DB,{discordId:report.discord_id,type:"ticket_opened",title:"La administración abrió un ticket",message:"Hay un mensaje nuevo sobre tu reporte de "+report.repo_title,url:"/notifications.html?ticket="+id,ticketId:id});
           return json({success:true,ticketId:id},201);
         }
@@ -2621,14 +2629,14 @@ export default {
           await ensureRepoReportsTable(env.DB);
           const id = repoReportMatch[1];
           if (request.method === "DELETE") {
-            const ticket=await env.DB.prepare("SELECT id FROM report_tickets WHERE report_id=? LIMIT 1").bind(id).first();
-            if(ticket) await env.DB.batch([
-              env.DB.prepare("DELETE FROM report_ticket_messages WHERE ticket_id=?").bind(ticket.id),
-              env.DB.prepare("DELETE FROM site_notifications WHERE ticket_id=?").bind(ticket.id),
-              env.DB.prepare("DELETE FROM report_tickets WHERE id=?").bind(ticket.id)
+            const results = await env.DB.batch([
+              env.DB.prepare("DELETE FROM report_ticket_messages WHERE ticket_id IN (SELECT id FROM report_tickets WHERE report_id=?)").bind(id),
+              env.DB.prepare("DELETE FROM site_notifications WHERE ticket_id IN (SELECT id FROM report_tickets WHERE report_id=?)").bind(id),
+              env.DB.prepare("DELETE FROM report_ticket_typing WHERE ticket_id IN (SELECT id FROM report_tickets WHERE report_id=?)").bind(id),
+              env.DB.prepare("DELETE FROM report_tickets WHERE report_id=?").bind(id),
+              env.DB.prepare("DELETE FROM repo_reports WHERE id=?").bind(id)
             ]);
-            const result = await env.DB.prepare("DELETE FROM repo_reports WHERE id=?").bind(id).run();
-            if (!result.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
+            if (!results?.[4]?.meta?.changes) return json({ success: false, error: "Reporte no encontrado." }, 404);
             return json({ success: true, id, deleted: true });
           }
           const body = await readBodyLimited(request, 2048);
