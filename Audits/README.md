@@ -28,6 +28,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 15. [Rate limits y abuso de recursos](./15-rate-limits-y-abuso-de-recursos.md)
 16. [Ciclo de vida de credenciales administrativas](./16-ciclo-de-vida-credenciales-admin.md)
 17. [Higiene de secretos y configuración Git](./17-higiene-de-secretos-y-configuracion-git.md)
+18. [Cierre, priorización y plan de remediación](./18-cierre-priorizacion-y-plan-de-remediacion.md)
 
 ## Convenciones
 
@@ -64,3 +65,7 @@ La fase 16 revisó la emisión, almacenamiento y revocación de tokens administr
 ## Estado de la fase 17
 
 La fase 17 inspeccionó el árbol completo y configuración versionada. No se encontraron archivos con nombres típicos de secretos ni credenciales evidentes en `wrangler.toml`; los IDs visibles son identificadores públicos. Se añade BB-SEC-030, observación preventiva porque `.gitignore` excluye `.env` exacto pero no `.env.*` ni `.dev.vars*`. No se ejecutó un escáner especializado ni se revisó el historial Git/Cloudflare Dashboard. No se modificó código o configuración funcional.
+
+## Cierre de auditoría estática
+
+La fase 18 consolida los resultados de las 17 fases, ordena la remediación por dependencias y define la evidencia necesaria para cerrar cada hallazgo. El inventario registra BB-SEC-001 a BB-SEC-030; BB-SEC-013 y BB-SEC-022 no aplican al runtime Cloudflare activo y permanecen como legado. La auditoría estática queda cerrada como inventario/plan. La validación dinámica, pruebas D1/E2E, escaneo especializado de secretos y despliegue siguen pendientes.
