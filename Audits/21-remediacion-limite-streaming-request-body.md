@@ -2,7 +2,7 @@
 
 **Rama:** `version2`  
 **Fecha:** 23 de diciembre de 2026  
-**Hallazgo:** BB-SEC-023  
+**Hallazgos:** BB-SEC-023 y mitigación parcial de BB-SEC-024  
 **Estado:** cambio aplicado; validación dinámica pendiente.
 
 ## Cambio realizado
@@ -18,7 +18,25 @@ Se reescribió `readBodyLimited(request, maxBytes)` para aplicar el máximo dura
 - Decodifica el texto al vuelo y analiza JSON solo después de completar una lectura dentro del límite.
 - Libera el reader en `finally` y maneja errores de lectura/JSON sin dejar el stream bloqueado.
 
-**Commit:** `5ebd485ca8f282b3831006474f3548b6670ba518`
+**Commits:**
+- `5ebd485ca8f282b3831006474f3548b6670ba518` — lectura streaming de cuerpos entrantes.
+- `54d28502a5fb72c4afdcd0cf766bc7c26525c2fc` — límites streaming para HTML/CSS/RSS, feeds y catálogos upstream.
+- `b3af495ab581e6a2f310fa75433cecb458e286d6` — límites para JSON de X y paginación YouTube.
+- `91abe6318750abbf05ce51a5754da48cbd19e666` — límite para la respuesta JSON multimedia restante de X.
+
+## Respuestas upstream — mitigación parcial de BB-SEC-024
+
+En el mismo archivo se añadieron `readResponseBytesLimited()`, `readResponseTextLimited()` y `readResponseJsonLimited()`. Estas funciones inspeccionan el tamaño declarado y leen los chunks del stream, cancelando al superar el máximo antes de acumular una respuesta completa.
+
+Se aplicaron límites en:
+- HTML de extracción de imágenes y página de canal YouTube.
+- CSS externo utilizado por el extractor de imágenes.
+- RSS/Atom en bytes.
+- Respuestas HTML/JSON de proveedores de feeds X.
+- Catálogos JSON externos de emuladores/taxonomía.
+- JSON de publicaciones multimedia de X y paginación YouTube.
+
+Los límites configurados varían entre 700 KiB, 2 MiB y 5 MiB según el flujo. Las respuestas de APIs propias de Cloudflare y los intercambios OAuth no se modificaron en esta tanda.
 
 ## Alcance
 
@@ -29,7 +47,7 @@ Se confirmó que la función se utiliza con límites de 1 KB, 2 KB, 4 KB y 8 KB 
 - Este cambio corrige la materialización previa al límite en los usos de `readBodyLimited()`; no corrige las rutas que todavía llaman a `readBody()` sin límite.
 - No se modificó el contrato JSON de los endpoints.
 - La función acumula texto solo después de comprobar el máximo de bytes por chunk, por lo que el tamaño retenido queda acotado por el límite configurado, más el coste interno normal del decoder/string.
-- No se ha ejecutado una prueba real de streams fragmentados, cuerpos sin `Content-Length`, JSON inválido o cancelación del stream.
+- No se ha ejecutado una prueba real de streams fragmentados, cuerpos sin `Content-Length`, JSON inválido, cancelación del stream ni respuestas upstream que excedan cada límite.
 
 ## Verificación pendiente
 
@@ -40,4 +58,4 @@ Se confirmó que la función se utiliza con límites de 1 KB, 2 KB, 4 KB y 8 KB 
 - Probar que las rutas respondan 413 en exceso y mantengan sus respuestas previas para JSON válido.
 - Ejecutar build y pruebas integradas del Worker.
 
-No se desplegó a Cloudflare. BB-SEC-023 queda mitigado en código, pendiente de validación dinámica.
+No se desplegó a Cloudflare. BB-SEC-023 queda mitigado en código, pendiente de validación dinámica. BB-SEC-024 recibe una mitigación parcial: los flujos upstream indicados ya tienen límites de lectura, pero debe continuarse la revisión de todos los proveedores y respuestas externas.
