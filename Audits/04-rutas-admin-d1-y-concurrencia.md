@@ -153,3 +153,8 @@ Estos casos no se han reproducido como fallos. Se clasifican como riesgos de int
 - Pruebas de navegador: no realizadas.
 - Despliegue: no realizado.
 - Código funcional modificado: no.
+
+
+## Actualización de remediación — BB-SEC-017
+
+La ruta de contenido destacado fue sustituida por una sola sentencia SQL con `json_set`, que marca/desmarca el elemento y limpia el destacado anterior de forma atómica. La implementación y prueba local SQL están documentadas en [28-remediacion-atomicidad-contenido-destacado.md](./28-remediacion-atomicidad-contenido-destacado.md). La validación concurrente contra D1 real permanece pendiente.
