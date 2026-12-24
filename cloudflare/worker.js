@@ -2226,7 +2226,11 @@ export default {
           const continuation = url.searchParams.get("continuation") || "";
           if (continuation.length > 12000) return json({ success:false, error:"Token de paginación no válido" }, 400);
           const page = await getYoutubeVideoPage(continuation);
-          return json({ success:true, ...page });
+          // El catálogo y sus páginas son públicos y no dependen de la sesión.
+          // La clave de caché incluye la query de continuación, evitando mezclar páginas.
+          return json({ success:true, ...page },200,{
+            "Cache-Control":"public, max-age=0, s-maxage=300, stale-while-revalidate=60"
+          });
         }
         if (path === "/api/emuladores") {
           const catalog = await getEmulatorCatalog();
