@@ -44,6 +44,8 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-019 | Vista previa administrativa inserta HTML sin sanitizar | Media potencial | Pendiente |
 | BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |\n| BB-SEC-021 | Enlaces del catálogo externo sin validación de protocolo en el modal de Inicio | Media potencial | Pendiente |
 | BB-SEC-022 | Dependencias Node heredadas afectadas en el runtime Express antiguo | No aplicable al runtime activo | `server.js` no forma parte de Cloudflare Pages/Worker/D1; riesgo solo si se ejecuta manualmente el legado |
+| BB-SEC-023 | `readBodyLimited()` comprueba el tamaño real después de materializar el cuerpo completo | Media | Riesgo de memoria/CPU si el tamaño no viene declarado o no coincide |
+| BB-SEC-024 | Respuestas upstream se materializan antes de comprobar tamaño o carecen de límite | Media | Riesgo de memoria/CPU; incluye rutas públicas de YouTube y catálogo |
 
 ## 3. Detalle de hallazgos
 
@@ -302,3 +304,8 @@ La fase 9, documentada en [09-validacion-arquitectura-cloudflare-y-legado-render
 En consecuencia, **BB-SEC-013 y BB-SEC-022 no son vulnerabilidades aplicables al runtime activo Cloudflare**. Se conservan en el inventario como referencias de código heredado: `server.js`, scripts `start`/`dev` y dependencias Express siguen presentes en el repositorio, pero no forman parte del flujo de solicitudes de Pages, Worker o D1. La limpieza de esos artefactos debe realizarse en un cambio separado, con revisión de dependencias y build, no como parte de una corrección de vulnerabilidad del Worker.
 
 La revisión no ejecutó pruebas dinámicas ni despliegues. La ausencia de `_headers` sigue siendo una verificación pendiente independiente.
+
+
+## 17. Auditoría de límites efectivos de entrada y respuestas upstream
+
+La fase 10 está archivada en [10-limites-efectivos-de-entrada-y-respuestas-upstream.md](./10-limites-efectivos-de-entrada-y-respuestas-upstream.md). Añade **BB-SEC-023**: el helper `readBodyLimited()` ejecuta `request.text()` antes de comprobar el tamaño real, por lo que el rechazo 413 no evita materializar un cuerpo grande cuando `Content-Length` falta o no es fiable. Añade **BB-SEC-024**: varios fetch externos usan `text()`, `arrayBuffer()` o `json()` sin límites streaming efectivos; la superficie incluye YouTube y el catálogo público, además de flujos administrativos RSS/X y extracción de imágenes. Ambos son riesgos potenciales de disponibilidad; no se reprodujo agotamiento de memoria ni se modificó código funcional.
