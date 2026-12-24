@@ -135,3 +135,47 @@ No se encontró el directorio `.github/workflows/` ni workflows de GitHub Action
 - Escaneo especializado de secretos e historial Git: no realizado.
 - Código funcional modificado: no.
 - Despliegue: no realizado.
+
+
+## 8. Verificación específica: ¿se utiliza actualmente `server.js`?
+
+### 8.1 Evidencia a favor de Cloudflare Pages + Worker + D1
+
+La configuración actual del repositorio define explícitamente:
+
+- `wrangler.toml`: `name = "blogbaza-api"` y `main = "cloudflare/worker.js"`.
+- El binding D1 `DB` apunta a la base `blogbaza-db`.
+- Las Pages Functions `functions/api/[[path]].js`, `functions/api/auth/[[path]].js` y `functions/api/repos/interactions/[[path]].js` reenvían solicitudes a `https://blogbaza-api.rxxsk8.workers.dev`.
+- `functions/profile/[username].js` sirve el asset de Pages mediante `context.env.ASSETS.fetch()`.
+- `scripts/build-components.js` genera `dist/` desde `public/`, que es la salida documentada para Cloudflare Pages. Este script utiliza módulos nativos de Node (`fs`, `path`) y no importa `server.js`.
+- `cloudflare/worker.js` es un Worker independiente y no importa Express, `server.js` ni los paquetes de Node heredados.
+
+Esto demuestra que la arquitectura Cloudflare definida en el repositorio no necesita iniciar `server.js` para atender Pages, API o D1.
+
+### 8.2 Evidencia de que el servidor Node sigue en el repositorio
+
+- `package.json` conserva `"main": "server.js"`, `"start": "node server.js"` y `"dev": "node --watch server.js"`.
+- `server.js` continúa siendo una aplicación Express con `express.json()`, CORS y rutas heredadas.
+- No se encontró `Procfile`, `render.yaml`, `Dockerfile` ni workflow de CI/CD que ordene ejecutar `npm start`.
+- No se encontró referencia a `server.js` en la configuración de Pages, en `wrangler.toml) ni en los proxies Pages revisados.
+- El historial conserva el commit `17c6cab4aaed832e1cf56d0d4ac30df1127bbb96` (21 de diciembre de 2026), que modifica `server.js` y contiene un comentario de configuración de variables desde Render/`.env`. Esto prueba que el servidor heredado se mantuvo en el repositorio y que se contempló Render, pero no demuestra que exista un servicio Render activo hoy.
+
+### 8.3 Conclusión
+
+**Conclusión técnica:** en la arquitectura actual Cloudflare Pages + Worker + D1, `server.js` no es necesario y no forma parte del flujo de solicitudes descrito por los archivos de Pages y Wrangler.
+
+**Conclusión operativa:** con acceso al repositorio no es posible confirmar si existe un servicio antiguo en Render u otro proveedor que todavía ejecute `npm start`. La configuración de ese proveedor no está versionada aquí y no se pudo consultar desde GitHub.
+
+Por lo tanto, BB-SEC-022 debe considerarse **riesgo condicional del runtime Node heredado**, no una vulnerabilidad atribuida al Worker o a Pages. Si no existe ningún servicio Node activo, las versiones vulnerables de `body-parser`, `qs` y `proxy-addr` no son alcanzables a través del runtime Cloudflare inspeccionado.
+
+### 8.4 Acción segura recomendada
+
+Antes de borrar `server.js` o sus dependencias:
+
+1. Revisar el panel de Render (o proveedor equivalente) y comprobar si existe un Web Service vinculado al repositorio `RXxsk/Blogbaza`.
+2. Si existe, comprobar su estado, URL, último deploy y comando de inicio. Si el servicio está activo, determinar si recibe tráfico antes de apagarlo.
+3. Revisar variables y dominios antiguos que puedan apuntar a ese servicio.
+4. Si no existe servicio activo ni consumidores, planificar la retirada de `server.js`, scripts `start/dev` y dependencias Express/JWT/CORS/Octokit/Dotenv en un cambio separado, con comprobación del build de Pages.
+5. Si sí existe, aislarlo y actualizar sus dependencias antes de mantenerlo en línea.
+
+No se eliminó ningún archivo ni se modificó `package.json` en esta fase.
