@@ -41,6 +41,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 28. [Remediación de atomicidad en contenido destacado](./28-remediacion-atomicidad-contenido-destacado.md)
 29. [Remediación de operaciones compuestas de tickets y reportes](./29-remediacion-atomicidad-tickets-reportes.md)
 30. [Remediación de caché y límite de entrada del resumen público de interacciones](./30-remediacion-cache-resumen-interacciones.md)
+31. [Remediación de caché de páginas públicas de YouTube](./31-remediacion-cache-youtube.md)
 
 ## Convenciones
 
@@ -131,3 +132,8 @@ El informe 29 documenta la creación atómica de ticket+mensaje inicial y el bor
 ## Estado de remediación — resumen público de interacciones
 
 El informe 30 documenta una mitigación parcial de BB-SEC-027: límite de tamaño bruto del parámetro y caché compartida corta solo para agregados anónimos. Las respuestas con sesión se mantienen privadas/no-store. No es un rate limit duro por IP; la confirmación de caché efectiva, pruebas HTTP/D1 y posible regla de rate limiting en Cloudflare siguen pendientes. No se desplegó.
+
+
+## Estado de remediación — paginación pública de YouTube
+
+El informe 31 documenta caché compartida de 300 segundos para respuestas públicas de `GET /api/youtube/videos`, manteniendo el máximo existente de 12.000 caracteres para el token. Reduce llamadas repetidas a una misma página, pero no sustituye un rate limit por IP. La verificación de caché efectiva y pruebas HTTP siguen pendientes; no se desplegó.
