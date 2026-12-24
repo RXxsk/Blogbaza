@@ -1,9 +1,8 @@
 
     // Inicialización de iconos Lucide
-    const API_URL = 'https://blogbaza-api.rxxsk8.workers.dev';
+    const API_URL = '';
     if (window.lucide) lucide.createIcons();
 
-    let authToken = localStorage.getItem('adminToken');
     let loadedItemsMap = {}; // Caché local para edición rápida
 
     // Helper sanitizador contra XSS
@@ -264,9 +263,7 @@
         const response = await fetch(`${API_URL}/api/admin/extract-image`, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${authToken}`
-          },
+            'Content-Type': 'application/json'},
           body: JSON.stringify({ url: sourceUrl })
         });
         if (response.status === 401) {
@@ -309,10 +306,26 @@
     bindImagePreview('repoBannerUrl','repoBannerPreview','repoBannerPreviewImage');
     refreshAdminIcons();
 
-    // Comprobar estado de sesión
-    if (authToken) {
-      showDashboard();
+    // Restaurar la sesión desde la cookie HttpOnly, sin exponer el JWT a JavaScript.
+    async function restoreAdminSession() {
+      try {
+        const response = await fetch(API_URL + '/api/admin/session', {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+        const result = await response.json().catch(() => null);
+        if (response.ok && result?.success && result.user?.role === 'admin') {
+          showDashboard();
+        } else {
+          dashboardSection.classList.add('hidden');
+          loginSection.classList.remove('hidden');
+        }
+      } catch {
+        dashboardSection.classList.add('hidden');
+        loginSection.classList.remove('hidden');
+      }
     }
+    restoreAdminSession();
 
     // Manejador de Login
     loginForm.addEventListener('submit', async (e) => {
@@ -335,8 +348,6 @@
         const data = await res.json();
 
         if (res.ok && data.success) {
-          authToken = data.token;
-          localStorage.setItem('adminToken', authToken);
           showDashboard();
         } else {
           loginError.textContent = data.error || 'Credenciales incorrectas';
@@ -375,26 +386,21 @@
 
     async function handleLogout() {
       setAdminAccountMenuOpen(false);
-      const tokenToRevoke = authToken;
-      if (tokenToRevoke) {
-        try {
-          const response = await fetch(`${API_URL}/api/admin/logout`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${tokenToRevoke}`, Accept: 'application/json' },
-            keepalive: true
-          });
-          const result = await response.json().catch(() => null);
-          if (!response.ok || !result?.success) {
-            throw new Error(result?.error || `No se pudo revocar la sesión (HTTP ${response.status}).`);
-          }
-        } catch (error) {
-          console.error('No se pudo confirmar la revocación de la sesión administrativa:', error);
-          alert('No se pudo cerrar la sesión de forma segura porque el servidor no confirmó la revocación. Comprueba tu conexión e inténtalo de nuevo.');
-          return;
+      try {
+        const response = await fetch(API_URL + '/api/admin/logout', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          keepalive: true
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result?.success) {
+          throw new Error(result?.error || ('No se pudo cerrar la sesión (HTTP ' + response.status + ').'));
         }
+      } catch (error) {
+        console.error('No se pudo cerrar la sesión administrativa:', error);
+        alert('No se pudo confirmar el cierre de sesión. Comprueba tu conexión e inténtalo de nuevo.');
+        return;
       }
-      localStorage.removeItem('adminToken');
-      authToken = null;
       dashboardSection.classList.add('hidden');
       loginSection.classList.remove('hidden');
       loginForm.reset();
@@ -450,7 +456,7 @@
       try {
         const query = repoReportsStatus?.value ? '?status=' + encodeURIComponent(repoReportsStatus.value) : '';
         const response = await fetch(`${API_URL}/api/admin/repo-reports${query}`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+          headers: { Accept: 'application/json'}
         });
         if (response.status === 401) { handleLogout(); return; }
         const data = await response.json();
@@ -491,7 +497,7 @@
               button.disabled=true;
               try {
                 const response=await fetch(`${API_URL}/api/admin/repo-reports/${encodeURIComponent(reportId)}/ticket`,{
-                  method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({message:opening.trim()})
+                  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:opening.trim()})
                 });
                 const data=await response.json().catch(()=>({}));
                 if(response.status===401){handleLogout();return;}
@@ -515,7 +521,7 @@
             try {
               const response = await fetch(`${API_URL}/api/admin/repo-reports/${encodeURIComponent(reportId)}`, {
                 method: 'DELETE',
-                headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+                headers: { Accept: 'application/json'}
               });
               const data = await response.json().catch(() => ({}));
               if (response.status === 401) { handleLogout(); return; }
@@ -536,7 +542,7 @@
             try {
               const response = await fetch(`${API_URL}/api/admin/repo-reports/${encodeURIComponent(item.id)}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+                headers: { 'Content-Type': 'application/json'},
                 body: JSON.stringify({ status: select.value })
               });
               const data = await response.json();
@@ -580,7 +586,7 @@
       if(!list) return;
       list.innerHTML='<p class="admin-helper">Cargando tickets…</p>';
       try {
-        const response=await fetch(`${API_URL}/api/admin/tickets`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const response=await fetch(`${API_URL}/api/admin/tickets`,{headers:{Accept:'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success) throw new Error(data.error||'No se pudieron cargar los tickets.');
@@ -627,7 +633,7 @@
       if(!activeAdminTicketId||adminTicketPollBusy||document.visibilityState==='hidden'||!dialog?.open)return;
       const id=activeAdminTicketId;adminTicketPollBusy=true;
       try {
-        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(id)}`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(id)}`,{headers:{Accept:'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudieron actualizar los mensajes.');
@@ -651,7 +657,7 @@
     }
     async function openAdminTicket(id) {
       try {
-        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(id)}`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(id)}`,{headers:{Accept:'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success) throw new Error(data.error||'No se pudo abrir el ticket.');
@@ -676,7 +682,7 @@
     let adminTypingHeartbeat=null,adminTypingStopTimer=null,adminTypingActive=false;
     async function setAdminTyping(typing) {
       if(!activeAdminTicketId)return;
-      try{await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/typing`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({typing})});}catch{}
+      try{await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/typing`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typing})});}catch{}
     }
     function stopAdminTyping() {
       if(adminTypingHeartbeat){clearInterval(adminTypingHeartbeat);adminTypingHeartbeat=null;}
@@ -705,7 +711,7 @@
       stopAdminTyping();
       button.disabled=true;
       try {
-        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/messages`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({message})});
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/messages`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
         const data=await response.json().catch(()=>({}));
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudo enviar la respuesta.');
@@ -719,7 +725,7 @@
       if(!activeAdminTicketId||!window.confirm('Al cerrar el ticket se eliminarán todos sus mensajes y notificaciones vinculadas. ¿Continuar?'))return;
       const button=document.getElementById('adminTicketClose');button.disabled=true;
       try {
-        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/close`,{method:'POST',headers:{Authorization:`Bearer ${authToken}`}});
+        const response=await fetch(`${API_URL}/api/admin/tickets/${encodeURIComponent(activeAdminTicketId)}/close`,{method:'POST',headers:{}});
         const data=await response.json().catch(()=>({}));
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cerrar el ticket.');
@@ -757,7 +763,7 @@
       const form=event.currentTarget,button=document.getElementById('adminNoticeSubmit'),status=document.getElementById('adminNoticeStatus');
       button.disabled=true;status.textContent='Publicando aviso…';
       try {
-        const response=await fetch(`${API_URL}/api/admin/notices`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({title:document.getElementById('adminNoticeTitle').value,message:document.getElementById('adminNoticeMessage').value,url:document.getElementById('adminNoticeUrl').value,expiresInDays:Number(document.getElementById('adminNoticeExpiry').value)})});
+        const response=await fetch(`${API_URL}/api/admin/notices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:document.getElementById('adminNoticeTitle').value,message:document.getElementById('adminNoticeMessage').value,url:document.getElementById('adminNoticeUrl').value,expiresInDays:Number(document.getElementById('adminNoticeExpiry').value)})});
         const data=await response.json().catch(()=>({}));
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudo publicar el aviso.');
@@ -769,7 +775,7 @@
     async function loadAdminNotices() {
       const list=document.getElementById('adminNoticeHistory');if(!list)return;
       try {
-        const response=await fetch(`${API_URL}/api/admin/notices`,{headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const response=await fetch(`${API_URL}/api/admin/notices`,{headers:{Accept:'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(response.status===401){handleLogout();return;}
         if(!response.ok||!data.success)throw new Error(data.error||'No se pudo cargar el historial.');
@@ -780,7 +786,7 @@
           if(!window.confirm('¿Eliminar este aviso del historial y de las bandejas de usuarios?'))return;
           button.disabled=true;
           try {
-            const res=await fetch(`${API_URL}/api/admin/notices/${encodeURIComponent(button.dataset.noticeDelete)}`,{method:'DELETE',headers:{Authorization:`Bearer ${authToken}`}});
+            const res=await fetch(`${API_URL}/api/admin/notices/${encodeURIComponent(button.dataset.noticeDelete)}`,{method:'DELETE',headers:{}});
             const payload=await res.json().catch(()=>({}));
             if(res.status===401){handleLogout();return;}
             if(!res.ok||!payload.success)throw new Error(payload.error||'No se pudo eliminar el aviso.');
@@ -816,7 +822,7 @@
       if (size) size.textContent = 'Consultando…';
       try {
         const response = await fetch(`${API_URL}/api/admin/maintenance/storage`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+          headers: { Accept: 'application/json'}
         });
         const data = await response.json().catch(() => ({}));
         if (response.status === 401) { handleLogout(); return; }
@@ -850,7 +856,7 @@
       if (maintenanceActionStatus) maintenanceActionStatus.textContent = 'Solicitando purga de caché…';
       try {
         const response = await fetch(`${API_URL}/api/admin/maintenance/cache-purge`, {
-          method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${authToken}` }
+          method: 'POST', headers: { Accept: 'application/json'}
         });
         const data = await response.json().catch(() => ({}));
         if (response.status === 401) { handleLogout(); return; }
@@ -869,7 +875,7 @@
       try {
         const response = await fetch(`${API_URL}/api/admin/maintenance/purge-reports`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${authToken}` },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json'},
           body: JSON.stringify({ olderThanDays: days })
         });
         const data = await response.json().catch(() => ({}));
@@ -896,7 +902,7 @@
       try {
         const params = new URLSearchParams({section:taxonomySection.value});
         if (taxonomyKind.value === 'api-category') params.set('kind','api-category');
-        const response = await fetch(`${API_URL}/api/admin/taxonomy?${params}`, {headers:{Accept:'application/json',Authorization:`Bearer ${authToken}`}});
+        const response = await fetch(`${API_URL}/api/admin/taxonomy?${params}`, {headers:{Accept:'application/json'}});
         if (response.status === 401) { handleLogout(); return; }
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo cargar el catálogo.');
@@ -923,7 +929,7 @@
           const nextName = prompt('Nuevo nombre:', item.name);
           if (nextName === null || !nextName.trim() || nextName.trim() === item.name) return;
           try {
-            const result = await fetch(`${API_URL}/api/admin/taxonomy/${encodeURIComponent(item.id)}`, {method:'PUT',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({name:nextName.trim()})});
+            const result = await fetch(`${API_URL}/api/admin/taxonomy/${encodeURIComponent(item.id)}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nextName.trim()})});
             const payload = await result.json();
             if (!result.ok || !payload.success) throw new Error(payload.error || 'No se pudo renombrar.');
             taxonomyStatus.textContent = 'Nombre actualizado. Las publicaciones existentes conservan sus valores originales.';
@@ -934,7 +940,7 @@
           const item = items.find(entry => entry.id === button.dataset.taxonomyDelete);
           if (!item || !confirm('¿Eliminar "'+item.name+'" del catálogo? Las publicaciones existentes no se borrarán ni cambiarán.')) return;
           try {
-            const result = await fetch(`${API_URL}/api/admin/taxonomy/${encodeURIComponent(item.id)}`, {method:'DELETE',headers:{Authorization:`Bearer ${authToken}`}});
+            const result = await fetch(`${API_URL}/api/admin/taxonomy/${encodeURIComponent(item.id)}`, {method:'DELETE',headers:{}});
             const payload = await result.json();
             if (!result.ok || !payload.success) throw new Error(payload.error || 'No se pudo eliminar.');
             taxonomyStatus.textContent = 'Elemento eliminado del catálogo. Los registros históricos permanecen intactos.';
@@ -954,7 +960,7 @@
       submit.disabled = true;
       taxonomyStatus.textContent = 'Guardando elemento…';
       try {
-        const response = await fetch(`${API_URL}/api/admin/taxonomy`, {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({section:taxonomySection.value,kind:taxonomyKind.value,name:taxonomyName.value.trim()})});
+        const response = await fetch(`${API_URL}/api/admin/taxonomy`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({section:taxonomySection.value,kind:taxonomyKind.value,name:taxonomyName.value.trim()})});
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo guardar.');
         taxonomyName.value = '';
@@ -989,7 +995,7 @@
       newsSourcesStatus.textContent = 'Consultando fuentes registradas…';
       try {
         const response = await fetch(`${API_URL}/api/admin/news-sources`, {
-          headers: { 'Accept':'application/json', 'Authorization': `Bearer ${authToken}` }
+          headers: { 'Accept':'application/json'}
         });
         if (response.status === 401) { handleLogout(); return; }
         const data = await response.json();
@@ -1025,7 +1031,7 @@
           button.disabled = true;
           try {
             const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(id)}`, {
-              method:'PUT', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+              method:'PUT', headers:{'Content-Type':'application/json'},
               body:JSON.stringify({active})
             });
             const result = await response.json();
@@ -1042,7 +1048,7 @@
           newsSourcesStatus.textContent = 'Recuperando publicaciones anteriores de la fuente seleccionada…';
           try {
             const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(id)}/backfill`, {
-              method:'POST', headers:{'Authorization':`Bearer ${authToken}`}
+              method:'POST', headers:{}
             });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.error || 'No se pudieron importar las publicaciones anteriores.');
@@ -1061,7 +1067,7 @@
           button.disabled = true;
           try {
             const response = await fetch(`${API_URL}/api/admin/news-sources/${encodeURIComponent(button.dataset.sourceDelete)}`, {
-              method:'DELETE', headers:{'Authorization':`Bearer ${authToken}`}
+              method:'DELETE', headers:{}
             });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo eliminar la fuente.');
@@ -1077,7 +1083,7 @@
       const form=event.currentTarget,nameInput=document.getElementById('rssSourceName'),urlInput=document.getElementById('rssSourceUrl'),submit=form.querySelector('button[type="submit"]');
       submit.disabled=true;newsSourcesStatus.textContent='Validando y registrando el feed RSS…';
       try {
-        const response=await fetch(`${API_URL}/api/admin/news-sources`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},body:JSON.stringify({platform:'rss',displayName:nameInput.value.trim(),feedUrl:urlInput.value.trim()})});
+        const response=await fetch(`${API_URL}/api/admin/news-sources`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({platform:'rss',displayName:nameInput.value.trim(),feedUrl:urlInput.value.trim()})});
         const result=await response.json();
         if(!response.ok||!result.success)throw new Error(result.error||'No se pudo agregar el RSS.');
         form.reset();await loadNewsSources();
@@ -1094,7 +1100,7 @@
       submit.disabled = true;
       try {
         const response = await fetch(`${API_URL}/api/admin/news-sources`, {
-          method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+          method:'POST', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({handle})
         });
         const result = await response.json();
@@ -1110,7 +1116,7 @@
       newsSourcesStatus.textContent = 'Sincronizando publicaciones…';
       try {
         const response = await fetch(`${API_URL}/api/admin/news-sources/sync`, {
-          method:'POST', headers:{'Authorization':`Bearer ${authToken}`}
+          method:'POST', headers:{}
         });
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.error || 'No se pudo sincronizar.');
@@ -1124,9 +1130,8 @@
     });
 
     async function refreshEditorTaxonomy(section) {
-      if (!authToken) return;
       try {
-        const headers = { 'Accept':'application/json', 'Authorization': `Bearer ${authToken}` };
+        const headers = { 'Accept':'application/json'};
         const requests = [fetch(`${API_URL}/api/admin/taxonomy?section=${encodeURIComponent(section)}&kind=category`, {headers})];
         if (section === 'repos') {
           requests.push(fetch(`${API_URL}/api/admin/taxonomy?section=repos&kind=api-category`, {headers}));
@@ -1313,9 +1318,7 @@
         const res = await fetch(endpoint, {
           method: method,
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${authToken}`
-          },
+            'Content-Type': 'application/json'},
           body: JSON.stringify(isEditing ? { payload } : { type, payload })
         });
 
@@ -1399,7 +1402,7 @@
       try {
         if (type === 'emuladores') {
           const res = await fetch(`${API_URL}/api/admin/emulators`, {
-            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${authToken}` }
+            headers: { 'Accept': 'application/json'}
           });
           if (res.status === 401) {
             alert('Sesión expirada. Por favor vuelve a iniciar sesión.');
@@ -1430,7 +1433,7 @@
             const slug=button.dataset.emulationCategory, visible=button.dataset.visible!=='1';
             button.disabled=true;
             try {
-              const response=await fetch(API_URL+'/api/admin/emulator-categories/'+encodeURIComponent(slug)+'/visibility',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authToken},body:JSON.stringify({visible})});
+              const response=await fetch(API_URL+'/api/admin/emulator-categories/'+encodeURIComponent(slug)+'/visibility',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({visible})});
               if(response.status===401){handleLogout();return;}
               const result=await response.json();
               if(!response.ok||!result.success) throw new Error(result.error||'No se pudo actualizar la categoría.');
@@ -1498,9 +1501,7 @@
         const res = await fetch(`${API_URL}/api/admin/emulators/${encodeURIComponent(id)}/visibility`, {
           method: 'PUT',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${authToken}`
-          },
+            'Content-Type': 'application/json'},
           body: JSON.stringify({ visible })
         });
         if (res.status === 401) {
@@ -1616,7 +1617,7 @@
       try {
         const res = await fetch(`${API_URL}/api/admin/delete/${type}/${id}`, {
           method: 'DELETE',
-          headers: { 'Authorization': `Bearer ${authToken}` }
+          headers: {}
         });
 
         if (res.status === 401) {
@@ -1641,7 +1642,7 @@
         const safeType = type === 'noticias' ? 'noticias' : 'posts';
         const res = await fetch(`${API_URL}/api/admin/set-featured/${safeType}/${encodeURIComponent(id)}`, {
           method: 'PUT',
-          headers: { 'Authorization': `Bearer ${authToken}` }
+          headers: {}
         });
 
         if (res.status === 401) {
