@@ -319,3 +319,8 @@ La fase 11 está archivada en [11-autorizacion-aislamiento-entre-cuentas-y-d1.md
 ## 19. Auditoría de métodos HTTP, CSRF, cookies y OAuth
 
 La fase 12 está archivada en [12-metodos-http-csrf-cookies-y-oauth.md](./12-metodos-http-csrf-cookies-y-oauth.md). No se identificó un bypass OAuth ni una vulnerabilidad CSRF confirmada. El flujo OAuth comprueba un estado aleatorio almacenado en cookie y las mutaciones de perfil verifican el origen. Se documentó una observación de endurecimiento en los endpoints de corazón y voto de Repos: si `Origin` falta, no se exige `Sec-Fetch-Site`. Se recomienda unificar esa comprobación. La fase fue estática; no hubo pruebas de navegador, OAuth real, D1, build ni despliegue.
+
+
+## 20. Auditoría de trazabilidad HTML y sanitizadores
+
+La fase 13 está archivada en [13-trazabilidad-html-sanitizadores-y-renderizado.md](./13-trazabilidad-html-sanitizadores-y-renderizado.md). Amplía la evidencia de BB-SEC-001: el modal de repositorios de Inicio inserta descripción extendida, metadatos, etiquetas y enlaces del catálogo externo en `innerHTML` sin sanitización contextual. Los flujos de Repos, Posts y Noticias muestran validaciones/sanitizadores positivos en los puntos revisados. BB-SEC-020 y los manejadores inline relacionados permanecen pendientes. No se ejecutaron pruebas de navegador ni se modificó código funcional.
