@@ -42,7 +42,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-017 | Actualizaciones de contenido destacado no atómicas | Baja-media | Pendiente |
 | BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Pendiente |
 | BB-SEC-019 | Vista previa administrativa inserta HTML sin sanitizar | Media potencial | Pendiente |
-| BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |
+| BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |\n| BB-SEC-021 | Enlaces del catálogo externo sin validación de protocolo en el modal de Inicio | Media potencial | Pendiente |
 
 ## 3. Detalle de hallazgos
 
@@ -279,4 +279,4 @@ La cuarta fase está archivada en [04-rutas-admin-d1-y-concurrencia.md](./04-rut
 
 ## 12. Auditoría de renderizado HTML y contextos inseguros
 
-La quinta fase está archivada en [05-renderizado-html-y-contextos-inseguros.md](./05-renderizado-html-y-contextos-inseguros.md). Añade BB-SEC-019 y BB-SEC-020: la vista previa administrativa usa `innerHTML` con el HTML crudo del editor, y las tarjetas públicas interpolan IDs dentro de manejadores JavaScript inline. Ambos hallazgos son potenciales y requieren trazabilidad de origen y pruebas controladas; no se ha confirmado explotación.
+La quinta fase está archivada en [05-renderizado-html-y-contextos-inseguros.md](./05-renderizado-html-y-contextos-inseguros.md). Añade BB-SEC-019 y BB-SEC-020: la vista previa administrativa usa `innerHTML` con el HTML crudo del editor, y las tarjetas públicas interpolan IDs dentro de manejadores JavaScript inline. Ambos hallazgos son potenciales y requieren trazabilidad de origen y pruebas controladas; no se ha confirmado explotación.\n\n\n## 13. Auditoría de flujos de ingesta y publicación\n\nLa sexta fase está archivada en [06-flujos-ingesta-y-publicacion.md](./06-flujos-ingesta-y-publicacion.md). Añade BB-SEC-021: el modal de Inicio inserta destinos del catálogo externo en atributos `href` sin validar que el esquema sea HTTP/HTTPS. El escenario requiere manipulación de la fuente externa y activación del enlace; no se ha reproducido. La fase también vuelve a trazar RSS/X, posts y vídeos y evita duplicar hallazgos ya registrados.
