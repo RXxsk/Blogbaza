@@ -309,3 +309,8 @@ La revisión no ejecutó pruebas dinámicas ni despliegues. La ausencia de `_hea
 ## 17. Auditoría de límites efectivos de entrada y respuestas upstream
 
 La fase 10 está archivada en [10-limites-efectivos-de-entrada-y-respuestas-upstream.md](./10-limites-efectivos-de-entrada-y-respuestas-upstream.md). Añade **BB-SEC-023**: el helper `readBodyLimited()` ejecuta `request.text()` antes de comprobar el tamaño real, por lo que el rechazo 413 no evita materializar un cuerpo grande cuando `Content-Length` falta o no es fiable. Añade **BB-SEC-024**: varios fetch externos usan `text()`, `arrayBuffer()` o `json()` sin límites streaming efectivos; la superficie incluye YouTube y el catálogo público, además de flujos administrativos RSS/X y extracción de imágenes. Ambos son riesgos potenciales de disponibilidad; no se reprodujo agotamiento de memoria ni se modificó código funcional.
+
+
+## 18. Auditoría de autorización y aislamiento entre cuentas
+
+La fase 11 está archivada en [11-autorizacion-aislamiento-entre-cuentas-y-d1.md](./11-autorizacion-aislamiento-entre-cuentas-y-d1.md). Se revisaron perfiles, reportes, notificaciones, tickets, interacciones de repositorios y rutas administrativas. No se identificó un nuevo IDOR de forma estática: las operaciones de usuario vinculan los recursos a `session.sub` y las rutas administrativas pasan por `requireAdmin()`. Se recomienda completar pruebas con dos cuentas Discord y uniformar la protección CSRF. La conclusión no está validada mediante pruebas HTTP o D1 reales.
