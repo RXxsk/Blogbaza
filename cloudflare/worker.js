@@ -646,13 +646,42 @@ async function readBody(request) {
   }
 }
 async function readBodyLimited(request, maxBytes) {
-  const declared = Number(request.headers.get("Content-Length") || 0);
-  if (declared > maxBytes) return { __tooLarge: true };
+  const limit = Number(maxBytes);
+  if (!Number.isSafeInteger(limit) || limit < 0) return null;
+  const declaredHeader = request.headers.get("Content-Length");
+  if (declaredHeader !== null) {
+    const declared = Number(declaredHeader);
+    if (Number.isFinite(declared) && declared > limit) return { __tooLarge: true };
+  }
+  if (!request.body) return null;
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let raw = "";
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > maxBytes) return { __tooLarge: true };
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!(value instanceof Uint8Array)) {
+        await reader.cancel();
+        return null;
+      }
+      totalBytes += value.byteLength;
+      if (totalBytes > limit) {
+        await reader.cancel();
+        return { __tooLarge: true };
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
     return JSON.parse(raw);
-  } catch { return null; }
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return null;
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
 }
 
 async function ensureAdminTokenRevocationsTable(db) {
