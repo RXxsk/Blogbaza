@@ -20,6 +20,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 7. [Rutas API, autorización y Pages](./07-rutas-api-autorizacion-y-pages.md)
 8. [Configuración Cloudflare y cadena de suministro](./08-configuracion-cloudflare-y-cadena-de-suministro.md)
 9. [Validación de arquitectura Cloudflare y legado Render](./09-validacion-arquitectura-cloudflare-y-legado-render.md)
+10. [Límites efectivos de entrada y respuestas upstream](./10-limites-efectivos-de-entrada-y-respuestas-upstream.md)
 
 ## Convenciones
 
@@ -27,4 +28,4 @@ La severidad no equivale a confirmación de explotación. Cada informe diferenci
 
 ## Estado de la fase 9
 
-El responsable confirma que Render y `server.js` ya no se utilizan en `version2`; la arquitectura activa es Cloudflare Pages + Pages Functions + Worker API + D1. BB-SEC-013 y BB-SEC-022 se reclasifican como no aplicables al runtime activo. Los artefactos heredados permanecen en el repositorio y su limpieza se debe tratar en un cambio separado. No se modificó código funcional ni se desplegó.
+El responsable confirma que Render y `server.js` ya no se utilizan en `version2`; la arquitectura activa es Cloudflare Pages + Pages Functions + Worker API + D1. BB-SEC-013 y BB-SEC-022 se reclasifican como no aplicables al runtime activo. Los artefactos heredados permanecen en el repositorio y su limpieza se debe tratar en un cambio separado. La fase 10 añadió BB-SEC-023 y BB-SEC-024 sobre límites efectivos de lectura de cuerpos y respuestas externas. No se modificó código funcional ni se desplegó.
