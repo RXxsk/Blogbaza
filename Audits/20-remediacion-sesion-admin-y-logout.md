@@ -36,3 +36,8 @@ No se han ejecutado pruebas de navegador ni pruebas integradas con D1. Deben pro
 - Confirmar que el token se elimina únicamente en el caso exitoso.
 
 No se desplegó a Cloudflare. BB-SEC-029 queda mitigado en código, pendiente de validación dinámica.
+
+
+## Actualización posterior — informe 22
+
+La implementación descrita en este informe fue sustituida por la migración completa a cookie `HttpOnly` documentada en [22-remediacion-sesion-admin-cookie-httponly-csrf.md](./22-remediacion-sesion-admin-cookie-httponly-csrf.md). El panel ya no conserva el JWT en `localStorage`; el logout revoca la sesión válida en D1 y limpia la cookie. La validación dinámica continúa pendiente.
