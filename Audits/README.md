@@ -36,6 +36,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 23. [Remediación de higiene de secretos y configuración Git](./23-remediacion-gitignore-secretos.md)
 24. [Remediación inicial de encabezados HTTP de seguridad](./24-remediacion-encabezados-http-base.md)
 25. [Remediación de límites de frecuencia — interacciones y typing](./25-remediacion-rate-limits-interacciones-typing.md)
+26. [Endurecimiento de validación de destinos HTTP salientes](./26-remediacion-validacion-hostnames-egress.md)
 
 ## Convenciones
 
@@ -101,3 +102,8 @@ El informe 24 documenta encabezados base de seguridad para assets Pages y respue
 ## Estado de remediación — rate limits
 
 El informe 25 documenta los límites D1 por actor para corazones, votos y typing de usuario/Admin, con UPSERT atómico, ventana fija y respuestas 429/Retry-After. BB-SEC-027 y los límites por IP para descargas de imágenes/YouTube siguen pendientes. Las pruebas de concurrencia contra D1 desplegado no se han ejecutado.
+
+
+## Estado de remediación — validación de destinos salientes
+
+El informe 26 documenta la política compartida de bloqueo de IP literales, hosts locales y sufijos reservados en extracción de imágenes, RSS y descarga de imágenes de perfiles. La resolución DNS y egress real de Cloudflare siguen pendientes; BB-SEC-025 no se declara cerrado.
