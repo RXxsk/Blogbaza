@@ -51,6 +51,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-027 | Resumen público de interacciones sin rate limit visible | Baja-media potencial | Lecturas D1 repetidas por lotes de hasta 100 IDs; no medido |
 | BB-SEC-028 | Token administrativo almacenado en localStorage y accesible a JavaScript | Media potencial | Robo posible ante XSS; no se ha observado extracción |
 | BB-SEC-029 | Logout no comprueba confirmación HTTP de revocación administrativa | Media | El token puede seguir válido si D1 falla; no reproducido |
+| BB-SEC-030 | `.gitignore` no excluye variantes de archivos locales de secretos | Baja / preventiva | No se encontró archivo secreto versionado en el árbol inspeccionado |
 
 ## 3. Detalle de hallazgos
 
@@ -344,3 +345,8 @@ La fase 15 está archivada en [15-rate-limits-y-abuso-de-recursos.md](./15-rate-
 ## 23. Auditoría del ciclo de vida de credenciales administrativas
 
 La fase 16 está archivada en [16-ciclo-de-vida-credenciales-admin.md](./16-ciclo-de-vida-credenciales-admin.md). Añade **BB-SEC-028**: el bearer token se conserva en `localStorage` y es accesible a JavaScript, aumentando el impacto de los XSS pendientes. Añade **BB-SEC-029**: `handleLogout()` no comprueba `response.ok` ni la confirmación JSON del Worker, por lo que puede borrar el token local aunque la revocación D1 haya fallado; el token podría seguir válido hasta 12 horas. Se mantienen los controles positivos de firma HMAC, rol, expiración, rate limit y revocación. No hubo pruebas dinámicas.
+
+
+## 24. Auditoría de higiene de secretos y configuración Git
+
+La fase 17 está archivada en [17-higiene-de-secretos-y-configuracion-git.md](./17-higiene-de-secretos-y-configuracion-git.md). Añade **BB-SEC-030**, observación preventiva: `.gitignore` excluye `.env` exacto, pero no `.env.*` ni `.dev.vars*`, lo que puede facilitar la inclusión accidental de secretos locales. En el árbol completo de la rama no se encontraron archivos con nombres típicos de secretos y `wrangler.toml` solo contiene identificadores públicos, no secretos evidentes. No se ejecutó un escáner especializado ni se revisó el historial Git o los secretos del Dashboard.
