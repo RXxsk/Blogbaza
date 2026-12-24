@@ -25,7 +25,7 @@ En `cloudflare/worker.js` se añadieron los mismos encabezados a `corsHeaders`, 
 
 ## Decisiones de compatibilidad
 
-No se añadió todavía una Content Security Policy (CSP) de bloqueo. El sitio usa recursos externos y código inline en distintas páginas; introducir una política sin inventariar scripts, estilos, imágenes, fuentes, iframes, conexiones y flujos OAuth podría romper funcionalidades. Tampoco se fijó HSTS desde el repositorio: la política de transporte debe verificarse en la configuración efectiva de Cloudflare y no debe asumirse que la regla está aplicada a todos los hosts.
+No se añadió todavía una Content Security Policy (CSP) de bloqueo. El sitio usa recursos externos y código inline en distintas páginas; introducir una política sin inventariar scripts, estilos, imágenes, fuentes, iframes, conexiones y flujos OAuth podría romper funcionalidades. HSTS se incorporó posteriormente con alcance limitado al host que entrega la respuesta; se mantiene pendiente comprobar la cabecera efectiva en Cloudflare y TLS de los hosts publicados.
 
 ## Verificación pendiente
 
@@ -53,6 +53,7 @@ Se añadió `Strict-Transport-Security: max-age=31536000` a:
 - Respuestas JSON y preflight del Worker mediante `corsHeaders`.
 - Redirecciones de retorno OAuth mediante `authRedirect`.
 - Redirección inicial hacia Discord OAuth.
+- Respuesta de fallback HTTP 502 de Pages Functions cuando el proxy no logra conectar con el Worker.
 
 La política deliberadamente **no** incluye `includeSubDomains` ni `preload`: el repositorio no contiene evidencia suficiente para afirmar que todos los subdominios y servicios relacionados soportan HTTPS permanente. HSTS solo surte efecto cuando el navegador recibe la cabecera sobre HTTPS; no sustituye la verificación de TLS ni garantiza que Cloudflare no sobrescriba encabezados.
 
