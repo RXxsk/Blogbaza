@@ -17,6 +17,40 @@
         .replace(/'/g, '&#039;');
     }
 
+    function sanitizeAdminPreviewHtml(value) {
+      const parsed = new DOMParser().parseFromString(String(value || ''), 'text/html');
+      const allowed = new Set(['P','BR','STRONG','B','EM','I','U','S','UL','OL','LI','BLOCKQUOTE','H2','H3','H4','A','CODE']);
+      const cleanNode = node => {
+        if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
+        if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+        const tag = node.tagName;
+        if (!allowed.has(tag)) {
+          const fragment = document.createDocumentFragment();
+          Array.from(node.childNodes).forEach(child => fragment.appendChild(cleanNode(child)));
+          return fragment;
+        }
+        const clean = document.createElement(tag.toLowerCase());
+        if (tag === 'A') {
+          try {
+            const url = new URL(node.getAttribute('href') || '', window.location.origin);
+            if (!['http:','https:'].includes(url.protocol)) throw new Error('URL no permitida');
+            clean.setAttribute('href', url.href);
+            clean.setAttribute('target', '_blank');
+            clean.setAttribute('rel', 'noopener noreferrer');
+          } catch {
+            const fragment = document.createDocumentFragment();
+            Array.from(node.childNodes).forEach(child => fragment.appendChild(cleanNode(child)));
+            return fragment;
+          }
+        }
+        Array.from(node.childNodes).forEach(child => clean.appendChild(cleanNode(child)));
+        return clean;
+      };
+      const output = document.createElement('div');
+      Array.from(parsed.body.childNodes).forEach(node => output.appendChild(cleanNode(node)));
+      return output.innerHTML;
+    }
+
     // Mapeo automático de Autor -> Avatar por defecto
     const DEFAULT_AVATARS = {
       'RXx8': 'Avatar RXx8',
@@ -78,7 +112,7 @@
     adminPreviewClose?.addEventListener('click',closeAdminPreview);
     adminPreviewDialog?.addEventListener('click',event=>{if(event.target===adminPreviewDialog)closeAdminPreview();});
 
-    function updateAdminPublicationPreview(){const get=id=>document.getElementById(id),type=get('contentType')?.value||'posts';const title=get('itemTitle')?.value.trim()||'Título de tu publicación';const subtitle=get('itemSubtitle')?.value.trim()||'';const category=type==='repos'?(get('repoCategory')?.selectedOptions[0]?.textContent||'Repositorio'):(type==='posts'?(get('postCategorySelect')?.selectedOptions[0]?.textContent||'General'):(get('itemCategory')?.value.trim()||'📌 Aviso'));const cover=get('itemCoverUrl')?.value.trim()||'',image=get('adminPreviewCover');if(image){if(cover.startsWith('http://')||cover.startsWith('https://')){image.src=cover;image.hidden=false;}else{image.removeAttribute('src');image.hidden=true;}}get('adminPreviewTitle').textContent=title;get('adminPreviewCategory').textContent=category;get('adminPreviewDate').textContent=new Date().toLocaleDateString('es-MX');const sub=get('adminPreviewSubtitle');sub.textContent=subtitle;sub.hidden=!subtitle;const raw=type==='videos'?get('videoDesc')?.value:(type==='repos'?get('repoExtendedDesc')?.value:get('itemContent')?.value);get('adminPreviewContent').innerHTML=raw&&raw.trim()?raw:'El contenido de tu publicación aparecerá aquí.';const buttons=get('adminPreviewButtons');buttons.innerHTML=(type==='posts'||type==='noticias')?collectPostButtons().map(b=>'<a class="admin-preview-button" href="'+escapeHtml(b.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(b.label)+'</a>').join(''):'';}
+    function updateAdminPublicationPreview(){const get=id=>document.getElementById(id),type=get('contentType')?.value||'posts';const title=get('itemTitle')?.value.trim()||'Título de tu publicación';const subtitle=get('itemSubtitle')?.value.trim()||'';const category=type==='repos'?(get('repoCategory')?.selectedOptions[0]?.textContent||'Repositorio'):(type==='posts'?(get('postCategorySelect')?.selectedOptions[0]?.textContent||'General'):(get('itemCategory')?.value.trim()||'📌 Aviso'));const cover=get('itemCoverUrl')?.value.trim()||'',image=get('adminPreviewCover');if(image){if(cover.startsWith('http://')||cover.startsWith('https://')){image.src=cover;image.hidden=false;}else{image.removeAttribute('src');image.hidden=true;}}get('adminPreviewTitle').textContent=title;get('adminPreviewCategory').textContent=category;get('adminPreviewDate').textContent=new Date().toLocaleDateString('es-MX');const sub=get('adminPreviewSubtitle');sub.textContent=subtitle;sub.hidden=!subtitle;const raw=type==='videos'?get('videoDesc')?.value:(type==='repos'?get('repoExtendedDesc')?.value:get('itemContent')?.value);get('adminPreviewContent').innerHTML=raw&&raw.trim()?sanitizeAdminPreviewHtml(raw):'El contenido de tu publicación aparecerá aquí.';const buttons=get('adminPreviewButtons');buttons.innerHTML=(type==='posts'||type==='noticias')?collectPostButtons().map(b=>'<a class="admin-preview-button" href="'+escapeHtml(b.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(b.label)+'</a>').join(''):'';}
     document.getElementById('addPostButton')?.addEventListener('click',()=>addPostButtonFields());postButtonsList?.addEventListener('input',event=>{const row=event.target.closest('[data-button-index]');if(!row)return;const item=postButtonDrafts[Number(row.dataset.buttonIndex)];if(!item)return;if(event.target.classList.contains('admin-link-button-label'))item.label=event.target.value;if(event.target.classList.contains('admin-link-button-url'))item.url=event.target.value;updateAdminPublicationPreview();});postButtonsList?.addEventListener('click',event=>{const btn=event.target.closest('[data-remove-button]');if(!btn)return;postButtonDrafts.splice(Number(btn.dataset.removeButton),1);renderPostButtonFields();});document.getElementById('createForm')?.querySelectorAll('input,textarea,select').forEach(field=>field.addEventListener('input',updateAdminPublicationPreview));document.getElementById('createForm')?.addEventListener('change',updateAdminPublicationPreview);setPostButtons([]);updateAdminPublicationPreview();
 
     function bindImagePreview(inputId,boxId,imageId) {
