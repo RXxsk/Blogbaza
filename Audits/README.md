@@ -32,6 +32,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 19. [Remediación inicial del bloque A — XSS y contextos inseguros](./19-remediacion-inicial-bloque-a-xss.md)
 20. [Remediación de sesión administrativa — logout seguro](./20-remediacion-sesion-admin-y-logout.md)
 21. [Remediación de límites de cuerpos HTTP — lectura streaming](./21-remediacion-limite-streaming-request-body.md)
+22. [Remediación de sesión administrativa — cookie HttpOnly y protección CSRF](./22-remediacion-sesion-admin-cookie-httponly-csrf.md)
 
 ## Convenciones
 
@@ -77,3 +78,8 @@ La fase 18 consolida los resultados de las 17 fases, ordena la remediación por 
 ## Estado de remediación — bloque A
 
 La primera tanda de correcciones de XSS se documenta en [19-remediacion-inicial-bloque-a-xss.md](./19-remediacion-inicial-bloque-a-xss.md). Se modificaron Inicio, Admin, Posts y Vídeos para sanitizar contenido enriquecido, validar URLs y eliminar manejadores inline que interpolaban IDs o valores externos. Los cambios están presentes en `version2`; no se han ejecutado pruebas dinámicas, build ni despliegue. Los hallazgos permanecen pendientes de validación. El informe 20 documenta la comprobación de revocación en el logout administrativo (BB-SEC-029), y el informe 21 documenta la lectura streaming acotada de cuerpos HTTP (BB-SEC-023) la mitigación parcial de respuestas upstream (BB-SEC-024) y el límite genérico de 1 MiB para las lecturas JSON restantes (BB-SEC-006/016).
+
+
+## Estado de remediación — sesión administrativa
+
+El informe 22 documenta la migración de BB-SEC-028/029: JWT administrativo en cookie `HttpOnly` same-origin, eliminación del Bearer/localStorage, endpoint de restauración de sesión, validación de origen en mutaciones administrativas y logout con revocación D1 y limpieza de cookie. Se hicieron comprobaciones estáticas y análisis sintáctico de los dos archivos JS modificados. Build, pruebas de navegador, HTTP y D1 siguen pendientes; no se desplegó.
