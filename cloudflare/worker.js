@@ -5,6 +5,7 @@ const corsHeaders = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "SAMEORIGIN",
+  "Strict-Transport-Security": "max-age=31536000",
 };
 
 const TYPE_MAP = {
@@ -847,7 +848,8 @@ function authRedirect(path, cookies = []) {
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "X-Frame-Options": "SAMEORIGIN"
+    "X-Frame-Options": "SAMEORIGIN",
+    "Strict-Transport-Security": "max-age=31536000"
   });
   for (const cookie of cookies) headers.append("Set-Cookie", cookie);
   return new Response(null, { status: 302, headers });
@@ -1168,7 +1170,11 @@ async function handleDiscordAuth(request, env, path) {
     authorize.searchParams.set("redirect_uri", DISCORD_REDIRECT_URI);
     authorize.searchParams.set("scope", "identify");
     authorize.searchParams.set("state", state);
-    const headers = new Headers({ Location: authorize.toString(), "Cache-Control": "no-store" });
+    const headers = new Headers({
+      Location: authorize.toString(),
+      "Cache-Control": "no-store",
+      "Strict-Transport-Security": "max-age=31536000"
+    });
     headers.append("Set-Cookie", authCookie(DISCORD_STATE_COOKIE, state, { path: "/api/auth/discord", maxAge: 600 }));
     return new Response(null, { status: 302, headers });
   }
