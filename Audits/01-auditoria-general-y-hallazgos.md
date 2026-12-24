@@ -314,3 +314,8 @@ La fase 10 está archivada en [10-limites-efectivos-de-entrada-y-respuestas-upst
 ## 18. Auditoría de autorización y aislamiento entre cuentas
 
 La fase 11 está archivada en [11-autorizacion-aislamiento-entre-cuentas-y-d1.md](./11-autorizacion-aislamiento-entre-cuentas-y-d1.md). Se revisaron perfiles, reportes, notificaciones, tickets, interacciones de repositorios y rutas administrativas. No se identificó un nuevo IDOR de forma estática: las operaciones de usuario vinculan los recursos a `session.sub` y las rutas administrativas pasan por `requireAdmin()`. Se recomienda completar pruebas con dos cuentas Discord y uniformar la protección CSRF. La conclusión no está validada mediante pruebas HTTP o D1 reales.
+
+
+## 19. Auditoría de métodos HTTP, CSRF, cookies y OAuth
+
+La fase 12 está archivada en [12-metodos-http-csrf-cookies-y-oauth.md](./12-metodos-http-csrf-cookies-y-oauth.md). No se identificó un bypass OAuth ni una vulnerabilidad CSRF confirmada. El flujo OAuth comprueba un estado aleatorio almacenado en cookie y las mutaciones de perfil verifican el origen. Se documentó una observación de endurecimiento en los endpoints de corazón y voto de Repos: si `Origin` falta, no se exige `Sec-Fetch-Site`. Se recomienda unificar esa comprobación. La fase fue estática; no hubo pruebas de navegador, OAuth real, D1, build ni despliegue.
