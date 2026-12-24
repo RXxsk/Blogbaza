@@ -35,7 +35,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-010 | Falta de política CSP y cabeceras de seguridad visible en el repositorio | Configuración pendiente | Por verificar |
 | BB-SEC-011 | Dependencia Lucide cargada desde CDN con etiqueta `latest` y sin SRI visible | Baja / defensa en profundidad | Pendiente |
 | BB-SEC-012 | Riesgos de atomicidad y concurrencia en operaciones compuestas de tickets/reportes | Media / integridad | Por validar |
-| BB-SEC-013 | Rutas heredadas de `server.js` con controles más débiles que el Worker | Condicional | Verificar despliegue |
+| BB-SEC-013 | Rutas heredadas de `server.js` con controles más débiles que el Worker | No aplicable al runtime activo | Código legado no desplegado según contexto operativo confirmado |
 | BB-SEC-014 | Contexto JavaScript inseguro en tarjetas de vídeos | Media potencial | Pendiente |
 | BB-SEC-015 | Paginación pública de YouTube susceptible a abuso upstream | Media potencial | Pendiente |
 | BB-SEC-016 | Cuerpos JSON sin límite en varias rutas autenticadas | Baja-media | Pendiente |
@@ -43,7 +43,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Pendiente |
 | BB-SEC-019 | Vista previa administrativa inserta HTML sin sanitizar | Media potencial | Pendiente |
 | BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |\n| BB-SEC-021 | Enlaces del catálogo externo sin validación de protocolo en el modal de Inicio | Media potencial | Pendiente |
-| BB-SEC-022 | Dependencias Node heredadas afectadas; alcanzabilidad condicionada a un servicio server.js activo | Alta condicional | Worker/Pages no afectados por esta ruta; despliegue Node externo pendiente de confirmar |
+| BB-SEC-022 | Dependencias Node heredadas afectadas en el runtime Express antiguo | No aplicable al runtime activo | `server.js` no forma parte de Cloudflare Pages/Worker/D1; riesgo solo si se ejecuta manualmente el legado |
 
 ## 3. Detalle de hallazgos
 
@@ -295,10 +295,10 @@ La octava fase está archivada en [08-configuracion-cloudflare-y-cadena-suminist
 Esta fase fue estática: no se ejecutó `npm audit`, `npm ci`, build, pruebas de runtime ni acceso al Dashboard. No se modificó código funcional ni se desplegó.
 
 
-## 16. Aclaración de BB-SEC-022: alcance de server.js
+## 16. Recalificación de los riesgos del runtime heredado
 
-La revisión específica documentada en [08-configuracion-cloudflare-y-cadena-suministro.md](./08-configuracion-cloudflare-y-cadena-suministro.md), sección 8, confirma que el flujo Cloudflare definido en el repositorio usa Pages Functions como proxy hacia `blogbaza-api`, cuyo entrypoint Wrangler es `cloudflare/worker.js`. El build de Pages genera `dist/` desde `public/`; ni las Pages Functions ni el Worker importan `server.js`.
+La fase 9, documentada en [09-validacion-arquitectura-cloudflare-y-legado-render.md](./09-validacion-arquitectura-cloudflare-y-legado-render.md), confirma mediante la revisión de `version2` que Wrangler usa `cloudflare/worker.js`, Pages Functions actúan como proxy hacia `blogbaza-api`, y el frontend inspeccionado consume el Worker. El responsable del proyecto confirma además que Render y el runtime Node/Express ya no se utilizan y pertenecen a la versión antigua.
 
-El archivo heredado sigue presente y `package.json` mantiene los scripts `start` y `dev` que lo ejecutan. El historial incluye una modificación de `server.js` con comentario de configuración de Render, pero eso no confirma que Render siga activo. No se encontraron manifiestos `Procfile`, `render.yaml` o `Dockerfile` en la rama.
+En consecuencia, **BB-SEC-013 y BB-SEC-022 no son vulnerabilidades aplicables al runtime activo Cloudflare**. Se conservan en el inventario como referencias de código heredado: `server.js`, scripts `start`/`dev` y dependencias Express siguen presentes en el repositorio, pero no forman parte del flujo de solicitudes de Pages, Worker o D1. La limpieza de esos artefactos debe realizarse en un cambio separado, con revisión de dependencias y build, no como parte de una corrección de vulnerabilidad del Worker.
 
-**Conclusión:** `server.js` no forma parte de la arquitectura Cloudflare inspeccionada y sus dependencias vulnerables no son alcanzables desde el Worker por el flujo revisado. Falta comprobar el panel del proveedor externo para descartar un servicio Node/Render residual. No se elimina el archivo ni se alteran dependencias hasta confirmar ese punto.
+La revisión no ejecutó pruebas dinámicas ni despliegues. La ausencia de `_headers` sigue siendo una verificación pendiente independiente.
