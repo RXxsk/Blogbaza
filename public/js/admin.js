@@ -1,6 +1,7 @@
 
     // Inicialización de iconos Lucide
     const API_URL = '';
+    let adminSessionStateVersion = 0;
     // Eliminar cualquier JWT heredado de la versión anterior del panel.
     try { localStorage.removeItem('adminToken'); } catch {}
     if (window.lucide) lucide.createIcons();
@@ -310,12 +311,14 @@
 
     // Restaurar la sesión desde la cookie HttpOnly, sin exponer el JWT a JavaScript.
     async function restoreAdminSession() {
+      const restoreVersion = adminSessionStateVersion;
       try {
         const response = await fetch(API_URL + '/api/admin/session', {
           headers: { Accept: 'application/json' },
           cache: 'no-store'
         });
         const result = await response.json().catch(() => null);
+        if (restoreVersion !== adminSessionStateVersion) return;
         if (response.ok && result?.success && result.user?.role === 'admin') {
           showDashboard();
         } else {
@@ -323,6 +326,7 @@
           loginSection.classList.remove('hidden');
         }
       } catch {
+        if (restoreVersion !== adminSessionStateVersion) return;
         dashboardSection.classList.add('hidden');
         loginSection.classList.remove('hidden');
       }
@@ -350,6 +354,7 @@
         const data = await res.json();
 
         if (res.ok && data.success) {
+          adminSessionStateVersion++;
           showDashboard();
         } else {
           loginError.textContent = data.error || 'Credenciales incorrectas';
@@ -387,6 +392,7 @@
     logoutBtn?.addEventListener('click', handleLogout);
 
     async function handleLogout() {
+      adminSessionStateVersion++;
       setAdminAccountMenuOpen(false);
       try {
         const response = await fetch(API_URL + '/api/admin/logout', {
