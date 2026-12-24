@@ -189,7 +189,7 @@
         const date = post.fecha || post.date || (post.createdAt ? new Date(post.createdAt).toLocaleDateString() : 'Reciente');
 
         return `
-          <div class="post-compact-card" onclick="openPostPreviewModal('${id}')">
+          <div class="post-compact-card" data-post-id="${escapeHTML(id)}" role="button" tabindex="0">
             <div class="post-compact-main">
               <img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" class="post-compact-author-img" loading="lazy" />
               <div class="post-compact-info">
@@ -226,7 +226,7 @@
         const summary = post.subtitulo || post.descripcion || post.excerpt || post.summary || post.content || 'Sin descripción disponible.';
 
         return `
-          <div class="post-list-card" onclick="openPostPreviewModal('${id}')">
+          <div class="post-list-card" data-post-id="${escapeHTML(id)}" role="button" tabindex="0">
             <img src="${escapeHTML(image)}" alt="${escapeHTML(title)}" class="post-list-thumb" loading="lazy" />
             <div class="post-list-content">
               <div style="display: flex; gap: 8px; align-items: center;">
@@ -251,7 +251,7 @@
         const summary = post.subtitulo || post.descripcion || post.excerpt || post.summary || post.content || 'Sin descripción disponible.';
 
         return `
-          <div class="post-detailed-card" onclick="openPostPreviewModal('${id}')">
+          <div class="post-detailed-card" data-post-id="${escapeHTML(id)}" role="button" tabindex="0">
             <div class="post-detailed-media">
               <img src="${escapeHTML(image)}" alt="${escapeHTML(title)}" loading="lazy" />
               <div style="position: absolute; top: 10px; left: 10px;">
@@ -271,6 +271,16 @@
       }).join('');
     }
 
+    container.querySelectorAll('[data-post-id]').forEach(card => {
+      const open = () => openPostPreviewModal(card.dataset.postId || '');
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      });
+    });
     if (window.lucide) lucide.createIcons();
   }
 
