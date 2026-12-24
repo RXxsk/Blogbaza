@@ -43,3 +43,17 @@ No se desplegó a Cloudflare y no se realizaron solicitudes HTTP al entorno publ
 Como preparación, se revisaron las páginas HTML principales, componentes compartidos y un subconjunto de módulos JavaScript. Se detectaron bloques `<script>` inline en cinco páginas (10 bloques en total: Inicio 4, Acerca de 1, Noticias 2, Posts 1 y Repos 2). También se observaron referencias a estos hosts externos en el subconjunto de JavaScript inspeccionado: `cdn.discordapp.com`, `translate.google.com`, `blogbaza-api.rxxsk8.workers.dev`, `img.youtube.com`, `www.youtube.com`, `encrypted-tbn0.gstatic.com`, `yt3.googleusercontent.com`, `pbcdn1.podbean.com`, `cdn.simpleicons.org` e `images.unsplash.com`. En componentes compartidos se detectó el widget de Discord.
 
 Este inventario es preliminar y no asigna automáticamente cada host a una directiva CSP: las URLs pueden ser imágenes, conexiones, medios o contenido embebido. Antes de publicar una política se debe completar la búsqueda en todos los scripts/estilos y observar solicitudes reales del sitio, preferiblemente con CSP Report-Only.
+
+
+## Actualización — HSTS de alcance limitado
+
+Se añadió `Strict-Transport-Security: max-age=31536000` a:
+
+- Respuestas estáticas de Pages mediante `public/_headers`.
+- Respuestas JSON y preflight del Worker mediante `corsHeaders`.
+- Redirecciones de retorno OAuth mediante `authRedirect`.
+- Redirección inicial hacia Discord OAuth.
+
+La política deliberadamente **no** incluye `includeSubDomains` ni `preload`: el repositorio no contiene evidencia suficiente para afirmar que todos los subdominios y servicios relacionados soportan HTTPS permanente. HSTS solo surte efecto cuando el navegador recibe la cabecera sobre HTTPS; no sustituye la verificación de TLS ni garantiza que Cloudflare no sobrescriba encabezados.
+
+La CSP continúa pendiente. La inspección encontró scripts inline, estilos inline, Lucide desde `unpkg.com`, Google Fonts, QRCodeJS desde cdnjs y un iframe de YouTube. Una CSP de bloqueo sin nonce/hash y sin inventario completo podría romper funciones; no se añadió una política incompleta. La prueba de encabezados HTTP efectivos en Pages/Worker y el análisis de compatibilidad siguen pendientes. No se desplegó.
