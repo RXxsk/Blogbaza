@@ -1269,7 +1269,15 @@ async function handleDiscordAuth(request, env, path) {
     let upstream = null;
     let targetUrl = imageUrl;
     for (let redirectCount = 0; redirectCount <= 4; redirectCount++) {
-      upstream = await fetch(targetUrl,{headers:{Accept:"image/avif,image/webp,image/apng,image/svg+xml,image/*;q=0.8"},redirect:"manual"});
+      try {
+        upstream = await fetch(targetUrl,{
+          headers:{Accept:"image/avif,image/webp,image/apng,image/svg+xml,image/*;q=0.8"},
+          redirect:"manual",
+          signal:AbortSignal.timeout(15000)
+        });
+      } catch {
+        return json({success:false,error:"El servidor de imágenes tardó demasiado o interrumpió la conexión."},502);
+      }
       if (![301,302,303,307,308].includes(upstream.status)) break;
       const location = upstream.headers.get("Location");
       if (!location || redirectCount === 4) return json({success:false,error:"El servidor de imágenes devolvió una redirección no válida."},502);
