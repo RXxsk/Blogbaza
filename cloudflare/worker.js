@@ -67,14 +67,19 @@ async function listContent(db, type, limit = 100) {
 }
 
 
+function isBlockedPublicHostname(value) {
+  const host = String(value || "").toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  const blockedSuffixes = [".localhost", ".local", ".internal", ".test", ".invalid", ".example", ".home.arpa", ".lan", ".corp", ".intranet", ".onion"];
+  return !host || !host.includes(".") || host === "localhost" || host.includes(":") ||
+    /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ||
+    blockedSuffixes.some(suffix => host === suffix.slice(1) || host.endsWith(suffix));
+}
+
 function validatePublicPageUrl(value) {
   let parsed;
   try { parsed = new URL(String(value || "").trim()); } catch { throw new Error("El enlace no es válido."); }
-  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password ||
-      parsed.port || !host.includes(".") || host === "localhost" ||
-      host.endsWith(".localhost") || host.endsWith(".local") ||
-      /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) {
+      parsed.port || isBlockedPublicHostname(parsed.hostname)) {
     throw new Error("Solo se permiten enlaces web públicos HTTP o HTTPS.");
   }
   return parsed;
@@ -976,11 +981,8 @@ function validateProfileImageUrl(value) {
   if (raw.length > 2048) throw new Error("El enlace de imagen es demasiado largo.");
   let parsed;
   try { parsed = new URL(raw); } catch { throw new Error("Introduce un enlace de imagen válido."); }
-  const host = parsed.hostname.toLowerCase();
-  const isIpv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password || !host.includes(".") ||
-      host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
-      isIpv4 || host.includes(":") || (parsed.port && parsed.port !== "443")) {
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password ||
+      (parsed.port && parsed.port !== "443") || isBlockedPublicHostname(parsed.hostname)) {
     throw new Error("Las imágenes deben usar un enlace HTTPS público y válido.");
   }
   return parsed.toString();
@@ -1678,8 +1680,7 @@ function parseXProfileRss(xml, handle) {
 function validateRssFeedUrl(value) {
   let url;
   try { url = new URL(String(value || "").trim()); } catch { throw new Error("Introduce una URL RSS válida."); }
-  const host = url.hostname.toLowerCase();
-  if (url.protocol !== "https:" || url.username || url.password || !host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || /^[\d.]+$/.test(host) || host.includes(":")) throw new Error("El RSS debe usar HTTPS y una dirección pública válida.");
+  if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") || isBlockedPublicHostname(url.hostname)) throw new Error("El RSS debe usar HTTPS y una dirección pública válida.");
   url.hash = "";
   return url;
 }
