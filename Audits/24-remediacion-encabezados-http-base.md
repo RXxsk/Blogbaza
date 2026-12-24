@@ -58,3 +58,8 @@ Se añadió `Strict-Transport-Security: max-age=31536000` a:
 La política deliberadamente **no** incluye `includeSubDomains` ni `preload`: el repositorio no contiene evidencia suficiente para afirmar que todos los subdominios y servicios relacionados soportan HTTPS permanente. HSTS solo surte efecto cuando el navegador recibe la cabecera sobre HTTPS; no sustituye la verificación de TLS ni garantiza que Cloudflare no sobrescriba encabezados.
 
 La CSP continúa pendiente. La inspección encontró scripts inline, estilos inline, Lucide desde `unpkg.com`, Google Fonts, QRCodeJS desde cdnjs y un iframe de YouTube. Una CSP de bloqueo sin nonce/hash y sin inventario completo podría romper funciones; no se añadió una política incompleta. La prueba de encabezados HTTP efectivos en Pages/Worker y el análisis de compatibilidad siguen pendientes. No se desplegó.
+
+
+## Ampliación — Pages Functions de compartir (24 de diciembre de 2026)
+
+Las funciones `functions/share/news.js` y `functions/share/repos/[slug].js` ahora aplican HSTS, `X-Content-Type-Options`, `Referrer-Policy` y `X-Frame-Options` a sus respuestas explícitas de éxito y error. El cambio queda documentado en `Audits/35-remediacion-headers-pages-share.md`. La comprobación HTTP real tras despliegue sigue pendiente; CSP permanece sin activar hasta completar el inventario de recursos.
