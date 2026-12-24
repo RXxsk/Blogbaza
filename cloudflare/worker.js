@@ -133,7 +133,7 @@ async function fetchXPostMedia(tweetId) {
   const response = await fetch(endpoint, { headers:{ "Accept":"application/json", "User-Agent":"Mozilla/5.0 (compatible; BlogbazaMediaFinder/1.0)" }, signal:AbortSignal.timeout(10000), cf:{cacheTtl:0,cacheEverything:false} });
   if (!response.ok) throw new Error("X no permitió consultar esa publicación (HTTP " + response.status + ").");
   if (!(response.headers.get("Content-Type") || "").toLowerCase().includes("json")) throw new Error("X no devolvió los datos multimedia.");
-  const data = await response.json();
+  const data = await readResponseJsonLimited(response, 2 * 1024 * 1024);
   if (!data || data.__typename === "TweetTombstone" || data.__typename === "TweetUnavailable") throw new Error("La publicación no está disponible públicamente.");
   const entries = [...(Array.isArray(data.mediaDetails) ? data.mediaDetails : []), ...(Array.isArray(data.quoted_tweet?.mediaDetails) ? data.quoted_tweet.mediaDetails : [])];
   const media = [], seen = new Set();
