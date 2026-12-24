@@ -103,7 +103,7 @@ El informe 23 documenta el endurecimiento de `.gitignore` para excluir archivos 
 
 ## Estado de remediación — encabezados HTTP
 
-El informe 24 documenta encabezados base de seguridad para assets Pages y respuestas JSON/preflight/redirecciones del Worker: `nosniff`, política de referrer y protección de framing same-origin. No se añadió CSP todavía para evitar romper recursos y scripts inline sin un inventario completo. La verificación de encabezados efectivos, CSP Report-Only y HSTS en Cloudflare siguen pendientes.
+El informe 24 documenta encabezados base de seguridad para assets Pages y respuestas JSON/preflight/redirecciones del Worker: `nosniff`, política de referrer y protección de framing same-origin. No se añadió CSP de bloqueo para evitar romper recursos y scripts inline sin un inventario completo. Se añadió después HSTS con `max-age=31536000` y sin `includeSubDomains`/`preload` en Pages, Worker y fallback de Pages Functions; la verificación de encabezados efectivos y TLS en Cloudflare sigue pendiente.
 
 
 ## Estado de remediación — rate limits
