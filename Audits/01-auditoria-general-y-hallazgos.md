@@ -41,6 +41,8 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-016 | Cuerpos JSON sin límite en varias rutas autenticadas | Baja-media | Pendiente |
 | BB-SEC-017 | Actualizaciones de contenido destacado no atómicas | Baja-media | Pendiente |
 | BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Pendiente |
+| BB-SEC-019 | Vista previa administrativa inserta HTML sin sanitizar | Media potencial | Pendiente |
+| BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |
 
 ## 3. Detalle de hallazgos
 
@@ -273,3 +275,8 @@ La tercera fase está archivada en [03-renderizado-y-endpoints-publicos.md](./03
 ## 11. Auditoría de rutas administrativas, D1 y concurrencia
 
 La cuarta fase está archivada en [04-rutas-admin-d1-y-concurrencia.md](./04-rutas-admin-d1-y-concurrencia.md). Revisa la matriz de autorización administrativa, los límites de cuerpos JSON, el uso de consultas parametrizadas, las operaciones compuestas y los riesgos de consistencia BB-SEC-016 a BB-SEC-018. La inspección no encontró evidencia estática de SQL injection en las consultas dinámicas examinadas y confirmó que las rutas administrativas pasan por el control central de rol y revocación.
+
+
+## 12. Auditoría de renderizado HTML y contextos inseguros
+
+La quinta fase está archivada en [05-renderizado-html-y-contextos-inseguros.md](./05-renderizado-html-y-contextos-inseguros.md). Añade BB-SEC-019 y BB-SEC-020: la vista previa administrativa usa `innerHTML` con el HTML crudo del editor, y las tarjetas públicas interpolan IDs dentro de manejadores JavaScript inline. Ambos hallazgos son potenciales y requieren trazabilidad de origen y pruebas controladas; no se ha confirmado explotación.
