@@ -2891,8 +2891,9 @@ export default {
                       updated_at=?
                   WHERE type IN ('resource','repos','repo')
                     AND json_type(payload_json)='object'
-                    AND id IN (SELECT value FROM json_each(?))`)
-                  .bind(name,name,slug,new Date().toISOString(),JSON.stringify(matchingIds))
+                    AND id IN (SELECT value FROM json_each(?))
+                    AND EXISTS (SELECT 1 FROM content_taxonomy WHERE id=? AND slug=? AND name=?)`)
+                  .bind(name,name,slug,new Date().toISOString(),JSON.stringify(matchingIds),id,slug,name)
               );
             }
 
