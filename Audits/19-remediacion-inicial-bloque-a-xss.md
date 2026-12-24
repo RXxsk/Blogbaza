@@ -21,6 +21,7 @@ Archivo: `public/js/home.js`
 Commits:
 - `dd817af9ee8dd20c1c3c9ff7de3f6484e18c2cee`
 - `cf7cfa2edeba3d81c8479a7307beb8cc8878055a`
+- `8fc15d460c45fd63753c2c39770869d509159618`
 
 ### BB-SEC-002 — acciones del catálogo en Admin
 Archivo: `public/js/admin.js`
