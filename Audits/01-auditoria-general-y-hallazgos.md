@@ -46,6 +46,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-022 | Dependencias Node heredadas afectadas en el runtime Express antiguo | No aplicable al runtime activo | `server.js` no forma parte de Cloudflare Pages/Worker/D1; riesgo solo si se ejecuta manualmente el legado |
 | BB-SEC-023 | `readBodyLimited()` comprueba el tamaño real después de materializar el cuerpo completo | Media | Riesgo de memoria/CPU si el tamaño no viene declarado o no coincide |
 | BB-SEC-024 | Respuestas upstream se materializan antes de comprobar tamaño o carecen de límite | Media | Riesgo de memoria/CPU; incluye rutas públicas de YouTube y catálogo |
+| BB-SEC-025 | Validación de URLs no comprueba las IPs resultantes de la resolución DNS | Media potencial | Posible SSRF condicionada a la política egress del runtime; no confirmada |
 
 ## 3. Detalle de hallazgos
 
@@ -324,3 +325,8 @@ La fase 12 está archivada en [12-metodos-http-csrf-cookies-y-oauth.md](./12-met
 ## 20. Auditoría de trazabilidad HTML y sanitizadores
 
 La fase 13 está archivada en [13-trazabilidad-html-sanitizadores-y-renderizado.md](./13-trazabilidad-html-sanitizadores-y-renderizado.md). Amplía la evidencia de BB-SEC-001: el modal de repositorios de Inicio inserta descripción extendida, metadatos, etiquetas y enlaces del catálogo externo en `innerHTML` sin sanitización contextual. Los flujos de Repos, Posts y Noticias muestran validaciones/sanitizadores positivos en los puntos revisados. BB-SEC-020 y los manejadores inline relacionados permanecen pendientes. No se ejecutaron pruebas de navegador ni se modificó código funcional.
+
+
+## 21. Auditoría de validación de URLs, SSRF y egress
+
+La fase 14 está archivada en [14-validacion-urls-ssrf-y-egress.md](./14-validacion-urls-ssrf-y-egress.md). Añade **BB-SEC-025**: las validaciones de URLs bloquean varias formas de IP literal y nombres locales, pero no comprueban la resolución DNS ni que todas las direcciones resultantes sean públicas. La ruta pública de descarga de imágenes obtiene una URL HTTPS guardada en el perfil y realiza `fetch()`; la explotabilidad depende de las restricciones de salida de Cloudflare Workers, que no se probaron. También se observó ausencia de timeout explícito en esa descarga. Se mantienen límites de redirección y 15 MB de cuerpo. No hubo pruebas de red, D1, build ni despliegue.
