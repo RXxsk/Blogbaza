@@ -114,3 +114,8 @@ No se inspeccionaron reglas de rate limiting del Dashboard de Cloudflare, WAF, W
 ## 8. Recomendación de priorización
 
 Priorizar BB-SEC-026 por tratarse de escrituras D1 repetibles desde cuentas autenticadas. Después, medir el tráfico de BB-SEC-027 y decidir entre rate limit, caché corta o ambas. Revisar BB-SEC-007 y BB-SEC-015 en conjunto con controles de borde de Cloudflare.
+
+
+## Actualización de remediación — BB-SEC-026
+
+Las escrituras repetibles de corazones/votos y los indicadores typing de usuario/Admin recibieron límites persistentes por actor mediante UPSERT atómico D1. El informe de implementación y evidencia está en [25-remediacion-rate-limits-interacciones-typing.md](./25-remediacion-rate-limits-interacciones-typing.md). BB-SEC-027 (resumen público) permanece pendiente, así como límites por IP para descargas de imágenes y paginación YouTube. La validación dinámica contra D1 desplegado no se ha ejecutado.
