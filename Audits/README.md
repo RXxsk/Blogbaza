@@ -24,6 +24,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 11. [Autorización, aislamiento entre cuentas y D1](./11-autorizacion-aislamiento-entre-cuentas-y-d1.md)
 12. [Métodos HTTP, CSRF, cookies y OAuth](./12-metodos-http-csrf-cookies-y-oauth.md)
 13. [Trazabilidad HTML, sanitizadores y renderizado](./13-trazabilidad-html-sanitizadores-y-renderizado.md)
+14. [Validación de URLs, SSRF y egress](./14-validacion-urls-ssrf-y-egress.md)
 
 ## Convenciones
 
@@ -44,3 +45,7 @@ La fase 12 revisó métodos HTTP, CSRF, cookies, CORS, OAuth de Discord y proxie
 ## Estado de la fase 13
 
 La fase 13 trazó el HTML dinámico en Inicio, Repos, Posts y Noticias. Amplió la evidencia de BB-SEC-001: el modal de repositorios de Inicio interpola descripción, metadatos, etiquetas y URLs del catálogo externo sin sanitización contextual. Los renderizadores de Repos, Posts y Noticias muestran controles positivos estáticos; BB-SEC-020 y otros manejadores inline siguen pendientes. No se ejecutaron pruebas de navegador ni se modificó código funcional.
+
+## Estado de la fase 14
+
+La fase 14 revisó URLs controladas por usuarios/administración y solicitudes salientes. Añade BB-SEC-025, riesgo SSRF potencial porque las validaciones comprueban sintaxis del hostname pero no la resolución DNS ni que todas las IPs resultantes sean públicas. La explotación depende de la política egress de Cloudflare, no verificada. También se anotó que la descarga pública de imágenes no fija timeout explícito. No se realizaron pruebas de red ni se modificó código funcional.
