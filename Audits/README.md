@@ -27,6 +27,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 14. [Validación de URLs, SSRF y egress](./14-validacion-urls-ssrf-y-egress.md)
 15. [Rate limits y abuso de recursos](./15-rate-limits-y-abuso-de-recursos.md)
 16. [Ciclo de vida de credenciales administrativas](./16-ciclo-de-vida-credenciales-admin.md)
+17. [Higiene de secretos y configuración Git](./17-higiene-de-secretos-y-configuracion-git.md)
 
 ## Convenciones
 
@@ -59,3 +60,7 @@ La fase 15 revisó límites de frecuencia y abuso de recursos. Añade BB-SEC-026
 ## Estado de la fase 16
 
 La fase 16 revisó la emisión, almacenamiento y revocación de tokens administrativos. Añade BB-SEC-028 (token bearer almacenado en `localStorage`, accesible a JavaScript) y BB-SEC-029 (el logout no comprueba el estado HTTP de la revocación y puede borrar el token local aunque D1 no lo haya invalidado). Se mantienen controles positivos de firma, rol, expiración, rate limit y revocación D1. No se realizaron pruebas dinámicas ni se modificó código funcional.
+
+## Estado de la fase 17
+
+La fase 17 inspeccionó el árbol completo y configuración versionada. No se encontraron archivos con nombres típicos de secretos ni credenciales evidentes en `wrangler.toml`; los IDs visibles son identificadores públicos. Se añade BB-SEC-030, observación preventiva porque `.gitignore` excluye `.env` exacto pero no `.env.*` ni `.dev.vars*`. No se ejecutó un escáner especializado ni se revisó el historial Git/Cloudflare Dashboard. No se modificó código o configuración funcional.
