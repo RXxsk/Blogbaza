@@ -148,4 +148,4 @@ El informe 32 documenta timeout de 15 segundos por solicitud saliente en la desc
 
 ## Estado de remediación — renombrado de taxonomía
 
-El informe 33 documenta la agrupación del cambio de taxonomía y los payloads relacionados en una única transacción D1. Se mantiene la normalización de slugs y se usa JSON1 para modificar solo los campos de categoría. Rollback, concurrencia y rendimiento con D1 real siguen pendientes; no se desplegó.
+El informe 33 documenta la agrupación del cambio de taxonomía y los payloads relacionados en una única transacción D1. Se mantiene la normalización de slugs y se usa JSON1 para modificar solo los campos de categoría. La semántica SQL/JSON1 y el rollback se simularon localmente con SQLite; la integración y concurrencia con D1 real siguen pendientes. No se desplegó.
