@@ -23,6 +23,7 @@ Se reescribió `readBodyLimited(request, maxBytes)` para aplicar el máximo dura
 - `54d28502a5fb72c4afdcd0cf766bc7c26525c2fc` — límites streaming para HTML/CSS/RSS, feeds y catálogos upstream.
 - `b3af495ab581e6a2f310fa75433cecb458e286d6` — límites para JSON de X y paginación YouTube.
 - `91abe6318750abbf05ce51a5754da48cbd19e666` — límite para la respuesta JSON multimedia restante de X.
+- `bf00befa824994f3d0f3229790720abb7855e86a` — cancelación segura al detectar exceso, incluso si falla la operación de cancelación del stream.
 
 ## Respuestas upstream — mitigación parcial de BB-SEC-024
 
