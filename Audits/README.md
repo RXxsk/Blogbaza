@@ -41,3 +41,10 @@ Cada hallazgo debe:
 6. marcarse como corregido solo después de comprobarlo.
 
 No se debe marcar un hallazgo como corregido únicamente porque se haya editado el código. Las pruebas y el despliegue se registrarán por separado.
+
+
+## Informe adicional
+
+8. [Configuración Cloudflare y cadena de suministro](./08-configuracion-cloudflare-y-cadena-suministro.md)
+
+Esta fase registra BB-SEC-022, un riesgo de dependencia Node heredada cuya exposición depende de que `server.js` siga desplegado. También documenta la ausencia de workflows CI en el repositorio y las verificaciones de Cloudflare pendientes. No se modificó código funcional ni se desplegó.
