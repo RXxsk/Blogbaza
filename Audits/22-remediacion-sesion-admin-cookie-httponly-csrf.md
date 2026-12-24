@@ -66,3 +66,10 @@ No se han ejecutado build, pruebas automatizadas del proyecto, navegador/E2E, pr
 7. Persistencia de cookie y forwarding de `Cookie`/ `Set-Cookie` a través de Pages Functions en el entorno desplegado.
 
 No se desplegó a Cloudflare. BB-SEC-028 queda mitigado en código y BB-SEC-029 queda reforzado con revocación/limpieza de cookie; ambos siguen pendientes de validación dinámica.
+
+
+## Ajuste adicional de concurrencia del frontend
+
+Se añadió una versión de estado para impedir que una respuesta tardía de la comprobación inicial de sesión oculte el panel después de un login correcto o de un logout iniciado por el usuario.
+
+- `19b401e98063057d95c39b87cfbf40b2eb38bc40` — protección frente a carreras entre restauración de sesión y login/logout.
