@@ -651,9 +651,10 @@ function openNewsByIndex(index) {
       const id = getRepoInteractionId(item);
       const state = homeRepoInteractions[id] || { hearts:0, votes:0, hearted:false, voted:false };
       const cls = modalMode ? 'repo-interaction-actions is-modal' : 'repo-interaction-actions';
-      return `<div class="${cls}" data-interaction-id="${id}">
-        <button type="button" class="repo-interaction-btn repo-heart-btn ${state.hearted?'is-active':''}" data-repo-action="heart" data-repo-id="${id}" aria-pressed="${Boolean(state.hearted)}" aria-label="${state.hearted?'Quitar Me gusta':'Me gusta'}" ${id?'':'disabled'}><i data-lucide="heart" aria-hidden="true"></i><span>${Number(state.hearts)||0}</span></button>
-        <button type="button" class="repo-interaction-btn repo-vote-btn ${state.voted?'is-active':''}" data-repo-action="vote" data-repo-id="${id}" aria-pressed="${Boolean(state.voted)}" aria-label="${state.voted?'Ya votaste por este repositorio':'Votar por este repositorio'}" ${!id||state.voted?'disabled':''}><i data-lucide="thumbs-up" aria-hidden="true"></i><span>${state.voted?'Votaste':'Votar'}</span><b>${Number(state.votes)||0}</b></button>
+      const safeId = escapeHTML(id);
+      return `<div class="${cls}" data-interaction-id="${safeId}">
+        <button type="button" class="repo-interaction-btn repo-heart-btn ${state.hearted?'is-active':''}" data-repo-action="heart" data-repo-id="${safeId}" aria-pressed="${Boolean(state.hearted)}" aria-label="${state.hearted?'Quitar Me gusta':'Me gusta'}" ${id?'':'disabled'}><i data-lucide="heart" aria-hidden="true"></i><span>${Number(state.hearts)||0}</span></button>
+        <button type="button" class="repo-interaction-btn repo-vote-btn ${state.voted?'is-active':''}" data-repo-action="vote" data-repo-id="${safeId}" aria-pressed="${Boolean(state.voted)}" aria-label="${state.voted?'Ya votaste por este repositorio':'Votar por este repositorio'}" ${!id||state.voted?'disabled':''}><i data-lucide="thumbs-up" aria-hidden="true"></i><span>${state.voted?'Votaste':'Votar'}</span><b>${Number(state.votes)||0}</b></button>
       </div>`;
     }
     function bindRepoInteractionButtons(root) {
@@ -749,14 +750,15 @@ function openNewsByIndex(index) {
         const title = item.titulo || item.title || 'Sin título';
         const desc = item.descripcion || item.excerpt || 'Sin descripción detallada.';
         const extendedDesc = item.extendedDesc || item.content || desc;
-        const banner = item.imageUrl || item.bannerUrl || item.coverUrl || '';
-        const logo = item.logoUrl || item.avatar || '';
+        const banner = safeRepoHttpUrl(item.imageUrl || item.bannerUrl || item.coverUrl || '');
+        const logo = safeRepoHttpUrl(item.logoUrl || item.avatar || '');
         const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
         const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
         const rawWebUrlTrim = safeRepoHttpUrl(item.webUrl || item.website || '');
         const hasWeb = Boolean(rawWebUrlTrim);
         const rawDownloadUrl = safeRepoHttpUrl(item.downloadUrl || '');
         const hasDownload = Boolean(rawDownloadUrl);
+        const releaseNotesUrl = safeRepoHttpUrl(item.releaseNotesUrl || '');
         const version = item.version ? 'v' + item.version : '';
         const toText = value => Array.isArray(value) ? value.join(' · ') : (value || '');
         const metadata = item.tipo === 'emulador' ? [
@@ -800,13 +802,13 @@ function openNewsByIndex(index) {
         modalBody.innerHTML = `
           <div class="repo-modal-hero">
             ${banner
-              ? `<img src="${escapeHTML(safeRepoHttpUrl(banner))}" alt="Portada de ${escapeHTML(title)}" class="repo-modal-banner" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'repo-modal-image-placeholder',textContent:'Imagen no disponible','aria-label':'Imagen no disponible'}))">`
+              ? `<img src="${escapeHTML(banner)}" alt="Portada de ${escapeHTML(title)}" class="repo-modal-banner" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'repo-modal-image-placeholder',textContent:'Imagen no disponible','aria-label':'Imagen no disponible'}))">`
               : '<div class="repo-modal-image-placeholder" role="img" aria-label="Sin imagen de portada"></div>'}
             <div class="repo-modal-hero-shade"></div>
           </div>
           <header class="repo-modal-heading">
             <div class="repo-modal-identity">
-              ${logo ? `<img src="${escapeHTML(safeRepoHttpUrl(logo))}" alt="Logo de ${escapeHTML(title)}" class="repo-modal-logo" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'repo-modal-logo-placeholder','aria-label':'Logo no disponible'}))">` : '<span class="repo-modal-logo-placeholder" aria-hidden="true"></span>'}
+              ${logo ? `<img src="${escapeHTML(logo)}" alt="Logo de ${escapeHTML(title)}" class="repo-modal-logo" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'repo-modal-logo-placeholder','aria-label':'Logo no disponible'}))">` : '<span class="repo-modal-logo-placeholder" aria-hidden="true"></span>'}
               <div class="repo-modal-title-wrap">
                 <h2 class="repo-modal-title">${escapeHTML(title)}</h2>
                 <p class="repo-modal-author">${escapeHTML(authorLabel)}: <strong>${escapeHTML(author)}</strong></p>
@@ -821,7 +823,7 @@ function openNewsByIndex(index) {
           <footer class="repo-modal-actions">
             ${downloadAction}
             <div class="repo-modal-secondary-actions">
-              ${item.releaseNotesUrl ? `<a href="${escapeHTML(safeRepoHttpUrl(item.releaseNotesUrl))}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="file-text" aria-hidden="true"></i><span>Notas de versión</span></a>` : ''}
+              ${releaseNotesUrl ? `<a href="${escapeHTML(releaseNotesUrl)}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="file-text" aria-hidden="true"></i><span>Notas de versión</span></a>` : ''}
               ${hasWeb ? `<a href="${rawWebUrlTrim}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i><span>Visitar sitio web</span></a>` : ''}
             </div>
           </footer>
