@@ -158,3 +158,8 @@ Estos casos no se han reproducido como fallos. Se clasifican como riesgos de int
 ## Actualización de remediación — BB-SEC-017
 
 La ruta de contenido destacado fue sustituida por una sola sentencia SQL con `json_set`, que marca/desmarca el elemento y limpia el destacado anterior de forma atómica. La implementación y prueba local SQL están documentadas en [28-remediacion-atomicidad-contenido-destacado.md](./28-remediacion-atomicidad-contenido-destacado.md). La validación concurrente contra D1 real permanece pendiente.
+
+
+## Actualización de remediación — ciclo de vida de tickets/reportes
+
+La apertura de ticket agrupa la creación del ticket y su primer mensaje en un batch; el conflicto por ticket ya existente devuelve 409. El borrado de reporte agrupa mensajes, notificaciones, typing, ticket y reporte en un batch. El alcance y los límites están documentados en [29-remediacion-atomicidad-tickets-reportes.md](./29-remediacion-atomicidad-tickets-reportes.md). La validación de rollback/concurrencia contra D1 real sigue pendiente; la notificación posterior a la apertura permanece como efecto separado.
