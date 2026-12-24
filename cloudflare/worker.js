@@ -3103,22 +3103,29 @@ export default {
         if (featuredMatch && request.method === "PUT") {
           const type = featuredMatch[1] === "noticias" ? "news" : "post";
           const id = decodeURIComponent(featuredMatch[2]);
-          const rows = await env.DB.prepare("SELECT id, payload_json FROM content WHERE type = ?").bind(type).all();
-          const selectedRow = (rows.results || []).find(row => row.id === id);
-          if (!selectedRow) return json({ success: false, error: type === "news" ? "Noticia no encontrada" : "Post no encontrado" }, 404);
-          const selectedItem = JSON.parse(selectedRow.payload_json);
-          const nextFeaturedState = selectedItem.destacado !== true;
-          for (const row of rows.results || []) {
-            const item = JSON.parse(row.payload_json);
-            const featured = nextFeaturedState && row.id === id;
-            if (Boolean(item.destacado) !== featured) {
-              item.destacado = featured;
-              await env.DB.prepare(
-                "UPDATE content SET payload_json = ?, updated_at = ? WHERE id = ? AND type = ?"
-              ).bind(JSON.stringify(item), new Date().toISOString(), row.id, type).run();
-            }
+          const now = new Date().toISOString();
+          const result = await env.DB.prepare(`UPDATE content
+            SET payload_json = json_set(
+              payload_json,
+              '$.destacado',
+              json(CASE
+                WHEN id = ? AND json_extract(payload_json, '$.destacado') IS NOT 1 THEN 'true'
+                ELSE 'false'
+              END)
+            ),
+            updated_at = ?
+            WHERE type = ?
+              AND (id = ? OR json_extract(payload_json, '$.destacado') = 1)
+              AND EXISTS (SELECT 1 FROM content WHERE type = ? AND id = ?)`)
+            .bind(id, now, type, id, type, id).run();
+          if (!result.meta?.changes) {
+            return json({ success: false, error: type === "news" ? "Noticia no encontrada" : "Post no encontrado" }, 404);
           }
-          return json({ success: true, id, destacado: nextFeaturedState, type });
+          const selectedRow = await env.DB.prepare("SELECT payload_json FROM content WHERE id = ? AND type = ? LIMIT 1")
+            .bind(id, type).first();
+          if (!selectedRow) return json({ success: false, error: "El contenido ya no está disponible." }, 404);
+          const selectedItem = JSON.parse(selectedRow.payload_json || "{}");
+          return json({ success: true, id, destacado: selectedItem.destacado === true, type });
         }
 
         return json({ success: false, error: "Ruta administrativa no encontrada" }, 404);
