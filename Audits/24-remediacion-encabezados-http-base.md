@@ -36,3 +36,10 @@ No se añadió todavía una Content Security Policy (CSP) de bloqueo. El sitio u
 - Revisar HSTS, TLS y reglas de seguridad configuradas en Cloudflare Dashboard.
 
 No se desplegó a Cloudflare y no se realizaron solicitudes HTTP al entorno publicado. BB-SEC-010 recibe una mitigación inicial en código; la CSP y la comprobación de encabezados efectivos permanecen pendientes.
+
+
+## Inventario inicial para CSP
+
+Como preparación, se revisaron las páginas HTML principales, componentes compartidos y un subconjunto de módulos JavaScript. Se detectaron bloques `<script>` inline en cinco páginas (10 bloques en total: Inicio 4, Acerca de 1, Noticias 2, Posts 1 y Repos 2). También se observaron referencias a estos hosts externos en el subconjunto de JavaScript inspeccionado: `cdn.discordapp.com`, `translate.google.com`, `blogbaza-api.rxxsk8.workers.dev`, `img.youtube.com`, `www.youtube.com`, `encrypted-tbn0.gstatic.com`, `yt3.googleusercontent.com`, `pbcdn1.podbean.com`, `cdn.simpleicons.org` e `images.unsplash.com`. En componentes compartidos se detectó el widget de Discord.
+
+Este inventario es preliminar y no asigna automáticamente cada host a una directiva CSP: las URLs pueden ser imágenes, conexiones, medios o contenido embebido. Antes de publicar una política se debe completar la búsqueda en todos los scripts/estilos y observar solicitudes reales del sitio, preferiblemente con CSP Report-Only.
