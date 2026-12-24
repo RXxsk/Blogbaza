@@ -2860,10 +2860,13 @@ export default {
           const existingCategory = await env.DB.prepare("SELECT id,section,kind,name,slug FROM content_taxonomy WHERE id=? LIMIT 1").bind(id).first();
           if (!existingCategory) return json({success:false,error:"Elemento no encontrado."},404);
           try {
-            const result = await env.DB.prepare("UPDATE content_taxonomy SET name=?,slug=? WHERE id=?").bind(name,slug,id).run();
-            if (!result.meta?.changes) return json({success:false,error:"Elemento no encontrado."},404);
+            const statements = [
+              env.DB.prepare("UPDATE content_taxonomy SET name=?,slug=? WHERE id=?")
+                .bind(name,slug,id)
+            ];
 
-            // Al renombrar una categoría manual de Repos, conserva los registros y actualiza su asociación.
+            // Al renombrar una categoría manual de Repos, prepara los IDs afectados
+            // y aplica todos los cambios en una única transacción D1.
             if (existingCategory.section === "repos" && existingCategory.kind === "category") {
               const rows = await env.DB.prepare(
                 "SELECT id,payload_json FROM content WHERE type IN ('resource','repos','repo')"
@@ -2871,19 +2874,30 @@ export default {
               const normalizeCategorySlug = value => String(value || "").trim().normalize("NFD")
                 .replace(/[\u0300-\u036f]/g,"").toLowerCase()
                 .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+              const matchingIds = [];
               for (const row of rows.results || []) {
                 let item;
                 try { item = JSON.parse(row.payload_json || "{}"); } catch { continue; }
+                if (!item || typeof item !== "object" || Array.isArray(item)) continue;
                 const savedValues = [item.categorySlug,item.categoria,item.category]
                   .filter(value => value !== undefined && value !== null);
-                if (!savedValues.some(value => normalizeCategorySlug(value) === existingCategory.slug)) continue;
-                item.categoria = name;
-                item.category = name;
-                item.categorySlug = slug;
-                await env.DB.prepare("UPDATE content SET payload_json=?,updated_at=? WHERE id=?")
-                  .bind(JSON.stringify(item),new Date().toISOString(),row.id).run();
+                if (savedValues.some(value => normalizeCategorySlug(value) === existingCategory.slug)) {
+                  matchingIds.push(row.id);
+                }
               }
+              statements.push(
+                env.DB.prepare(`UPDATE content
+                  SET payload_json=json_set(payload_json,'$.categoria',?,'$.category',?,'$.categorySlug',?),
+                      updated_at=?
+                  WHERE type IN ('resource','repos','repo')
+                    AND json_type(payload_json)='object'
+                    AND id IN (SELECT value FROM json_each(?))`)
+                  .bind(name,name,slug,new Date().toISOString(),JSON.stringify(matchingIds))
+              );
             }
+
+            const results = await env.DB.batch(statements);
+            if (!results[0]?.meta?.changes) return json({success:false,error:"Elemento no encontrado."},404);
             return json({success:true,id,name,slug,previousSlug:existingCategory.slug});
           } catch(error) {
             if (String(error?.message || "").toLowerCase().includes("unique")) {
