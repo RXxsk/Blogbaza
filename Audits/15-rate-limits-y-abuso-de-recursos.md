@@ -124,3 +124,8 @@ Las escrituras repetibles de corazones/votos y los indicadores typing de usuario
 ## Actualización de remediación — BB-SEC-027
 
 El endpoint público de resumen de interacciones ahora limita el parámetro bruto a 18.200 caracteres y permite caché compartida de 10 segundos únicamente cuando no hay cookie de sesión Discord. Las respuestas con sesión siguen siendo `no-store` porque incluyen los estados personales `hearted/voted`. La implementación se documenta en [30-remediacion-cache-resumen-interacciones.md](./30-remediacion-cache-resumen-interacciones.md). Es una mitigación parcial, no un rate limit duro por IP; la efectividad del edge cache y las pruebas HTTP/D1 siguen pendientes.
+
+
+## Actualización de remediación — BB-SEC-015
+
+La respuesta de `GET /api/youtube/videos` ahora anuncia caché compartida de 300 segundos para datos públicos; el parámetro de continuación sigue limitado a 12.000 caracteres. La mitigación reduce solicitudes repetidas a la misma URL, pero no es un rate limit duro por IP y requiere validar `CF-Cache-Status` en Cloudflare. Detalles en [31-remediacion-cache-youtube.md](./31-remediacion-cache-youtube.md).
