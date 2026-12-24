@@ -54,13 +54,13 @@ Los tres diseños construyen manejadores inline similares a:
 onclick="openPostPreviewModal('${id}')"
 ```
 
-El valor `id` se obtiene de `post._id || post.id` y se inserta dentro de una cadena JavaScript delimitada por comillas simples. No se codifica para el contexto JavaScript ni se valida con un formato de ID permitido antes de insertarlo.
+El valor `id` se obtiene de `post._id || post.id` y se inserta dentro de una cadena JavaScript delimitada por comillas simples. No se codifica para el contexto JavaScript ni se valida con un formato de ID permitido antes de insertarlo. Además, la trazabilidad de la API confirma que el endpoint administrativo POST `/api/admin/create` acepta `payload.id` cuando viene en el cuerpo, lo persiste como ID de registro y lo conserva en el JSON público; no hay validación de formato ni de caracteres en ese punto. El formulario normal no envía ese campo y deja que el servidor genere el ID, pero la API no impone esa restricción.
 
 El escape HTML de otros campos de la tarjeta no protege esta interpolación, porque el valor se encuentra dentro de una cadena JavaScript embebida en un atributo HTML.
 
 **Impacto posible:** si un identificador controlado por un atacante o procedente de un registro manipulado contiene caracteres que rompan el contexto de cadena/atributo, podría alterar el manejador inline. El impacto potencial incluye ejecución de código en el origen de Blogbaza al renderizar la tarjeta.
 
-**Límites de la evidencia:** no se confirmó que la API pública permita crear o modificar IDs arbitrarios. Los registros creados por el flujo normal pueden usar IDs generados por el servidor. Por tanto, el vector depende de la procedencia y validación real de los IDs; no se declara XSS explotable confirmado.
+**Límites de la evidencia:** el endpoint de creación es administrativo y está protegido por `requireAdmin`; no se ha demostrado que una persona no autorizada pueda crear registros. Sin embargo, el código sí acepta IDs arbitrarios desde una solicitud administrativa autenticada. El patrón de inyección en el manejador inline está confirmado y el origen de explotación queda condicionado a una cuenta administrativa comprometida, un administrador malicioso o un flujo futuro que permita datos no confiables. No se ha reproducido ejecución en navegador.
 
 **Corrección recomendada:**
 1. Eliminar los manejadores inline y usar `data-post-id` con `addEventListener`.
