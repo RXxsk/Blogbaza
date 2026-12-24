@@ -16,13 +16,14 @@ const TYPE_MAP = {
   resource: "resource",
 };
 
-function json(data, status = 200) {
+function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       ...corsHeaders,
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      ...extraHeaders,
     },
   });
 }
@@ -583,10 +584,8 @@ async function createToken(user, secret) {
   return unsigned + "." + bytesToBase64Url(new Uint8Array(signature));
 }
 
-async function verifyToken(request, secret) {
-  const authorization = request.headers.get("Authorization") || "";
-  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  const parts = token.split(".");
+async function verifyToken(token, secret) {
+  const parts = String(token || "").split(".");
   if (parts.length !== 3) return null;
   try {
     const valid = await crypto.subtle.verify(
@@ -743,12 +742,10 @@ async function hashAdminToken(token) {
 
 async function requireAdmin(request, env) {
   if (!env.AUTH_SECRET || !env.DB) return null;
-  const authorization = request.headers.get("Authorization") || "";
-  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  const token = readCookie(request, ADMIN_SESSION_COOKIE);
   if (!token || token.length > 4096) return null;
-  const session = await verifyToken(request, env.AUTH_SECRET);
-  // Las sesiones de Discord también usan AUTH_SECRET, pero nunca deben
-  // autorizar rutas administrativas.
+  const session = await verifyToken(token, env.AUTH_SECRET);
+  // Las sesiones de Discord nunca deben autorizar rutas administrativas.
   if (!session || session.role !== "admin" || session.provider === "discord") return null;
   await ensureAdminTokenRevocationsTable(env.DB);
   const tokenHash = await hashAdminToken(token);
@@ -805,6 +802,17 @@ const DISCORD_REDIRECT_URI = "https://v2betabaza.pages.dev/api/auth/discord/call
 const BLOGBAZA_ORIGIN = "https://v2betabaza.pages.dev";
 const DISCORD_SESSION_COOKIE = "bb_discord_session";
 const DISCORD_STATE_COOKIE = "bb_discord_oauth_state";
+const ADMIN_SESSION_COOKIE = "__Host-bb_admin_session";
+
+function isTrustedAdminWrite(request) {
+  const origin = request.headers.get("Origin");
+  if (origin) return origin === BLOGBAZA_ORIGIN;
+  return request.headers.get("Sec-Fetch-Site") === "same-origin";
+}
+
+function adminSessionCookie(token, maxAge = 60 * 60 * 12) {
+  return [ADMIN_SESSION_COOKIE + "=" + token, "Path=/", "HttpOnly", "Secure", "SameSite=Lax", "Max-Age=" + maxAge].join("; ");
+}
 
 function isTrustedProfileWrite(request) {
   const origin = request.headers.get("Origin");
@@ -2151,6 +2159,7 @@ export default {
       }
 
       if (path === "/api/login" && request.method === "POST") {
+        if (!isTrustedAdminWrite(request)) return json({ success: false, error: "Origen no permitido." }, 403);
         if (!env.AUTH_SECRET) return json({ success: false, error: "Autenticación no configurada" }, 503);
         if (!env.DB) return json({ success: false, error: "La base de datos no está disponible" }, 503);
         const body = await readBodyLimited(request, 8192);
@@ -2173,7 +2182,11 @@ export default {
         if (!valid) return json({ success: false, error: "Credenciales incorrectas" }, 401);
         await clearAdminLoginAttempts(env.DB, attempt.attemptKey);
         const token = await createToken(user, env.AUTH_SECRET);
-        return json({ success: true, token, user: { username: user.username, role: user.role } });
+        return json(
+          { success: true, user: { username: user.username, role: user.role } },
+          200,
+          { "Set-Cookie": adminSessionCookie(token), "Referrer-Policy": "no-referrer" }
+        );
       }
 
       if (request.method === "GET") {
@@ -2427,11 +2440,30 @@ export default {
         return json({success:true,items:result.results || []});
       }
 
+      if (path === "/api/admin/logout" && request.method === "POST") {
+        if (!isTrustedAdminWrite(request)) return json({ success: false, error: "Origen no permitido." }, 403);
+        const admin = await requireAdmin(request, env);
+        if (admin) {
+          const now = Math.floor(Date.now() / 1000);
+          await env.DB.prepare("DELETE FROM admin_token_revocations WHERE expires_at <= ?").bind(now).run();
+          await env.DB.prepare("INSERT OR REPLACE INTO admin_token_revocations (token_hash,expires_at,revoked_at) VALUES (?,?,?)")
+            .bind(admin.tokenHash, Number(admin.exp) || now, new Date().toISOString()).run();
+        }
+        return json({ success: true }, 200, { "Set-Cookie": adminSessionCookie("", 0) });
+      }
+
       if (path.startsWith("/api/admin/")) {
+        if (!["GET", "HEAD"].includes(request.method) && !isTrustedAdminWrite(request)) {
+          return json({ success: false, error: "Origen no permitido." }, 403);
+        }
         const admin = await requireAdmin(request, env);
         if (!admin) return json({ success: false, error: "Sesión no válida o expirada" }, 401);
 
 
+
+        if (path === "/api/admin/session" && request.method === "GET") {
+          return json({ success: true, user: { username: admin.username, role: admin.role }, expiresAt: admin.exp });
+        }
 
         await ensureSupportTables(env.DB);
         await cleanupSupportData(env.DB);
@@ -2531,14 +2563,6 @@ export default {
         if(deleteNotice && request.method==="DELETE") {
           await env.DB.batch([env.DB.prepare("DELETE FROM site_notifications WHERE notice_id=?").bind(deleteNotice[1]),env.DB.prepare("DELETE FROM admin_notices WHERE id=?").bind(deleteNotice[1])]);
           return json({success:true,deleted:true});
-        }
-
-        if (path === "/api/admin/logout" && request.method === "POST") {
-          const now = Math.floor(Date.now() / 1000);
-          await env.DB.prepare("DELETE FROM admin_token_revocations WHERE expires_at <= ?").bind(now).run();
-          await env.DB.prepare("INSERT OR REPLACE INTO admin_token_revocations (token_hash,expires_at,revoked_at) VALUES (?,?,?)")
-            .bind(admin.tokenHash,Number(admin.exp) || now,new Date().toISOString()).run();
-          return json({ success: true });
         }
 
         if (path === "/api/admin/repo-reports" && request.method === "GET") {
