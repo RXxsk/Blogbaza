@@ -16,7 +16,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 2. [Auditoría de autenticación, sesiones y perfiles](./02-autenticacion-sesiones-y-perfiles.md)
 3. [Renderizado, contenido externo y endpoints públicos](./03-renderizado-y-endpoints-publicos.md)
 4. [Rutas administrativas, D1 y concurrencia](./04-rutas-admin-d1-y-concurrencia.md)
-5. [Renderizado HTML y contextos inseguros](./05-renderizado-html-y-contextos-inseguros.md)\n6. [Flujos de ingesta y publicación](./06-flujos-ingesta-y-publicacion.md)
+5. [Renderizado HTML y contextos inseguros](./05-renderizado-html-y-contextos-inseguros.md)\n6. [Flujos de ingesta y publicación](./06-flujos-ingesta-y-publicacion.md)\n7. [Rutas API, autorización y Pages](./07-rutas-api-autorizacion-y-pages.md)
 
 ## Convenciones de severidad
 
