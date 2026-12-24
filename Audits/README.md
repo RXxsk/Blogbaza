@@ -22,6 +22,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 9. [Validación de arquitectura Cloudflare y legado Render](./09-validacion-arquitectura-cloudflare-y-legado-render.md)
 10. [Límites efectivos de entrada y respuestas upstream](./10-limites-efectivos-de-entrada-y-respuestas-upstream.md)
 11. [Autorización, aislamiento entre cuentas y D1](./11-autorizacion-aislamiento-entre-cuentas-y-d1.md)
+12. [Métodos HTTP, CSRF, cookies y OAuth](./12-metodos-http-csrf-cookies-y-oauth.md)
 
 ## Convenciones
 
@@ -34,3 +35,7 @@ El responsable confirma que Render y `server.js` ya no se utilizan en `version2`
 ## Estado de la fase 11
 
 La fase 11 revisó autorización y aislamiento entre cuentas en el Worker. No se identificó un nuevo IDOR de forma estática: perfiles, reportes, notificaciones y tickets vinculan las operaciones al Discord ID de la sesión; las rutas administrativas pasan por `requireAdmin()`. Se recomienda completar pruebas controladas con dos cuentas y uniformar la protección CSRF. No se ejecutaron pruebas HTTP/D1, build ni despliegue, y no se modificó código funcional.
+
+## Estado de la fase 12
+
+La fase 12 revisó métodos HTTP, CSRF, cookies, CORS, OAuth de Discord y proxies de Pages. No se identificó un bypass OAuth ni CSRF confirmado. Se documentó una observación de endurecimiento en `POST /api/repos/interactions/heart` y `vote`: se rechaza un `Origin` incorrecto, pero se admite la ausencia de `Origin` sin comprobar `Sec-Fetch-Site`. Se recomienda unificar esa validación. No se modificó código funcional, no se ejecutaron pruebas dinámicas ni se desplegó.
