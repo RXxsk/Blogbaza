@@ -120,7 +120,7 @@ async function fetchXPostFullText(tweetId) {
   if (!response.ok) throw new Error("X no permitió consultar el texto completo (HTTP " + response.status + ").");
   const contentType = (response.headers.get("Content-Type") || "").toLowerCase();
   if (!contentType.includes("json")) throw new Error("X no devolvió los datos completos de la publicación.");
-  const data = await response.json();
+  const data = await readResponseJsonLimited(response, 2 * 1024 * 1024);
   if (!data || data.__typename === "TweetTombstone" || data.__typename === "TweetUnavailable") {
     throw new Error("La publicación no está disponible públicamente.");
   }
@@ -529,7 +529,7 @@ async function getYoutubeVideoPage(continuation) {
       body:JSON.stringify({ context, continuation }), cf:{ cacheTtl:900, cacheEverything:true }
     });
     if (!response.ok) throw new Error("La paginación de YouTube respondió HTTP " + response.status);
-    payload = await response.json();
+    payload = await readResponseJsonLimited(response, 5 * 1024 * 1024);
   }
   return { items:normalizeYoutubeVideos(payload), continuation:findYoutubeContinuation(payload) || null, source:"youtube-public-web", channelId:YOUTUBE_CHANNEL_ID };
 }
