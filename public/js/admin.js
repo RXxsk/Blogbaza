@@ -378,13 +378,19 @@
       const tokenToRevoke = authToken;
       if (tokenToRevoke) {
         try {
-          await fetch(`${API_URL}/api/admin/logout`, {
+          const response = await fetch(`${API_URL}/api/admin/logout`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${tokenToRevoke}`, Accept: 'application/json' },
             keepalive: true
           });
+          const result = await response.json().catch(() => null);
+          if (!response.ok || !result?.success) {
+            throw new Error(result?.error || `No se pudo revocar la sesión (HTTP ${response.status}).`);
+          }
         } catch (error) {
-          console.warn('No se pudo confirmar la revocación de la sesión administrativa:', error);
+          console.error('No se pudo confirmar la revocación de la sesión administrativa:', error);
+          alert('No se pudo cerrar la sesión de forma segura porque el servidor no confirmó la revocación. Comprueba tu conexión e inténtalo de nuevo.');
+          return;
         }
       }
       localStorage.removeItem('adminToken');
