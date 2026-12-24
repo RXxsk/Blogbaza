@@ -2136,15 +2136,11 @@ export default {
     try {
       if (path === "/api/health" && request.method === "GET") {
         const result = await env.DB.prepare("SELECT 1 AS connected").first();
-        const tables = await env.DB.prepare(
-          "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
-        ).all();
         return json({
           success: result?.connected === 1,
-          status: "ok",
+          status: result?.connected === 1 ? "ok" : "degraded",
           service: "blogbaza-api",
-          database: "connected",
-          tables: (tables.results || []).map((table) => table.name),
+          database: result?.connected === 1 ? "connected" : "unavailable",
           timestamp: new Date().toISOString(),
         });
       }
