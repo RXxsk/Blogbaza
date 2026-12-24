@@ -47,6 +47,8 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-023 | `readBodyLimited()` comprueba el tamaño real después de materializar el cuerpo completo | Media | Riesgo de memoria/CPU si el tamaño no viene declarado o no coincide |
 | BB-SEC-024 | Respuestas upstream se materializan antes de comprobar tamaño o carecen de límite | Media | Riesgo de memoria/CPU; incluye rutas públicas de YouTube y catálogo |
 | BB-SEC-025 | Validación de URLs no comprueba las IPs resultantes de la resolución DNS | Media potencial | Posible SSRF condicionada a la política egress del runtime; no confirmada |
+| BB-SEC-026 | Escrituras repetibles sin rate limit en interacciones y typing | Media potencial | Abuso de escrituras D1 por cuentas autenticadas; no medido |
+| BB-SEC-027 | Resumen público de interacciones sin rate limit visible | Baja-media potencial | Lecturas D1 repetidas por lotes de hasta 100 IDs; no medido |
 
 ## 3. Detalle de hallazgos
 
@@ -330,3 +332,8 @@ La fase 13 está archivada en [13-trazabilidad-html-sanitizadores-y-renderizado.
 ## 21. Auditoría de validación de URLs, SSRF y egress
 
 La fase 14 está archivada en [14-validacion-urls-ssrf-y-egress.md](./14-validacion-urls-ssrf-y-egress.md). Añade **BB-SEC-025**: las validaciones de URLs bloquean varias formas de IP literal y nombres locales, pero no comprueban la resolución DNS ni que todas las direcciones resultantes sean públicas. La ruta pública de descarga de imágenes obtiene una URL HTTPS guardada en el perfil y realiza `fetch()`; la explotabilidad depende de las restricciones de salida de Cloudflare Workers, que no se probaron. También se observó ausencia de timeout explícito en esa descarga. Se mantienen límites de redirección y 15 MB de cuerpo. No hubo pruebas de red, D1, build ni despliegue.
+
+
+## 22. Auditoría de rate limits y abuso de recursos
+
+La fase 15 está archivada en [15-rate-limits-y-abuso-de-recursos.md](./15-rate-limits-y-abuso-de-recursos.md). Añade **BB-SEC-026** por escrituras repetibles sin rate limit visible en `heart` y `typing`, y **BB-SEC-027** por consultas públicas repetibles del resumen de interacciones (hasta 100 IDs). Se confirman controles positivos de frecuencia en login admin, reportes y mensajes de tickets. No se inspeccionaron reglas externas WAF/Cloudflare ni se ejecutaron pruebas de carga.
