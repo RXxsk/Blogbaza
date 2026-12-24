@@ -350,3 +350,8 @@ La fase 16 está archivada en [16-ciclo-de-vida-credenciales-admin.md](./16-cicl
 ## 24. Auditoría de higiene de secretos y configuración Git
 
 La fase 17 está archivada en [17-higiene-de-secretos-y-configuracion-git.md](./17-higiene-de-secretos-y-configuracion-git.md). Añade **BB-SEC-030**, observación preventiva: `.gitignore` excluye `.env` exacto, pero no `.env.*` ni `.dev.vars*`, lo que puede facilitar la inclusión accidental de secretos locales. En el árbol completo de la rama no se encontraron archivos con nombres típicos de secretos y `wrangler.toml` solo contiene identificadores públicos, no secretos evidentes. No se ejecutó un escáner especializado ni se revisó el historial Git o los secretos del Dashboard.
+
+
+## 25. Cierre y plan de remediación
+
+La fase 18 está archivada en [18-cierre-priorizacion-y-plan-de-remediacion.md](./18-cierre-priorizacion-y-plan-de-remediacion.md). Consolida los 30 identificadores BB-SEC-001 a BB-SEC-030, separa BB-SEC-013 y BB-SEC-022 como riesgos del legado no aplicables al runtime Cloudflare activo y ordena la remediación por dependencias: XSS, credenciales/sesiones, límites/egress, abuso de recursos, consistencia D1 y defensa en profundidad. La auditoría estática queda cerrada como inventario y plan; la validación dinámica, D1/E2E, escaneo especializado de secretos y despliegue siguen pendientes.
