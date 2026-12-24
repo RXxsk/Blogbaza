@@ -37,6 +37,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 24. [Remediación inicial de encabezados HTTP de seguridad](./24-remediacion-encabezados-http-base.md)
 25. [Remediación de límites de frecuencia — interacciones y typing](./25-remediacion-rate-limits-interacciones-typing.md)
 26. [Endurecimiento de validación de destinos HTTP salientes](./26-remediacion-validacion-hostnames-egress.md)
+27. [Minimización de información en el endpoint de salud](./27-remediacion-endpoint-health-minimo.md)
 
 ## Convenciones
 
@@ -107,3 +108,8 @@ El informe 25 documenta los límites D1 por actor para corazones, votos y typing
 ## Estado de remediación — validación de destinos salientes
 
 El informe 26 documenta la política compartida de bloqueo de IP literales, hosts locales y sufijos reservados en extracción de imágenes, RSS y descarga de imágenes de perfiles. La resolución DNS y egress real de Cloudflare siguen pendientes; BB-SEC-025 no se declara cerrado.
+
+
+## Estado de remediación — endpoint de salud
+
+El informe 27 documenta la retirada del listado de tablas D1 desde `GET /api/health`; el endpoint ahora devuelve solo el estado mínimo de conectividad/servicio. La compatibilidad con monitores y el comportamiento con D1 real siguen pendientes de prueba HTTP. No se desplegó.
