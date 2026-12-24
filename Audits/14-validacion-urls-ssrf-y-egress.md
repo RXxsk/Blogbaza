@@ -90,3 +90,8 @@ No se observó una entrada de URL completamente arbitraria en una ruta pública 
 ## 7. Seguimiento
 
 Añadir BB-SEC-025 al registro consolidado como riesgo potencial, sin marcarlo como explotable confirmado. Priorizar una verificación de la política de egress de Cloudflare antes de diseñar una mitigación que pueda resultar incompatible con el runtime.
+
+
+## Actualización de remediación — BB-SEC-025
+
+Se centralizó el bloqueo de hosts locales, IP literales y sufijos reservados para extracción de imágenes, RSS y descarga de imágenes de perfiles. El cambio y sus límites están documentados en [26-remediacion-validacion-hostnames-egress.md](./26-remediacion-validacion-hostnames-egress.md). La resolución DNS a IP pública y la política egress efectiva de Cloudflare siguen sin validarse; DNS rebinding no queda descartado.
