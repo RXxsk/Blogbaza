@@ -1001,6 +1001,32 @@ async function ensureRepoInteractionTables(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_votes_repo ON repo_votes(repo_id)").run();
 }
 
+async function consumeActionRateLimit(db, actorId, action, limit, windowSeconds) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS api_action_rate_limits (
+    actor_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    window_start INTEGER NOT NULL,
+    request_count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (actor_id, action)
+  )`).run();
+  const now = Math.floor(Date.now() / 1000);
+  const windowStart = Math.floor(now / windowSeconds) * windowSeconds;
+  const retryAfter = Math.max(1, windowStart + windowSeconds - now);
+  const row = await db.prepare(`INSERT INTO api_action_rate_limits (actor_id, action, window_start, request_count)
+    VALUES (?, ?, ?, 1)
+    ON CONFLICT(actor_id, action) DO UPDATE SET
+      window_start = excluded.window_start,
+      request_count = CASE
+        WHEN api_action_rate_limits.window_start = excluded.window_start
+          THEN MIN(api_action_rate_limits.request_count + 1, ?)
+        ELSE 1
+      END
+    RETURNING request_count`)
+    .bind(String(actorId).slice(0, 200), String(action).slice(0, 60), windowStart, limit + 1)
+    .first();
+  return { allowed: Number(row?.request_count || 0) <= limit, retryAfter };
+}
+
 async function ensureRepoReportsTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS repo_reports (
     id TEXT PRIMARY KEY, repo_id TEXT NOT NULL, repo_title TEXT NOT NULL,
@@ -2370,6 +2396,8 @@ export default {
         const ticket=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE id=? AND discord_id=? LIMIT 1").bind(userTicketTyping[1],viewer.sub).first();
         if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
         if(ticket.status!=="open") return json({success:false,error:"Este ticket está cerrado."},409);
+        const typingLimit = await consumeActionRateLimit(env.DB, viewer.sub + ":" + ticket.id, "ticket-typing-user", 180, 300);
+        if (!typingLimit.allowed) return json({success:false,error:"Has actualizado el indicador de escritura demasiadas veces. Espera un momento."},429,{"Retry-After":String(typingLimit.retryAfter)});
         const body=await readBodyLimited(request,1024);
         if(body?.__tooLarge) return json({success:false,error:"Solicitud demasiado grande."},413);
         if(body?.typing===true) await env.DB.prepare("INSERT INTO report_ticket_typing(ticket_id,sender_type,updated_at) VALUES(?,'user',?) ON CONFLICT(ticket_id,sender_type) DO UPDATE SET updated_at=excluded.updated_at").bind(ticket.id,new Date().toISOString()).run();
@@ -2415,8 +2443,11 @@ export default {
         const repoId = validInteractionRepoId(body?.repoId);
         if (!repoId) return json({ success: false, error: "Repositorio no válido." }, 400);
         await ensureRepoInteractionTables(env.DB);
+        const isHeartAction = path.endsWith("/heart");
+        const actionLimit = await consumeActionRateLimit(env.DB, viewer.sub, isHeartAction ? "repo-heart" : "repo-vote", isHeartAction ? 30 : 10, 600);
+        if (!actionLimit.allowed) return json({ success:false, error:"Has realizado demasiadas acciones en poco tiempo. Inténtalo de nuevo más tarde." },429,{"Retry-After":String(actionLimit.retryAfter)});
         const now = new Date().toISOString();
-        if (path.endsWith("/heart")) {
+        if (isHeartAction) {
           const result = await env.DB.prepare(`INSERT INTO repo_hearts (repo_id, discord_id, active, created_at, updated_at)
             VALUES (?, ?, 1, ?, ?)
             ON CONFLICT(repo_id, discord_id) DO UPDATE SET active = 1 - repo_hearts.active, updated_at = excluded.updated_at
@@ -2500,6 +2531,8 @@ export default {
           const ticket=await env.DB.prepare("SELECT id,status FROM report_tickets WHERE id=? LIMIT 1").bind(adminTicketTyping[1]).first();
           if(!ticket) return json({success:false,error:"Ticket no encontrado."},404);
           if(ticket.status!=="open") return json({success:false,error:"Este ticket está cerrado."},409);
+          const typingLimit = await consumeActionRateLimit(env.DB, "admin:" + admin.username + ":" + ticket.id, "ticket-typing-admin", 180, 300);
+          if (!typingLimit.allowed) return json({success:false,error:"Has actualizado el indicador de escritura demasiadas veces. Espera un momento."},429,{"Retry-After":String(typingLimit.retryAfter)});
           const body=await readBodyLimited(request,1024);
           if(body?.__tooLarge) return json({success:false,error:"Solicitud demasiado grande."},413);
           if(body?.typing===true) await env.DB.prepare("INSERT INTO report_ticket_typing(ticket_id,sender_type,updated_at) VALUES(?,'admin',?) ON CONFLICT(ticket_id,sender_type) DO UPDATE SET updated_at=excluded.updated_at").bind(ticket.id,new Date().toISOString()).run();
