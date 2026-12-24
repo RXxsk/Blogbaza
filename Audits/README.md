@@ -42,6 +42,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 29. [Remediación de operaciones compuestas de tickets y reportes](./29-remediacion-atomicidad-tickets-reportes.md)
 30. [Remediación de caché y límite de entrada del resumen público de interacciones](./30-remediacion-cache-resumen-interacciones.md)
 31. [Remediación de caché de páginas públicas de YouTube](./31-remediacion-cache-youtube.md)
+32. [Remediación parcial del timeout de descarga de imágenes de perfil](./32-remediacion-timeout-descarga-imagenes.md)
 
 ## Convenciones
 
@@ -137,3 +138,8 @@ El informe 30 documenta una mitigación parcial de BB-SEC-027: límite de tamañ
 ## Estado de remediación — paginación pública de YouTube
 
 El informe 31 documenta caché compartida de 300 segundos para respuestas públicas de `GET /api/youtube/videos`, manteniendo el máximo existente de 12.000 caracteres para el token. Reduce llamadas repetidas a una misma página, pero no sustituye un rate limit por IP. La verificación de caché efectiva y pruebas HTTP siguen pendientes; no se desplegó.
+
+
+## Estado de remediación — descarga de imágenes de perfil
+
+El informe 32 documenta timeout de 15 segundos por solicitud saliente en la descarga de avatar/banner. El límite de 15 MiB y la validación de redirecciones se mantienen. El rate limit por IP sigue pendiente y no se desplegó.
