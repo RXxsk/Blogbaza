@@ -30,6 +30,8 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 17. [Higiene de secretos y configuración Git](./17-higiene-de-secretos-y-configuracion-git.md)
 18. [Cierre, priorización y plan de remediación](./18-cierre-priorizacion-y-plan-de-remediacion.md)
 19. [Remediación inicial del bloque A — XSS y contextos inseguros](./19-remediacion-inicial-bloque-a-xss.md)
+20. [Remediación de sesión administrativa — logout seguro](./20-remediacion-sesion-admin-y-logout.md)
+21. [Remediación de límites de cuerpos HTTP — lectura streaming](./21-remediacion-limite-streaming-request-body.md)
 
 ## Convenciones
 
@@ -74,4 +76,4 @@ La fase 18 consolida los resultados de las 17 fases, ordena la remediación por 
 
 ## Estado de remediación — bloque A
 
-La primera tanda de correcciones de XSS se documenta en [19-remediacion-inicial-bloque-a-xss.md](./19-remediacion-inicial-bloque-a-xss.md). Se modificaron Inicio, Admin, Posts y Vídeos para sanitizar contenido enriquecido, validar URLs y eliminar manejadores inline que interpolaban IDs o valores externos. Los cambios están presentes en `version2`; no se han ejecutado pruebas dinámicas, build ni despliegue. Los hallazgos permanecen pendientes de validación.
+La primera tanda de correcciones de XSS se documenta en [19-remediacion-inicial-bloque-a-xss.md](./19-remediacion-inicial-bloque-a-xss.md). Se modificaron Inicio, Admin, Posts y Vídeos para sanitizar contenido enriquecido, validar URLs y eliminar manejadores inline que interpolaban IDs o valores externos. Los cambios están presentes en `version2`; no se han ejecutado pruebas dinámicas, build ni despliegue. Los hallazgos permanecen pendientes de validación. El informe 20 documenta la comprobación de revocación en el logout administrativo (BB-SEC-029), y el informe 21 documenta la lectura streaming acotada de cuerpos HTTP (BB-SEC-023).
