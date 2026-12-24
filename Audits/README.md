@@ -39,6 +39,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 26. [Endurecimiento de validación de destinos HTTP salientes](./26-remediacion-validacion-hostnames-egress.md)
 27. [Minimización de información en el endpoint de salud](./27-remediacion-endpoint-health-minimo.md)
 28. [Remediación de atomicidad en contenido destacado](./28-remediacion-atomicidad-contenido-destacado.md)
+29. [Remediación de operaciones compuestas de tickets y reportes](./29-remediacion-atomicidad-tickets-reportes.md)
 
 ## Convenciones
 
@@ -119,3 +120,8 @@ El informe 27 documenta la retirada del listado de tablas D1 desde `GET /api/hea
 ## Estado de remediación — contenido destacado
 
 El informe 28 documenta la sustitución del bucle de escrituras por una sentencia SQL atómica que cambia el destacado y desmarca los anteriores dentro del mismo tipo. La lógica se probó localmente con SQLite/JSON1; las pruebas concurrentes contra D1 desplegado siguen pendientes.
+
+
+## Estado de remediación — tickets y reportes
+
+El informe 29 documenta la creación atómica de ticket+mensaje inicial y el borrado atómico de datos relacionados+reporte. Los conflictos de apertura duplicada devuelven 409. Las pruebas de rollback/concurrencia contra D1 siguen pendientes y la notificación posterior a la apertura continúa siendo una operación separada.
