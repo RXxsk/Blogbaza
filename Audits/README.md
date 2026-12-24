@@ -5,7 +5,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 ## Estado general
 
 - **Última revisión documentada:** 23 de diciembre de 2026.
-- **Commit de referencia:** `fdd69a63f4c91a55daa68d98fdad7e67e0528b67`.
+- **Último commit de documentación:** se actualiza al cierre de cada fase en el historial de la rama `version2`.
 - **Método:** inspección estática del código fuente y revisión de flujos. No se han ejecutado pruebas de explotación ni pruebas integradas contra Cloudflare D1.
 - **Cambios de producto:** esta auditoría no modifica código de la aplicación. Solo incorpora documentación de auditoría.
 - **Despliegue:** no realizado.
@@ -16,6 +16,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 2. [Auditoría de autenticación, sesiones y perfiles](./02-autenticacion-sesiones-y-perfiles.md)
 3. [Renderizado, contenido externo y endpoints públicos](./03-renderizado-y-endpoints-publicos.md)
 4. [Rutas administrativas, D1 y concurrencia](./04-rutas-admin-d1-y-concurrencia.md)
+5. [Renderizado HTML y contextos inseguros](./05-renderizado-html-y-contextos-inseguros.md)
 
 ## Convenciones de severidad
 
