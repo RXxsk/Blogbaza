@@ -1,4 +1,11 @@
 const API_BASE = "https://blogbaza-api.rxxsk8.workers.dev";
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Strict-Transport-Security": "max-age=31536000"
+};
+
 const REPO_FALLBACK = "https://raw.githubusercontent.com/RXxsk/Blogbaza/version2/data/repos.json";
 const EMULATOR_FALLBACK = "https://raw.githubusercontent.com/RXxsk/Blogbaza/version2/public/apis/emuladores.json";
 
@@ -94,7 +101,7 @@ export async function onRequest(context) {
   if (!id || id.length > 200) {
     return new Response("Falta el identificador de la publicación.", {
       status: 400,
-      headers: { "Content-Type": "text/plain; charset=utf-8" }
+      headers: { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" }
     });
   }
 
@@ -172,7 +179,7 @@ export async function onRequest(context) {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=120, s-maxage=300",
-      "X-Content-Type-Options": "nosniff"
+      ...SECURITY_HEADERS
     }
   });
 }
