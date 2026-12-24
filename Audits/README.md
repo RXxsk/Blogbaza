@@ -33,6 +33,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 20. [Remediación de sesión administrativa — logout seguro](./20-remediacion-sesion-admin-y-logout.md)
 21. [Remediación de límites de cuerpos HTTP — lectura streaming](./21-remediacion-limite-streaming-request-body.md)
 22. [Remediación de sesión administrativa — cookie HttpOnly y protección CSRF](./22-remediacion-sesion-admin-cookie-httponly-csrf.md)
+23. [Remediación de higiene de secretos y configuración Git](./23-remediacion-gitignore-secretos.md)
 
 ## Convenciones
 
@@ -83,3 +84,8 @@ La primera tanda de correcciones de XSS se documenta en [19-remediacion-inicial-
 ## Estado de remediación — sesión administrativa
 
 El informe 22 documenta la migración de BB-SEC-028/029: JWT administrativo en cookie `HttpOnly` same-origin, eliminación del Bearer/localStorage, endpoint de restauración de sesión, validación de origen en mutaciones administrativas y logout con revocación D1 y limpieza de cookie. Se hicieron comprobaciones estáticas y análisis sintáctico de los dos archivos JS modificados. Build, pruebas de navegador, HTTP y D1 siguen pendientes; no se desplegó.
+
+
+## Estado de remediación — higiene Git
+
+El informe 23 documenta el endurecimiento de `.gitignore` para excluir archivos locales `.env.*`, `.dev.vars*` y `.wrangler/`, manteniendo plantillas de ejemplo permitidas. La inspección del árbol actual no detectó archivos de entorno ni claves privadas versionadas; esto no sustituye un escaneo del historial Git ni la revisión de secretos configurados en GitHub/Cloudflare.
