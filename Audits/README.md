@@ -25,6 +25,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 12. [Métodos HTTP, CSRF, cookies y OAuth](./12-metodos-http-csrf-cookies-y-oauth.md)
 13. [Trazabilidad HTML, sanitizadores y renderizado](./13-trazabilidad-html-sanitizadores-y-renderizado.md)
 14. [Validación de URLs, SSRF y egress](./14-validacion-urls-ssrf-y-egress.md)
+15. [Rate limits y abuso de recursos](./15-rate-limits-y-abuso-de-recursos.md)
 
 ## Convenciones
 
@@ -49,3 +50,7 @@ La fase 13 trazó el HTML dinámico en Inicio, Repos, Posts y Noticias. Amplió 
 ## Estado de la fase 14
 
 La fase 14 revisó URLs controladas por usuarios/administración y solicitudes salientes. Añade BB-SEC-025, riesgo SSRF potencial porque las validaciones comprueban sintaxis del hostname pero no la resolución DNS ni que todas las IPs resultantes sean públicas. La explotación depende de la política egress de Cloudflare, no verificada. También se anotó que la descarga pública de imágenes no fija timeout explícito. No se realizaron pruebas de red ni se modificó código funcional.
+
+## Estado de la fase 15
+
+La fase 15 revisó límites de frecuencia y abuso de recursos. Añade BB-SEC-026 (escrituras repetibles sin rate limit en corazones y typing) y BB-SEC-027 (consulta pública de interacciones por lotes sin rate limit visible). Se mantienen controles positivos para login admin, reportes y mensajes de tickets. No se revisaron reglas WAF/Cloudflare externas, no se hicieron pruebas de carga y no se modificó código funcional.
