@@ -38,6 +38,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 25. [Remediación de límites de frecuencia — interacciones y typing](./25-remediacion-rate-limits-interacciones-typing.md)
 26. [Endurecimiento de validación de destinos HTTP salientes](./26-remediacion-validacion-hostnames-egress.md)
 27. [Minimización de información en el endpoint de salud](./27-remediacion-endpoint-health-minimo.md)
+28. [Remediación de atomicidad en contenido destacado](./28-remediacion-atomicidad-contenido-destacado.md)
 
 ## Convenciones
 
@@ -113,3 +114,8 @@ El informe 26 documenta la política compartida de bloqueo de IP literales, host
 ## Estado de remediación — endpoint de salud
 
 El informe 27 documenta la retirada del listado de tablas D1 desde `GET /api/health`; el endpoint ahora devuelve solo el estado mínimo de conectividad/servicio. La compatibilidad con monitores y el comportamiento con D1 real siguen pendientes de prueba HTTP. No se desplegó.
+
+
+## Estado de remediación — contenido destacado
+
+El informe 28 documenta la sustitución del bucle de escrituras por una sentencia SQL atómica que cambia el destacado y desmarca los anteriores dentro del mismo tipo. La lógica se probó localmente con SQLite/JSON1; las pruebas concurrentes contra D1 desplegado siguen pendientes.
