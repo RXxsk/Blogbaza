@@ -29,7 +29,10 @@ El endpoint `PUT /api/admin/taxonomy/:id` actualizaba primero la fila de `conten
 ## Verificaciones
 
 - Revisión estática de la ruta, preservación de aliases históricos y estructura de payload.
-- Pendiente: comprobar sintaxis del Worker, probar la transacción en D1 real, provocar un error en la segunda sentencia y confirmar rollback, validar renombrado sin coincidencias, duplicidad de slug y dos solicitudes concurrentes.
+- Sintaxis del Worker comprobada después del cambio.
+- Simulación local con SQLite/JSON1: renombrado correcto, preservación de campos ajenos a la categoría y exclusión de tipos no relacionados.
+- Simulación local de fallo: un trigger abortó la actualización de contenido y el rollback restauró tanto la fila de taxonomía como el payload original.
+- Pendiente: repetir las pruebas con Cloudflare D1 real, validar renombrado sin coincidencias, duplicidad de slug y dos solicitudes concurrentes.
 - No se ejecutaron build, HTTP, E2E ni despliegue.
 
 ## Estado
