@@ -43,6 +43,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 30. [Remediación de caché y límite de entrada del resumen público de interacciones](./30-remediacion-cache-resumen-interacciones.md)
 31. [Remediación de caché de páginas públicas de YouTube](./31-remediacion-cache-youtube.md)
 32. [Remediación parcial del timeout de descarga de imágenes de perfil](./32-remediacion-timeout-descarga-imagenes.md)
+33. [Remediación de atomicidad al renombrar taxonomía](./33-remediacion-atomicidad-renombrado-taxonomia.md)
 
 ## Convenciones
 
@@ -143,3 +144,8 @@ El informe 31 documenta caché compartida de 300 segundos para respuestas públi
 ## Estado de remediación — descarga de imágenes de perfil
 
 El informe 32 documenta timeout de 15 segundos por solicitud saliente en la descarga de avatar/banner. El límite de 15 MiB y la validación de redirecciones se mantienen. El rate limit por IP sigue pendiente y no se desplegó.
+
+
+## Estado de remediación — renombrado de taxonomía
+
+El informe 33 documenta la agrupación del cambio de taxonomía y los payloads relacionados en una única transacción D1. Se mantiene la normalización de slugs y se usa JSON1 para modificar solo los campos de categoría. Rollback, concurrencia y rendimiento con D1 real siguen pendientes; no se desplegó.
