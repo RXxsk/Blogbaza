@@ -1,6 +1,8 @@
 
     // Inicialización de iconos Lucide
     const API_URL = '';
+    // Eliminar cualquier JWT heredado de la versión anterior del panel.
+    try { localStorage.removeItem('adminToken'); } catch {}
     if (window.lucide) lucide.createIcons();
 
     let loadedItemsMap = {}; // Caché local para edición rápida
