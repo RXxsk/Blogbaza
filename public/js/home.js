@@ -122,7 +122,7 @@ function openNewsByIndex(index) {
             </div>
             <div class="news-3d-content">
               <h3 style="margin: 0; font-size: 1.05rem; color: #fff; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escapeHTML(title)}</h3>
-              <p style="margin: 0; font-size: 0.83rem; color: var(--text-secondary); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${String(subtitle).replace(/<[^>]*>?/gm, '')}</p>
+              <p style="margin: 0; font-size: 0.83rem; color: var(--text-secondary); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escapeHTML(String(subtitle).replace(/<[^>]*>?/gm, ''))}</p>
               <div class="news-3d-meta">
                 <span><i data-lucide="user" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${escapeHTML(author)}</span>
                 <span><i data-lucide="calendar" style="width: 12px; height: 12px; vertical-align: middle;"></i> ${date}</span>
