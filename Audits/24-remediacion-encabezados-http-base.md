@@ -1,0 +1,38 @@
+# Remediación inicial de encabezados HTTP de seguridad
+
+**Rama:** `version2`  
+**Fecha:** 23 de diciembre de 2026  
+**Hallazgo:** BB-SEC-010  
+**Estado:** encabezados base aplicados; CSP y validación en despliegue pendientes.
+
+## Cambios realizados
+
+### Assets estáticos de Cloudflare Pages
+
+Se creó `public/_headers` con reglas globales para:
+
+- `X-Content-Type-Options: nosniff`.
+- `Referrer-Policy: strict-origin-when-cross-origin`.
+- `X-Frame-Options: SAMEORIGIN`.
+
+### Respuestas del Worker
+
+En `cloudflare/worker.js` se añadieron los mismos encabezados a `corsHeaders`, que se reutiliza en respuestas JSON y preflight OPTIONS. También se añadieron a las respuestas de redirección OAuth de Discord, que se construyen por separado.
+
+**Commits:**
+- `d13750b3aa51bc809465f6bc2ed868fdacda74fe` — encabezados base en Worker.
+- `d8a606bd1146126f85dbc6d2b3a37e0cb52c1005` — encabezados base para assets Pages.
+
+## Decisiones de compatibilidad
+
+No se añadió todavía una Content Security Policy (CSP) de bloqueo. El sitio usa recursos externos y código inline en distintas páginas; introducir una política sin inventariar scripts, estilos, imágenes, fuentes, iframes, conexiones y flujos OAuth podría romper funcionalidades. Tampoco se fijó HSTS desde el repositorio: la política de transporte debe verificarse en la configuración efectiva de Cloudflare y no debe asumirse que la regla está aplicada a todos los hosts.
+
+## Verificación pendiente
+
+- Confirmar mediante respuestas HTTP del dominio desplegado que Pages aplica `public/_headers` a documentos, CSS, JS e imágenes.
+- Confirmar que el Worker entrega los encabezados en JSON, OPTIONS y redirecciones OAuth.
+- Comprobar que no exista una regla externa que los sobrescriba.
+- Inventariar dependencias y recursos de cada página antes de diseñar CSP; probar primero en modo Report-Only.
+- Revisar HSTS, TLS y reglas de seguridad configuradas en Cloudflare Dashboard.
+
+No se desplegó a Cloudflare y no se realizaron solicitudes HTTP al entorno publicado. BB-SEC-010 recibe una mitigación inicial en código; la CSP y la comprobación de encabezados efectivos permanecen pendientes.
