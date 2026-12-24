@@ -1339,6 +1339,19 @@
     const manageTypeSelect = document.getElementById('manageTypeSelect');
     manageTypeSelect.addEventListener('change', () => loadManageItems(manageTypeSelect.value));
 
+    const itemsContainer = document.getElementById('itemsContainer');
+    itemsContainer?.addEventListener('click', event => {
+      const button = event.target.closest('[data-admin-action]');
+      if (!button || !itemsContainer.contains(button)) return;
+      const action = button.dataset.adminAction;
+      const id = button.dataset.itemId;
+      const type = button.dataset.itemType;
+      if (!id) return;
+      if (action === 'featured' && ['posts','noticias'].includes(type)) setFeatured(id, type);
+      else if (action === 'edit' && ['posts','noticias','repos','videos'].includes(type)) startEditingItem(type, id);
+      else if (action === 'delete' && ['posts','noticias','repos','videos'].includes(type)) deleteItem(type, id);
+      else if (action === 'emulator-visibility') setEmulatorVisibility(id, button.dataset.nextVisible === 'true');
+    });
     async function loadManageItems(type) {
       const container = document.getElementById('itemsContainer');
       container.innerHTML = '<p style="color: var(--text-muted)">Cargando contenido...</p>'; if(manageSearch) manageSearch.value='';
@@ -1368,10 +1381,9 @@
           const projectRows = items.map(item => {
             loadedItemsMap[item.id] = item;
             const title = escapeHtml(item.titulo || item.title || 'Sin título');
-            const idArg = encodeURIComponent(String(item.id));
             const visible = item.visible !== false;
             const categoryVisible = item.categoryVisible !== false;
-            return '<div class="item-list-row" data-category="'+escapeHtml(item.categorySlug||'')+'" data-tags=""><div class="item-info"><h4>'+title+'</h4><span>Origen: <strong>Emulation Revival</strong> · Categoría: <strong>'+escapeHtml(item.categoryLabel||item.categorySlug||'')+'</strong> · ID: <code>'+escapeHtml(item.id)+'</code> · Versión: <strong>'+escapeHtml(item.version||'N/D')+'</strong></span><span class="admin-emulation-project-state">'+(!categoryVisible?'Categoría oculta · ': '')+(visible?'Proyecto individual visible':'Proyecto oculto individualmente')+'</span></div><div class="item-actions"><button class="btn-action '+(visible?'delete':'edit')+'" onclick="setEmulatorVisibility(decodeURIComponent(\''+idArg+'\'), '+(!visible)+')" title="'+(visible?'Ocultar proyecto':'Mostrar proyecto')+'"><i data-lucide="'+(visible?'eye-off':'eye')+'"></i> '+(visible?'Ocultar proyecto':'Mostrar proyecto')+'</button></div></div>';
+            return '<div class="item-list-row" data-category="'+escapeHtml(item.categorySlug||'')+'" data-tags=""><div class="item-info"><h4>'+title+'</h4><span>Origen: <strong>Emulation Revival</strong> · Categoría: <strong>'+escapeHtml(item.categoryLabel||item.categorySlug||'')+'</strong> · ID: <code>'+escapeHtml(item.id)+'</code> · Versión: <strong>'+escapeHtml(item.version||'N/D')+'</strong></span><span class="admin-emulation-project-state">'+(!categoryVisible?'Categoría oculta · ': '')+(visible?'Proyecto individual visible':'Proyecto oculto individualmente')+'</span></div><div class="item-actions"><button class="btn-action '+(visible?'delete':'edit')+'" data-admin-action="emulator-visibility" data-item-id="'+escapeHtml(item.id)+'" data-next-visible="'+(!visible)+'"" title="'+(visible?'Ocultar proyecto':'Mostrar proyecto')+'"><i data-lucide="'+(visible?'eye-off':'eye')+'"></i> '+(visible?'Ocultar proyecto':'Mostrar proyecto')+'</button></div></div>';
           }).join('');
           container.innerHTML = '<section class="admin-emulation-categories"><div class="admin-emulation-heading"><strong>Visibilidad por categoría</strong><span>Activa u oculta una categoría sin perder los estados individuales.</span></div>'+categoryControls+'</section><div class="admin-emulation-projects-heading"><strong>Proyectos individuales</strong><span>'+items.length+' proyectos detectados</span></div>'+(projectRows||'<p class="admin-helper">La API no devolvió proyectos en las categorías compatibles.</p>');
           container.querySelectorAll('[data-emulation-category]').forEach(button => button.addEventListener('click', async () => {
@@ -1419,14 +1431,14 @@
               </div>
               <div class="item-actions">
                 ${(type === 'posts' || type === 'noticias') ? `
-                  <button class="btn-action star ${item.destacado ? 'active' : ''}" onclick="setFeatured('${item.id}', '${type}')" title="Destacar en Inicio">
+                  <button class="btn-action star ${item.destacado ? 'active' : ''}" data-admin-action="featured" data-item-id="${escapeHtml(item.id)}" data-item-type="${type}" title="Destacar en Inicio">
                     <i data-lucide="star"></i> ${item.destacado ? 'Destacado' : 'Destacar'}
                   </button>
                 ` : ''}
-                <button class="btn-action edit" onclick="startEditingItem('${type}', '${item.id}')" title="Editar contenido">
+                <button class="btn-action edit" data-admin-action="edit" data-item-id="${escapeHtml(item.id)}" data-item-type="${type}" title="Editar contenido">
                   <i data-lucide="pencil"></i> Editar
                 </button>
-                <button class="btn-action delete" onclick="deleteItem('${type}', '${item.id}')" title="Eliminar contenido">
+                <button class="btn-action delete" data-admin-action="delete" data-item-id="${escapeHtml(item.id)}" data-item-type="${type}" title="Eliminar contenido">
                   <i data-lucide="trash-2"></i> Eliminar
                 </button>
               </div>
