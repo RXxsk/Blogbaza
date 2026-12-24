@@ -43,7 +43,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Pendiente |
 | BB-SEC-019 | Vista previa administrativa inserta HTML sin sanitizar | Media potencial | Pendiente |
 | BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |\n| BB-SEC-021 | Enlaces del catálogo externo sin validación de protocolo en el modal de Inicio | Media potencial | Pendiente |
-| BB-SEC-022 | Dependencias Node heredadas con versiones afectadas por avisos de seguridad; exposición condicionada a server.js | Alta condicional | Pendiente de confirmar despliegue y corregir si aplica |
+| BB-SEC-022 | Dependencias Node heredadas afectadas; alcanzabilidad condicionada a un servicio server.js activo | Alta condicional | Worker/Pages no afectados por esta ruta; despliegue Node externo pendiente de confirmar |
 
 ## 3. Detalle de hallazgos
 
@@ -293,3 +293,12 @@ La séptima fase está archivada en [07-rutas-api-autorizacion-y-pages.md](./07-
 La octava fase está archivada en [08-configuracion-cloudflare-y-cadena-suministro.md](./08-configuracion-cloudflare-y-cadena-suministro.md). Añade **BB-SEC-022**: el lockfile fija `body-parser@1.20.6`, afectado por GHSA-27r3-jxmh-p828 / CVE-2026-111181, y `server.js` activa `express.json()` sin opciones. La severidad alta aplica si el servidor Node heredado está desplegado y expuesto; esa exposición no se ha confirmado. También se documentan `proxy-addr@2.0.7` y `qs@6.15.3` como dependencias que requieren actualización/revisión de alcanzabilidad, sin afirmar explotación actual. No se encontraron workflows de GitHub Actions, configuración de Dependabot ni archivo `_headers` en el árbol. La ausencia de `_headers` no demuestra que falten cabeceras en producción, porque pueden configurarse desde Cloudflare Dashboard.
 
 Esta fase fue estática: no se ejecutó `npm audit`, `npm ci`, build, pruebas de runtime ni acceso al Dashboard. No se modificó código funcional ni se desplegó.
+
+
+## 16. Aclaración de BB-SEC-022: alcance de server.js
+
+La revisión específica documentada en [08-configuracion-cloudflare-y-cadena-suministro.md](./08-configuracion-cloudflare-y-cadena-suministro.md), sección 8, confirma que el flujo Cloudflare definido en el repositorio usa Pages Functions como proxy hacia `blogbaza-api`, cuyo entrypoint Wrangler es `cloudflare/worker.js`. El build de Pages genera `dist/` desde `public/`; ni las Pages Functions ni el Worker importan `server.js`.
+
+El archivo heredado sigue presente y `package.json` mantiene los scripts `start` y `dev` que lo ejecutan. El historial incluye una modificación de `server.js` con comentario de configuración de Render, pero eso no confirma que Render siga activo. No se encontraron manifiestos `Procfile`, `render.yaml` o `Dockerfile` en la rama.
+
+**Conclusión:** `server.js` no forma parte de la arquitectura Cloudflare inspeccionada y sus dependencias vulnerables no son alcanzables desde el Worker por el flujo revisado. Falta comprobar el panel del proveedor externo para descartar un servicio Node/Render residual. No se elimina el archivo ni se alteran dependencias hasta confirmar ese punto.
