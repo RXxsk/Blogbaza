@@ -26,6 +26,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 13. [Trazabilidad HTML, sanitizadores y renderizado](./13-trazabilidad-html-sanitizadores-y-renderizado.md)
 14. [Validación de URLs, SSRF y egress](./14-validacion-urls-ssrf-y-egress.md)
 15. [Rate limits y abuso de recursos](./15-rate-limits-y-abuso-de-recursos.md)
+16. [Ciclo de vida de credenciales administrativas](./16-ciclo-de-vida-credenciales-admin.md)
 
 ## Convenciones
 
@@ -54,3 +55,7 @@ La fase 14 revisó URLs controladas por usuarios/administración y solicitudes s
 ## Estado de la fase 15
 
 La fase 15 revisó límites de frecuencia y abuso de recursos. Añade BB-SEC-026 (escrituras repetibles sin rate limit en corazones y typing) y BB-SEC-027 (consulta pública de interacciones por lotes sin rate limit visible). Se mantienen controles positivos para login admin, reportes y mensajes de tickets. No se revisaron reglas WAF/Cloudflare externas, no se hicieron pruebas de carga y no se modificó código funcional.
+
+## Estado de la fase 16
+
+La fase 16 revisó la emisión, almacenamiento y revocación de tokens administrativos. Añade BB-SEC-028 (token bearer almacenado en `localStorage`, accesible a JavaScript) y BB-SEC-029 (el logout no comprueba el estado HTTP de la revocación y puede borrar el token local aunque D1 no lo haya invalidado). Se mantienen controles positivos de firma, rol, expiración, rate limit y revocación D1. No se realizaron pruebas dinámicas ni se modificó código funcional.
