@@ -176,7 +176,7 @@
         const videoId = video.youtubeId || video.id || extractYouTubeId(youtubeUrl) || '';
         const thumbnail = video.thumbnail || (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80');
         return `
-          <article class="video-card" onclick="openVideoModal('${escapeHTML(youtubeUrl)}', '${escapeHTML(videoId)}')">
+          <article class="video-card" data-video-url="${escapeHTML(youtubeUrl)}" data-video-id="${escapeHTML(videoId)}" role="button" tabindex="0">
             <div class="video-thumbnail-box">
               <img src="${escapeHTML(thumbnail)}" alt="${escapeHTML(title)}" class="video-thumbnail-img" loading="lazy" />
               <div class="video-play-overlay"><div class="video-play-icon-btn"><i data-lucide="play" style="width: 22px; height: 22px; fill: currentColor;"></i></div></div>
@@ -195,6 +195,16 @@
           ${youtubeLoading ? 'Cargando más videos...' : 'Desliza hacia abajo para ver más videos'}
         </div>` : '');
 
+      container.querySelectorAll('.video-card[data-video-id]').forEach(card => {
+        const open = () => openVideoModal(card.dataset.videoUrl || '', card.dataset.videoId || '');
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open();
+          }
+        });
+      });
       if (window.lucide) lucide.createIcons();
     }
 
