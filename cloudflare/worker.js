@@ -2424,11 +2424,21 @@ export default {
       }
 
       if (path === "/api/repos/interactions" && request.method === "GET") {
+        const rawIds = url.searchParams.get("ids") || "";
+        // 100 IDs de hasta 180 caracteres más separadores; rechaza entradas
+        // desproporcionadas antes de dividirlas y reservar memoria.
+        if (rawIds.length > 18200) return json({ success:false, error:"La lista de repositorios es demasiado larga." },400);
+        const ids = [...new Set(rawIds.split(",").map(validInteractionRepoId).filter(Boolean))].slice(0, 100);
+        const sessionToken = readCookie(request, DISCORD_SESSION_COOKIE);
+        const viewer = sessionToken ? await verifyDiscordSession(sessionToken, env.AUTH_SECRET) : null;
         await ensureRepoInteractionTables(env.DB);
-        const ids = [...new Set((url.searchParams.get("ids") || "").split(",").map(validInteractionRepoId).filter(Boolean))].slice(0, 100);
-        const viewer = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
         const summary = await getRepoInteractionSummary(env.DB, ids, viewer?.sub || "");
-        return json({ success: true, interactions: summary });
+        // Solo los agregados anónimos son compartibles. La respuesta con sesión
+        // incluye hearted/voted por cuenta y conserva Cache-Control: no-store.
+        const cacheHeaders = sessionToken ? {} : {
+          "Cache-Control":"public, max-age=0, s-maxage=10, stale-while-revalidate=30"
+        };
+        return json({ success: true, interactions: summary },200,cacheHeaders);
       }
 
       if ((path === "/api/repos/interactions/heart" || path === "/api/repos/interactions/vote") && request.method === "POST") {
