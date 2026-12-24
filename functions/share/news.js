@@ -1,5 +1,12 @@
 const API_BASE = "https://blogbaza-api.rxxsk8.workers.dev";
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Strict-Transport-Security": "max-age=31536000"
+};
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -83,7 +90,7 @@ export async function onRequest(context) {
   if (!id || id.length > 200) {
     return new Response("Falta el identificador de la noticia.", {
       status: 400,
-      headers: { "Content-Type": "text/plain; charset=utf-8" }
+      headers: { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" }
     });
   }
 
@@ -158,7 +165,7 @@ export async function onRequest(context) {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=60, s-maxage=180",
-      "X-Content-Type-Options": "nosniff"
+      ...SECURITY_HEADERS
     }
   });
 }
