@@ -34,6 +34,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 21. [Remediación de límites de cuerpos HTTP — lectura streaming](./21-remediacion-limite-streaming-request-body.md)
 22. [Remediación de sesión administrativa — cookie HttpOnly y protección CSRF](./22-remediacion-sesion-admin-cookie-httponly-csrf.md)
 23. [Remediación de higiene de secretos y configuración Git](./23-remediacion-gitignore-secretos.md)
+24. [Remediación inicial de encabezados HTTP de seguridad](./24-remediacion-encabezados-http-base.md)
 
 ## Convenciones
 
@@ -89,3 +90,8 @@ El informe 22 documenta la migración de BB-SEC-028/029: JWT administrativo en c
 ## Estado de remediación — higiene Git
 
 El informe 23 documenta el endurecimiento de `.gitignore` para excluir archivos locales `.env.*`, `.dev.vars*` y `.wrangler/`, manteniendo plantillas de ejemplo permitidas. La inspección del árbol actual no detectó archivos de entorno ni claves privadas versionadas; esto no sustituye un escaneo del historial Git ni la revisión de secretos configurados en GitHub/Cloudflare.
+
+
+## Estado de remediación — encabezados HTTP
+
+El informe 24 documenta encabezados base de seguridad para assets Pages y respuestas JSON/preflight/redirecciones del Worker: `nosniff`, política de referrer y protección de framing same-origin. No se añadió CSP todavía para evitar romper recursos y scripts inline sin un inventario completo. La verificación de encabezados efectivos, CSP Report-Only y HSTS en Cloudflare siguen pendientes.
