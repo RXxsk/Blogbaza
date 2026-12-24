@@ -32,7 +32,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-007 | Descarga pública de imágenes sin limitación específica de frecuencia | Media | Pendiente |
 | BB-SEC-008 | Respuesta RSS completa en memoria antes de comprobar el máximo de 5 MB | Media | Pendiente |
 | BB-SEC-009 | Endpoint de salud expone nombres de tablas D1 | Baja | Pendiente |
-| BB-SEC-010 | Falta de política CSP y cabeceras de seguridad visible en el repositorio | Configuración pendiente | Por verificar |
+| BB-SEC-010 | CSP ausente y encabezados de seguridad con validación efectiva pendiente | Configuración pendiente | Mitigación parcial: headers base + HSTS en código; CSP y HTTP desplegado pendientes |
 | BB-SEC-011 | Dependencia Lucide cargada desde CDN con etiqueta `latest` y sin SRI visible | Baja / defensa en profundidad | Pendiente |
 | BB-SEC-012 | Riesgos de atomicidad y concurrencia en operaciones compuestas de tickets/reportes | Media / integridad | Por validar |
 | BB-SEC-013 | Rutas heredadas de `server.js` con controles más débiles que el Worker | No aplicable al runtime activo | Código legado no desplegado según contexto operativo confirmado |
