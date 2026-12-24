@@ -15,6 +15,7 @@ El endpoint `PUT /api/admin/taxonomy/:id` actualizaba primero la fila de `conten
 - La actualización de la fila de taxonomía y la actualización de los contenidos se preparan como sentencias vinculadas.
 - Ambas operaciones se ejecutan en una única llamada `env.DB.batch(statements)`, que D1 ejecuta dentro de una transacción; si falla una sentencia, se revierte el batch completo.
 - La actualización de contenidos usa SQLite JSON1 `json_set` sobre el payload que existe en el momento de la escritura. Solo cambia `categoria`, `category` y `categorySlug`, preservando el resto de campos y evitando reserializar una copia posiblemente obsoleta.
+- La sentencia de contenido comprueba además que la fila de taxonomía ya refleje el mismo ID, slug y nombre dentro de la transacción; si la fila desapareció o cambió por una operación concurrente, no aplica el cambio de payload.
 - Se mantiene el soporte para tipos históricos `resource`, `repos` y `repo`.
 - Los payloads JSON que no sean objetos o no puedan analizarse no se incorporan a la lista de actualización.
 
