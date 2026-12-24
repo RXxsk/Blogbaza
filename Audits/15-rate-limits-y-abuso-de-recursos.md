@@ -119,3 +119,8 @@ Priorizar BB-SEC-026 por tratarse de escrituras D1 repetibles desde cuentas aute
 ## Actualización de remediación — BB-SEC-026
 
 Las escrituras repetibles de corazones/votos y los indicadores typing de usuario/Admin recibieron límites persistentes por actor mediante UPSERT atómico D1. El informe de implementación y evidencia está en [25-remediacion-rate-limits-interacciones-typing.md](./25-remediacion-rate-limits-interacciones-typing.md). BB-SEC-027 (resumen público) permanece pendiente, así como límites por IP para descargas de imágenes y paginación YouTube. La validación dinámica contra D1 desplegado no se ha ejecutado.
+
+
+## Actualización de remediación — BB-SEC-027
+
+El endpoint público de resumen de interacciones ahora limita el parámetro bruto a 18.200 caracteres y permite caché compartida de 10 segundos únicamente cuando no hay cookie de sesión Discord. Las respuestas con sesión siguen siendo `no-store` porque incluyen los estados personales `hearted/voted`. La implementación se documenta en [30-remediacion-cache-resumen-interacciones.md](./30-remediacion-cache-resumen-interacciones.md). Es una mitigación parcial, no un rate limit duro por IP; la efectividad del edge cache y las pruebas HTTP/D1 siguen pendientes.
