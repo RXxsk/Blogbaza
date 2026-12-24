@@ -4,7 +4,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 
 ## Estado general
 
-- **Última revisión documentada:** 23 de diciembre de 2026.
+- **Última revisión documentada:** 24 de diciembre de 2026.
 - **Método:** inspección estática del código fuente y revisión de flujos. No se han ejecutado pruebas de explotación ni pruebas integradas contra Cloudflare D1.
 - **Remediación:** iniciada; la primera tanda del bloque A está archivada en el informe 19. Los cambios están aplicados en código, pero las pruebas dinámicas siguen pendientes.
 - **Despliegue:** no realizado.
