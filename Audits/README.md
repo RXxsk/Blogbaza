@@ -35,6 +35,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 22. [Remediación de sesión administrativa — cookie HttpOnly y protección CSRF](./22-remediacion-sesion-admin-cookie-httponly-csrf.md)
 23. [Remediación de higiene de secretos y configuración Git](./23-remediacion-gitignore-secretos.md)
 24. [Remediación inicial de encabezados HTTP de seguridad](./24-remediacion-encabezados-http-base.md)
+25. [Remediación de límites de frecuencia — interacciones y typing](./25-remediacion-rate-limits-interacciones-typing.md)
 
 ## Convenciones
 
@@ -95,3 +96,8 @@ El informe 23 documenta el endurecimiento de `.gitignore` para excluir archivos 
 ## Estado de remediación — encabezados HTTP
 
 El informe 24 documenta encabezados base de seguridad para assets Pages y respuestas JSON/preflight/redirecciones del Worker: `nosniff`, política de referrer y protección de framing same-origin. No se añadió CSP todavía para evitar romper recursos y scripts inline sin un inventario completo. La verificación de encabezados efectivos, CSP Report-Only y HSTS en Cloudflare siguen pendientes.
+
+
+## Estado de remediación — rate limits
+
+El informe 25 documenta los límites D1 por actor para corazones, votos y typing de usuario/Admin, con UPSERT atómico, ventana fija y respuestas 429/Retry-After. BB-SEC-027 y los límites por IP para descargas de imágenes/YouTube siguen pendientes. Las pruebas de concurrencia contra D1 desplegado no se han ejecutado.
