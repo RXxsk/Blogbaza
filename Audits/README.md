@@ -149,3 +149,8 @@ El informe 32 documenta timeout de 15 segundos por solicitud saliente en la desc
 ## Estado de remediación — renombrado de taxonomía
 
 El informe 33 documenta la agrupación del cambio de taxonomía y los payloads relacionados en una única transacción D1. Se mantiene la normalización de slugs y se usa JSON1 para modificar solo los campos de categoría. La semántica SQL/JSON1 y el rollback se simularon localmente con SQLite; la integración y concurrencia con D1 real siguen pendientes. No se desplegó.
+
+
+## Actualización de encabezados — HSTS
+
+Se añadió HSTS con `max-age=31536000` en Pages y en respuestas del Worker, incluidas redirecciones OAuth. No se usa `includeSubDomains` ni `preload` por falta de verificación de todos los hosts. CSP permanece pendiente de inventario completo y pruebas Report-Only; la comprobación HTTP del entorno publicado no se ha ejecutado. No se desplegó.
