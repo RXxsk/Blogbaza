@@ -644,7 +644,10 @@ async function readResponseBytesLimited(response, maxBytes) {
   const declaredHeader = response.headers.get('Content-Length');
   if (declaredHeader !== null) {
     const declared = Number(declaredHeader);
-    if (Number.isFinite(declared) && declared > limit) throw new Error('La respuesta upstream supera el tamaño permitido.');
+    if (Number.isFinite(declared) && declared > limit) {
+      try { await response.body.cancel(); } catch {}
+      throw new Error('La respuesta upstream supera el tamaño permitido.');
+    }
   }
   const reader = response.body.getReader();
   const chunks = [];
@@ -708,12 +711,12 @@ async function readBodyLimited(request, maxBytes) {
       const { done, value } = await reader.read();
       if (done) break;
       if (!(value instanceof Uint8Array)) {
-        await reader.cancel();
+        try { await reader.cancel(); } catch {}
         return null;
       }
       totalBytes += value.byteLength;
       if (totalBytes > limit) {
-        await reader.cancel();
+        try { await reader.cancel(); } catch {}
         return { __tooLarge: true };
       }
       raw += decoder.decode(value, { stream: true });
