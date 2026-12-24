@@ -40,7 +40,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-015 | Paginación pública de YouTube susceptible a abuso upstream | Media potencial | Pendiente |
 | BB-SEC-016 | Cuerpos JSON sin límite en varias rutas autenticadas | Baja-media | Pendiente |
 | BB-SEC-017 | Actualizaciones de contenido destacado no atómicas | Baja-media | Pendiente |
-| BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Pendiente |
+| BB-SEC-018 | Renombrado de taxonomía y contenido relacionado en pasos separados | Baja-media | Mitigado en código; validación D1 pendiente |
 | BB-SEC-019 | Vista previa administrativa inserta HTML sin sanitizar | Media potencial | Pendiente |
 | BB-SEC-020 | IDs de posts interpolados en manejadores JavaScript inline | Media potencial | Pendiente |\n| BB-SEC-021 | Enlaces del catálogo externo sin validación de protocolo en el modal de Inicio | Media potencial | Pendiente |
 | BB-SEC-022 | Dependencias Node heredadas afectadas en el runtime Express antiguo | No aplicable al runtime activo | `server.js` no forma parte de Cloudflare Pages/Worker/D1; riesgo solo si se ejecuta manualmente el legado |
@@ -355,3 +355,8 @@ La fase 17 está archivada en [17-higiene-de-secretos-y-configuracion-git.md](./
 ## 25. Cierre y plan de remediación
 
 La fase 18 está archivada en [18-cierre-priorizacion-y-plan-de-remediacion.md](./18-cierre-priorizacion-y-plan-de-remediacion.md). Consolida los 30 identificadores BB-SEC-001 a BB-SEC-030, separa BB-SEC-013 y BB-SEC-022 como riesgos del legado no aplicables al runtime Cloudflare activo y ordena la remediación por dependencias: XSS, credenciales/sesiones, límites/egress, abuso de recursos, consistencia D1 y defensa en profundidad. La auditoría estática queda cerrada como inventario y plan; la validación dinámica, D1/E2E, escaneo especializado de secretos y despliegue siguen pendientes.
+
+
+## Actualización de estado — BB-SEC-018
+
+El cambio de taxonomía y los payloads de contenido relacionado se agrupan ahora en una transacción D1 mediante `batch`; ver [Audits/33-remediacion-atomicidad-renombrado-taxonomia.md](./33-remediacion-atomicidad-renombrado-taxonomia.md). La mitigación está aplicada en código, pero no se cierra el hallazgo hasta probar rollback, concurrencia y compatibilidad con datos reales en D1.
