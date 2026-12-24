@@ -163,3 +163,8 @@ La ruta de contenido destacado fue sustituida por una sola sentencia SQL con `js
 ## Actualización de remediación — ciclo de vida de tickets/reportes
 
 La apertura de ticket agrupa la creación del ticket y su primer mensaje en un batch; el conflicto por ticket ya existente devuelve 409. El borrado de reporte agrupa mensajes, notificaciones, typing, ticket y reporte en un batch. El alcance y los límites están documentados en [29-remediacion-atomicidad-tickets-reportes.md](./29-remediacion-atomicidad-tickets-reportes.md). La validación de rollback/concurrencia contra D1 real sigue pendiente; la notificación posterior a la apertura permanece como efecto separado.
+
+
+## Actualización de remediación — BB-SEC-018
+
+El renombrado de categorías manuales de Repos ahora prepara los IDs afectados y ejecuta la actualización de `content_taxonomy` junto con la actualización JSON de todos los payloads mediante una única llamada `env.DB.batch([...])`. D1 ejecuta el batch en una transacción y revierte el conjunto si una sentencia falla. La actualización de payload usa `json_set` sobre el valor actual para cambiar solo `categoria`, `category` y `categorySlug`, sin serializar de nuevo el objeto leído ni sobrescribir otros campos concurrentes. Se conserva el filtro de tipos históricos `resource/repos/repo` y la normalización anterior de coincidencia. El informe 33 documenta el cambio; las pruebas de rollback/concurrencia contra D1 real siguen pendientes.
