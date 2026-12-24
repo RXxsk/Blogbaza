@@ -680,6 +680,45 @@ function openNewsByIndex(index) {
       });
     }
 
+    function safeRepoHttpUrl(value) {
+      try {
+        const parsed = new URL(String(value || '').trim(), window.location.origin);
+        return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+      } catch { return ''; }
+    }
+
+    // Conserva formato editorial básico y elimina atributos/handlers suministrados por terceros.
+    function sanitizeRepoDescription(value) {
+      const source = new DOMParser().parseFromString(String(value || ''), 'text/html');
+      const allowed = new Set(['P','BR','STRONG','B','EM','I','U','S','UL','OL','LI','BLOCKQUOTE','H2','H3','H4','A','CODE']);
+      const cleanNode = node => {
+        if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
+        if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+        const tag = node.tagName;
+        if (!allowed.has(tag)) {
+          const fragment = document.createDocumentFragment();
+          Array.from(node.childNodes).forEach(child => fragment.appendChild(cleanNode(child)));
+          return fragment;
+        }
+        const clean = document.createElement(tag.toLowerCase());
+        if (tag === 'A') {
+          const href = safeRepoHttpUrl(node.getAttribute('href'));
+          if (!href) {
+            const fragment = document.createDocumentFragment();
+            Array.from(node.childNodes).forEach(child => fragment.appendChild(cleanNode(child)));
+            return fragment;
+          }
+          clean.setAttribute('href', href);
+          clean.setAttribute('target', '_blank');
+          clean.setAttribute('rel', 'noopener noreferrer');
+        }
+        Array.from(node.childNodes).forEach(child => clean.appendChild(cleanNode(child)));
+        return clean;
+      };
+      const output = document.createElement('div');
+      Array.from(source.body.childNodes).forEach(node => output.appendChild(cleanNode(node)));
+      return output.innerHTML;
+    }
     function openModal(item) {
       if (!item) return;
       window.currentActiveRepo = item;
@@ -714,11 +753,10 @@ function openNewsByIndex(index) {
         const logo = item.logoUrl || item.avatar || '';
         const author = item.by || item.By || item.autor || item.author || 'El Tio Baza';
         const authorLabel = item.by || item.By ? 'By' : 'Creador / Autor';
-        const rawWebUrl = item.webUrl || item.website || '';
-        const rawWebUrlTrim = rawWebUrl ? rawWebUrl.trim() : '';
-        const hasWeb = rawWebUrlTrim !== '' && rawWebUrlTrim !== '#' && rawWebUrlTrim !== 'undefined';
-        const rawDownloadUrl = item.downloadUrl ? item.downloadUrl.trim() : '';
-        const hasDownload = rawDownloadUrl !== '' && rawDownloadUrl !== '#' && rawDownloadUrl !== 'undefined';
+        const rawWebUrlTrim = safeRepoHttpUrl(item.webUrl || item.website || '');
+        const hasWeb = Boolean(rawWebUrlTrim);
+        const rawDownloadUrl = safeRepoHttpUrl(item.downloadUrl || '');
+        const hasDownload = Boolean(rawDownloadUrl);
         const version = item.version ? 'v' + item.version : '';
         const toText = value => Array.isArray(value) ? value.join(' · ') : (value || '');
         const metadata = item.tipo === 'emulador' ? [
@@ -737,21 +775,21 @@ function openNewsByIndex(index) {
           <section class="repo-modal-meta" aria-label="Información del repositorio">
             ${metadata.map(([label,value,type]) => `
               <div class="repo-meta-item">
-                <span class="repo-meta-label">${label}</span>
-                <span class="repo-meta-value">${type === 'developer' ? '<span class="repo-developer-chip">DEVELOPER</span> ' : ''}${type === 'chip' ? '<span class="repo-compat-chip">' + value + '</span>' : value}</span>
+                <span class="repo-meta-label">${escapeHTML(label)}</span>
+                <span class="repo-meta-value">${type === 'developer' ? '<span class="repo-developer-chip">DEVELOPER</span> ' : ''}${type === 'chip' ? '<span class="repo-compat-chip">' + escapeHTML(value) + '</span>' : escapeHTML(value)}</span>
               </div>`).join('')}
           </section>` : '';
 
         const downloads = Array.isArray(item.downloads)
-          ? item.downloads.filter(entry => typeof entry?.url === 'string' && entry.url.trim() && entry.url.trim() !== '#' && entry.url.trim() !== 'undefined')
+          ? item.downloads.map(entry => ({ ...entry, safeUrl: safeRepoHttpUrl(entry?.url) })).filter(entry => entry.safeUrl)
           : [];
-        const downloadUrl = downloads.length === 1 ? downloads[0].url.trim() : rawDownloadUrl;
+        const downloadUrl = downloads.length === 1 ? downloads[0].safeUrl : rawDownloadUrl;
         const downloadAction = downloads.length > 1
-          ? `<details class="repo-download-menu repo-modal-download-primary"><summary class="repo-action-btn btn-download"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${downloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${entry.url.trim()}" target="_blank" rel="noopener" class="repo-download-option">${label}</a>`; }).join('')}</div></details>`
+          ? `<details class="repo-download-menu repo-modal-download-primary"><summary class="repo-action-btn btn-download"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="repo-download-options">${downloads.map((entry,index) => { const label = entry.label || entry.name || entry.filename || 'Descarga ' + (index + 1); return `<a href="${escapeHTML(entry.safeUrl)}" target="_blank" rel="noopener noreferrer" class="repo-download-option">${escapeHTML(label)}</a>`; }).join('')}</div></details>`
           : (downloadUrl && downloadUrl !== '#' && downloadUrl !== 'undefined'
             ? `<a href="${downloadUrl}" class="repo-action-btn btn-download repo-modal-download-primary" target="_blank" rel="noopener"><i data-lucide="download" aria-hidden="true"></i><span>Descargar</span></a>`
             : '');
-        const descriptionText = String(extendedDesc).replace(/\n/g, '<br>');
+        const descriptionText = sanitizeRepoDescription(extendedDesc);
         const hasLongDescription = String(extendedDesc).length > 220;
         const descriptionHtml = `
           <section class="repo-modal-description" id="repoModalDescription">
@@ -762,17 +800,17 @@ function openNewsByIndex(index) {
         modalBody.innerHTML = `
           <div class="repo-modal-hero">
             ${banner
-              ? `<img src="${banner}" alt="Portada de ${title}" class="repo-modal-banner" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'repo-modal-image-placeholder',textContent:'Imagen no disponible','aria-label':'Imagen no disponible'}))">`
+              ? `<img src="${escapeHTML(safeRepoHttpUrl(banner))}" alt="Portada de ${escapeHTML(title)}" class="repo-modal-banner" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'repo-modal-image-placeholder',textContent:'Imagen no disponible','aria-label':'Imagen no disponible'}))">`
               : '<div class="repo-modal-image-placeholder" role="img" aria-label="Sin imagen de portada"></div>'}
             <div class="repo-modal-hero-shade"></div>
           </div>
           <header class="repo-modal-heading">
             <div class="repo-modal-identity">
-              ${logo ? `<img src="${logo}" alt="Logo de ${title}" class="repo-modal-logo" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'repo-modal-logo-placeholder','aria-label':'Logo no disponible'}))">` : '<span class="repo-modal-logo-placeholder" aria-hidden="true"></span>'}
+              ${logo ? `<img src="${escapeHTML(safeRepoHttpUrl(logo))}" alt="Logo de ${escapeHTML(title)}" class="repo-modal-logo" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'repo-modal-logo-placeholder','aria-label':'Logo no disponible'}))">` : '<span class="repo-modal-logo-placeholder" aria-hidden="true"></span>'}
               <div class="repo-modal-title-wrap">
-                <h2 class="repo-modal-title">${title}</h2>
-                <p class="repo-modal-author">${authorLabel}: <strong>${author}</strong></p>
-                ${version ? `<span class="repo-modal-version">${version}</span>` : ''}
+                <h2 class="repo-modal-title">${escapeHTML(title)}</h2>
+                <p class="repo-modal-author">${escapeHTML(authorLabel)}: <strong>${escapeHTML(author)}</strong></p>
+                ${version ? `<span class="repo-modal-version">${escapeHTML(version)}</span>` : ''}
               </div>
             </div>
             <button type="button" class="repo-modal-share" onclick="shareHomeRepoModal()" aria-label="Compartir repositorio" title="Compartir repositorio"><i data-lucide="share-2" aria-hidden="true"></i><span>Compartir</span></button>
@@ -783,7 +821,7 @@ function openNewsByIndex(index) {
           <footer class="repo-modal-actions">
             ${downloadAction}
             <div class="repo-modal-secondary-actions">
-              ${item.releaseNotesUrl ? `<a href="${item.releaseNotesUrl}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="file-text" aria-hidden="true"></i><span>Notas de versión</span></a>` : ''}
+              ${item.releaseNotesUrl ? `<a href="${escapeHTML(safeRepoHttpUrl(item.releaseNotesUrl))}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="file-text" aria-hidden="true"></i><span>Notas de versión</span></a>` : ''}
               ${hasWeb ? `<a href="${rawWebUrlTrim}" class="repo-action-btn btn-official" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i><span>Visitar sitio web</span></a>` : ''}
             </div>
           </footer>
