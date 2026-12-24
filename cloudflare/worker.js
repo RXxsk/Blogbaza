@@ -686,11 +686,8 @@ async function readResponseJsonLimited(response, maxBytes) {
   return JSON.parse(text);
 }
 async function readBody(request) {
-  try {
-    return await request.json();
-  } catch {
-    return null;
-  }
+  const body = await readBodyLimited(request, 1024 * 1024);
+  return body?.__tooLarge ? null : body;
 }
 async function readBodyLimited(request, maxBytes) {
   const limit = Number(maxBytes);
