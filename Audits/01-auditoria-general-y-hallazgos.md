@@ -49,6 +49,8 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-025 | Validación de URLs no comprueba las IPs resultantes de la resolución DNS | Media potencial | Posible SSRF condicionada a la política egress del runtime; no confirmada |
 | BB-SEC-026 | Escrituras repetibles sin rate limit en interacciones y typing | Media potencial | Abuso de escrituras D1 por cuentas autenticadas; no medido |
 | BB-SEC-027 | Resumen público de interacciones sin rate limit visible | Baja-media potencial | Lecturas D1 repetidas por lotes de hasta 100 IDs; no medido |
+| BB-SEC-028 | Token administrativo almacenado en localStorage y accesible a JavaScript | Media potencial | Robo posible ante XSS; no se ha observado extracción |
+| BB-SEC-029 | Logout no comprueba confirmación HTTP de revocación administrativa | Media | El token puede seguir válido si D1 falla; no reproducido |
 
 ## 3. Detalle de hallazgos
 
@@ -337,3 +339,8 @@ La fase 14 está archivada en [14-validacion-urls-ssrf-y-egress.md](./14-validac
 ## 22. Auditoría de rate limits y abuso de recursos
 
 La fase 15 está archivada en [15-rate-limits-y-abuso-de-recursos.md](./15-rate-limits-y-abuso-de-recursos.md). Añade **BB-SEC-026** por escrituras repetibles sin rate limit visible en `heart` y `typing`, y **BB-SEC-027** por consultas públicas repetibles del resumen de interacciones (hasta 100 IDs). Se confirman controles positivos de frecuencia en login admin, reportes y mensajes de tickets. No se inspeccionaron reglas externas WAF/Cloudflare ni se ejecutaron pruebas de carga.
+
+
+## 23. Auditoría del ciclo de vida de credenciales administrativas
+
+La fase 16 está archivada en [16-ciclo-de-vida-credenciales-admin.md](./16-ciclo-de-vida-credenciales-admin.md). Añade **BB-SEC-028**: el bearer token se conserva en `localStorage` y es accesible a JavaScript, aumentando el impacto de los XSS pendientes. Añade **BB-SEC-029**: `handleLogout()` no comprueba `response.ok` ni la confirmación JSON del Worker, por lo que puede borrar el token local aunque la revocación D1 haya fallado; el token podría seguir válido hasta 12 horas. Se mantienen los controles positivos de firma HMAC, rol, expiración, rate limit y revocación. No hubo pruebas dinámicas.
