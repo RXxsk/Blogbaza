@@ -129,3 +129,8 @@ El endpoint público de resumen de interacciones ahora limita el parámetro brut
 ## Actualización de remediación — BB-SEC-015
 
 La respuesta de `GET /api/youtube/videos` ahora anuncia caché compartida de 300 segundos para datos públicos; el parámetro de continuación sigue limitado a 12.000 caracteres. La mitigación reduce solicitudes repetidas a la misma URL, pero no es un rate limit duro por IP y requiere validar `CF-Cache-Status` en Cloudflare. Detalles en [31-remediacion-cache-youtube.md](./31-remediacion-cache-youtube.md).
+
+
+## Actualización de remediación — BB-SEC-007
+
+La descarga de imágenes de perfil ahora establece timeout de 15 segundos por solicitud saliente y devuelve 502 controlado ante timeout/error de conexión. Se conservan el máximo de cuatro redirecciones, validación de host y límite streaming de 15 MiB. Esto no resuelve la ausencia de rate limit por IP; sigue pendiente una regla de borde Cloudflare. Detalles en [32-remediacion-timeout-descarga-imagenes.md](./32-remediacion-timeout-descarga-imagenes.md).
