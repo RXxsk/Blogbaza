@@ -2,6 +2,9 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Setup-Key",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
 };
 
 const TYPE_MAP = {
@@ -834,7 +837,13 @@ function authCookie(name, value, options = {}) {
   return parts.join("; ");
 }
 function authRedirect(path, cookies = []) {
-  const headers = new Headers({ Location: BLOGBAZA_ORIGIN + path, "Cache-Control": "no-store" });
+  const headers = new Headers({
+    Location: BLOGBAZA_ORIGIN + path,
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "SAMEORIGIN"
+  });
   for (const cookie of cookies) headers.append("Set-Cookie", cookie);
   return new Response(null, { status: 302, headers });
 }
