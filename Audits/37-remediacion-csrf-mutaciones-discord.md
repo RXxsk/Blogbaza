@@ -37,7 +37,8 @@ Las rutas de habilitación, edición y eliminación de perfil, borrado de estado
 ## 4. Verificación
 
 - Revisión estática de las cinco rutas y de la función central: realizada.
-- Confirmación de reemplazo en el código: pendiente de análisis sintáctico y revisión del diff.
+- Confirmación estática de los cinco puntos de entrada modificados: realizada.
+- Análisis sintáctico del Worker completo mediante el motor JavaScript: correcto.
 - Pruebas HTTP con Origin correcto, Origin ajeno, Origin ausente + Fetch Metadata same-origin y ausencia de ambos: pendientes.
 - Pruebas reales desde navegador y D1: pendientes.
 - Build y E2E: pendientes.
