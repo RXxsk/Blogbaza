@@ -50,6 +50,7 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 36. [Auditoría de entrada pública del Worker y automatización CI](./36-auditoria-entrada-worker-y-ci.md)
 
 37. [Remediación CSRF en mutaciones autenticadas con Discord](./37-remediacion-csrf-mutaciones-discord.md)
+38. [Auditoría de setup, rate limiting y límites de cuerpos](./38-auditoria-setup-rate-limit-y-cuerpos.md)
 
 ## Convenciones
 
@@ -160,3 +161,8 @@ El informe 33 documenta la agrupación del cambio de taxonomía y los payloads r
 ## Actualización de encabezados — HSTS
 
 Se añadió HSTS con `max-age=31536000` en Pages y en respuestas del Worker, incluidas redirecciones OAuth. No se usa `includeSubDomains` ni `preload` por falta de verificación de todos los hosts. CSP permanece pendiente de inventario completo y pruebas Report-Only; la comprobación HTTP del entorno publicado no se ha ejecutado. No se desplegó.
+
+
+## Estado de la fase 38
+
+La fase 38 detectó que `POST /api/setup` no comparte el rate limit del login administrativo ni valida Origin/Fetch Metadata. La ruta exige `ADMIN_SETUP_KEY` de al menos 32 caracteres y bloquea nuevas altas cuando ya existe un administrador; no se demostró bypass ni toma de control. Se confirmó además que `readBody()` usa lectura streaming limitada a 1 MiB; algunas rutas responden 400 en lugar de 413 cuando exceden el límite. No se modificó código funcional ni se desplegó.
