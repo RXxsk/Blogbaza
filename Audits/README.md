@@ -49,6 +49,8 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 
 36. [Auditoría de entrada pública del Worker y automatización CI](./36-auditoria-entrada-worker-y-ci.md)
 
+37. [Remediación CSRF en mutaciones autenticadas con Discord](./37-remediacion-csrf-mutaciones-discord.md)
+
 ## Convenciones
 
 La severidad no equivale a confirmación de explotación. Cada informe diferencia defectos estáticos, explotabilidad potencial y configuración externa pendiente. Un hallazgo solo se marcará corregido después de implementar el cambio y ejecutar las verificaciones adecuadas.
