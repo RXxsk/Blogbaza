@@ -52,6 +52,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-028 | Token administrativo almacenado en localStorage y accesible a JavaScript | Media potencial | Robo posible ante XSS; no se ha observado extracción |
 | BB-SEC-029 | Logout no comprueba confirmación HTTP de revocación administrativa | Media | El token puede seguir válido si D1 falla; no reproducido |
 | BB-SEC-030 | `.gitignore` no excluye variantes de archivos locales de secretos | Baja / preventiva | No se encontró archivo secreto versionado en el árbol inspeccionado |
+| BB-SEC-031 | Entrada directa pública del Worker y divergencia potencial de controles de borde | Media / configuración | Superficie confirmada; bypass no demostrado; revisar WAF/rate limits y migración del origen |
 
 ## 3. Detalle de hallazgos
 
@@ -360,3 +361,8 @@ La fase 18 está archivada en [18-cierre-priorizacion-y-plan-de-remediacion.md](
 ## Actualización de estado — BB-SEC-018
 
 El cambio de taxonomía y los payloads de contenido relacionado se agrupan ahora en una transacción D1 mediante `batch`; ver [Audits/33-remediacion-atomicidad-renombrado-taxonomia.md](./33-remediacion-atomicidad-renombrado-taxonomia.md). La mitigación está aplicada en código, pero no se cierra el hallazgo hasta probar rollback, concurrencia y compatibilidad con datos reales en D1.
+
+
+## 15. Auditoría de entrada pública del Worker y automatización
+
+La fase 36 está archivada en [36-auditoria-entrada-worker-y-ci.md](./36-auditoria-entrada-worker-y-ci.md). Confirma que `workers_dev = true` mantiene una entrada pública directa a la API y que Pages Functions la usan como upstream. No se ha demostrado bypass de autorización; queda pendiente verificar que WAF y rate limits cubran ambos orígenes. La rama `version2` no contiene workflows de GitHub Actions. No se modificó runtime, no se creó CI sin confirmar el build real de Pages y no se desplegó.
