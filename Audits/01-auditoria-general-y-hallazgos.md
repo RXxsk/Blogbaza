@@ -54,6 +54,7 @@ Por tanto, los hallazgos de este documento son resultados de inspección estáti
 | BB-SEC-030 | `.gitignore` no excluye variantes de archivos locales de secretos | Baja / preventiva | No se encontró archivo secreto versionado en el árbol inspeccionado |
 | BB-SEC-031 | Entrada directa pública del Worker y divergencia potencial de controles de borde | Media / configuración | Superficie confirmada; bypass no demostrado; revisar WAF/rate limits y migración del origen |
 | BB-SEC-032 | Mutaciones autenticadas con sesión Discord aceptaban Origin ausente sin exigir Fetch Metadata | Media / defensa CSRF | Mitigado en código con `isTrustedProfileWrite()` en cinco grupos; pruebas HTTP/browser pendientes |
+| BB-SEC-033 | Endpoint de configuración inicial sin rate limit específico | Baja / endurecimiento | Pendiente; depende de entropía/custodia de ADMIN_SETUP_KEY |
 
 ## 3. Detalle de hallazgos
 
@@ -372,3 +373,8 @@ La fase 36 está archivada en [36-auditoria-entrada-worker-y-ci.md](./36-auditor
 ## 26. Remediación preventiva de CSRF en mutaciones Discord
 
 La fase 37 está archivada en [37-remediacion-csrf-mutaciones-discord.md](./37-remediacion-csrf-mutaciones-discord.md). Se unificó la validación de origen en reportes, acciones de notificación, typing/mensajes de tickets y corazones/votos: Origin debe coincidir con el origen oficial o, si falta, `Sec-Fetch-Site` debe ser `same-origin`. BB-SEC-032 queda mitigado en código, pendiente de pruebas HTTP/navegador. No se desplegó.
+
+
+## 26. Auditoría de configuración inicial y límites de entrada
+
+La fase 38 está archivada en [38-auditoria-setup-rate-limit-y-cuerpos.md](./38-auditoria-setup-rate-limit-y-cuerpos.md). Añade **BB-SEC-033**: `POST /api/setup` no usa el rate limit del login ni valida Origin/Fetch Metadata. La ruta exige `ADMIN_SETUP_KEY` con longitud mínima de 32 caracteres y bloquea nuevas altas cuando ya existe un administrador; no se ha demostrado bypass ni toma de control. También se confirmó que `readBody()` consume el cuerpo mediante lectura streaming con máximo de 1 MiB; algunas rutas convierten el exceso en 400 en lugar de 413. No se modificó código funcional, no hubo pruebas HTTP/D1 ni despliegue.
