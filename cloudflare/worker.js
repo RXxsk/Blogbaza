@@ -2311,8 +2311,7 @@ export default {
       }
 
       if (path === "/api/repos/reports" && request.method === "POST") {
-        const origin = request.headers.get("Origin");
-        if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+        if (!isTrustedProfileWrite(request)) return json({ success: false, error: "Origen no permitido." }, 403);
         const viewer = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
         if (!viewer?.sub) return json({ success: false, error: "Inicia sesión con Discord para enviar un reporte.", code: "AUTH_REQUIRED" }, 401);
         const body = await readBodyLimited(request, 4096);
@@ -2381,6 +2380,7 @@ export default {
       }
       const notificationAction=path.match(/^\/api\/notifications\/([a-f0-9-]{36})\/(ack|read)$/i);
       if(notificationAction && request.method==="POST") {
+        if (!isTrustedProfileWrite(request)) return json({success:false,error:"Origen no permitido."},403);
         const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
         if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
         await ensureSupportTables(env.DB);
@@ -2404,7 +2404,7 @@ export default {
       }
       const userTicketTyping=path.match(/^\/api\/tickets\/([a-f0-9-]{36})\/typing$/i);
       if(userTicketTyping && request.method==="POST") {
-        const origin=request.headers.get("Origin"); if(origin && origin!==BLOGBAZA_ORIGIN) return json({success:false,error:"Origen no permitido."},403);
+        if (!isTrustedProfileWrite(request)) return json({success:false,error:"Origen no permitido."},403);
         const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
         if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
         await ensureSupportTables(env.DB);
@@ -2421,7 +2421,7 @@ export default {
       }
       const userTicketMessages=path.match(/^\/api\/tickets\/([a-f0-9-]{36})\/messages$/i);
       if(userTicketMessages && request.method==="POST") {
-        const origin=request.headers.get("Origin"); if(origin && origin!==BLOGBAZA_ORIGIN) return json({success:false,error:"Origen no permitido."},403);
+        if (!isTrustedProfileWrite(request)) return json({success:false,error:"Origen no permitido."},403);
         const viewer=await verifyDiscordSession(readCookie(request,DISCORD_SESSION_COOKIE),env.AUTH_SECRET);
         if(!viewer?.sub) return json({success:false,error:"Inicia sesión con Discord."},401);
         await ensureSupportTables(env.DB);
@@ -2460,8 +2460,7 @@ export default {
       }
 
       if ((path === "/api/repos/interactions/heart" || path === "/api/repos/interactions/vote") && request.method === "POST") {
-        const origin = request.headers.get("Origin");
-        if (origin && origin !== BLOGBAZA_ORIGIN) return json({ success: false, error: "Origen no permitido." }, 403);
+        if (!isTrustedProfileWrite(request)) return json({ success: false, error: "Origen no permitido." }, 403);
         const viewer = await verifyDiscordSession(readCookie(request, DISCORD_SESSION_COOKIE), env.AUTH_SECRET);
         if (!viewer?.sub) return json({ success: false, error: "Inicia sesión con Discord para participar.", code: "AUTH_REQUIRED" }, 401);
         const body = await readBody(request);
