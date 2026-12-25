@@ -41,11 +41,11 @@ Las rutas de habilitar, editar y eliminar perfil, eliminar estado y cerrar sesi�
 
 ### Interacciones de Repos
 
-Los endpoints `POST /api/repos/interactions/heart` y `POST /api/repos/interactions/vote` verifican la sesión Discord y rechazan un `Origin` presente que no coincida con el origen esperado. Sin embargo, si `Origin` falta, la condición actual permite continuar y no exige `Sec-Fetch-Site`.
+Los endpoints de interacciones `heart` y `vote`, reportes, acciones de notificación y mutaciones de typing/mensajes de tickets tenían controles de origen inconsistentes: algunos rechazaban un `Origin` ajeno, pero permitían continuar si faltaba, y otros no comprobaban origen. No se reprodujo una explotación CSRF.
 
-**Clasificación:** observación de endurecimiento CSRF; no se declara vulnerabilidad explotable confirmada. La cookie de sesión es `SameSite=Lax`, y CORS devuelve `Access-Control-Allow-Origin: *` sin `Access-Control-Allow-Credentials`, lo que limita las solicitudes cross-origin con credenciales desde JavaScript. Aun así, conviene unificar el control con `isTrustedProfileWrite()` o una función equivalente.
+**Remediación aplicada:** todos esos grupos ahora llaman a `isTrustedProfileWrite()`. Se acepta únicamente el origen oficial exacto o, cuando `Origin` no está presente, `Sec-Fetch-Site: same-origin`. La ausencia de ambos encabezados se rechaza con 403. La implementación está archivada en [37-remediacion-csrf-mutaciones-discord.md](./37-remediacion-csrf-mutaciones-discord.md).
 
-**Corrección recomendada:** exigir `Origin === BLOGBAZA_ORIGIN`; si se decide admitir clientes que no envían `Origin`, exigir explícitamente `Sec-Fetch-Site === 'same-origin'` y documentar ese caso. No aceptar ausencia de ambos encabezados en una operación autenticada basada en cookie.
+**Estado:** BB-SEC-032 mitigado en código; faltan pruebas HTTP y navegador con Origin correcto/ajeno/ausente y Fetch Metadata correcto/ausente.
 
 ### Atributos de cookies
 
@@ -78,13 +78,14 @@ No se probaron encabezados de respuesta reales desde navegadores ni escenarios d
 | Perfil enable/update/delete | Sesión Discord | Origen exacto o Fetch Metadata | Control presente |
 | Perfil status delete | Sesión Discord | Origen exacto o Fetch Metadata | Control presente |
 | Discord logout | Sesión Discord no requerida para borrar cookie | Origen exacto o Fetch Metadata | Control presente |
-| Repos heart/vote | Sesión Discord | Rechaza Origin incorrecto; ausencia no bloquea | Endurecimiento recomendado |
+| Repos heart/vote | Sesión Discord | Origen exacto o Fetch Metadata same-origin | Mitigado en código; pruebas pendientes |
+| Reportes, notificaciones y tickets mutables | Sesión Discord + ownership donde aplica | Origen exacto o Fetch Metadata same-origin | Mitigado en código; pruebas pendientes |
 | Admin API | Bearer JWT con rol admin y revocación | Token no se envía automáticamente como cookie | Control presente |
 | Pages API proxies | Reenvío transparente | No añade autorización propia | Depende del Worker |
 
 ## 7. Recomendaciones
 
-1. Unificar la comprobación de origen en las mutaciones autenticadas por cookie, empezando por `heart` y `vote`.
+1. Ejecutar pruebas HTTP/browser de la validación unificada de origen en todas las mutaciones autenticadas por cookie.
 2. Mantener `SameSite=Lax`, `HttpOnly` y `Secure`; no relajar atributos para resolver problemas de integración.
 3. Confirmar en el Dashboard de Discord el redirect URI exacto y los secretos configurados, sin compartirlos en repositorio.
 4. Añadir pruebas automatizadas de estado OAuth inválido/ausente, cookie expirada, Origin ajeno y ausencia simultánea de Origin/Sec-Fetch-Site.
@@ -97,5 +98,5 @@ No se probaron encabezados de respuesta reales desde navegadores ni escenarios d
 - Pruebas OAuth con Discord: no realizadas.
 - Revisión de configuración privada de Discord/Cloudflare: no realizada.
 - Pruebas D1, build y E2E: no realizadas.
-- Código funcional modificado: no.
+- Código funcional modificado: sí; cinco grupos de rutas usan ahora `isTrustedProfileWrite()`.
 - Despliegue: no realizado.
