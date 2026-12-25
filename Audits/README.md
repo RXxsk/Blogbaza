@@ -47,6 +47,8 @@ Esta carpeta conserva el registro de auditorías, hallazgos y su estado de segui
 34. [Revisión complementaria de cadena de suministro y recursos de terceros](./34-revision-cadena-suministro-lucide.md)
 35. [Remediación de encabezados en páginas dinámicas de compartir](./35-remediacion-headers-pages-share.md)
 
+36. [Auditoría de entrada pública del Worker y automatización CI](./36-auditoria-entrada-worker-y-ci.md)
+
 ## Convenciones
 
 La severidad no equivale a confirmación de explotación. Cada informe diferencia defectos estáticos, explotabilidad potencial y configuración externa pendiente. Un hallazgo solo se marcará corregido después de implementar el cambio y ejecutar las verificaciones adecuadas.
